@@ -8,10 +8,10 @@
 
 ## 1. Contexto e Problema Identificado
 
-Durante a análise das métricas de cobertura de código (*Code Coverage*) através do **Cadence IMC**, observou-se uma discrepância severa nos índices de cobertura das instâncias da terceira camada convolucional (`gen_bn_pool3`):
+Durante a análise das métricas de cobertura de código (*Code Coverage*) através do **Cadence IMC**, observou-se uma discrepância nos índices de cobertura das instâncias da terceira camada convolucional (`gen_bn_pool3`):
 
 * **Média Geral de Cobertura:** Abaixo do esperado (~30% a 48%).
-* **Toggle Coverage:** Crítico, atingindo valores em torno de **1.11%**.
+* **Toggle Coverage:** Atingindo valores em torno de **1.11%**.
 * **Comportamento Incomum:** As instâncias de `0` a `18` da terceira camada convolucional apresentavam grande inatividade em seus barramentos de sinal, indicando ausência de estímulos ou estagnação lógica (*dead logic*).
 
 ---
