@@ -1,10 +1,3 @@
-### Sugestão de Nome de Arquivo (Padrão de Indústria)
-
-Para um repositório formal de documentação técnica e rastreamento de problemas, use o padrão de identificador único (ID) ou Application Note. Boas opções:
-
-*   **Opção Recomendada (Padrão Jira/Bug Tracker):** `BUG-001_axi_stream_backpressure_coverage_hole.md`
-*   **Opção Alternativa (Padrão Root Cause Analysis):** `RCA-001_imc_implicit_else_axi_tready.md`
-
 ---
 
 Abaixo está o conteúdo formatado em bloco único pronto para você copiar e colar:
