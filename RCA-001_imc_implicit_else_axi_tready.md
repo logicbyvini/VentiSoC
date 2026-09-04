@@ -1,5 +1,3 @@
----
-
 Abaixo está o conteúdo formatado em bloco único pronto para você copiar e colar:
 
 # BUG-001: Ausência de Cobertura de Backpressure (Implicit Else) na Interface AXI-Stream
