@@ -13,37 +13,6 @@ ventricular e CNN.
 - `extraidos/`: conteudo extraido do ZIP original.
 - `resultados/`: espaco para graficos e saidas geradas depois.
 
-## Observacao
-
-Nao encontrei em Downloads nenhum arquivo de modelo treinado para fibrilacao
-ventricular, como `.h5`, `.keras` ou `.history`, nem script com TensorFlow,
-Keras ou PyTorch para essa CNN.
-
-O material encontrado parece ser composto por:
-
-- scripts de ECG: `sinais_ecg.py` e `gerar_ecg_real.py`;
-- dados em C/header: `mit_ecg_data.h`;
-- PDFs e figuras de referencia;
-- relatorio/projeto em LaTeX extraido do ZIP.
-
-## Como acessar pelo Terminal
-
-```bash
-cd /Users/macbookpro/Documents/Codex/cnn_fibrilacao_ventricular
-```
-
-Para listar os scripts:
-
-```bash
-ls codigo
-```
-
-Para listar os dados:
-
-```bash
-ls dados
-```
-
 ## Treinar a CNN e gerar metricas
 
 O codigo original enviado foi salvo em:
