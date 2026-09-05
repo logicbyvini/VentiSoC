@@ -1,0 +1,102 @@
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*.pyo
+
+# =========================
+# Ambientes Python
+# =========================
+.venv/
+venv/
+env/
+
+# =========================
+# Spyder
+# =========================
+.spyproject/
+
+# =========================
+# Jupyter
+# =========================
+.ipynb_checkpoints/
+
+# =========================
+# Logs / temporários
+# =========================
+*.log
+*.tmp
+*.temp
+
+# =========================
+# LaTeX - arquivos gerados
+# =========================
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+
+# =========================
+# Vitis HLS / Vivado
+# =========================
+.autopilot/
+solution*/.autopilot/
+solution*/syn/
+solution*/sim/
+solution*/impl/
+solution*/csynth.rpt
+solution*/csynth.xml
+solution*/export/
+solution*/.Xil/
+
+# =========================
+# Vivado
+# =========================
+.Xil/
+*.jou
+*.str
+*.xpr.user
+*.runs/
+*.cache/
+*.hw/
+*.ip_user_files/
+*.sim/
+*.gen/
+
+# =========================
+# macOS
+# =========================
+.DS_Store
+
+# =========================
+# VS Code
+# =========================
+.vscode/
+
+# =========================
+# Arquivos compactados pesados
+# =========================
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# =========================
+# Vitis HLS em subpastas profundas
+# =========================
+**/.autopilot/
+**/*.bc
+**/*.adb
+**/solution*/syn/
+**/solution*/sim/
+**/solution*/impl/
+**/solution*/export/
+**/solution*/.Xil/

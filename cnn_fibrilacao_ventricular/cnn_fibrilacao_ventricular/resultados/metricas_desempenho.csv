@@ -1,0 +1,10 @@
+metrica,valor
+accuracy,1.0
+precision,1.0
+recall_sensibilidade,1.0
+specificity_especificidade,1.0
+f1_score,1.0
+tp,19
+tn,13
+fp,0
+fn,0

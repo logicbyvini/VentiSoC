@@ -1,0 +1,529 @@
+\documentclass[a4paper, 12pt]{fcte}
+
+% |--- Títulos, autor, banca ---|----------------------{{{
+\title{Título do TCC} % título na forma principal
+\tituloficha{Título para a ficha,\\\,[Distrito Federal], 2018.} % título na forma a constar da ficha
+                                                  % catalográfica (incluir mudanças de
+                                                  % linha usando \\ quando necessário)
+\titulocapaA{Título para a capa}
+\titulocapaB{}
+\titulocapaC{}
+
+\titulofichadois{Título para a ficha (parte 2)}
+\author{Vinícius Lopes}
+\nomeinvertido{Lopes, Vinícius}
+\orientador{Nome do Orientador}
+\coorientador{}
+\data{Maio de 2022}
+\ano{2022}
+\areaum{Imageamento} % Preencher com termos escolhidos para identificar a área
+\areadois{Imagens Astronômicas}
+\areatres{\emph{Compressive Sensing}}
+\areaquatro{Processamento de Sinais}
+\endereco{email@gmail.com}
+\cep{CEP xxxxx-xxx}
+
+\membrobancainterno{Prof. José da Silva, PhD}
+\membrobancaexterno{Prof. João da Silva, PhD}
+%---}}}
+
+% |--- Bibliotecas utilizadas ---|----------------------{{{
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{multirow}
+\usepackage{booktabs}
+% \usepackage[latin1]{inputenc}
+\usepackage{enumerate}
+\usepackage{xfrac}
+\usepackage{color, colortbl}
+\usepackage{placeins}
+\usepackage[graphicx]{realboxes}
+\usepackage{float} 
+\usepackage{subfig}
+\usepackage{amsmath, amssymb}
+\usepackage{rotating}
+\usepackage{indentfirst}
+\usepackage{multicol, blindtext, graphicx}
+\usepackage[margin=0.40in,font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks,
+    citecolor=blue,
+    filecolor=blue,
+    linkcolor=black,
+    urlcolor=blue
+}
+%---}}}
+
+% |- Formato de referências (use apenas uma das 2 linhas seguintes; comente a outra) -|-{{{
+\newcommand{\formatobibliografia}{numero}
+%\newcommand{\formatobibliografia}{autorano}
+
+\ifthenelse{\equal{\formatobibliografia}{numero}}{
+\bibliographystyle{unsrt}
+}
+{}
+
+\ifthenelse{\equal{\formatobibliografia}{autorano}}{
+\usepackage{apalike}
+\bibliographystyle{apalike}
+}
+{}
+%---}}}
+
+% |--- Espaçamento, configuração de título de seções ---|----------------------{{{
+\onehalfspacing
+
+\makeatletter
+\renewcommand{\section}{\@startsection
+{section}
+{1}
+{0mm}
+{-\baselineskip}
+{0.5\baselineskip}
+{\large\bf}}
+\makeatother
+
+\makeatletter
+\renewcommand{\subsection}{\@startsection
+{subsection}
+{2}
+{0mm}
+{-\baselineskip}
+{0.5\baselineskip}
+{\bf\sffamily}}
+\makeatother
+
+\makeatletter
+\renewcommand{\subsubsection}{\@startsection
+{subsubsection}
+{3}
+{0mm}
+{-\baselineskip}
+{0.5\baselineskip}
+{\bf\sffamily}}
+\makeatother
+
+\setlength{\parindent}{20pt}
+\setlength{\parskip}{12pt}
+\newcommand{\spaceinitialsname}{0.4mm}
+\newcommand{\porcento}{\scalebox{0.5}{~}\scalebox{0.9}{\%}}
+\newcommand{\scanner}{\emph{scanner}}
+\newcommand{\scanners}{\emph{scanners}}
+\newcommand{\cmcubico}{${\textrm{cm}^{\scalebox{0.7}{3} }}$}
+\setcounter{secnumdepth}{3}
+%\setcounter{tocdepth}{3}
+%---}}}
+
+% |--- Comandos especiais ---|----------------------{{{
+\newcommand{\cmquad}{${\textrm{cm}^{\scalebox{0.7}{2}} }$}
+\newcommand{\mmquad}{${\textrm{mm}^{\scalebox{0.7}{2}} }$}
+\newcommand{\gcmquad}{${\textrm{g}}/{\textrm{cm}^{\scalebox{0.7}{2}} }$}
+\newcommand{\subsecref}[1]{Seção~\ref{#1}}
+\newcommand{\figref}[1]{Figura~\ref{#1}}
+\newcommand{\etal}{\emph{et~al.}}
+\newcommand{\Jawsonly}{{\emph{Jaws-Only}} }
+\newcommand{\jawsonly}{{\emph{jaws-only}} }
+\newcommand{\software}{\emph{software}}
+\newcommand{\Section}[1]{\section{\textbf{#1} }}
+\newcommand{\Sectionlabel}[2]{\section{\textbf{#1}\label{#2} }}
+\newcommand{\percentagesignscale}{0.9}
+\newcommand{\subsubsubsection}[1]{\vspace{16pt}\noindent\textbf{#1}\\[12pt]}
+\newcommand{\commenttext}[1]{}
+%---}}}
+
+% |--- Diretório(s) com figuras (se desejar, inclua subdiretórios) ---|-------------{{{
+\graphicspath{{figuras/}}
+%---}}}
+
+% |--- Lista de palavras que não podem ser separadas em sílabas ---|------------------{{{
+\hyphenation{development results Commissioning possibility Philadelphia Devic Calculations Calculation}
+%---}}}
+
+% |--- Texto principal ---|----------------------{{{
+\begin{document}
+
+\maketitle
+
+% |--- Epígrafe, dedicatória ---|----------------------{{{
+% Se desejar uma epígrafe, remova o % do início das próximas linhas (até ==============)
+%\clearpage
+%\hspace{1mm}
+%
+%\vfill
+%
+%\hspace{1mm}
+%
+%\begin{center}
+%\emph{Epígrafe} \\
+%Autor da epígrafe
+%\end{center}
+%
+%\hspace{1mm}
+%
+%\vfill
+%
+%\hspace{1mm} 
+% ==============
+
+% Se desejar uma dedicatória, remova o % do início das próximas linhas (até ==============)
+%\clearpage
+%\hspace{1mm}
+%
+%\vfill
+%
+%\begin{flushright}
+%\begin{itshape}
+%Texto da dedicatória.
+%\end{itshape}
+%\end{flushright}
+% ==============
+%---}}}
+
+% |--- Agradecimentos ---|----------------------{{{
+% Se desejar incluir agradecimentos, remova o % do início das próximas linhas (até ==============)
+% \clearpage
+%\noindent{\bfseries{\maiusc{\large Agradecimentos}} }
+%
+%\vspace{24pt} Agradecimentos
+%
+%\noindent 
+%\clearpage
+% ==============
+%---}}}
+
+% |--- Resumo e Abstract ---|----------------------{{{
+\newgeometry{bottom=0.8in, top=0.9in, left=0.9in, right=0.9in}
+
+\noindent{\bfseries{\maiusc{\large Resumo}} }
+
+\vspace{12pt}
+A versão final do documento incluirá um resumo de todo o trabalho, incluindo metodologia, resultados e conclusão.
+\clearpage
+\restoregeometry
+% \chapter{Abstract}
+\noindent{\bfseries{\maiusc{\large Abstract}} }
+
+\vspace{24pt}
+The final version of this document will include an abstract. This will summarize the introduction (contextualization, objectives, justification), the methodology, the results, and the conclusion.
+\indice
+%---}}}
+
+% |--- Lista de Símbolos, Nomenclaturas e Abreviações ---|----------------------{{{
+\begin{center}
+
+{\bfseries{\maiusc{\large Lista de Símbolos, Nomenclaturas e Abreviações}} }%
+\end{center}
+
+\noindent\begin{tabular}{rcl}
+\emph{3DCRT} & -- & \emph{3D Conformal Radiotherapy}\\
+\emph{AAPM} & -- & \emph{American Association of Physics in Medicine}\\
+CQ & -- & Controle de Qualidade\\
+\emph{CR} & -- & \emph{Computed Radiography}\\
+\emph{DAO} & -- & \emph{Direct Aberture Optimization}\\
+\emph{DICOMRT} & -- & \emph{Digital Imaging and Communication in Medicine Radiotherapy}\\
+DO & -- & Densidade Optica\\
+\emph{DTA} & -- & \emph{Distance to Agreement}\\
+\emph{DVH} & -- & \emph{Dose Volume Histogram}\\
+\emph{EPID} & -- & \emph{Electronic Portal Image Device}\\
+FB & -- & Fator Bandeja\\
+FF & -- & Fator Filtro\\
+FRR & -- & Fator Rendimento Relativo\\
+\emph{HBF} & -- & \emph{Hard Beam Factor}\\
+HUB & -- & Hospital Universitário de Brasília\\
+\emph{IGRT} & -- & \emph{Image Guided Radiotherapy}\\
+\emph{IMRT} & -- & \emph{Intensity Modulated Radiotherapy}\\
+\emph{JOIMRT} & -- & \emph{Jaws-Only Intensity Modulated Radiotherapy}\\
+\emph{MLC} & -- & \emph{Multi Leaf Collimator}\\
+\emph{OAR} & -- & \emph{Off Axis Ratio}\\
+PDP & -- & Percentual de Dose em Profundidade\\
+\emph{PSF} & -- & \emph{Peak Scatter Factor}\\
+SPT & -- & Sistema de Planejamento de Tratamento\\
+\emph{TMR} & -- & \emph{Tissue Maximum Rate}\\
+UM & -- & Unidade Monitora\\
+\end{tabular}
+
+\clearpage
+
+\pagenumbering{arabic}
+%---}}}
+
+% |--- Introdução ---|----------------------{{{
+\chapter{Introdução}
+%Exemplo de citação~\cite{brown:history:1984}. Você pode citar dois ou mais trabalhos num mesmo local~\cite{Lustig2008,ExemploMestrado}.
+    As doenças cardiovasculares configuram uma das dez principais causas de mortalidade em âmbito global \cite{marijon2022fighting}.
+Em decorrência desse cenário, a demanda por dispositivos vestíveis inteligentes, capazes de realizar o monitoramento contínuo de sinais
+vitais, tem crescido significativamente \cite{srivats2025sudden}. As mortes súbitas, em sua grande maioria, são desencadeadas
+por episódios de fibrilação ventricular, tornando a detecção precisa dessa condição cardíaca um fator crítico para a 
+intervenção médica, a qual deve ocorrer preferencialmente dentro de uma exígua janela de tempo \cite{chiang1993real}. 
+
+    Apesar dos avanços, os dispositivos de desfibrilação disponíveis atualmente ainda enfrentam desafios substanciais, 
+destacando-se a alta taxa de detecção de falsos positivos. Essa falha de classificação expõe os pacientes a choques
+terapêuticos desnecessários, resultando em complicações clínicas e impactos psicológicos severos \cite{perrin2019role}.
+Paralelamente, existe a necessidade premente de que tais dispositivos realizem a detecção da fibrilação ventricular
+em tempo real e com baixo consumo energético, viabilizando o monitoramento contínuo por longos períodos sem a necessidade 
+de recargas frequentes ou baterias de grande porte \cite{ginder2023predicting}.
+
+    Como solução viável para essas limitações, destaca-se a implementação de arquiteturas em \textit{Systems on Chip} (SoCs). 
+Nesse contexto, aceleradores de \textit{hardware} têm sido extensivamente explorados em aplicações biomédicas devido à 
+sua capacidade de paralelização do processamento. Essa característica não apenas otimiza a eficiência energética, mas 
+também reduz de forma significativa a latência computacional \cite{vidhya2025energy}. A fim de mitigar problemas relacionados 
+à exposição de dados sensíveis, ao atraso no diagnóstico e ao elevado consumo de potência, a adoção de aceleradores de \textit{hardware} 
+dedicados a algoritmos de aprendizado de máquina e processamento de sinais vitais, em especial o eletrocardiograma (ECG), 
+torna-se uma estratégia promissora \cite{robert2025deployable}. Diante disso, surge a necessidade de avaliar quais \textit{Field Programmable Gate Arrays}
+(FPGAs) dispõem dos recursos computacionais adequados para a prototipagem dessas arquiteturas. Modelos como a FPGA Basys3 (Artix-7) apresentam-se como plataformas aderentes a projetos voltados para algoritmos de processamento de ECG \cite{vidhya2025energy}.
+
+    Ainda assim, o principal desafio dessa abordagem reside em encontrar o equilíbrio ótimo entre acurácia, eficiência energética
+ e baixa latência \cite{vidhya2025energy}. É nesse escopo que a presente pesquisa se insere, propondo uma solução baseada 
+ em um co-projeto \textit{hardware/software} que visa harmonizar tais métricas. Adicionalmente, em contraponto às abordagens 
+ convencionais do estado da arte \cite{vidhya2025energy, robert2025deployable}, este trabalho inova ao incorporar a verificação 
+ da arquitetura do acelerador por meio da \textit{Universal Verification Methodology} (UVM). Amplamente adotada na indústria 
+ de semicondutores, a UVM garante maior robustez ao projeto integrado ao núcleo RISC-V. A viabilidade desta proposta está 
+ intrinsecamente ligada às demandas do paciente: maior segurança dos dados clínicos, conforto através de dispositivos energeticamente
+eficientes e prontidão na detecção de padrões anômalos. Assim, o sistema emitirá alertas apenas diante de riscos reais de fibrilação 
+ventricular, elevando a confiabilidade do dispositivo.
+
+    Partindo do modelo matemático proposto por Phukan \textit{et al.} \cite{phukan2025noise}, que reportou uma sensibilidade de 100\% 
+e acurácia de 99,98\% por meio de uma \textit{Convolutional Neural Network} (CNN), classificando os sinais em fibrilação 
+ventricular, ausência de fibrilação e ruído , nota-se uma demanda técnica a ser resolvida. Embora os autores tenham 
+alcançado uma latência de 1,94 ms, a complexidade do algoritmo exigiu a utilização de um Raspberry Pi 4 operando a 1,5 GHz, 
+resultando em uma corrente de pico de 78,26 mA.
+
+% NOVO PARÁGRAGO
+    Em termos de contribuição, o presente trabalho não se objetiva pela competição em relação à latência para inferência, já que aguarda-se também obter uma latência na ordem milissegundos, dentro da faixa requisitada para
+esse estudo de caso. No entanto, é ergonomicamente inviável a utilização da Raspberry Pi 4 para dispositivos vestíveis, dado que a mesma necessita de um dissipador de calor e apresenta dimensões que podem gerar desconforto
+ao paciente. Nesse sentido, através do desenvolvimento de um SoC/ASIC, espera-se uma redução significativa da área ocupada pelo dispositivo, bem como a redução do calor dissipado pelo mesmo dispositivo aliada a uma redução
+significativa do consumo energético do mesmo dispositivo, tornando-o ideal em termos ergonômicos para a aplicação de monitoramento contínuo dos sinais vitais do paciente. Vale ressaltar que o dispositivo referido nesse tra
+balho é vestível, não requerindo cirurgias incômodas ao paciente.
+
+    Apesar da excelência do modelo matemático, o uso de um processador de propósito geral acarreta um custo energético e operacional incompatível com os requisitos de \textit{wearables} de monitoramento contínuo.
+Além disso, por se tratar de uma aplicação crítica, apesar de o tempo médio de execução obtido estar dentro do requisito aceitável para detecção da fibrilação ventricular, ainda assim, o tempo máximo é imprevisível
+pela própria natureza não determinística do processador. Sendo o determinismo um requisito fundamental, a paralelização do processamento em uma FPGA garante que, uma vez que a latência seja determinada, ela se comportará de
+forma constante e determinística, o que é crucial para a confiabilidade do dispositivo.
+
+    Dessa forma, este Trabalho de Conclusão de Curso propõe a implementação de uma arquitetura de acelerador de \textit{hardware} 
+dedicado à detecção de fibrilação ventricular, utilizando a FPGA Basys3 (Artix-7). O objetivo é aproximar-se da acurácia reportada 
+em \cite{phukan2025noise}, porém assegurando consumo energético e latência que atendam plenamente às premissas de um dispositivo 
+vestível inteligente.
+
+    Além disso, a implementação do acelerador dedicado poderá resultar em um aumento da ordem de milissegundos da latência em relação à implementação em um processador de propósito geral. No entanto, esse aumento é
+compensado por uma redução significativa do consumo energético em relação à implementação em um processador de propósito geral, permitindo que a bateria do dispositivo vestível consiga durar um período
+de tempo muito mais longo, passando de poucas horas para dias ou até semanas, o que é um requisito fundamental para um dispositivo de monitoramento contínuo.
+
+    Ainda sob a perspectiva do mesmo modelo matemático proposto por Phukan \textit{et al.} \cite{phukan2025noise}, o presente Trabalho de
+Conclusão de Curso visa delegar as etapas de pré-processamento para uma Raspberry Pi 4, tais como filtragem de ruído, normalização e segmentação do sinal de ECG,
+de maneira que o núcleo central do projeto, que é o acelerador de \textit{hardware} para a detecção de fibrilação ventricular, seja executado na FPGA Basys3 (Artix-7).
+Além disso, visto que os dados processados na Rpi4 durante essa etapa encontrarão-se todos em ponto flutuante, torna-se viável a realização da etapa de quantização antes
+do envio desses mesmos dados.
+
+\section{Definição do Problema Científico e Proposta de Pesquisa}
+
+\section{Objetivos}
+\subsubsection{Objetivo Geral}
+    O objetivo geral deste trabalho é desenvolver uma arquitetura de acelerador de \textit{hardware} dedicada à detecção de fibrilação 
+ventricular, utilizando a FPGA Basys3 (Artix-7), com o intuito de alcançar uma acurácia próxima à reportada por Phukan \textit{et al.} \cite{phukan2025noise},
+ao mesmo tempo em que se assegura um consumo energético e latência compatíveis com as exigências de dispositivos vestíveis inteligentes para monitoramento contínuo de sinais vitais.
+    Visa-se realizar uma análise comparativa entre a implementação proposta e o modelo matemático original avaliando métricas de acurácia, sensibilidade, especificidade, consumo 
+energético e latência. A validação do projeto será conduzida por meio de testes em um conjunto de dados de ECG, buscando garantir a robustez e a confiabilidade do sistema para aplicações clínicas.
+\subsection{Objetivos Específicos}
+    Dentre os objetivos específicos deste trabalho, destacam-se:
+\begin{itemize}
+    \item Desenvolvimento das etapas de armazenamento, pré-processamento e quantização dos sinais ECG na Orange Pi, bem como planejamento do quadro de comunicação a ser implementado para o envio de dados
+via SPI para a FPGA Basys3, garantindo a integridade e a eficiência da transmissão dos dados.
+    \item Desenvolvimento do diagrama de blocos detalhado referente à arquitetura do acelerador de \textit{hardware}, onde foram especificados os sinais de entrada, sinais intermediários e sinais de saída previamente planejados de acordo
+com a funcionalidade desempenhada por cada submódulo hierarquizado internamente à arquitetura, o que possibilitou uma compreensão mais geral de todo o acelerador de hardware.
+    \item Implementação em linguagem C/C++, do algoritmo de ECG para a implementação de cada uma das etapas de processamento descritas no diagrama de blocos detalhado da arquitetura do acelerador, visando a otimização dos resultados de
+acurácia, eficiência energética e latência, conforme os requisitos de um dispositivo vestível inteligente para monitoramento contínuo de sinais vitais da AHA(American Heart Association) \cite{ginder2023predicting}.
+    \item Implementação dos barramentos de comunicação AXI4-lite e AXI4-Stream, que posteriormente foram utilizados para a integração e comunicação do acelerador de hardware ao soft-core neorv32.
+    \item Desenvolvimento do mapa de registros para o planejamento da função desempenhada por cada registrador dentro da memória do soft-core neorv32, baseado em RISC-V. Nessa etapa, visa-se determinar a posição na memória dos registradores 
+responsáveis por armazenar os sinais de entrada, controle e saída do acelerador do sistema geral.
+    \item Realização de simulações iterativas, bem como sintetização visando analisar os relatórios de consumo energético, área ocupada, latência e acurácia, a fim de otimizar a arquitetura do acelerador de \textit{hardware} para alcançar um
+equilíbrio entre essas métricas, conforme os requisitos.
+    \item Realização da verificação funcional e geração dos relatórios de cobertura do acelerador de hardware utilizando a metodologia UVM, de modo a garantir robustez e confiabilidade do projeto, bem como a identificação de possíveis falhas 
+ou inconsistências na implementação, assegurando a conformidade com os requisitos de projeto e a correta integração com o núcleo RISC-V.
+    \item Integração do co-processador ao neorv32 e mapeamento da arquitetura completa na FPGA Basys3.
+    \item Avaliar o desempenho da implementação por meio de testes em um conjunto de dados de ECG, comparando os resultados com o modelo matemático proposto por Phukan \textit{et al.} \cite{phukan2025noise} e outras abordagens do estado da arte.
+\end{itemize}
+
+%---}}}
+
+% |--- Fundamentação ---|----------------------{{{
+\chapter{Fundamentação teórica e Estado da Arte}\label{chap:FT}
+
+    Na última década, a implementação de soluções em IoT(Internet of Things) tratava o dispositivo vestível como um mero sensor que enviaria os sinais vitais coletados para serem massivamente processados na nuvem, pois os dispositivos até então não
+poderiam lidar com um nível relativamente grande de processamento com baterias de baixa capacidade. Essa metodologia de desenvolvimento das aplicações em IoT invevitavelmente enfrenta 3 problemas, sendo eles :
+
+    \begin{itemize}
+        \item Latência indeterminística, carcaterizada por possíveis estrangulamentos na transmissão de dados por meio de uma comunicação sem fio.
+        \item Exposição de dados médicos na nuvem, quebrando a norma de siligo de dados médicos.
+        \item Dependência de conexão à internet para a operação do dispositivo, o que pode para uma aplicação crítica que pode levar à fatalidade do paciente, como seria o caso de uma CNN, é considerada um problema grave.
+    \end{itemize}
+
+    A fim de mitigar esses problemas simultaneamente, a estratégia de computação na borda(Edge AI) começou a ser adotada, de tal modo que o processamento antes realizado na nuvem, agora passou a ser realizado no próprio dispositivo localmente, especificamente
+com a utilização de aceleradores de hardware dedicados ao processamento massivo. Como resultado dessa quebra de paradigma, os dados clínicos antes expostos passaram a estar mais protegidos, a latência referente à esse fluxo de dados foi diminuída e por fim, mas não
+menos importante, os dispositivos se tornaram independentes da conexão à internet, tornando-os ideais para o monitoramento contínuo de sinais vitais.
+
+    No que diz respeito às arquiteturas dos dispositivos de processamento dos dados, boa parte dos trabalhos desenvolvidos até o estado da arte em dispositivos biomédicos tem sido realizados a partir de CPUs(Computer Process Unity), que são carcaterizados por uma arquitetura
+de processador de uso geral, cujos parâmetros qualitativos de número de ciclos por instrução, consumo energético e latência de processamento da saída acabam sendo superdimensionados, levando a uma inviabilidade da implementação para cenários de monitoramento contínuo de sinais
+virtais, nos quais a duração reduzida da bateria bem como a potência dissipada em forma excessiva de calor nesses mesmos dispositivos o tornariam inviável para ser utilizado cotidianamente pelo usuário. Em contrapartida, os circuitos integrados de aplicação específica tem sido
+capazes de propor otimizações arquiteturais em relação a esses mesmos três aspectos, visto que a implementação é exclusivamente dedicada ao algoritmo de processamento que se deseja implementar, levando inevitavelmente a uma redução significativa do consumo energético, da potência
+dissipada, da área ocupada pelos recursos lógicos
+
+    As CNNs são algoritmos bioinspirados, sendo compostas por duas fases, a primeira referente à extração de características, onde em suas primeiras camadas realiza as etapas de obtenção de características mais simples, que quando combinadas,
+são utilizadas para a extração de carcterísticas mais detalhadas e avançadas nas camadas mais profundas. A segunda e última fase da CNN é a de classificação, partindo das carcaterísitcas extraídas na fase 1, categorizando os dados com base nelas.
+
+    A camada de convolução desempenha o papel de realizar a operação de convolução entre as entradas e um filtro, sendo sua fórmula matemática dada pela Equação 
+
+\begin{equation}
+    y[n] = \sum_{k = -\infty}^{\infty} x[k] \cdot w[n-k],
+\end{equation}
+
+    Onde $x$ é a entrada e $w$ é o filtro. Como resultado desse processo matemático, um mapa de carcaterísticas é obtido, sendo que esse irá sempre retornar um valor positivo assim que o padrão requerido tiver sido
+identificado. Como a rede neural é composta por operações de soma e multilpicação, sendo lineares em suas essências, torna-se mandatório para qualquer rede a inserção de uma função de ativação não-linear, justamente voltada para que a rede
+possa conseguir lidar com problemas reais. Além disso, uma camada de agrupamento deve ser utilizada em seguida para a redução da dimensionalidade dos dados, de tal modo que seja possível uma redução de consumo de memória para a implementação da CNN.
+além de garantir invariância à translação. Esses princípios se aplicam a diferentes tipos de dimensões de CNNN, desde 1D, 2D até 3D.
+
+    A condição cardíaca de fibrilação ventricular é descrita essencialmente como uma dessincronicidade do sinal elétrico responsável por controlar os bombeamento do coração, sendo essa sincronicidade
+uma condição necessária para uma operação cardíaca normal, caracterizada pelo formato bem definido do complexo QRS do sinal ECG. Devido à caoticidade do sinal elétrico durante a fibrilação ventricular,
+o coração perde a capacidade de bombear sangue eficientemente, cessando a chegada de sangue aos órgãos vitais e dentre eles, principalmente o cérebro, levando o paciente à morte súbita entre 4 e 6 minutos após
+a ocorrência do episódio. A única maneira de se evitar a morte do paciente é através da desfibrilação ventricular, que consiste na aplicação de um choque elétrico de intensidade o suficiente para restaurar 
+a sincronicidade do sinal elétrico \cite{marijon2022fighting}. A partir das Figuras \ref{ecg_normal} e \ref{fig:ecg_fibrilacao}, é possível visualizar a diferença entre um sinal ECG em condição de sicronicidade normal comparado a um sinal de
+ECG do coração em condição de fibrilação ventricular.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\textwidth]{grafico_ecg_normal.png}
+    \hfill
+    \caption{Exemplo de sinal ECG operando em condição normal(Figura de autoria própria).}
+    \label{fig:ecg_normal}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\textwidth]{grafico_ecg_fv.png}
+    \hfill
+    \caption{Exemplo de sinal ECG em condição de fibrilação ventricular(Figura de autoria própria).}
+    \label{fig:ecg_fibrilacao}
+\end{figure}
+
+    Além disso, a cada minuto que se passa após o episódio de fibrilação ventricular, as chances de sobrevivência do paciente diminuem em 10\%, tornando mandatória a detecção o quanto antes, bem como um monitoramento
+contínuo, que nas soluções do estado da arte enfrenta latência significativa, uma vez que esses dados são transmitidos para a nuvem, possibilitando uma fatalidade em caso de falha de conexão. Dessa maneira, a implementação de um detector
+por meio de um acelerador de hardware torna-se necessária para evitar que o paciente enfrente o mínimo possível de complicações decorrentes do episódio de fibrilação ventricular.
+
+    As CNNs, especificamente as unidimensionais são algortimos eficazes na detecção de padrões em séries temporais, como é o caso do sinal ECG. Um diagrama foi desenvolvido visando exibir as etapas de processamento que foram envolvidas durante
+a CNN para a detecção da fibrilação ventricular, partindo do modelo matemático de referência de Phunkan, como é possível visualizar na Figura \ref{fig:diagrama_cnn}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\textwidth]{diagrama_cnn.png}
+    \caption{Diagrama de blocos da CNN para a detecção de fibrilação ventricular.(Autoria própria, desenvolvido com o software draw.io)}
+    \label{fig:diagrama_cnn}
+\end{figure}
+
+A primeira camada da CNN é a de convolução, onde a saída é dada pela equação \Ref{eq:convolucao}, onde $x$ é o sinal de entrada, $w_{c}$ é o kernel, um vetor de pesos de tamanho $K$, $b_{c}$ é o termo de viés, $S$ é o passo do deslocamento e $y_{c}[n]$ é a saída da camada de convolução.
+
+\begin{equation}
+    \label{eq:convolucao}
+    y_c[n] = \sum_{k=0}^{K-1} x[n \cdot S + k] \cdot w_c[k] + b_c
+\end{equation}
+
+    A função de ativação visa simplificar o processo de computação da CNN e que no caso do detector de fibrilação ventricular é a função ReLU, cuja expressão matemática é dada pela equação \Ref{eq:relu}, que em sua forma definida por intervalos, é
+    dada pela equação \Ref{eq:softmax}, onde $x$ é a entrada da função de ativação e $f(x)$ é a saída da função de ativação. A simplicidade dessa função é um benefício para a sua implementação em FPGA, já que ela simplesmente rejeita valores
+    negativos de entradas em seu domínio.
+
+\begin{equation}
+    \label{eq:relu}
+    f(x) = \max(0, x)
+\end{equation}
+
+\begin{equation}
+    \label{eq:softmax}
+    f(x) = \begin{cases} 
+    x, & \text{se } x > 0 \\ 
+    0, & \text{se } x \le 0 
+    \end{cases}
+\end{equation}
+
+    A camada de pooling por outro lado é responsável pela redução da dimensionalidade dos dados, selecionando o maior valor dentro de um intervalo do conjunto de dados e assim como no caso da função ReLU, sua simplicidade também é benéfica para
+sua implementação em FPGA. A equação \Ref{eq:pooling} descreve essa operação:
+
+\begin{equation}
+    \label{eq:pooling}
+    p[n] = \max_{0 \le k < P} (y[n \cdot S + k])
+\end{equation}
+
+    Após a passagem pela camada de pooling, a próxima etapa é a de classificação, através da camada densa. Nessa camada, os neurônios das camadas anteriores são todos conectados entre si para tornarem-se capazes de identificar e classificar o padrão
+de sinal que indica uma fibrilação ventricular, ausência de fibrilação ventricular ou ruído, sendo esse o processo de aprendizado da CNN. A Equação \Ref{eq:fully_connected} se refere à saída dessa camada, onde $a_i$ é a saída da camada anterior, 
+$W_{i,j}$ é o peso da conexão entre o neurônio $i$ da camada anterior e o neurônio $j$ da camada densa, $B_j$ é o termo de viés do neurônio $j$ e $z_j$ é a saída do neurônio $j$ da camada densa.
+
+\begin{equation}
+    \label{eq:fully_connected}
+    z_j = \sum_{i=0}^{M-1} a_i \cdot W_{i,j} + B_j
+\end{equation}
+
+    Por fim, a camada de saída da CNN, que utiliza a função de ativação softmax, é composta por 3 neurônios, sendo cada um correspondente às possíveis classificação, entre fibrilação ventricular, ausência de fibrilação ventricular ou ruído. Para
+classe $i$, a saída dessa funçào é dada pela equação \Ref{eq:softmax}, onde $z_i$ é a saída do neurônio $i$ da camada densa e $C$ é o número total de classes, que no caso do modelo matemático proposto por Phukan \textit{et al.} \cite{phukan2025noise} é igual a 3.
+
+\begin{equation}
+    \label{eq:softmax}
+    \sigma(\mathbf{z})_i = \frac{e^{z_i}}{\sum_{j=1}^{C} e^{z_j}}
+\end{equation}
+
+    Segundo o artigo de Phukan \textit{et al.} \cite{phukan2025noise}, o modelo matemático proposto por eles é composto por um kernel de dimensão 3x1, ou seja, um vetor coluna com 3 entradas. Ainda segundo o mesmo artigo, após um teste extensivo com diferentes
+quantidades de kernels para cada camada de convolução e chegaram ao desempenho otimizado para a configuração que havia um total de 5 camadas, sendo cada uma composta por um total de 8, 16, 32, 64 e 128 kernels respectivamente, além da função Leaky ReLU (LReLU) ter sido
+empregada como função de ativação para essas camadas de convolução. O processo de extração das características ocorre de forma progressiva ao longo das camadas de convolução, onde as primeiras camadas extraem características mais simples do sinal de ECG, como picos 
+e vales, enquanto as camadas mais profundas extraem características mais complexas, como padrões de ritmo cardíaco e morfologia do sinal.
+
+    A integração do módulo acelerador de hardware referente à detecção de fibrilação ventricular ao soft-core de RISC-V é um processo que permite a validação da arquitetura em um processador de código aberto. Além disso, existe a possibilidade
+de inferência e mapeameto para uma FPGA desse mesmo soft-core integrado ao acelerador de hardware. Para tal, torna-se mandatório a utilização de um barramento responsável pela comuicação entre os sinais do acelerador de hardware e o núcleo RISC-V, sendo a escolha desse
+protocolo de comunicação dependente da compatibilidade, tipos de dados e requisitos de projeto. Dentre as possibilidades, se destaca, devido não apenas ao amplo uso em FPGAs, mas também pela simplicidade e economia de recursos, o protocolo AXI4-lite, o qual dentro do contexto
+do presente projeto, o qual, devido ao gargalo e limitações de latência, deve ser utilizado exclusivamente para comunicar os sinais de controle do acelerador de hardware, tais como os sinais de reset, start, idler e ready. Visando uma performance do desempenho da comunicação
+estabelecida, uma abordagem mista com o protocolo AXI4-Stream dedicado a lidar com o fluxo de sinais ECG a uma maior velocidade, de modo a oferecer uma menor latência de processamento. 
+
+%---}}}
+
+% |--- Metodologia ---|----------------------{{{
+\chapter{Materiais e Métodos}
+    O desevolvimento deste trabalho envolveu a definição do escopo do projeto a partir das demandas de processamento de software, bem dedinidas
+pelo modelo matemático proposto por Phukan \textit{et al.} \cite{phukan2025noise} (continuar depois comentando sobre a justificativa pela qual foi
+selecionada a FPGA Basys3 (Artix-7), se essa for a escolhida). Além disso, as ferramentas de EDA da empresa Synopsys foram escolhidas para o desenvolvimento do projeto,
+dentre elas, tendo o Fusion Compiler, para simulação de circuitos digitais, Synopsys VCS(Functional Verification Solution) para a implementação do ambiente de verificação UVM, Synopsys Verdi para analisar erros e verificar sinais,
+Synopsys SpyGlass para garantia de que o acelerador de hardware seja sintetizável e esteja em conformidade com regras de projeto(trazer mais detalhamentos a cerca
+dessas regras de projeto posteriormente) e por fim, Synopsys SpyGlass, para converter os módulos de hardware desenvolvidos em um conjunto de portas lógicas para a
+FPGA.
+
+    O motivo da escolha dessas ferramentas se dá pela oportunidade de acesso que o programa de residência em microeletrônica digital CI Expert ofereceu, além do fato
+de serem amplamente utilizadas na indústria de semicondutores, o que confere maior robustez e confiabilidade ao processo de desenvolvimento e verificação do projeto.
+A primeira etapa de desenvolvimento de projeto envolveu o diagrama de blocos do sistema, ao qual foram inclusos cada um dos módulos, submódulos 
+de hardware, tipos de sinais envolvidos entre cada um desses, evidenciando a hierarquia do projeto.
+    
+%inserir diagrama de blocos aqui
+
+    A otimização da implementação foi realizada através de uma estratégia adotada no desenvolvimento de Edge AI(Citar Artigo Referente à estratégia), que visa delegar as etapas de processamento sequencial
+ao microcontrolador  sendo elas as de pré-processamento, conforme feito por Phunkan \textit{et al.} \cite{phukan2025noise} (etapas de janelamento, 
+remoção da linha de base, subtração de média, normalização de amplitude e quantização para envio via SPI). Além disso, aquelas etapas que envolvem as operações de multiplicação e acumulação, 
+nessa mesma estratégia, são delegadas ao acelerador de hardware, que no presente projeto será implementado em uma FPGA.
+
+    Visando replicar os resultados ontidos por Phunkan \textit{et al.} \cite{phukan2025noise}, a partir da implementação em linguagem de programação Python dos algoritmos de pré-processamento e classificação
+através do software Jupyter Notebook, foi possível extrair informações a cerca do consumo de memória do mesmo, permitindo o dimensionamento da memória RAM do microcontrolador que foi selecionado para o desenvolvimento 
+do projeto. 
+
+% Apresentação dos dados obtidos na etapa de replicação
+
+
+%---}}}
+
+% |--- Resultados ---|----------------------{{{
+\chapter{Resultados e Discussões}
+%---}}}
+
+% |--- Conclusão ---|----------------------{{{
+\chapter{Conclusão}
+%---}}}
+
+% |--- Referências ---|----------------------{{{
+\bibliography{referencias}
+%---}}}
+
+\end{document} 
+%===}}}
