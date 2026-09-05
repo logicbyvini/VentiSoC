@@ -45,10 +45,10 @@ def exportar_modelo():
     traced_module = torch.jit.trace(model, example_input)
     
     # Este é o arquivo que a libtorch no C++ vai carregar!
-    output_name = "cnn_fv_golden.pt"
-    traced_module.save(output_name)
+    output_path = MODELOS_DIR / "cnn_fv_golden.pt"
+    traced_module.save(str(output_path))
     
-    print(f"[OK] Sucesso! O arquivo '{output_name}' está pronto para ser injetado no Scoreboard.")
+    print(f"[OK] Sucesso! O arquivo '{output_path}' está pronto para ser injetado no Scoreboard.")
 
 if __name__ == "__main__":
     exportar_modelo()
