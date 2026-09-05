@@ -1,27 +1,36 @@
 #!/usr/bin/env python3
+
 import sys
+from pathlib import Path
 import torch
 import torch.nn as nn
-from pathlib import Path
 
-# Importa a topologia da rede e a pasta diretamente do script de treino
-from treinar_cnn_fv import VentricularFibrillationCNN, MODELOS_DIR
+# Garante a resolução correta dos imports locais
+sys.path.append(str(Path(__file__).resolve().parent))
+
+# Importa a topologia da rede e os caminhos padronizados
+from treinar_cnn_fv import VentricularFibrillationCNN, MODELS_DIR, BASE_DIR
+
 
 def to_q5_10(tensor):
-    """Converte um tensor float do PyTorch para Q5.10 (multiplica por 1024 e arredonda)"""
+    """Converte um tensor float do PyTorch para Q5.10 (multiplica por 1024 e arredonda)."""
     return torch.clamp(torch.round(tensor * 1024.0), -32768, 32767).to(torch.int16).tolist()
+
 
 def format_sv_array_1d(data):
     return "'{" + ", ".join([str(x) for x in data]) + "}"
 
+
 def format_sv_array_2d(data):
     return "'{\n        " + ",\n        ".join([format_sv_array_1d(row) for row in data]) + "\n    }"
+
 
 def format_sv_array_3d(data):
     return "'{\n    " + ",\n    ".join([format_sv_array_2d(mat) for mat in data]) + "\n}"
 
+
 def get_bn_params(bn_layer):
-    """Calcula os pesos dobrados W_bn e B_bn do BatchNorm"""
+    """Calcula os pesos dobrados W_bn e B_bn do BatchNorm (Batch Normalization Folding)."""
     w = bn_layer.weight.detach()
     b = bn_layer.bias.detach()
     m = bn_layer.running_mean.detach()
@@ -33,19 +42,19 @@ def get_bn_params(bn_layer):
     b_bn = b - m * w_bn
     return to_q5_10(w_bn), to_q5_10(b_bn)
 
+
 def export_to_systemverilog():
     print("[INFO] Instanciando modelo podado campeão (6, 12, 19)...")
     model = VentricularFibrillationCNN(c1=6, c2=12, c3=19)
     
-    caminho_modelo = MODELOS_DIR / "cnn_fv_pytorch_melhor_3classes_PODADA.pt"
+    caminho_modelo = MODELS_DIR / "cnn_fv_pytorch_melhor_3classes_PODADA.pt"
     
     if not caminho_modelo.exists():
-        print(f"[ERRO CRÍTICO] Arquivo não encontrado: {caminho_modelo}")
+        print(f"[ERRO CRÍTICO] Arquivo de pesos não encontrado: {caminho_modelo}")
         sys.exit(1)
         
     print(f"[INFO] Carregando pesos de: {caminho_modelo}")
     
-    # Carregamento seguro combinando sua lógica original com as exigências modernas do PyTorch
     checkpoint = torch.load(caminho_modelo, map_location='cpu', weights_only=True)
     if isinstance(checkpoint, dict) and 'state_dict' in checkpoint:
         model.load_state_dict(checkpoint['state_dict'])
@@ -54,11 +63,16 @@ def export_to_systemverilog():
         
     model.eval()
 
-    # Mapeamento das camadas baseado na sua classe Sequential
-    # features[0]=Conv1, [1]=BN1 | [4]=Conv2, [5]=BN2 | [8]=Conv3, [9]=BN3
-    # classifier[2]=Linear(FC)
-    
-    with open("weights_pkg.sv", "w") as f:
+    # Destino preferencial: pasta rtl/ do projeto
+    rtl_dir = BASE_DIR / "rtl"
+    if rtl_dir.exists():
+        output_file = rtl_dir / "weights_pkg.sv"
+    else:
+        output_file = Path("weights_pkg.sv")
+
+    print(f"[INFO] Gerando pacote SystemVerilog em: {output_file}")
+
+    with open(output_file, "w") as f:
         f.write("`timescale 1ns / 1ps\n\n")
         f.write("package weights_pkg;\n\n")
         
@@ -123,7 +137,9 @@ def export_to_systemverilog():
         f.write(f"    localparam signed [15:0] B_FC [0:{len(b_fc_list)-1}] = {format_sv_array_1d(b_fc_list)};\n\n")
 
         f.write("endpackage\n")
-        print("[OK] Arquivo 'weights_pkg.sv' gerado com sucesso!")
+        
+    print(f"[OK] Sucesso! Arquivo '{output_file}' gerado com sucesso!")
+
 
 if __name__ == "__main__":
     export_to_systemverilog()

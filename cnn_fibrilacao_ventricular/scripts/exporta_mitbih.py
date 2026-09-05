@@ -1,16 +1,37 @@
+#!/usr/bin/env python3
+
 from pathlib import Path
 import numpy as np
-import wfdb
 
+try:
+    import wfdb
+except ImportError as exc:
+    raise SystemExit(
+        "Pacote wfdb não encontrado. Instale com: python -m pip install wfdb"
+    ) from exc
+
+# --- RESOLUÇÃO DE DIRETÓRIOS PADRONIZADOS ---
 BASE_DIR = Path(__file__).resolve().parents[1]
-DADOS_DIR = BASE_DIR / "dados_teste"
-DADOS_DIR.mkdir(parents=True, exist_ok=True)
+
+# Fallback se executado diretamente da raiz do projeto
+if not (BASE_DIR / "models").exists() and (Path(__file__).resolve().parent / "models").exists():
+    BASE_DIR = Path(__file__).resolve().parent
+
+# Compatibilidade: detecta 'test_data' ou usa 'data' como padrão
+if (BASE_DIR / "test_data").exists():
+    DATA_DIR = BASE_DIR / "test_data"
+elif (BASE_DIR / "dados_teste").exists():
+    DATA_DIR = BASE_DIR / "dados_teste"
+else:
+    DATA_DIR = BASE_DIR / "data"
+
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+
 
 def gerar_dataset_definitivo():
     print("=== Gerando Vetor de Teste Supremo para UVM (3 Classes + Corners) ===")
     
-    # AJUSTE AQUI DE ACORDO COM A SUA CONVERSÃO FLOAT -> FIXO
-    # Ex: Se você usa Q10 (10 bits fracionários), o fator é 1024.0
+    # Fator de escala para ponto fixo (ex: Q10 -> 10 bits fracionários = 1024.0)
     FATOR_ESCALA = 1024.0 
     
     # -------------------------------------------------------------------------
@@ -27,8 +48,8 @@ def gerar_dataset_definitivo():
     try:
         rec_vf = wfdb.rdrecord('418', pn_dir='vfdb', sampto=4000)
         ecg_vf = rec_vf.p_signal[:, 0]
-    except:
-        print("   -> Fallback para mitdb/207 (Arritmia Grave)...")
+    except Exception as e:
+        print(f"   -> Fallback para mitdb/207 (Arritmia Grave)... Motivo: {e}")
         rec_vf = wfdb.rdrecord('207', pn_dir='mitdb', sampto=4000)
         ecg_vf = rec_vf.p_signal[:, 0]
 
@@ -47,7 +68,7 @@ def gerar_dataset_definitivo():
     ecg_noise = sinal_base + ruido_60hz + ruido_muscular + wander
 
     # -------------------------------------------------------------------------
-    # CORNER CASES (Estresse de Hardware) - 1000 amostras no total
+    # CORNER CASES (Estresse de Hardware / Toggle / Saturação) - 1000 amostras
     # -------------------------------------------------------------------------
     print("[4/5] Gerando Corner Cases (Toggle Máximo, Saturação e Assístole)...")
     corner_zeros = np.zeros(200) 
@@ -71,16 +92,20 @@ def gerar_dataset_definitivo():
         corner_step
     ])
     
+    # Quantização com saturação simétrica em int16 (-32768 a 32767)
     sinal_completo_int = np.round(sinal_completo_float * FATOR_ESCALA).astype(int)
     sinal_completo_int = np.clip(sinal_completo_int, -32768, 32767)
     
-    caminho_arquivo = DADOS_DIR / "ecg_mega_dataset.txt"
+    caminho_arquivo = DATA_DIR / "ecg_mega_dataset.txt"
     with open(caminho_arquivo, "w") as f:
         for valor in sinal_completo_int:
             f.write(f"{valor}\n")
             
-    print(f"\n=> PRONTO! Arquivo '{caminho_arquivo}' gerado com {len(sinal_completo_int)} amostras.")
-    print("Leve este arquivo para o Linux. Ele testará 100% da arquitetura.")
+    print(f"\n=> PRONTO! Arquivo gerado com sucesso em:")
+    print(f"   {caminho_arquivo}")
+    print(f"   Total de amostras: {len(sinal_completo_int)}")
+    print("Pronto para ser lido pelo UVM Testbench ($readmemh / $readmemb / C++ DPI).")
+
 
 if __name__ == "__main__":
     gerar_dataset_definitivo()

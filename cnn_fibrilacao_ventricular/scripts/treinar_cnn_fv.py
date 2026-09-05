@@ -21,9 +21,17 @@ except ImportError as exc:
         "Pacote wfdb não encontrado. Instale com: python -m pip install wfdb"
     ) from exc
 
-BASE_DIR = Path(__file__).resolve().parents[1]  
-RESULTADOS_DIR = BASE_DIR / "resultados" 
-MODELOS_DIR = BASE_DIR / "modelos" 
+# --- RESOLUÇÃO DE DIRETÓRIOS PADRONIZADOS (INGLÊS) ---
+# Assume que o script está em uma subpasta (ex: src/ ou python/)
+BASE_DIR = Path(__file__).resolve().parents[1]
+
+# Fallback automático: caso o script seja executado diretamente da raiz do projeto
+if not (BASE_DIR / "models").exists() and (Path(__file__).resolve().parent / "models").exists():
+    BASE_DIR = Path(__file__).resolve().parent
+
+RESULTS_DIR = BASE_DIR / "results" 
+MODELS_DIR = BASE_DIR / "models" 
+
 
 class FocalLoss(nn.Module):
     def __init__(self, alpha=None, gamma=2.0, reduction='mean'):
@@ -43,12 +51,14 @@ class FocalLoss(nn.Module):
             return focal_loss.sum()
         return focal_loss
 
+
 def apply_zero_phase_filter(data, fs=250.0, order=4):
     nyq = 0.5 * fs
     low = 0.5 / nyq 
     high = 25.0 / nyq 
     b, a = butter(order, [low, high], btype="band") 
     return filtfilt(b, a, data) 
+
 
 def resample_linear(signal, original_fs, target_fs):
     if int(original_fs) == int(target_fs):  
@@ -58,6 +68,7 @@ def resample_linear(signal, original_fs, target_fs):
     new_len = int(duration * target_fs)
     new_t = np.linspace(0.0, duration, new_len, endpoint=False)
     return np.interp(new_t, old_t, signal)
+
 
 def normalize_window(window):
     window = np.asarray(window, dtype=np.float32)
@@ -74,6 +85,7 @@ def normalize_window(window):
     normalized = k * np.tanh(normalized / k)
     
     return normalized
+
 
 def load_physionet_signal(record_name, pn_dir, num_samples, target_fs=250):
     try:
@@ -93,6 +105,7 @@ def load_physionet_signal(record_name, pn_dir, num_samples, target_fs=250):
         print(f"Erro ao processar {record_name}: {e}")
         return np.array([])
 
+
 def create_windows(signal, label, window_size=1250, stride=625): 
     if len(signal) < window_size:
         return np.array([]), np.array([])
@@ -108,6 +121,7 @@ def create_windows(signal, label, window_size=1250, stride=625):
             labels.append(label)
             
     return np.asarray(windows, dtype=np.float32), np.asarray(labels, dtype=np.int64)
+
 
 def load_multiple_patients(records, pn_dir, num_samples, label, stride=625): 
     x_total, y_total = [], []
@@ -126,6 +140,7 @@ def load_multiple_patients(records, pn_dir, num_samples, label, stride=625):
         return np.concatenate(x_total, axis=0), np.concatenate(y_total, axis=0) 
     else:
         return np.array([]), np.array([])
+
 
 class VentricularFibrillationCNN(nn.Module):
     def __init__(self, c1=6, c2=12, c3=19):
@@ -155,6 +170,7 @@ class VentricularFibrillationCNN(nn.Module):
     def forward(self, x):
         x = self.features(x)
         return self.classifier(x)
+
 
 class AugmentedECGDataset(Dataset): 
     def __init__(self, x, y, augment=False):
@@ -195,6 +211,7 @@ class AugmentedECGDataset(Dataset):
 
         return x, y
 
+
 def evaluate(model, loader, criterion, device): 
     model.eval()
     total_loss = 0.0
@@ -210,7 +227,6 @@ def evaluate(model, loader, criterion, device):
             logits = model(xb) 
             loss = criterion(logits, yb)
             
-            # Predição natural
             preds = torch.argmax(logits, dim=1)
 
             total_loss += loss.item() * xb.shape[0] 
@@ -225,6 +241,7 @@ def evaluate(model, loader, criterion, device):
         np.asarray(all_true),
         np.asarray(all_pred),
     )
+
 
 def save_history_plot(history, output_path): 
     epochs = np.arange(1, len(history["train_accuracy"]) + 1) 
@@ -251,8 +268,10 @@ def save_history_plot(history, output_path):
     plt.savefig(output_path.with_name("loss_treinamento_validacao.png"), dpi=160) 
     plt.close() 
 
+
 def clip_history_to_best_epoch(history, best_epoch): 
     return {key: values[:best_epoch] for key, values in history.items()}
+
 
 def plotar_falsos_positivos(model, test_loader, device, output_dir, max_plots=5):
     model.eval()
@@ -284,19 +303,20 @@ def plotar_falsos_positivos(model, test_loader, device, output_dir, max_plots=5)
                     if salvos >= max_plots:
                         return
 
+
 def main():
     parser = argparse.ArgumentParser(description="Treina CNN 1D Noise-Aware (3 Classes)") 
     parser.add_argument("--epochs", type=int, default=45) 
     parser.add_argument("--batch-size", type=int, default=32) 
-    # LR aumentada para 1e-4 para permitir que toda a rede se ajuste bem
     parser.add_argument("--lr", type=float, default=1e-4) 
     parser.add_argument("--num-samples", type=int, default=35000) 
     parser.add_argument("--patience", type=int, default=10) 
     parser.add_argument("--seed", type=int, default=42) 
     args = parser.parse_args() 
 
-    RESULTADOS_DIR.mkdir(parents=True, exist_ok=True) 
-    MODELOS_DIR.mkdir(parents=True, exist_ok=True) 
+    # Garante a criação dos diretórios padronizados
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True) 
+    MODELS_DIR.mkdir(parents=True, exist_ok=True) 
 
     np.random.seed(args.seed) 
     torch.manual_seed(args.seed) 
@@ -350,19 +370,15 @@ def main():
     
     model = VentricularFibrillationCNN(c1=6, c2=12, c3=19).to(device)
     
-    caminho_modelo_podado = MODELOS_DIR / "cnn_fv_podada_30.pt"
+    caminho_modelo_podado = MODELS_DIR / "cnn_fv_podada_30.pt"
     if caminho_modelo_podado.exists():
         print(f"Carregando pesos do modelo base: {caminho_modelo_podado}")
         model.load_state_dict(torch.load(caminho_modelo_podado, map_location=device))
     
-    # DESCONGELANDO TODA A REDE:
-    # Como a rede é pequena (podada), ela precisa que todas as camadas se adaptem juntas
     print("Treinando TODAS as camadas (Full Fine-Tuning) para máxima adaptação...")
     for param in model.parameters():
         param.requires_grad = True
     
-    # Pesos equilibrados: Damos 1.5 para Normal (para proteger contra falsos positivos)
-    # e 1.0 para as demais. Sem travas artificiais.
     criterion = FocalLoss(gamma=2.0)
     
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-3)
@@ -382,7 +398,7 @@ def main():
     melhor_epoca = 0 
     epocas_sem_melhora = 0 
     
-    caminho_melhor_modelo = MODELOS_DIR / "cnn_fv_pytorch_melhor_3classes_PODADA.pt" 
+    caminho_melhor_modelo = MODELS_DIR / "cnn_fv_pytorch_melhor_3classes_PODADA.pt" 
 
     for epoch in range(1, args.epochs + 1): 
         model.train() 
@@ -423,7 +439,6 @@ def main():
             end="",
         )
         
-        # SÓ SALVA SE A LOSS DE VALIDAÇÃO REALMENTE DIMINUIR
         if val_loss < (melhor_loss_val - 1e-4): 
             melhor_loss_val = val_loss 
             melhor_epoca = epoch 
@@ -434,7 +449,6 @@ def main():
             epocas_sem_melhora += 1 
             print()
 
-        # EARLY STOPPING FUNCIONANDO
         if epocas_sem_melhora >= args.patience: 
             print(f"\nEarly stopping: validação sem melhora por {args.patience} épocas.") 
             break
@@ -465,24 +479,27 @@ def main():
         "f1_score_macro": report_dict['macro avg']['f1-score'] 
     }
 
-    metrics_path = RESULTADOS_DIR / "metricas_desempenho_3classes.csv"
+    # Salva métricas em results/
+    metrics_path = RESULTS_DIR / "metricas_desempenho_3classes.csv"
     with metrics_path.open("w", newline="") as file: 
         writer = csv.writer(file)
         writer.writerow(["metrica", "valor"]) 
         for key, value in metrics.items(): 
             writer.writerow([key, value])
 
-    history_plot_path = RESULTADOS_DIR / "acuracia_treinamento_validacao_3classes.png" 
+    # Salva plots em results/
+    history_plot_path = RESULTS_DIR / "acuracia_treinamento_validacao_3classes.png" 
     save_history_plot(history, history_plot_path) 
     
     best_history = clip_history_to_best_epoch(history, melhor_epoca) 
-    best_history_plot_path = RESULTADOS_DIR / "acuracia_treinamento_validacao_melhor_epoca.png"
+    best_history_plot_path = RESULTS_DIR / "acuracia_treinamento_validacao_melhor_epoca.png"
     save_history_plot(best_history, best_history_plot_path) 
 
     print(f"\nO Arquivo DEFINITIVO para a FPGA foi salvo em: {caminho_melhor_modelo}") 
     print(f"Melhor época selecionada: {melhor_epoca}")
     
-    plotar_falsos_positivos(model, test_loader, device, RESULTADOS_DIR, max_plots=6)
+    plotar_falsos_positivos(model, test_loader, device, RESULTS_DIR, max_plots=6)
+
 
 if __name__ == "__main__":
     main()

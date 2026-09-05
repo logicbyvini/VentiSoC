@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 import sys
+from pathlib import Path
 import torch
 import torch.nn as nn
-from pathlib import Path
 
-# Importa a topologia da rede e a pasta diretamente do script de treino
-from treinar_cnn_fv import VentricularFibrillationCNN, MODELOS_DIR
+# Garante que o Python encontre o script de treino local mesmo se executado da raiz do projeto
+sys.path.append(str(Path(__file__).resolve().parent))
+
+# Importa a topologia da rede e a pasta já padronizada (MODELS_DIR) do script de treino
+from treinar_cnn_fv import VentricularFibrillationCNN, MODELS_DIR
 
 # -------------------------------------------------------------
 # ALERTA DE SINCRONIA HW/SW: 
@@ -17,7 +20,7 @@ def exportar_modelo():
     print("[INFO] Instanciando a rede com a arquitetura podada (6, 12, 19)...")
     model = VentricularFibrillationCNN(c1=6, c2=12, c3=19)
 
-    caminho_arquivo_pesos = MODELOS_DIR / "cnn_fv_pytorch_melhor_3classes_PODADA.pt"
+    caminho_arquivo_pesos = MODELS_DIR / "cnn_fv_pytorch_melhor_3classes_PODADA.pt"
     
     if not caminho_arquivo_pesos.exists():
         print(f"[ERRO CRÍTICO] Arquivo não localizado: {caminho_arquivo_pesos}")
@@ -44,8 +47,8 @@ def exportar_modelo():
     # O PyTorch rastreia (trace) as operações cravando o tamanho interno das matrizes (ex: AvgPool para 40 amostras)
     traced_module = torch.jit.trace(model, example_input)
     
-    # Este é o arquivo que a libtorch no C++ vai carregar!
-    output_path = MODELOS_DIR / "cnn_fv_golden.pt"
+    # Este é o arquivo que a libtorch no C++ / DPI-C vai carregar!
+    output_path = MODELS_DIR / "cnn_fv_golden.pt"
     traced_module.save(str(output_path))
     
     print(f"[OK] Sucesso! O arquivo '{output_path}' está pronto para ser injetado no Scoreboard.")
