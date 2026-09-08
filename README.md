@@ -41,27 +41,41 @@ A Fibrilação Ventricular é uma emergência médica com alta taxa de mortalida
 
 ```text
 .
-├── cnn_fibrilacao_ventricular/
-│   ├── codigo/                  # Pipeline de Machine Learning e Síntese
-│   │   ├── exporta_mitbih.py    # Geração de vetores quantizados (3 classes + corners)
-│   │   ├── treinar_cnn_fv.py    # Treinamento e Fine-Tuning com Focal Loss
-│   │   ├── podar_cnn_fv.py      # Poda estruturada por magnitude L1
-│   │   ├── export_model.py      # Exportação para TorchScript (Golden Model DPI-C)
-│   │   └── conversao_hls4ml.py  # Conversão PyTorch -> C++ HLS para síntese no Vitis
-│   ├── rtl/                     # Código de Hardware / SystemVerilog
-│   │   └── weights_pkg.sv       # Package contendo os pesos quantizados da rede
-│   ├── dados_teste/             # Vetores de estímulo para simulação
-│   │   ├── ecg_mega_dataset.txt # Estímulos quantizados em 16 bits (Q10)
-│   │   └── ecg_real_data.txt    # Sinais reais de teste
-│   ├── modelos/                 # Checkpoints e artefatos de inferência (.pt)
-│   │   ├── cnn_fv_pytorch_melhor_3classes.pt        # Modelo base pré-poda
-│   │   ├── cnn_fv_podada_30.pt                     # Modelo recém-podado (base do fine-tuning)
-│   │   ├── cnn_fv_pytorch_melhor_3classes_PODADA.pt # Modelo podado definitivo
-│   │   └── cnn_fv_golden.pt                        # TorchScript para o Scoreboard SV
-│   └── resultados/              # Métricas, matrizes de confusão e gráficos clínicos
+.
+├── modelo_proposto/                     # Modelo completo (Software + Hardware)
+│   ├── codigo/
+│   │   ├── exporta_mitbih.py            # Gera os estímulos para o hardware
+│   │   ├── treinar_cnn_fv.py            # Baixa PhysioNet, fatia e treina
+│   │   ├── podar_cnn_fv.py              # Poda L1
+│   │   ├── export_model.py              # TorchScript / Golden Model DPI-C
+│   │   └── conversao_hls4ml.py          # Conversão HLS
+│   ├── rtl/
+│   │   └── weights_pkg.sv               # Pacote SystemVerilog com os pesos
+│   ├── dados_teste/
+│   │   ├── ecg_mega_dataset.txt         # Estímulos de verificação (Q10)
+│   │   └── ecg_real_data.txt            # Estímulos de teste real
+│   ├── modelos/
+│   │   ├── cnn_fv_pytorch_melhor_3classes.pt
+│   │   ├── cnn_fv_podada_30.pt
+│   │   ├── cnn_fv_pytorch_melhor_3classes_PODADA.pt
+│   │   └── cnn_fv_golden.pt
+│   └── resultados/
 │       ├── acuracia_treinamento_validacao_3classes.png
 │       └── metricas_desempenho_3classes.csv
-├── .gitignore                   # Regras estritas ignorando saídas de compilação LLVM/HLS
+│
+├── modelo_referencia/                   # Modelo da Literatura (Apenas Software)
+│   ├── codigo/
+│   │   └── treinar_baseline.py          # Pipeline PyTorch do artigo
+│   ├── modelos/
+│   │   └── cnn_baseline.pt              # Pesos da replicação
+│   └── resultados/
+│       ├── metricas_baseline.csv
+│       └── matriz_confusao_baseline.png
+│
+├── comparacao/                          # Scripts para consolidar os resultados do TCC
+│   └── compara_modelos.py               # Lê os resultados de ambos e cospe tabelas/curvas
+│
+├── .gitignore
 └── README.md
 ```
 
