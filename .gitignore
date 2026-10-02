@@ -100,3 +100,22 @@ solution*/.Xil/
 **/solution*/impl/
 **/solution*/export/
 **/solution*/.Xil/
+
+# Ignorar arquivos de dados do PhysioNet
+**/*.dat
+**/*.atr
+**/*.hea
+**/*.xws
+
+# Ignorar matrizes Numpy gigantes
+**/*.npy
+**/*.npz
+
+# Ignorar modelos pesados salvos
+**/*.h5
+**/*.tflite
+
+# Ignorar pastas virtuais do Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
