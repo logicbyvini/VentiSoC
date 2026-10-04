@@ -42,6 +42,3 @@ end
 ### 4. Lições Aprendidas
 * Em interfaces de protocolo de handshake (como AXI), atrelar os sinais de saída (`valid` e `data`) de forma combinacional aos estados/flags internos previne latências de 1 ciclo e evita condições de corrida em blocos sequenciais complexos.
 ```
-
----
-
