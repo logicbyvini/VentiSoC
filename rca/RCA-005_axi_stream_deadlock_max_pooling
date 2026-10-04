@@ -1,7 +1,7 @@
 ```markdown
-# Root Cause Analysis (RCA) - BUG #001: AXI-Stream Deadlock no Max Pooling
+# Root Cause Analysis (RCA) - BUG #005: AXI-Stream Deadlock no Max Pooling
 
-**Data:** Outubro/2023  
+**Data:** Outubro/2026 
 **Módulo Afetado:** `max_pooling_1d.sv` / `cnn_top.sv`  
 **Sintoma:** Durante a simulação RTL, a Camada 1 processava os dados normalmente, mas a Camada 2 permanecia permanentemente no estado de `IDLE`. O sinal `m_axis_tvalid` na saída do Max Pooling da Camada 1 ficava travado em nível lógico baixo (`0`), apesar da Camada 2 sinalizar prontidão (`m_axis_tready = 1`).
 
