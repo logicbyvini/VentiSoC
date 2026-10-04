@@ -1,4 +1,3 @@
-```
 # Root Cause Analysis (RCA) - BUG #005: AXI-Stream Deadlock no Max Pooling
 
 **Data:** Outubro/2026 
