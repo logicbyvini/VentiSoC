@@ -45,17 +45,3 @@ end
 
 ---
 
-### 3. Por que a sua Cobertura está "Morta" nos outros cenários?
-
-Lembra que eu falei que o bug que a gente corrigiu responde isso? Preste atenção no fluxo:
-
-1. Sua `fc_master_seq` manda o primeiro teste: `TEST_NORMAL`. Ela tem um loop de **2000 repetições**.
-2. O driver injeta os primeiros dados no DUT.
-3. Os dados passam pela Conv1 e chegam no Max Pooling.
-4. **O BUG ACONTECE:** O Max Pooling não gera o `valid`. A Conv2 fica em IDLE.
-5. Como os dados não saem do Max Pooling, o pipeline enche.
-6. O Max Pooling abaixa o `s_axis_tready` para a Conv1. A Conv1 abaixa o `s_axis_tready` para o seu **Driver UVM**.
-7. Olhe para o seu Driver: `do begin @(posedge vif.clk); end while (vif.tready !== 1'b1);`
-8. **DEADLOCK!** O seu driver fica preso para sempre num loop infinito esperando o `tready` voltar para 1. 
-
-**Resultado:** A sua simulação UVM congela no meio das transações do `TEST_NORMAL`. Ela nunca chega a terminar as 2000 execuções. O simulador eventualmente bate no limite de tempo máximo e encerra o teste. Por isso o coverage collector só vê o `TEST_NORMAL` (porque a simulação morreu dentro dele) e não vê os outros.
