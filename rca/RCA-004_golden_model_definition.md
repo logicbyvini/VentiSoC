@@ -1,8 +1,7 @@
-# Relatório Técnico: Auditoria do Modelo de Referência e Validação do Novo Golden Model para Acelerador de Hardware (ASIC/FPGA)
+# Modelo de Referência e Validação do Novo Golden Model para Acelerador de Hardware (ASIC/FPGA)
 
 **Projeto:** Acelerador de Hardware Dedicado para Detecção de Fibrilação Ventricular (TCC)  
 **Alvo:** FPGA Xilinx Zynq-7020 (Plataforma PYNQ-Z2) e Tapeout ASIC  
-**Data:** Março de 2025  
 
 ---
 

@@ -1,4 +1,4 @@
-# Root Cause Analysis (RCA) - BUG #005: AXI-Stream Deadlock no Max Pooling
+# AXI-Stream Deadlock no Max Pooling
 
 **Data:** Outubro/2026 
 **Módulo Afetado:** `max_pooling_1d.sv` / `cnn_top.sv`  

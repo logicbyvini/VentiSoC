@@ -1,4 +1,4 @@
-# Bug Report 01: Ghost Transaction no UVM Driver AXI4-Stream
+#host Transaction no UVM Driver AXI4-Stream
 
 ## 1. Descrição do Problema
 Durante o teste isolado da `fully_connected_layer` (que requer 19 features de entrada para calcular 3 logits de saída), o ambiente UVM finalizou a simulação com sucesso (`0 UVM_ERROR`), mas o Scoreboard não realizou a predição e comparação matemática.

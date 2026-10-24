@@ -1,6 +1,6 @@
 """
 Auditoria Científica - TCC
-Implementação EXATA do artigo (Phukan et al., 2025) sem o Data Leakage.
+Implementação do artigo (Phukan et al., 2025) sem o Data Leakage.
 Objetivo: Provar a queda drástica de acurácia quando pacientes são isolados corretamente.
 """
 
@@ -9,7 +9,6 @@ import argparse
 import numpy as np
 from pathlib import Path
 
-# FIX PRO WAYLAND NO FEDORA
 import matplotlib
 matplotlib.use('Agg') 
 import matplotlib.pyplot as plt
@@ -18,44 +17,46 @@ import seaborn as sns
 import tensorflow as tf
 from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import Conv1D, MaxPooling1D, Flatten, Dense, Dropout, LeakyReLU, Input
-from tensorflow.keras.optimizers import Adam
-from sklearn.utils.class_weight import compute_class_weight
-from sklearn.metrics import classification_report, confusion_matrix
+from tensorflow.keras.optimizers import Adam				# Otimizador que implementa o algoritmo de Adam
+from sklearn.utils.class_weight import compute_class_weight		# Estima pesos das classes para classes desbalanceadas
+from sklearn.metrics import classification_report, confusion_matrix	# Biblioteca usada para exibição das principais métricas
 
 import wfdb
 from scipy.signal import butter, filtfilt
 
 os.environ['TF_CPP_MIN_LOG_LEVEL'] = '2'
 
-# --- DIRETÓRIOS ---
+# Organização dos diretórios para o armazenamento dos arquivos referentes aos resultados de treinamento,
+# bem como pesos na pasta "\modelos". Além disso, com mkdir, cria esses repositórios caso não existam
 BASE_DIR = Path(__file__).resolve().parent.parent
 RESULTS_DIR = BASE_DIR / "resultados"
 MODELS_DIR = BASE_DIR / "modelos"
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 MODELS_DIR.mkdir(parents=True, exist_ok=True)
 
-# ---------------------------------------------------------
-# PRÉ-PROCESSAMENTO EXATO DO ARTIGO (Algoritmo 1)
-# ---------------------------------------------------------
+
+# Etapas de pré-processamento implementadas em conformidade com o artigo do Phunkan
+# Filtro com corte em 1Hz para remoção da linha de base foi aplicada via butterworth passa-alta de ordem 4 (conforme o artigo)
+# Recebe como argumento de entrada, o sinal de ECG, a frequência de amostragem, frequência de corte e ordem do filtro
+# Frequência normalizada pela frequência de Nyquist
 def apply_high_pass_filter(data, fs=250.0, cutoff=1.0, order=4):
-    """Passo 5: Butterworth high pass filter with cutoff frequency 1Hz"""
+    """Butterworth high pass filter with cutoff frequency 1Hz"""
     nyq = 0.5 * fs
     normal_cutoff = cutoff / nyq
     b, a = butter(order, normal_cutoff, btype="highpass") 
     return filtfilt(b, a, data) 
 
+# Função de normalização da janela e recebe a janela como argumento 
+# Subtraindo da média e normalizando a amplitude pelo valor máximo resultante dessa subtração
+# Evita a divisão por zero na última condicional
 def normalize_window_paper(window):
-    """Passos 6 e 7: Mean subtraction e Amplitude normalization"""
+    """Mean subtraction e Amplitude normalization"""
     window = np.asarray(window, dtype=np.float32)
-    # Passo 6: Mean subtraction
     mu = np.mean(window)
     window_mean_subtracted = window - mu
-    
-    # Passo 7: Amplitude normalization (dividindo pelo maximo absoluto para evitar inversão)
     max_val = np.max(np.abs(window_mean_subtracted))
-    if max_val < 1e-6: # Evita divisão por zero em segmentos mortos
+    if max_val < 1e-6:
         return None 
-        
     normalized = window_mean_subtracted / max_val
     return normalized
 
@@ -91,13 +92,12 @@ def load_multiple_patients(records, pn_dir, num_samples, label, stride):
                 y_tot.append(y_wins)
     return (np.concatenate(x_tot, axis=0), np.concatenate(y_tot, axis=0)) if x_tot else (np.array([]), np.array([]))
 
-# ---------------------------------------------------------
-# ARQUITETURA EXATA DO ARTIGO (Tabela II e Seção II-D)
-# 5 layers, Kernel 3x1, LReLU, Dense(32, 16, 8, 3)
-# ---------------------------------------------------------
+
+# As the article table II and section II-D
+# 5 layers, Kernel 3x1, LReLU, Dense(32, 16, 8, 3) -> The hyperparameters were replicated 
 def build_paper_exact_cnn():
-    model = Sequential([
-        Input(shape=(1250, 1)),
+    model = Sequential([	# Tensorflow function used to connect layers sequentially
+        Input(shape=(1250, 1)),	# Data structure, 1250 samples for each ECG signal during 5 seconds recording
         
         # 5 Convolutional Layers
         Conv1D(8, 3, padding='same'), LeakyReLU(negative_slope=0.3), MaxPooling1D(3),
@@ -107,9 +107,9 @@ def build_paper_exact_cnn():
         Conv1D(128, 3, padding='same'), LeakyReLU(negative_slope=0.3), MaxPooling1D(3),
         
         Flatten(),
-        Dropout(0.3), # Artigo menciona "two dropout layers"
+        Dropout(0.3), # The article mentions 2 dropout layers
         
-        # 3 Dense Layers explicitadas no texto (32, 16, 8)
+        # 3 Dense Layers (32, 16, 8)
         Dense(32), LeakyReLU(negative_slope=0.3), Dropout(0.3),
         Dense(16), LeakyReLU(negative_slope=0.3),
         Dense(8), LeakyReLU(negative_slope=0.3),
@@ -119,14 +119,16 @@ def build_paper_exact_cnn():
     ])
     
     # Optimizer explícito no artigo: ADAM com lr=0.001 e loss SCCE
-    model.compile(optimizer=Adam(learning_rate=0.001), 
-                  loss='sparse_categorical_crossentropy', 
+    # Learning rate is passed as argument, it's computationally efficient, with little memory requirement
+    # invariant to diagonal rescaling of gradients and well suited for problems that are large in terms of data
+    # reference : https://www.tensorflow.org/api_docs/python/tf/keras/optimizers/Adam
+    # parameters that can be worked on : gradient_accumulation_steps
+    model.compile(optimizer=Adam(learning_rate=0.001), 		
+                  loss='sparse_categorical_crossentropy',  # computes the sparse categorical crossentropy loss function
                   metrics=['accuracy'])
     return model
 
-# ---------------------------------------------------------
-# EXECUÇÃO PRINCIPAL
-# ---------------------------------------------------------
+# main
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--epochs", type=int, default=32)
@@ -134,7 +136,7 @@ def main():
     parser.add_argument("--num_samples", type=int, default=650000) # Aumentado para pegar sinais longos
     args = parser.parse_args()
 
-    # PATIENT-WISE SPLIT (AQUI RESIDE A SUA TESE - Isolamento Real)
+    # Patient-Wise - Here the real isolation is applied
     train_n, train_v, train_nz = ["100", "101", "105"], ["cu01", "cu02"], ["bw"]
     test_n, test_v, test_nz = ["106", "108"], ["cu05", "cu06"], ["ma"]
 

@@ -1,6 +1,6 @@
 Abaixo está o conteúdo formatado em bloco único pronto para você copiar e colar:
 
-# BUG-001: Ausência de Cobertura de Backpressure (Implicit Else) na Interface AXI-Stream
+# Ausência de Cobertura de Backpressure (Implicit Else) na Interface AXI-Stream
 
 | Metadado | Detalhe |
 | :--- | :--- |
@@ -10,7 +10,7 @@ Abaixo está o conteúdo formatado em bloco único pronto para você copiar e co
 | **Ferramenta de Diagnóstico** | Cadence IMC (Integrated Metrics Center) / Xcelium |
 | **Métrica Afetada** | Code Coverage: Block Coverage / Branch Coverage |
 | **Severidade** | Alta (Risco de congelamento ou perda de dados em silício) |
-| **Status** | Causa-Raiz Identificada / Em Correção |
+| **Status** | Causa-Raiz Identificada |
 
 ---
 
@@ -59,7 +59,7 @@ A análise hierárquica demonstrou que o comportamento se repete em todos os nú
 
 ---
 
-## 5. Ação Corretiva Proposta
+## 5. Solução Proposta
 
 Rejeita-se o uso de exclusão de cobertura (*waiver* via `.vRefine`), optando-se pela correção direta no ambiente de verificação:
 
