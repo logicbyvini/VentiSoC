@@ -6,26 +6,28 @@
 ![Target](https://img.shields.io/badge/Target-Zynq--7000%20(xc7z020)-blue)
 ![SystemVerilog](https://img.shields.io/badge/Hardware-SystemVerilog-brightgreen)
 
-Trabalho de Conclusão de Curso (TCC) focado no projeto, poda estrutural, quantização e síntese em hardware de uma Rede Neural Convolucional Unidimensional (1D CNN) *Noise-Aware* dedicada à detecção precoce de Fibrilação Ventricular (FV) a partir de sinais de eletrocardiograma (ECG).
+Trabalho de conclusão de curso de bacharelado em engenharia eletrônica pela universidade de Brasília(UnB) focado no projeto, poda estrutural, quantização e síntese em hardware de uma rede neural convolucional unidimensional (1D CNN) sensível a ruído e dedicada à detecção de fibrilação ventricular (FV) a partir de sinais de eletrocardiograma (ECG).
 
 ---
 
-## 🎯 Visão Geral do Projeto
+## Visão Geral do Projeto
 
 A Fibrilação Ventricular é uma emergência médica com alta taxa de mortalidade onde a rapidez e precisão no diagnóstico salvam vidas. Dispositivos implantáveis ou monitores de beira de leito exigem:
 1. **Baixa Latência** e processamento determinístico em tempo real.
-2. **Alta Eficiência Energética e de Área** (baixo uso de DSPs e LUTs na FPGA).
-3. **Robustez a Ruídos Clínicos** (artefatos musculares, oscilação de linha de base e ruído de rede elétrica).
+2. **Alta Eficiência Energética e de Área** (otimizada em relação ao consumo de potência e de recursos lógicos).
+3. **Robustez a Ruídos Clínicos** (adequada para aplicações de cenários reais, devendo considerar a oscilação de linha de base e ruído de rede elétrica).
 
 ### Destaques da Solução:
-- **Classificação Tripla (*Noise-Aware*):** Classe 0 (Normal), Classe 1 (Fibrilação Ventricular) e Classe 2 (Ruídos/Artefatos), evitando falsos disparos causados por movimentação do paciente.
-- **Poda Estruturada por Magnitude (Norma L1):** Redução substancial de canais das camadas convolucionais (16-32-48 para 6-12-19), viabilizando a implementação em FPGAs compactas.
-- **Função de Perda Focal (Focal Loss):** Mitigação do desbalanceamento severo de dados cardiológicos.
-- **Co-simulação HW/SW:** Golden Model gerado via TorchScript integrado a ambiente de verificação com SystemVerilog/DPI-C.
+- **Classificação Tripla :** Classe 0 (Normal), Classe 1 (Fibrilação Ventricular) e Classe 2 (Ruídos/Artefatos), evitando falsos disparos e consequentemente, evitando as sequelas que esses poderiam causar.
+- **Modelo do Estado da Arte Replicado:** O presente projeto tentou replicar o modelo implementado no artigo do estado da arte a cerca do tema (Naba Phukan et al), que realizou a implementação da arquitetura variando a configuração dos hiperparâmetros, levantando as métricas de desempenho e apresentando a configuração de melhor desempenho (5 camadas convolucionais e filtros utilizados durante a convolução de dimensão 3x1), conforme a tabela II do artigo.
+- **Modelo de Referência:** Na conclusão do artigo, o autor assume que as métricas atingidas pelo modelo ocorreram mediante ao vazamento de dados, que ocorre durante a mistura entre os dados de treinamento e os dados de teste, o que em um cenário de aplicação real poderia produzir resultados imprecisos. Em razão disso, o presente projeto propôs a implementação do mesmo modelo do estado da arte da arte replicado, com a diferença que os dados de treino foram separados dos dados de teste. Esse mesmo modelo foi utilizado como modelo de referência para a implementação da arquitetura de rede neural para a detecção de fibrilação ventricular desse presente projeto.
+- **Modelo em Software:** Tomando como base o modelo de referência, o presente projeto visou implementar a versão exclusivamente software de variações arquiteturais para a rede neural de detecção de fibrilação ventricualr e sensível ao ruído. O objetivo principal desse modelo foi de conseguir obter métricas qualitativamente melhores em relação à solução disponível no estado da arte. A partir desse modelo, foi realizado o dimensionamento do poder computacional necessário para a implementação desse mesmo modelo.
+- **Modelo em Hardware:** Visando obter uma solução possível de ser implementada no mundo real, o presente projeto visou realizar a implementação de um modelo otimizado e adaptado para a otimização de área ocupada, consumo de potência e recursos lógicos. A poda estruturada por magnitude foi aplicada nesse modelo visando reduzir o número de filtros das camadas convolucionais, o que consequentemente também reduziu o consumo de recursos lógicos por parte desses dispositivos durante o projeto do acelerador de hardware.
+- **Co-projeto HW/SW do SoC(System on Chip) de Baixo Custo:** Com o intuito de tornar o custo do projeto acessível aos consumidores finais, em termos de viabilidade de solução, o presente projeto do acelerador de hardware desenvolvido foi integrado ao soft IP core neorv32, um processador RISC-V de código aberto. Essa integração ocorreu mediante o protocolo de barramento AXI4-stream, implementado parcialmente em conformidade com a especificação AMBA ARM AXI-Stream. O co-projeto foi realizado a partir do particionamento das tarefas, sendo elas, as de pré-processamento e estágios de processamento da rede neural. Enquanto as primeiras etapas foram desempenhadas pelo firmware desenvolvido em C bare-metal(sem sistema operacional), as demais foram destinadas exclusivamente ao acelerador de hardware.
 
 ---
 
-## 🏗️ Topologia da Rede e Poda
+## Topologia da Rede e Poda
 
 | Camada | Configuração Original | Configuração Podada | Kernel / Stride | Ativação / Pooling |
 | :--- | :---: | :---: | :---: | :---: |
@@ -37,7 +39,7 @@ A Fibrilação Ventricular é uma emergência médica com alta taxa de mortalida
 
 ---
 
-## 📂 Estrutura do Repositório
+## Estrutura do Repositório
 
 ```text
 .
@@ -81,7 +83,7 @@ A Fibrilação Ventricular é uma emergência médica com alta taxa de mortalida
 
 ---
 
-## 🔬 Bases de Dados Utilizadas (PhysioNet)
+## Bases de Dados Utilizadas (PhysioNet)
 
 1. **MIT-BIH Arrhythmia Database (`mitdb`):** Sinais de ritmo sinusal normal e arritmias de base.
 2. **Creighton University Ventricular Tachyarrhythmia Database (`cudb`):** Episódios reais de taquicardia e fibrilação ventricular.
@@ -89,7 +91,7 @@ A Fibrilação Ventricular é uma emergência médica com alta taxa de mortalida
 
 ---
 
-## ⚙️ Fluxo de Execução
+## Fluxo de Execução
 
 ### 1. Pré-requisitos
 Certifique-se de ter instalado o ambiente Python:
@@ -137,7 +139,7 @@ Configuração de precisão no HLS:
 
 ---
 
-## 📊 Especificações de Hardware
+## Especificações de Hardware
 
 - **Plataforma Alvo:** Xilinx Zynq-7000 SoC (`xc7z020clg400-1` / PYNQ-Z2)
 - **Tamanho da Janela de Inferência:** 1000 amostras (4 segundos a 250 Hz)
