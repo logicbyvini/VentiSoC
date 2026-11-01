@@ -1,3 +1,80 @@
+# ==============================================================================
+# AMBIENTE & DEPENDÊNCIAS PESADAS (Evita o erro de >100MB)
+# ==============================================================================
+*.sh.bin
+*Linux-x86_64.sh
+Miniconda*
+libtorch/
+*.a
+*.so
+*.o
+__pycache__/
+*.py[cod]
+.venv/
+env/
+
+# ==============================================================================
+# CADENCE XCELIUM / SIMVISION (Simulação)
+# ==============================================================================
+xcelium.d/
+INCA_libs/
+xrun.history
+xrun.log*
+xrun.key
+*.history
+*.diag
+*.key
+
+# Dumps de formas de onda (podem ter gigabytes)
+*.shm/
+*.vcd
+*.fsdb
+*.trn
+*.dsn
+
+# Logs de simulação gerados em lote
+hw/frontend/logs/*.log
+hw/frontend/logs/*.history
+
+# ==============================================================================
+# CADENCE IMC (Coverage)
+# ==============================================================================
+cov_work/
+imc.log*
+imc.key*
+*.ucd
+*.ucm
+icc.log*
+
+# ==============================================================================
+# CADENCE GENUS / INNOVUS / CONFORMAL (Síntese e Backend)
+# ==============================================================================
+# Diretórios de trabalho temporário e equivalência formal
+hw/backend/synthesis/work/*
+!hw/backend/synthesis/work/.gitkeep
+fv/
+fv_map/
+
+# Logs e históricos de comandos de ferramentas
+genus.cmd*
+genus.log*
+genus.history*
+innovus.cmd*
+innovus.log*
+innovus.history*
+conformal.cmd*
+conformal.log*
+
+# ==============================================================================
+# SISTEMA OPERACIONAL & EDITORES
+# ==============================================================================
+.DS_Store
+*~
+.#*
+.vscode/
+.idea/
+
+
 # =========================
 # Python
 # =========================
@@ -119,3 +196,41 @@ solution*/.Xil/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+
+# ==========================================
+# CADENCE TOOLS (Xcelium, Genus, IMC, etc)
+# ==========================================
+# Pastas de banco de dados e compilação
+xcelium.d/
+INCA_libs/
+cov_work/
+*.shm/
+
+# Logs e históricos
+*.log
+*.history
+*.key
+simvision*.diag
+mdv.log
+imc.log
+refine*.vRefine
+
+# Ondas e Dumps
+*.vcd
+*.fsdb
+*.dsn
+*.trn
+
+# Binários e bibliotecas compiladas
+*.o
+*.so
+
+# Pastas de output do Backend (Genus/Innovus)
+hw/backend/synthesis/work/*
+hw/backend/synthesis/deliverables/*
+hw/backend/synthesis/reports/*
+!hw/backend/synthesis/work/.gitkeep
+!hw/backend/synthesis/deliverables/.gitkeep
+!hw/backend/synthesis/reports/.gitkeep
+
+# Obs: O arquivo cov.ccf (Coverage Configuration File) é código fonte, não ignore.
