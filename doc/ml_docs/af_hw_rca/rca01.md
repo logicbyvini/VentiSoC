@@ -6,3 +6,6 @@
 		 	 dropout(p, inplace)
 		 	 Documentação de referência : ttps://docs.pytorch.org/docs/2.15/generated/torch.nn.Dropout.html
 		 O dropout reduz overfitting pois uma parcela dos neurônios é desligada durante o treinamento de forma aleatória e os neurônios desativados mudam aleatoriamente a cada nova iteração. O dropout força cada neurônio a não depender entre si para corrigirem erros um do outro, fazendo com que cada neurônio aprenda características por conta própria. Além disso, há o efeito de ensemble (equivale a combincação de várias subredes) e melhoria na generalização
+		 
+	Versão Antiga : v1
+	Versão com os presentes incrementos : v2

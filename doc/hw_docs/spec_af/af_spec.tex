@@ -1,0 +1,802 @@
+
+\documentclass[a4paper,11pt]{article}
+ 
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[margin=25mm,headheight=15pt,headsep=8mm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{tabularx}
+\usepackage{xltabular}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+ 
+\usepackage{tikz}
+\usetikzlibrary{automata, positioning, arrows.meta, shapes.geometric, fit, backgrounds, calc}
+ 
+% ==========================================
+% Variaveis do documento
+% ==========================================
+\newcommand{\specrevision}{1.2}
+\newcommand{\specdate}{November 16, 2026}
+\newcommand{\specstatus}{Release Candidate (RTL freeze)}
+\newcommand{\specname}{AFIB\_ASIC\_MICRO\_SPEC}
+\newcommand{\versiontag}{\texttt{v17\_TapeOutCandidate\_SAM\_CleanDSP\_60HzASIC}}
+ 
+\hypersetup{
+    pdftitle={AFIB\_ASIC\_MICRO\_SPEC - 1D CNN Accelerator for AFib Detection},
+    pdfsubject={Microarchitecture Specification for TSMC 65nm LP Tapeout}
+}
+\setcounter{tocdepth}{2}
+\renewcommand{\arraystretch}{1.3}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlist{nosep, leftmargin=*}
+ 
+\newcommand{\spectabletitle}[2]{%
+    \refstepcounter{table}%
+    \par\medskip\noindent\textbf{Table \thetable{} -- #1}\label{#2}%
+    \par\nobreak\smallskip\nobreak\noindent\ignorespaces
+}
+\newcommand{\sig}[1]{\texttt{#1}}
+\DeclareRobustCommand{\_}{\textunderscore\allowbreak}
+ 
+\makeatletter
+\def\ps@spec{%
+    \def\@oddhead{\normalfont\small\specname{} \quad Rev. \specrevision{}
+        \hfil\thepage}%
+    \let\@evenhead\@oddhead
+    \def\@oddfoot{}%
+    \let\@evenfoot\@oddfoot
+}
+\makeatother
+\pagestyle{spec}
+ 
+\begin{document}
+ 
+% ==========================================
+% CAPA
+% ==========================================
+\begin{titlepage}
+    \centering
+    \vspace*{3cm}
+    {\Large \textbf{MICROARCHITECTURE SPECIFICATION}}\\[1.5cm]
+    {\Huge \textbf{AFIB\_ASIC\_MICRO}}\\[0.6cm]
+    {\LARGE 1D CNN Accelerator for Atrial Fibrillation Detection}\\[0.3cm]
+    {\large (TSMC 65nm LP Target)}\\[2cm]
+ 
+    \begin{tabular}{ll}
+        \textbf{Revision} & \specrevision \\
+        \textbf{Date} & \specdate \\
+        \textbf{Status} & \specstatus \\
+        \textbf{Golden model} & \versiontag \\
+    \end{tabular}
+ 
+    \vfill
+    {\large \textbf{Project Owners and Contributors}}\\[0.3cm]
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Role} & \textbf{Responsibility} \\
+        \midrule
+        Lead RTL/ASIC Engineer & Front-End Design, DSP \& Verification \\
+        Backend / Physical Design & Floorplanning, PnR, Pad Ring Allocation \\
+        \bottomrule
+    \end{tabular}
+\end{titlepage}
+ 
+\section*{Document Control}
+\spectabletitle{Revision History}{tab:revhist}
+\begin{tabularx}{\textwidth}{l l Y}
+    \toprule
+    \textbf{Rev.} & \textbf{Date} & \textbf{Description} \\
+    \midrule
+    1.0 & -- & Initial microarchitecture. \\
+    1.1 & Nov 16, 2026 & Host--ASIC partitioning, F9 (padding/flush), GAP fusion, FSM table. \\
+    1.2 & \specdate & Closed against the software golden sources (\texttt{model.py}, \texttt{export\_weights.py}).
+    Resolved verification issues SPEC-01 to SPEC-18 (Section~\ref{sec:resolution}): serial protocol and timing diagram,
+    complete FSM with FLUSH state and FC phase, bias preload with overflow proof, single-clamp requantization,
+    rounding via half-LSB in biases, decision threshold in \texttt{B\_FC}, pooling trackers with natural remainder
+    discard, minimal trailing flush (2/0/1), storage map, cycle budget, reset and clocking scheme, features F10--F17.
+    Schedule proven bit-exact against \texttt{simulate\_asic\_bit\_true} (Appendix~\ref{app:proof}). \\
+    \bottomrule
+\end{tabularx}
+ 
+\medskip
+\noindent\textbf{Normative language.} \emph{Shall} marks a requirement verified by the vPlan; \emph{should} marks a recommendation.
+Where this document and the software golden sources disagree, the golden sources define the arithmetic and this document defines the timing.
+ 
+\newpage
+\tableofcontents
+\newpage
+ 
+% ==========================================
+% 1. INTRODUCTION
+% ==========================================
+\section{Introduction and Scope}
+ 
+This document specifies the microarchitecture of \textbf{AFib\_ASIC} (\texttt{afib\_target\_top}), an ultra-low-power, area-constrained 1D Convolutional Neural Network accelerator for real-time Atrial Fibrillation (AFib) detection from single-channel ECG.
+The design targets a TSMC 65nm Low Power Multi-Project Wafer run with a core limited by a pad ring of at most 8 signal I/Os.
+It uses a single time-multiplexed (\emph{folded}) $8\times8\rightarrow21$-bit MAC, symmetric INT8 post-training quantization with power-of-two requantization, and hardwired parameters.
+ 
+\subsection{Golden Sources and Traceability}
+The architecture is derived exclusively from the following software sources. Any change to them shall be followed by a re-export of the parameter package and a re-run of the equivalence model.
+ 
+\spectabletitle{Golden Sources}{tab:sources}
+\begin{tabularx}{\textwidth}{l Y}
+    \toprule
+    \textbf{Artifact} & \textbf{Role} \\
+    \midrule
+    \texttt{model.py} & Network topology \texttt{AFib\_ASIC} (921 trainable parameters), forward pass returning raw logits. \\
+    \texttt{export\_weights.py} & BN folding, INT8 PTQ, shift selection, 21-bit adversarial overflow proof, \texttt{afib\_params.svh} generation, bit-true integer model \texttt{simulate\_asic\_bit\_true}, UVM vectors. \\
+    \texttt{afib\_params.svh} & Generated hardwired parameters (Section~\ref{sec:params}). Never edited by hand. \\
+    \texttt{tb\_vectors/} & Generated stimulus and expected outputs (\texttt{\$readmemh} format). \\
+    \texttt{sched\_model.py} & Cycle-accurate model of this specification; proves equivalence with \texttt{simulate\_asic\_bit\_true} and produces the cycle budget of Section~\ref{sec:budget}. \\
+    Experiment tag & \versiontag \\
+    \bottomrule
+\end{tabularx}
+ 
+\subsection{Host--ASIC Partitioning (Off-Chip DSP Boundary)}\label{sec:host}
+All front-end signal processing is executed off-chip by a host microcontroller or softcore (e.g.\ NEORV32). The host shall:
+\begin{enumerate}
+    \item \textbf{Baseline wander removal:} 4th-order Butterworth high-pass, $f_c = 0.5$\,Hz.
+    \item \textbf{Anti-aliasing and resampling:} 4th-order Butterworth low-pass, $f_c = 28$\,Hz, resampling to $f_s = 60$\,Hz, non-overlapping 25\,s windows (1500 samples).
+    \item \textbf{Z-score normalization} per window ($\mu = 0$, $\sigma = 1$).
+    \item \textbf{Input quantization}, bit-identical to \texttt{simulate\_asic\_bit\_true}:
+    \[
+        x_q = \mathrm{clip}\!\left(\mathrm{round}\!\left(x_z / \mathit{scale}_x\right), -128, 127\right),
+        \qquad \mathit{scale}_x = P_{99.95}\!\left(|X_{train}|\right)/127,
+    \]
+    where $\mathrm{round}$ is round-half-to-even (NumPy semantics) and $\mathit{scale}_x$ is the value printed in the header of \texttt{afib\_params.svh}.
+    \item \textbf{Serialization} of $x_q$ MSB first over \sig{data\_in} following the protocol of Section~\ref{sec:protocol}, and counting of samples per window (Section~\ref{sec:window}).
+\end{enumerate}
+\noindent The host filters shall be the same implementation used to build the training set (same coefficients, same causality: \texttt{sosfilt} and \texttt{filtfilt} are \emph{not} interchangeable). A train/deploy mismatch in the host chain is invisible to RTL verification and degrades accuracy directly.
+Because z-score uses statistics of the whole window, the host buffers the complete window before transmission; the link rate is therefore set by the busy handshake, not by $f_s$.
+ 
+\subsection{Partitioning Rationale (Amdahl's Law)}\label{sec:amdahl}
+Let $p$ be the fraction of the host execution time spent in the CNN when the complete pipeline runs in software, and $s$ the speedup of the CNN on the accelerator. The overall speedup is
+\[
+    S(p,s) = \frac{1}{(1-p) + p/s}, \qquad \lim_{s\to\infty} S = \frac{1}{1-p}.
+\]
+The CNN is a regular, MAC-dominated kernel with fixed parameters, ideal for a folded datapath; the DSP stages need floating-point or wide fixed-point arithmetic (division and square root in z-score), are cheap per sample and benefit from software flexibility (filter retuning without a respin).
+ 
+\spectabletitle{Workload per 25\,s Window}{tab:workload}
+\begin{tabularx}{\textwidth}{l r Y}
+    \toprule
+    \textbf{Stage} & \textbf{Operations} & \textbf{Source} \\
+    \midrule
+    CNN (as executed by the ASIC) & 215\,296 MAC & Conv1 $1500\times20$, Conv2 $498\times160$, Conv3 $165\times640$, FC 16 (Section~\ref{sec:budget}) \\
+    CNN (PyTorch full tensors) & 216\,256 MAC & Includes 960 MACs for positions discarded by pooling \\
+    Comparisons / requant & 6\,268 / 6\,268 & One requantization and pool update per conv output \\
+    Host DSP & $\approx 25 f_0 (c_{hp}+c_{lp}) + 1500\,(c_{rs}+c_{z})$ & $f_0$: source sampling rate; $c$: operations per sample of each stage; doubled for zero-phase filtering \\
+    \bottomrule
+\end{tabularx}
+ 
+\smallskip
+\noindent The value of $p$ shall be obtained by \emph{profiling the complete software pipeline on the target host} (cycle counters of NEORV32), not by operation counts: on a host without FPU the DSP stages may dominate execution time, which lowers $p$ and the Amdahl bound $1/(1-p)$.
+The accelerator completes a window in about 24\,ms at 10\,MHz (Section~\ref{sec:budget}) against a 25\,s acquisition window, so the latency requirement is met with three orders of magnitude of margin; the partitioning argument should therefore be stated in energy per inference (Amdahl's law applied to energy) in addition to time.
+ 
+% ==========================================
+% 2. REFERENCE MODEL
+% ==========================================
+\section{Neural Network Reference Model}
+ 
+\subsection{Topology}
+\spectabletitle{Network Topology (\texttt{model.py})}{tab:topology}
+{\small
+\begin{tabularx}{\textwidth}{l P{4.4cm} l c Y}
+    \toprule
+    \textbf{Block} & \textbf{Layers} & \textbf{Output shape} & \textbf{Params} & \textbf{Hardware mapping} \\
+    \midrule
+    Input & -- & $1\times1500$ & -- & Serial INT8 samples \\
+    Block 1 & Conv1d(1,4,5,p=2), BN(4), ReLU, MaxPool(3,3) & $4\times500$ & 24+8 & LB1, folded MAC, clamp, pool tracker 1 \\
+    Block 2 & Conv1d(4,8,5,p=2), BN(8), ReLU, MaxPool(3,3) & $8\times166$ & 168+16 & LB2, folded MAC, clamp, pool tracker 2 \\
+    Block 3 & Conv1d(8,16,5,p=2), BN(16), ReLU, MaxPool(3,3) & $16\times55$ & 656+32 & LB3, folded MAC, clamp, pool tracker 3 \\
+    Head & AdaptiveAvgPool1d(1), Dropout, Linear(16,1) & $1$ & 17 & GAP registers, $\gg6$, folded MAC, sign \\
+    \midrule
+    Total & & & 921 & 836 INT8 weights, 29 INT21 biases, 3 shifts \\
+    \bottomrule
+\end{tabularx}}
+ 
+\smallskip
+\noindent Dropout is inactive in inference. BatchNorm is folded offline (\texttt{fold\_conv\_bn}):
+\[
+    W_{fold} = \frac{\gamma\, W_{conv}}{\sqrt{\sigma^2+\epsilon}}, \qquad
+    b_{fold} = \frac{\gamma\,(b_{conv}-\mu)}{\sqrt{\sigma^2+\epsilon}} + \beta .
+\]
+ 
+\subsection{Golden Model Performance}
+Inter-patient test set (6\,638 windows), FP32 golden model at the validation-calibrated threshold (probability 0.567, logit offset $\tau = +0.2697$, applied in hardware as $-0.2697$ inside \texttt{B\_FC}).
+ 
+\spectabletitle{Classification Metrics (\versiontag)}{tab:metrics}
+\begin{tabularx}{\textwidth}{l c Y}
+    \toprule
+    \textbf{Metric} & \textbf{FP32 golden} & \textbf{INT8 ASIC (bit-true)} \\
+    \midrule
+    Accuracy & 87.29\,\% & \\
+    ROC-AUC & 97.08\,\% & \\
+    G-Mean & 88.43\,\% & \emph{To be filled from step 5 of} \\
+    F1-score (AFib) & 85.81\,\% & \emph{\texttt{export\_weights.py}} \\
+    Sensitivity & 95.94\,\% & \emph{(\texttt{[ASIC INT8]} line)} \\
+    Specificity & 81.50\,\% & \\
+    TP / FP / TN / FN & 2551 / 736 / 3243 / 108 & \\
+    \bottomrule
+\end{tabularx}
+ 
+\smallskip
+\noindent FP32 logit range on the test set: $[-6.44, +6.52]$ (P01 $-5.76$, P99 $+4.14$). Without the offset (threshold 0.50) the G-Mean is 86.74\,\% (Sens.\ 96.2\,\%, Spec.\ 78.2\,\%).
+The decision-agreement figure printed by the exporter (FP32 decision vs.\ \sig{pred\_out}) measures quantization fidelity; RTL bit-true equivalence is a different property, defined against \texttt{simulate\_asic\_bit\_true} (Section~\ref{sec:features}).
+ 
+\begin{figure}[htbp]
+    \centering
+    \IfFileExists{learning_curves.png}{\includegraphics[width=\textwidth]{learning_curves.png}}{\fbox{learning\_curves.png}}
+    \caption{Training of the golden model (SAM + bounded KL). Epoch 60 selected.}
+    \label{fig:curves}
+\end{figure}
+ 
+\subsection{Quantization Scheme}\label{sec:quant}
+For each convolutional layer $l \in \{1,2,3\}$, \texttt{quantize\_conv\_layer\_bit\_true} produces:
+\begin{itemize}
+    \item INT8 weights $W_l = \mathrm{clip}(\mathrm{round}(W_{fold}/\mathit{scale}_w), -127, 127)$ (symmetric; $-128$ never used).
+    \item A shift $\mathit{SHIFT}_l \in [0, 15]$ minimizing post-ReLU MSE on calibration data.
+    \item INT21 biases with embedded half-LSB rounding: $B_l = \mathrm{round}(b_{fold}/\mathit{scale}_{acc}) + 2^{\mathit{SHIFT}_l - 1}$ (no half-LSB when $\mathit{SHIFT}_l = 0$).
+\end{itemize}
+The integer datapath computes, per output channel $c$ and position $p$:
+\[
+    a_{l}[c,p] = \mathrm{clip}\Big( \big(B_l[c] + \textstyle\sum_{i,k} W_l[c,i,k]\, h_{l-1}[i, p-2+k]\big) \ggg \mathit{SHIFT}_l,\; 0,\; 127 \Big),
+\]
+with $h_{l-1}$ zero outside its range (padding\,=\,2), followed by $h_l = \mathrm{MaxPool}_{3,3}(a_l)$.
+The head computes $g[c] = \big(\sum_{p=0}^{54} h_3[c,p]\big) \gg 6$ and the logit $z = B_{FC} + \sum_{c} W_{FC}[c]\, g[c]$, where $B_{FC}$ absorbs the empirical bias correction and the clinical offset $-\tau$.
+The output is $\sig{pred\_out} = 1 \Leftrightarrow z \ge 0$.
+ 
+% ==========================================
+% 3. INTERFACE
+% ==========================================
+\section{Top-Level Interface}
+ 
+\spectabletitle{Top-Level Signals (8 Pins)}{tab:pins}
+\begin{tabularx}{\textwidth}{l l c Y}
+    \toprule
+    \textbf{Signal} & \textbf{Dir.} & \textbf{Width} & \textbf{Description} \\
+    \midrule
+    \sig{clk} & In & 1 & System clock, 10\,MHz nominal, sourced by the host. \\
+    \sig{rst\_n} & In & 1 & Active-low reset. Asynchronous assertion, synchronized deassertion (Section~\ref{sec:reset}). \\
+    \sig{en} & In & 1 & Start gate: a new byte is accepted only when \sig{en}=1 in IDLE. Ignored in all other states. \\
+    \sig{valid\_in} & In & 1 & Qualifies each bit on \sig{data\_in}. \\
+    \sig{data\_in} & In & 1 & Serial INT8 sample, two's complement, MSB first. \\
+    \sig{valid\_out} & Out & 1 & One-cycle pulse when the window result is available. \\
+    \sig{pred\_out} & Out & 1 & 1 = AFib, 0 = Normal. Valid only while \sig{valid\_out}=1; 0 otherwise. \\
+    \sig{busy} & Out & 1 & 1 in every state except IDLE. \\
+    \bottomrule
+\end{tabularx}
+ 
+\subsection{Interface Timing}
+All inputs are synchronous to \sig{clk}. The host generates \sig{clk} and launches \sig{en}, \sig{valid\_in} and \sig{data\_in} on the \emph{falling} edge; the ASIC captures them on the rising edge, providing half a period (50\,ns) of setup and hold margin.
+All outputs are driven directly from flip-flops clocked on the rising edge (glitch-free at the pads); the host samples them on its next falling or rising edge.
+No input synchronizers are required for \sig{en}, \sig{valid\_in} or \sig{data\_in}.
+ 
+\subsection{Serial Byte Protocol}\label{sec:protocol}
+\begin{enumerate}[label=\textbf{P\arabic*}]
+    \item A byte transfer starts on the first rising edge at which the FSM is in IDLE and \sig{en}\,=\,\sig{valid\_in}\,=\,1. Bit~7 is captured on that edge.
+    \item Bits~6 to 0 are captured on the following rising edges at which \sig{valid\_in}=1, in SHIFT\_IN. With a continuous \sig{valid\_in}, a byte takes exactly 8 cycles (1 in IDLE + 7 in SHIFT\_IN).
+    \item If \sig{valid\_in}=0 in SHIFT\_IN, the transfer \emph{stalls}: no bit is captured and the bit counter holds. The host may stretch a byte arbitrarily.
+    \item The host shall start a new byte only when \sig{busy}=0. \sig{valid\_in} asserted while the FSM is in MAC\_CALC, INTER\_PROC, FLUSH or TX\_OUT has no effect.
+    \item The 8th captured bit completes the sample, which is pushed into line buffer LB1 on the same edge.
+\end{enumerate}
+ 
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[x=1.15cm, y=0.5cm, font=\scriptsize]
+        \def\hi{0.8}
+        % labels
+        \foreach \y/\n in {10/clk, 8.5/en, 7/valid\_in, 5.5/data\_in, 4/state, 2.5/busy}
+            \node[anchor=east] at (-0.2,\y+0.4) {\texttt{\n}};
+        % clock
+        \foreach \i in {0,...,10} {\draw (\i,10) -- (\i,10+\hi) -- (\i+0.5,10+\hi) -- (\i+0.5,10) -- (\i+1,10);}
+        \foreach \i in {0,...,10} {\node[font=\tiny, above] at (\i,10+\hi) {\i};}
+        % en
+        \draw (0,8.5+\hi) -- (11,8.5+\hi);
+        % valid_in
+        \draw (0,7) -- (1.5,7) -- (1.5,7+\hi) -- (9.5,7+\hi) -- (9.5,7) -- (11,7);
+        % data_in
+        \draw (0,5.5) -- (1.5,5.5); \draw (0,5.5+\hi) -- (1.5,5.5+\hi);
+        \foreach \i/\b in {1.5/b7,2.5/b6,3.5/b5,4.5/b4,5.5/b3,6.5/b2,7.5/b1,8.5/b0} {
+            \draw (\i,5.5) -- (\i+0.08,5.5+\hi) -- (\i+0.92,5.5+\hi) -- (\i+1,5.5) -- cycle;
+            \draw (\i,5.5+\hi) -- (\i+0.08,5.5);
+            \node at (\i+0.5,5.5+0.4) {\b};
+        }
+        \draw (9.5,5.5) -- (11,5.5); \draw (9.5,5.5+\hi) -- (11,5.5+\hi);
+        % state
+        \draw (0,4) -- (2,4) -- (2.08,4+\hi) -- (0,4+\hi); \node at (1,4.4) {IDLE};
+        \draw (2.08,4) -- (2,4+\hi); \draw (2.08,4) -- (9,4) -- (9.08,4+\hi) -- (2.08,4+\hi);
+        \node at (5.5,4.4) {SHIFT\_IN (bit\_cnt 1\dots7)};
+        \draw (9.08,4) -- (9,4+\hi); \draw (9.08,4) -- (11,4); \draw (9.08,4+\hi) -- (11,4+\hi);
+        \node at (10,4.4) {MAC\_CALC};
+        % busy
+        \draw (0,2.5) -- (2,2.5) -- (2,2.5+\hi) -- (11,2.5+\hi);
+        % capture marks
+        \foreach \x in {2,...,9} {\draw[densely dotted, gray] (\x,2.2) -- (\x,10);}
+        \node[align=center, font=\tiny] at (2,1.4) {capture b7\\(IDLE)};
+        \node[align=center, font=\tiny] at (9,1.4) {capture b0,\\push LB1};
+    \end{tikzpicture}
+    \caption{Byte transfer with continuous \sig{valid\_in}. The host launches on falling edges; the ASIC captures on rising edges 2--9. After the push, the FSM enters MAC\_CALC if Conv1 is warm, otherwise it returns to IDLE.}
+    \label{fig:timing}
+\end{figure}
+ 
+\subsection{Window Framing and Output Handshake}\label{sec:window}
+\begin{itemize}
+    \item A window is the sequence of 1500 samples accepted since reset or since the previous TX\_OUT. There is no frame marker: the host shall count samples. \sig{rst\_n} is the resynchronization mechanism after any host/ASIC disagreement.
+    \item After the 1500th sample the ASIC stays busy through the trailing flush and the FC phase, then asserts \sig{valid\_out} for exactly one cycle (TX\_OUT) with the decision on \sig{pred\_out}, and returns to IDLE with all window state cleared.
+    \item Exactly one result is produced per window. The next window may start as soon as \sig{busy}=0.
+\end{itemize}
+ 
+% ==========================================
+% 4. BLOCK DIAGRAM
+% ==========================================
+\section{Microarchitecture Block Diagram}
+Figure~\ref{fig:block} shows every storage element and data path. Pooled columns flow back into the next line buffer (or into the GAP registers), so the single MAC serves all layers.
+ 
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        font=\footnotesize,
+        blk/.style={draw, align=center, minimum height=9mm, text width=2.2cm, inner sep=2pt, fill=white},
+        ctl/.style={blk, fill=yellow!10},
+        mem/.style={blk, fill=blue!6},
+        rom/.style={blk, dashed, fill=gray!10},
+        >={Stealth[length=2mm]},
+        bus/.style={->, thick},
+        lbl/.style={font=\scriptsize}
+    ]
+        \node[blk] (des) at (0,0)    {Deserializer\\\scriptsize 8-bit shift reg};
+        \node[mem] (lb1) at (0,-1.6) {LB1\\\scriptsize $5\times$ INT8};
+        \node[mem] (lb2) at (0,-3.0) {LB2\\\scriptsize $4\times5\times$ UINT7};
+        \node[mem] (lb3) at (0,-4.4) {LB3\\\scriptsize $8\times5\times$ UINT7};
+        \node[mem] (gap) at (0,-5.8) {GAP sums\\\scriptsize $16\times$ UINT13};
+        \node[draw, fill=white, align=center, minimum height=5.2cm, minimum width=1.0cm] (amux) at (2.6,-3.7) {Act.\\mux\\[2pt]\scriptsize ($\gg6$\\\scriptsize for GAP)};
+        \node[ctl] (fsm) at (5.2,0)    {Control FSM\\\scriptsize + counters};
+        \node[blk] (mac) at (5.2,-3.7) {Folded MAC\\\scriptsize $8\times8\rightarrow21$\\[-1pt]\scriptsize bias preload};
+        \node[rom, text width=2.7cm] (rom) at (5.2,-6.1) {Param.\ ROM\\\scriptsize \texttt{afib\_params.svh}};
+        \node[blk] (req) at (8.4,-3.7) {Requant\\\scriptsize $\ggg$SHIFT, clamp $[0,127]$};
+        \node[blk, text width=2.6cm] (dec) at (8.4,-1.6) {Decision\\\scriptsize $\texttt{pred\_q}=\lnot\,$acc[20]};
+        \node[mem] (pool) at (8.4,-5.8) {Pool trackers\\\scriptsize $28\times$ UINT7};
+        \node[blk] (oreg) at (11.2,-1.6) {Output regs};
+ 
+        % inputs
+        \draw[->] (-2.8,0) node[left]{\sig{data\_in}} -- (des);
+        \draw[->] (-2.8,0.9) node[left]{\sig{en}, \sig{valid\_in}} -- (fsm.north |- 0,0.9) -- (fsm.north);
+        % feed-forward
+        \draw[bus] (des) -- node[right, lbl]{8} (lb1);
+        \foreach \n in {lb1,lb2,lb3,gap} {\draw[bus] (\n.east) -- (amux.west |- \n.east);}
+        \draw[bus] (amux.east |- mac.west) -- node[above, lbl]{8} (mac.west);
+        \draw[bus] (rom.north) -- node[right, lbl]{W 8, B 21} (mac.south);
+        \draw[bus] (mac) -- node[above, lbl, pos=0.25]{21} (req);
+        \draw[bus] (6.95,-3.7) |- (dec.west);
+        \draw[bus] (req) -- node[right, lbl]{7} (pool);
+        % feedback: pooled columns
+        \draw[bus] (pool.south) -- ++(0,-1.5) -| (-1.8,-3.0) -- (lb2.west);
+        \draw[bus] (-1.8,-4.4) -- (lb3.west);
+        \draw[bus] (-1.8,-5.8) -- (gap.west);
+        \node[lbl, below] at (3.4,-7.3) {pooled column (Pool1$\rightarrow$LB2, Pool2$\rightarrow$LB3, Pool3$\rightarrow$GAP)};
+        % control and outputs
+        \draw[dashed, ->] (fsm.south) -- node[left, lbl, align=right]{layer, oc,\\ic, k, enables} (mac.north);
+        \draw[->] (dec) -- (oreg);
+        \draw[->] (fsm.east) -| (oreg.north);
+        \draw[->] (oreg.east) -- ++(0.6,0) node[right, align=left, font=\scriptsize]{\sig{valid\_out}\\\sig{pred\_out}\\\sig{busy}};
+    \end{tikzpicture}}
+    \caption{Top-level datapath. Bus widths in bits. The FSM drives all enables and select signals (dashed). A reset synchronizer (not shown) generates the internal reset.}
+    \label{fig:block}
+\end{figure}
+ 
+\spectabletitle{Block Summary}{tab:blocks}
+\begin{tabularx}{\textwidth}{l Y}
+    \toprule
+    \textbf{Block} & \textbf{Function} \\
+    \midrule
+    Deserializer & Captures \sig{data\_in} MSB first; the completed byte is pushed into LB1. \\
+    LB1 / LB2 / LB3 & Shift-register line buffers, one column per push, $K=5$ deep, zero at window start. \\
+    Activation mux & Selects the MAC operand by (layer, ic, k); zero-extends UINT7 operands. For FC selects $g[j] = \mathrm{gap}[j] \gg 6$. \\
+    Parameter ROM & \texttt{localparam} constants indexed by (layer, oc, ic, k); synthesized as logic. \\
+    Folded MAC & One signed $8\times8$ multiplier and one 21-bit adder; first MAC of every output loads the bias. \\
+    Requant & Arithmetic shift by $\mathit{SHIFT}_l$ and single clamp to $[0,127]$ (ReLU + saturation). \\
+    Pool trackers & One running maximum per channel and layer; completed columns feed LB2, LB3 or the GAP registers. \\
+    GAP & 16 unsigned 13-bit accumulators updated when a Pool3 value completes. \\
+    Decision & Registers $\lnot\,$acc[20] at the end of the FC phase. \\
+    Output regs & \sig{busy}, \sig{valid\_out}, \sig{pred\_out} driven from flip-flops. \\
+    \bottomrule
+\end{tabularx}
+ 
+% ==========================================
+% 5. DATAPATH
+% ==========================================
+\section{Datapath}
+ 
+\subsection{Numeric Formats}
+\spectabletitle{Signal Formats and Proven Ranges}{tab:formats}
+\begin{tabularx}{\textwidth}{l l l Y}
+    \toprule
+    \textbf{Quantity} & \textbf{Type} & \textbf{Range} & \textbf{Justification} \\
+    \midrule
+    Input sample $x_q$ & INT8 & $[-128, 127]$ & Host clip (Section~\ref{sec:host}) \\
+    Post-clamp activation & UINT7 & $[0, 127]$ & Single clamp (Section~\ref{sec:requant}) \\
+    Weight $W_l$, $W_{FC}$ & INT8 & $[-127, 127]$ & Exporter clip $\pm127$ \\
+    Product & INT16 & $[-16256, 16256]$ & $128\times127$ (Layer 1); $\le 16129$ otherwise \\
+    Bias $B_l$, $B_{FC}$ & INT21 & $[-2^{20}, 2^{20}-1]$ & Exporter clip, half-LSB and $-\tau$ included \\
+    Accumulator & INT21 & $[-2^{20}, 2^{20}-1]$ & Overflow-free by Section~\ref{sec:ovf} \\
+    $\mathit{SHIFT}_l$ & constant & $[0, 15]$ & Exporter search range \\
+    GAP sum & UINT13 & $[0, 6985]$ & $55\times127$ \\
+    GAP operand $g$ & UINT7 & $[0, 109]$ & $6985 \gg 6$; no clamp required \\
+    Logit $z$ & INT21 & $[-2^{20}, 2^{20}-1]$ & Exporter assertion on FC worst case \\
+    \bottomrule
+\end{tabularx}
+ 
+\subsection{Line Buffers and Zero-Padding}
+Each line buffer $\mathrm{LB}_l$ holds $C_{in,l}$ rows of $K=5$ entries. A push shifts every row by one position and inserts the new column at index $k=4$; index $k=0$ is the oldest element. With $n_l$ the number of pushes into $\mathrm{LB}_l$ in the current window:
+\begin{itemize}
+    \item All line buffers are zero at window start (reset or TX\_OUT). Together with the warm-up rule this realizes the two leading padding elements of \texttt{padding=2}.
+    \item \textbf{Warm-up rule:} after a push, conv position $p = n_l - 3$ is computed if $n_l \ge 3$. The buffer then holds $h_{l-1}[p-2], \dots, h_{l-1}[p+2]$.
+    \item \textbf{Trailing flush:} at end of window the FSM pushes zero columns only where pooling consumes the result (Section~\ref{sec:flush}).
+\end{itemize}
+ 
+\subsection{Folded MAC and Operand Selection}
+The MAC iterates input channel major, kernel index minor ($i = 0..C_{in}-1$, $k = 0..4$), one product per cycle:
+\[
+    \mathrm{acc} \leftarrow
+    \begin{cases}
+        B_l[c] + W_l[c,i,k]\cdot \mathrm{LB}_l[i][k] & \text{first MAC of output } c\\
+        \mathrm{acc} + W_l[c,i,k]\cdot \mathrm{LB}_l[i][k] & \text{otherwise}
+    \end{cases}
+\]
+This is the cross-correlation computed by PyTorch \texttt{Conv1d} (no kernel flip): $W[c,i,k]$ multiplies $h[i, p-2+k]$.
+Operands from LB2, LB3 and GAP are zero-extended to 8 bits. The FC phase uses $W_{FC}[j]\cdot g[j]$ for $j = 0..15$ with $B_{FC}$ preloaded.
+ 
+\subsection{Bias Preload and 21-bit Overflow Freedom}\label{sec:ovf}
+\texttt{compute\_adversarial\_acc\_bounds} asserts, for every output channel $c$,
+\[
+    B[c] + \sum_{t} \min(w_t x_{min},\, w_t x_{max}) \ge -2^{20}
+    \quad\text{and}\quad
+    B[c] + \sum_{t} \max(w_t x_{min},\, w_t x_{max}) \le 2^{20}-1,
+\]
+with $[x_{min}, x_{max}] = [-128, 127]$ for Layer~1, $[0,127]$ for Layers 2--3 and $[0,109]$ for FC.
+Since $x_{min} \le 0 \le x_{max}$, every term satisfies $\min(\cdot) \le 0 \le \max(\cdot)$. Hence any partial sum $B[c] + \sum_{t\in S} w_t x_t$, for any subset $S$ of terms and any admissible inputs, lies inside the same bound.
+\textbf{Consequently, with bias preload, no intermediate or final accumulator value can overflow 21 bits for any input sequence, in any accumulation order.}
+The accumulator shall have no saturation logic. (Adding the bias \emph{last} is not covered by this proof and shall not be used.)
+ 
+\subsection{Requantization, Rounding and ReLU}\label{sec:requant}
+\[
+    r = \mathrm{acc} \ggg \mathit{SHIFT}_l, \qquad
+    a = \begin{cases} 0 & r < 0 \\ 127 & r > 127 \\ r[6{:}0] & \text{otherwise}\end{cases}
+\]
+This single clamp is \texttt{torch.clamp(acc >> shift, 0, 127)}: ReLU and INT8 saturation in one step, decided on the \emph{full-width} sign ($r<0 \Leftrightarrow \mathrm{acc}[20]=1$) and on $r[19{:}7] \ne 0$.
+The arithmetic shift rounds toward $-\infty$; because $B_l$ contains $+2^{\mathit{SHIFT}_l-1}$, the composite operation is round-half-up of the real-valued quotient, with no rounding hardware.
+ 
+\subsection{MaxPool Trackers and Remainder Discard}
+Each layer has a pool phase counter $\phi_l \in \{0,1,2\}$, advanced after the last output channel of a position, and one tracker per channel:
+$\mathrm{trk}_l[c] \leftarrow a$ if $\phi_l = 0$, else $\max(\mathrm{trk}_l[c], a)$.
+When $\phi_l = 2$, the trackers hold a complete pooled column: for $l=1,2$ it is pushed into $\mathrm{LB}_{l+1}$ at the end of the position; for $l=3$ each completed value is added to $\mathrm{gap}[c]$.
+Incomplete trailing groups never reach $\phi_l=2$ and are therefore discarded naturally, matching \texttt{MaxPool1d(ceil\_mode=False)} (Pool2 discards 2 positions, Pool3 discards 1).
+ 
+\subsection{Global Average Pooling and Linear Classifier}
+\begin{itemize}
+    \item $\mathrm{gap}[c] \mathrel{+}= \mathrm{trk}_3[c]$ at each completed Pool3 value; 55 additions per window; maximum 6985 (13 bits).
+    \item At FC time, $g[j] = \mathrm{gap}[j] \gg 6 \in [0,109]$. The factor $64/55$ is absorbed offline in the FC scale.
+    \item $z = B_{FC} + \sum_{j} W_{FC}[j]\,g[j]$ in 16 MAC cycles; $\sig{pred\_q} \leftarrow \lnot z[20]$ (i.e.\ $z \ge 0 \Rightarrow$ AFib).
+    \item The clinical threshold and the empirical bias correction (Nagel et al.) are contained in $B_{FC}$; the hardware has no threshold register.
+\end{itemize}
+ 
+\subsection{Hardwired Parameter Package}\label{sec:params}
+\texttt{afib\_params.svh} is generated by \texttt{write\_svh\_header} and included by the RTL. It shall not be edited manually.
+ 
+\spectabletitle{Parameter Package Contents}{tab:params}
+\begin{tabularx}{\textwidth}{l l r Y}
+    \toprule
+    \textbf{Name} & \textbf{Type / shape} & \textbf{Bits} & \textbf{Notes} \\
+    \midrule
+    \texttt{SHIFT\_CONV1..3} & \texttt{int unsigned} & -- & Requantization shifts, $[0,15]$ \\
+    \texttt{SHIFT\_GAP} & \texttt{int unsigned} & -- & Fixed at 6 \\
+    \texttt{W\_CONV1} & \texttt{[0:3][0:0][0:4]} INT8 & 160 & \\
+    \texttt{W\_CONV2} & \texttt{[0:7][0:3][0:4]} INT8 & 1\,280 & \\
+    \texttt{W\_CONV3} & \texttt{[0:15][0:7][0:4]} INT8 & 5\,120 & \\
+    \texttt{W\_FC} & \texttt{[0:15]} INT8 & 128 & \\
+    \texttt{B\_CONV1..3} & \texttt{[0:3]}, \texttt{[0:7]}, \texttt{[0:15]} INT21 & 588 & Half-LSB included \\
+    \texttt{B\_FC} & INT21 & 21 & Bias correction and $-\tau$ included \\
+    \midrule
+    Total & 836 weights, 29 biases & 7\,297 & Implemented as constant logic \\
+    \bottomrule
+\end{tabularx}
+ 
+\smallskip
+\noindent The exporter should additionally emit a version string (experiment tag) and a content hash as \texttt{localparam}s, so that RTL, C reference model and vectors can be checked for consistency at simulation start.
+ 
+% ==========================================
+% 6. CONTROL
+% ==========================================
+\section{Control}
+ 
+\subsection{Counters and Control Registers}
+\spectabletitle{Control Registers}{tab:counters}
+\begin{tabularx}{\textwidth}{l c Y}
+    \toprule
+    \textbf{Register} & \textbf{Bits} & \textbf{Function} \\
+    \midrule
+    \sig{state\_q} & 6 & One-hot FSM state \\
+    \sig{bit\_cnt\_q} & 3 & Bits captured in the current byte \\
+    \sig{sample\_cnt\_q} ($n_1$) & 11 & Pushes into LB1, $0..1500$ \\
+    \sig{n2\_q}, \sig{n3\_q} & 9, 8 & Pushes into LB2 ($\le500$) and LB3 ($\le166$) \\
+    \sig{ph\_q[3]} & $3\times2$ & Pool phase per layer \\
+    \sig{layer\_q} & 2 & 0--2: Conv1--3, 3: FC \\
+    \sig{oc\_q}, \sig{ic\_q}, \sig{k\_q} & 4, 3, 3 & Output channel, input channel, kernel index (\sig{k\_q} reused as FC index with \sig{ic\_q}) \\
+    \sig{fl\_step\_q} & 2 & Trailing flush step, 0--3 \\
+    \sig{pred\_q} & 1 & Registered decision \\
+    \bottomrule
+\end{tabularx}
+ 
+\smallskip
+\noindent Derived conditions (combinational):
+\begin{itemize}
+    \item \sig{byte\_done} $=$ \sig{valid\_in} $\wedge$ (\sig{bit\_cnt\_q} $=7$).
+    \item \sig{warm1} $=$ ($n_1 \ge 2$) before the push, i.e.\ $n_1 \ge 3$ after it.
+    \item \sig{last\_mac} $=$ (\sig{ic\_q} $= C_{in}-1$) $\wedge$ (\sig{k\_q} $=4$) for convolutions; FC index $=15$ for FC.
+    \item \sig{next\_oc} $=$ (\sig{layer\_q} $<3$) $\wedge$ (\sig{oc\_q} $< C_{out}-1$).
+    \item \sig{cascade} $=$ $\lnot$\sig{next\_oc} $\wedge$ ($\phi_l=2$) $\wedge$ ($l<2$) $\wedge$ ($n_{l+1} \ge 2$ before the push).
+    \item \sig{in\_done} $=$ ($n_1 = 1500$).
+\end{itemize}
+ 
+\subsection{FSM States}
+\spectabletitle{FSM States (Moore, outputs registered)}{tab:states}
+\begin{tabularx}{\textwidth}{l c c Y}
+    \toprule
+    \textbf{State} & \textbf{busy} & \textbf{valid\_out} & \textbf{Actions} \\
+    \midrule
+    IDLE & 0 & 0 & Waits for \sig{en} $\wedge$ \sig{valid\_in}; on that edge captures bit~7, \sig{bit\_cnt}$\leftarrow$1. Datapath idle. \\
+    SHIFT\_IN & 1 & 0 & Captures a bit on each edge with \sig{valid\_in}=1 (stalls otherwise). On \sig{byte\_done}: push LB1, $n_1$\texttt{++}. \\
+    MAC\_CALC & 1 & 0 & One MAC per cycle; bias preload on the first; advances (\sig{ic}, \sig{k}). \\
+    INTER\_PROC & 1 & 0 & One cycle: requant/clamp, tracker update, GAP update (Layer~3), phase advance and column push at last channel; FC: latch \sig{pred\_q}. Selects the next job. \\
+    FLUSH & 1 & 0 & Pushes a zero column into the flush layer, \sig{fl\_step}\texttt{++}. \\
+    TX\_OUT & 1 & 1 & \sig{pred\_out} $=$ \sig{pred\_q}. Clears all window state (line buffers, trackers, phases, GAP, counters). \\
+    \bottomrule
+\end{tabularx}
+ 
+\subsection{State Transitions}
+\spectabletitle{Complete Transition Table (priority top to bottom within a state)}{tab:trans}
+\begin{xltabular}{\textwidth}{l Y l Y}
+    \toprule
+    \textbf{From} & \textbf{Condition} & \textbf{To} & \textbf{Registered action} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{From} & \textbf{Condition} & \textbf{To} & \textbf{Registered action} \\
+    \midrule
+    \endhead
+    IDLE & \sig{en} $\wedge$ \sig{valid\_in} & SHIFT\_IN & capture bit 7 \\
+    IDLE & otherwise & IDLE & -- \\
+    SHIFT\_IN & \sig{byte\_done} $\wedge$ \sig{warm1} & MAC\_CALC & push LB1; layer$\leftarrow$0, oc,ic,k$\leftarrow$0 \\
+    SHIFT\_IN & \sig{byte\_done} $\wedge$ $\lnot$\sig{warm1} & IDLE & push LB1 \\
+    SHIFT\_IN & otherwise & SHIFT\_IN & capture if \sig{valid\_in} \\
+    MAC\_CALC & \sig{last\_mac} & INTER\_PROC & last MAC \\
+    MAC\_CALC & otherwise & MAC\_CALC & MAC, advance ic/k \\
+    INTER\_PROC & layer $=$ FC & TX\_OUT & \sig{pred\_q}$\leftarrow\lnot$acc[20] \\
+    INTER\_PROC & \sig{next\_oc} & MAC\_CALC & oc\texttt{++}, ic,k$\leftarrow$0 \\
+    INTER\_PROC & \sig{cascade} & MAC\_CALC & push column into LB$_{l+1}$; layer\texttt{++}, oc,ic,k$\leftarrow$0 \\
+    INTER\_PROC & $\lnot$\sig{in\_done} & IDLE & (column push if $\phi_l=2$, $l<2$) \\
+    INTER\_PROC & \sig{fl\_step} $<3$ & FLUSH & (column push if $\phi_l=2$, $l<2$) \\
+    INTER\_PROC & otherwise & MAC\_CALC & layer$\leftarrow$FC, index$\leftarrow$0 \\
+    FLUSH & always & MAC\_CALC & push zero into LB1 (steps 0,1) or LB3 (step 2); layer$\leftarrow$flush layer \\
+    TX\_OUT & always & IDLE & clear window state \\
+    \bottomrule
+\end{xltabular}
+ 
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[->, >={Stealth[length=2.2mm]}, auto, node distance=3.2cm, font=\scriptsize,
+        every state/.style={draw, circle, minimum size=17mm, align=center, font=\scriptsize}]
+        \node[state, initial, initial text={Reset}] (idle) at (0,0) {\textbf{IDLE}\\busy=0};
+        \node[state] (shf) at (6,0) {\textbf{SHIFT\_IN}\\busy=1};
+        \node[state] (mac) at (6,-4.5) {\textbf{MAC\_CALC}\\busy=1};
+        \node[state] (ip) at (0,-4.5) {\textbf{INTER\_}\\\textbf{PROC}\\busy=1};
+        \node[state] (fl) at (3,-7.6) {\textbf{FLUSH}\\busy=1};
+        \node[state] (tx) at (-3.6,-2.2) {\textbf{TX\_OUT}\\busy=1\\valid\_out=1};
+ 
+        \path (idle) edge node {en $\wedge$ valid\_in} (shf)
+              (shf) edge[loop right] node[align=left] {$\lnot$byte\_done} (shf)
+              (shf) edge node[align=left] {byte\_done\\$\wedge$ warm1} (mac)
+              (shf) edge[bend right=28, above] node {byte\_done $\wedge$ $\lnot$warm1} (idle)
+              (mac) edge[loop right] node {$\lnot$last\_mac} (mac)
+              (mac) edge[bend left=12] node {last\_mac} (ip)
+              (ip) edge[bend left=12] node[align=center] {next\_oc $\vee$ cascade\\$\vee$ start FC} (mac)
+              (ip) edge node[align=left] {$\lnot$in\_done} (idle)
+              (ip) edge[bend right=15, left] node {fl\_step$<$3} (fl)
+              (fl) edge[bend right=15, right] node {push zero} (mac)
+              (ip) edge[left] node[align=right] {layer=FC} (tx)
+              (tx) edge node {1 cycle} (idle);
+    \end{tikzpicture}
+    \caption{FSM state diagram. Priorities and actions in Table~\ref{tab:trans}.}
+    \label{fig:fsm}
+\end{figure}
+ 
+\subsection{Processing Schedule and Trailing Flush}\label{sec:flush}
+Work is event-driven. A push into $\mathrm{LB}_l$ triggers conv position $n_l-3$ of layer $l$ (when warm). A position computes all $C_{out}$ channels (MAC\_CALC, INTER\_PROC per channel). If it completes a pooling group, the pooled column is pushed into $\mathrm{LB}_{l+1}$, which may trigger the next layer. When the chain ends, control returns to IDLE (or continues the flush).
+No layer keeps pending work, so a single \sig{layer\_q} register suffices.
+ 
+\noindent\textbf{Minimal flush (2/0/1).} Only conv outputs consumed by pooling are computed:
+\begin{itemize}
+    \item Conv1: positions 0--1499 are all consumed ($1500 = 3\times500$). Positions 1498 and 1499 need $h_0[1500], h_0[1501] = 0$: \textbf{2 flush pushes into LB1}.
+    \item Conv2: Pool2 consumes positions 0--497. Position 497 needs $h_1[495..499]$, all real: \textbf{no flush}. Positions 498--499 are not computed.
+    \item Conv3: Pool3 consumes positions 0--164. Position 164 needs $h_2[166] = 0$: \textbf{1 flush push into LB3}. Position 165 is not computed.
+\end{itemize}
+This is functionally identical to PyTorch's full tensors followed by \texttt{ceil\_mode=False} pooling, and saves 960 MAC cycles. (\texttt{model.py} describes the equivalent ``2 flush cycles per layer''.)
+ 
+\subsection{Cycle Budget}\label{sec:budget}
+Values from \texttt{sched\_model.py} (host sending back-to-back, \sig{valid\_in} continuous):
+ 
+\spectabletitle{Cycle Budget}{tab:budget}
+\begin{tabularx}{\textwidth}{l r r Y}
+    \toprule
+    \textbf{Item} & \textbf{Cycles} & \textbf{At 10\,MHz} & \textbf{Composition} \\
+    \midrule
+    Byte transfer & 8 & 0.8\,$\mu$s & 1 IDLE + 7 SHIFT\_IN \\
+    Conv1 position & 24 & 2.4\,$\mu$s & $4\times(5+1)$ \\
+    Conv2 position & 168 & 16.8\,$\mu$s & $8\times(20+1)$ \\
+    Conv3 position & 656 & 65.6\,$\mu$s & $16\times(40+1)$ \\
+    FC & 17 & 1.7\,$\mu$s & $16 + 1$ \\
+    Worst busy per sample & 855 & 85.5\,$\mu$s & $7 + 24 + 168 + 656$ \\
+    End-of-window latency & 1\,549 & 154.9\,$\mu$s & Last sample processed $\rightarrow$ TX\_OUT inclusive \\
+    Full window & 239\,925 & 23.99\,ms & $1500\times8$ + 227\,904 compute + 3 FLUSH + 17 FC + 1 TX\_OUT \\
+    \bottomrule
+\end{tabularx}
+ 
+\smallskip
+\noindent Duty cycle against a 25\,s window: 0.096\,\%. Per-layer accumulation depth (MAC cycles per output): 5, 20, 40 and 16 (FC).
+ 
+% ==========================================
+% 7. STORAGE
+% ==========================================
+\section{Storage Map and Area Estimate}
+\spectabletitle{Sequential Elements}{tab:storage}
+\begin{tabularx}{\textwidth}{l r Y}
+    \toprule
+    \textbf{Element} & \textbf{Flip-flops} & \textbf{Clear condition} \\
+    \midrule
+    LB1 ($5\times$INT8) & 40 & Reset, TX\_OUT \\
+    LB2 ($4\times5\times$UINT7) & 140 & Reset, TX\_OUT \\
+    LB3 ($8\times5\times$UINT7) & 280 & Reset, TX\_OUT \\
+    Pool trackers ($(4+8+16)\times$UINT7) & 196 & Reset, TX\_OUT \\
+    GAP sums ($16\times$UINT13) & 208 & Reset, TX\_OUT \\
+    Accumulator (INT21) & 21 & Loaded by bias preload \\
+    Deserializer & 8 & -- \\
+    Counters, phases, indices, flush step & 51 & Reset, TX\_OUT \\
+    FSM (one-hot), \sig{pred\_q}, output regs & 10 & Reset \\
+    Reset synchronizer & 2 & -- \\
+    \midrule
+    Total & $\approx 956$ & \\
+    \bottomrule
+\end{tabularx}
+ 
+\smallskip
+\noindent Combinational: one $8\times8$ signed multiplier, one 21-bit adder, one 13-bit adder (GAP), one 7-bit comparator (pool), clamp logic, the activation mux (up to 40:1 for LB3) and the constant parameter mux (836 weights), which is expected to be the largest combinational block.
+ 
+% ==========================================
+% 8. CLOCK, RESET, POWER
+% ==========================================
+\section{Clocking, Reset, Timing and Low Power}
+ 
+\subsection{Clocking and Timing Margins}
+Target frequency 10\,MHz ($T_{clk} = 100$\,ns), single clock domain. The critical path is multiplier $\rightarrow$ 21-bit adder $\rightarrow$ accumulator, a few nanoseconds in 65nm LP; the setup slack is large. Hold and I/O constraints shall still be closed in STA, including the half-cycle input timing of Section~3.1.
+ 
+\subsection{Reset}\label{sec:reset}
+\sig{rst\_n} is asserted asynchronously and deasserted synchronously through a 2-flip-flop synchronizer. All state listed in Table~\ref{tab:storage} with ``Reset'' is cleared. The host shall wait at least 4 clock cycles after deasserting \sig{rst\_n} before the first byte.
+ 
+\subsection{Low Power}
+\begin{itemize}
+    \item The design is busy about 0.1\,\% of the time. The primary power-saving mechanism is that the host \emph{may stop \sig{clk}} whenever \sig{busy}=0: in IDLE every register is static and no clock is needed to wait.
+    \item Datapath registers shall be written with explicit enables (line buffers on push, accumulator in MAC\_CALC, trackers and GAP in INTER\_PROC) so that synthesis can infer integrated clock gating cells. No manual clock gating is instantiated.
+    \item The FSM, deserializer and counters remain on the ungated clock so that wake-up (\sig{en} $\wedge$ \sig{valid\_in}) is always detected.
+\end{itemize}
+ 
+\subsection{Design for Test}
+With 8 pins and no spare pad, no scan chain is planned in this revision. Production test relies on functional vectors (golden windows from \texttt{tb\_vectors/}) applied through the normal interface.
+ 
+% ==========================================
+% 9. FEATURES
+% ==========================================
+\section{Design Features for Verification}\label{sec:features}
+The bit-true oracle for all datapath features is \texttt{simulate\_asic\_bit\_true} (or \texttt{sched\_model.py} for intermediate values and timing).
+ 
+\spectabletitle{Features}{tab:features}
+\begin{xltabular}{\textwidth}{l l Y l}
+    \toprule
+    \textbf{ID} & \textbf{Module} & \textbf{Expected behavior} & \textbf{Method} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{ID} & \textbf{Module} & \textbf{Expected behavior} & \textbf{Method} \\
+    \midrule
+    \endhead
+    F1 & Deserializer & 8 bits MSB first per P1--P5, including stalls. & Directed + SVA \\
+    F2 & FSM & \sig{busy}=0 only in IDLE; deasserts between samples. & SVA \\
+    F3 & MAC & Exact signed products over the full operand range. & Unit exhaustive + SB \\
+    F4 & MAC & Bias preload; no 21-bit overflow (Section~\ref{sec:ovf}); depth 5/20/40/16. & Static + SVA \\
+    F5 & Requant & ReLU on full-width sign. & Unit exhaustive + SVA \\
+    F6 & Pooling & Max of 3; incomplete trailing groups discarded. & Scoreboard \\
+    F7 & Classifier & \sig{pred\_out} $= \lnot z[20]$. & Scoreboard \\
+    F8 & Top level & Logit and decision bit-exact with \texttt{simulate\_asic\_bit\_true}. & Random + golden \\
+    F9 & Line buffers & Zero at window start; warm-up rule; flush 2/0/1. & Directed + SB \\
+    F10 & Requant & Arithmetic shift and clamp $[0,127]$; half-LSB in bias. & Unit exhaustive + SVA \\
+    F11 & GAP & Sum of 55 Pool3 values, then $\gg6$. & Scoreboard \\
+    F12 & Output & \sig{valid\_out} one-cycle pulse per window; \sig{pred\_out}=0 otherwise. & SVA \\
+    F13 & Reset & Asynchronous assertion from any state; synchronized deassertion. & SVA + directed \\
+    F14 & Window & One result per 1500 samples; full clear in TX\_OUT. & SVA + SB \\
+    F15 & Interface & \sig{en} as start gate; \sig{valid\_in} ignored outside IDLE/SHIFT\_IN. & SVA + directed \\
+    F16 & Power & Enables on datapath registers; FSM on free-running clock. & Lint / SVA \\
+    F17 & Performance & Busy per sample $\le 855$; end-of-window $\le 1549$ cycles. & SVA \\
+    \bottomrule
+\end{xltabular}
+ 
+% ==========================================
+% 10. RESOLUTION
+% ==========================================
+\section{Resolution of Verification Open Issues}\label{sec:resolution}
+\spectabletitle{Resolution of SPEC-01 to SPEC-18 (vPlan Rev.~2.0, Section~11)}{tab:res}
+\begin{xltabular}{\textwidth}{l Y l}
+    \toprule
+    \textbf{Issue} & \textbf{Resolution} & \textbf{Section} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{Issue} & \textbf{Resolution} & \textbf{Section} \\
+    \midrule
+    \endhead
+    SPEC-01 & Bit 7 captured on the IDLE detection edge; 7 cycles in SHIFT\_IN; timing diagram added. & \ref{sec:protocol} \\
+    SPEC-02 & \sig{valid\_in}=0 in SHIFT\_IN stalls the transfer. & \ref{sec:protocol} \\
+    SPEC-03 & \sig{busy} defined per sample processing; 0 only in IDLE. & Tab.~\ref{tab:states} \\
+    SPEC-04 & Complete FSM: FLUSH state, FC phase, all arcs and priorities. & 6.2--6.3 \\
+    SPEC-05 & Depth defined per output (5/20/40/16); position costs in cycle budget. & \ref{sec:budget} \\
+    SPEC-06 & Single clamp $[0,127]$ on full-width value. & \ref{sec:requant} \\
+    SPEC-07 & Offline adversarial proof + bias preload; no accumulator saturation. & \ref{sec:ovf} \\
+    SPEC-08 & 16 dedicated GAP registers; storage map added. & 7 \\
+    SPEC-09 & Implicit framing kept; host counts; \sig{rst\_n} resynchronizes. & \ref{sec:window} \\
+    SPEC-10 & \sig{en} is a start gate only. & Tab.~\ref{tab:pins} \\
+    SPEC-11 & No manual gating; inferred ICGs; host may stop \sig{clk} in IDLE. & 8.3 \\
+    SPEC-12 & Host-sourced clock, falling-edge launch; reset synchronizer. & 3.1, \ref{sec:reset} \\
+    SPEC-13 & Oracle is \texttt{simulate\_asic\_bit\_true}; rounding via half-LSB; shifts in package. & \ref{sec:quant}, \ref{sec:requant} \\
+    SPEC-14 & $z\ge0 \Rightarrow 1$; $B_{FC}$ includes bias correction and $-\tau$. & 5.7 \\
+    SPEC-15 & Block diagram redrawn with all storage and feedback paths. & 4 \\
+    SPEC-16 & F10--F17 adopted. & \ref{sec:features} \\
+    SPEC-17 & Methods updated. & \ref{sec:features} \\
+    SPEC-18 & Discarded positions not computed; flush 2/0/1. & \ref{sec:flush} \\
+    \bottomrule
+\end{xltabular}
+ 
+% ==========================================
+% APPENDIX
+% ==========================================
+\appendix
+\section{Equivalence Evidence}\label{app:proof}
+\texttt{sched\_model.py} implements this specification at cycle level (bias preload, ic-major MAC order, single clamp, pool trackers, flush 2/0/1, GAP, FC) and compares every Conv, Pool and GAP value, the logit and the decision with a NumPy port of \texttt{simulate\_asic\_bit\_true}.
+ 
+\spectabletitle{Equivalence Run}{tab:proof}
+\begin{tabularx}{\textwidth}{l Y}
+    \toprule
+    \textbf{Item} & \textbf{Result} \\
+    \midrule
+    Parameter sets & 6 random sets satisfying the exporter's 21-bit adversarial bound \\
+    Stimuli per set & 13: zeros, all $-128$, all $+127$, alternating extremes, boundary impulse (0, 1, 1498, 1499), tail burst, 6 uniform random, synthetic ECG-like \\
+    Bit-exact windows & \textbf{78 / 78} (all checkpoints) \\
+    Max $|$partial accumulator$|$ & 537\,826 $< 2^{20}$ \\
+    Cycles & As Table~\ref{tab:budget} \\
+    \bottomrule
+\end{tabularx}
+ 
+\smallskip
+\noindent Before tapeout the run shall be repeated with the frozen \texttt{afib\_params.svh} values of \versiontag{} and with the exported test windows.
+ 
+\section{Golden Vector Requirements}
+The UVM environment requires, per exported window, the expected values of every checkpoint, not only the decision. The exporter should therefore write, in addition to \texttt{stimulus\_ecg\_int8.hex} and \texttt{expected\_outputs.hex}: Conv1/2/3 activations (consumed positions only), Pool1/2/3 outputs, the 16 GAP sums and the 21-bit logit, plus the experiment tag and parameter hash.
+ 
+\end{document}
+ 

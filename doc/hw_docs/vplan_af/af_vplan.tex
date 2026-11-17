@@ -1,0 +1,660 @@
+\documentclass[a4paper,11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[margin=25mm,headheight=15pt,headsep=8mm]{geometry}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{xltabular}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage[unicode,hidelinks]{hyperref}
+
+\usepackage{tikz}
+\usetikzlibrary{automata, positioning, arrows.meta, shapes.geometric, fit, backgrounds}
+
+% ==========================================
+% Variaveis do documento
+% ==========================================
+\newcommand{\specrevision}{2.0}
+\newcommand{\specdate}{November 16, 2026} % data fixa: documento controlado nao usa \today
+\newcommand{\specstatus}{Draft for Review}
+\newcommand{\specname}{AFIB\_ASIC\_VERIF\_PLAN}
+\newcommand{\refspec}{AFIB\_ASIC\_MICRO Rev.~1.1}
+
+\hypersetup{
+    pdftitle={AFIB\_ASIC\_VERIF\_PLAN - UVM Verification Plan for AFib Accelerator},
+    pdfsubject={Verification Plan for TSMC 65nm LP Tapeout}
+}
+\setcounter{tocdepth}{2}
+\renewcommand{\arraystretch}{1.3}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlist{nosep, leftmargin=*}
+
+\newcommand{\spectabletitle}[2]{%
+    \refstepcounter{table}%
+    \par\medskip\noindent\textbf{Table \thetable{} -- #1}\label{#2}%
+    \par\nobreak\smallskip\nobreak\noindent\ignorespaces
+}
+% marcador para itens derivados (ainda nao presentes na spec)
+\newcommand{\derived}{$^{\dagger}$}
+\newcommand{\sig}[1]{\texttt{#1}}
+% permite quebra de linha (sem hifen) apos \_ em nomes longos de sinais/testes
+\DeclareRobustCommand{\_}{\textunderscore\allowbreak}
+
+\makeatletter
+\def\ps@spec{%
+    \def\@oddhead{\normalfont\small\specname{} \quad Rev. \specrevision{}
+        \hfil\thepage}%
+    \let\@evenhead\@oddhead
+    \def\@oddfoot{}%
+    \let\@evenfoot\@oddfoot
+}
+\makeatother
+\pagestyle{spec}
+
+\begin{document}
+
+% ==========================================
+% CAPA (TITLE PAGE)
+% ==========================================
+\begin{titlepage}
+    \centering
+    \vspace*{4cm}
+    {\Huge \textbf{Verification Plan (vPlan)}}\\[0.5cm]
+    {\LARGE 1D CNN Accelerator for AFib Detection}\\[2cm]
+
+    {\Large \textbf{Project Phase:}} \\
+    Pre-Silicon Functional Verification (UVM)\\[1cm]
+
+    {\Large \textbf{Target Technology:}} \\
+    TSMC 65nm LP (MPW) / FPGA Prototyping\\[1cm]
+
+    {\Large \textbf{Reference Specification:}} \\
+    \refspec{} (Microarchitecture Specification)\\[2cm]
+
+    \vfill
+
+    \begin{flushleft}
+        \textbf{Document:} \specname \\
+        \textbf{Revision:} \specrevision \\
+        \textbf{Date:} \specdate \\
+        \textbf{Status:} \specstatus \\
+    \end{flushleft}
+\end{titlepage}
+
+% ==========================================
+% DOCUMENT CONTROL
+% ==========================================
+\section*{Document Control}
+
+\spectabletitle{Revision History}{tab:revhist}
+\begin{tabularx}{\textwidth}{l l Y}
+    \toprule
+    \textbf{Rev.} & \textbf{Date} & \textbf{Description} \\
+    \midrule
+    1.0 & -- & Initial vPlan, written against the microarchitecture specification Rev.~1.0. \\
+    2.0 & \specdate & Re-baselined against \refspec. Added spec feature F9 and vPlan-derived features F10--F17.
+    Legacy tests TC\_01--TC\_04 replaced by testpoints TP01--TP23
+    (TC\_01$\rightarrow$TP01, TC\_02$\rightarrow$TP06/TP10, TC\_03$\rightarrow$TP13, TC\_04$\rightarrow$TP05).
+    Golden-test oracle changed from dataset label to the bit-accurate model.
+    SVA set corrected (\texttt{SVA\_BUSY\_PROT}, \texttt{SVA\_FSM\_CYCLES}, \texttt{SVA\_VALID\_OUT} mapping).
+    Coverage bins re-derived from reachable ranges. Added verification levels, checkpoints, sign-off criteria and the open-issues log. \\
+    \bottomrule
+\end{tabularx}
+
+\spectabletitle{Reference Documents}{tab:refdocs}
+\begin{tabularx}{\textwidth}{l Y}
+    \toprule
+    \textbf{ID} & \textbf{Document} \\
+    \midrule
+    {[R1]} & AFIB\_ASIC\_MICRO -- Microarchitecture Specification, Rev.~1.1, November 16, 2026. \\
+    {[R2]} & IEEE Std 1800-2017 -- SystemVerilog Unified Hardware Design, Specification and Verification Language. \\
+    {[R3]} & IEEE Std 1800.2-2020 -- Universal Verification Methodology (UVM) Language Reference Manual. \\
+    {[R4]} & lowRISC OpenTitan -- \emph{Design Verification Methodology} and \emph{Hardware Development Stages} (\url{https://opentitan.org/book}). \\
+    {[R5]} & Golden-model export package (weights, biases, shifts, test vectors). Repository path and commit hash: \emph{TBD}. \\
+    \bottomrule
+\end{tabularx}
+
+\medskip
+\noindent\textbf{Conventions.} Feature IDs F1--F9 are taken verbatim from [R1] Table~2.
+IDs marked with \derived{} (F10--F17) are derived by this vPlan from other sections of [R1] and are proposed for back-annotation into the specification (see Section~\ref{sec:issues}).
+Signal names in \texttt{monospace} refer either to DUT pins ([R1] Table~1) or to internal DV hooks (Table~\ref{tab:hooks}).
+
+\newpage
+\tableofcontents
+\newpage
+
+% ==========================================
+% 1. INTRODUCTION
+% ==========================================
+\section{Introduction}
+
+\subsection{Purpose and Scope}
+This document defines the Verification Plan (vPlan) for the AFib 1D CNN hardware accelerator (\texttt{afib\_target\_top}) described in [R1].
+It specifies \emph{what} is verified, \emph{how} it is checked, \emph{how} completeness is measured, and \emph{when} verification is considered complete.
+
+\begin{itemize}
+    \item \textbf{In scope:} the complete RTL of \texttt{afib\_target\_top} (deserializer, line buffers, folded MAC, requantizer, ReLU, MaxPool, GAP, linear classifier, control FSM, clock-gating control).
+    \item \textbf{Out of scope:} host-side DSP ([R1] Section~1.1: filtering, resampling, z-score, quantization), the classification accuracy of the trained network (an algorithmic property, not an RTL property), and physical implementation.
+    \item \textbf{Sign-off dependencies (owned by other flows, tracked here):} RTL lint, reset-domain checks, logic equivalence (RTL vs.\ netlist), gate-level simulation (GLS) and STA.
+\end{itemize}
+
+\subsection{Verification Goals}
+\begin{enumerate}[label=\textbf{G\arabic*}]
+    \item Prove that the RTL is \emph{bit-exact} with the bit-accurate integer reference model at every architectural checkpoint (Table~\ref{tab:checkpoints}), not only at \texttt{pred\_out}.
+    \item Verify every feature of [R1] Table~2 (F1--F9) and every behavior implied elsewhere in [R1] (F10--F17).
+    \item Verify the serial host protocol, including illegal or unexpected host behavior (\texttt{valid\_in} while busy, \texttt{en} low, reset at any time).
+    \item Reach the coverage and regression targets of Section~\ref{sec:signoff} using a mix of constrained-random, directed, exhaustive (unit-level) and static checks.
+    \item Feed specification defects back to the architecture owner through the open-issues log (Section~\ref{sec:issues}).
+\end{enumerate}
+
+\subsection{Design Parameters Relevant to Verification}
+The numbers below are derived from [R1] Sections~4.1--4.6 and drive the scheduling assertions, the latency budget and the coverage bins.
+
+\spectabletitle{Network Dimensions and Cycle Budget (one MAC per clock)}{tab:dims}
+{\small\setlength{\tabcolsep}{4pt}%
+\begin{tabularx}{\textwidth}{l c c c c c c Y}
+    \toprule
+    \textbf{Stage} & $\mathbf{C_{in}}$ & $\mathbf{C_{out}}$ & \textbf{In} & \textbf{Out} &
+    \textbf{MAC/out} & \textbf{MAC/pos.} & \textbf{Pooling / notes} \\
+    \midrule
+    Conv1 & 1 & 4  & 1500 & 1500 & 5  & 20  & Pool1 $\rightarrow$ 500, no remainder \\
+    Conv2 & 4 & 8  & 500  & 500  & 20 & 160 & Pool2 $\rightarrow$ 166, discards 2 \\
+    Conv3 & 8 & 16 & 166  & 166  & 40 & 640 & Pool3 $\rightarrow$ 55, discards 1 \\
+    GAP   & 16 & 16 & 55 & 1 & -- & -- & $\sum\le6985$; $\gg6\in[0,109]$ \\
+    FC    & 16 & 1 & 1 & 1 & 16 & 16 & pred $=\lnot$\,MSB(logit) \\
+    \bottomrule
+\end{tabularx}}
+
+\smallskip
+\noindent Derived budgets (at $f_{clk}=10$\,MHz, $f_s=60$\,Hz):
+\begin{itemize}
+    \item MAC cycles per window: $30\,000 + 80\,000 + 106\,240 + 16 = 216\,256$ ($\approx 21.6$\,ms per 25\,s window), plus $8\times1500$ SHIFT\_IN cycles and INTER\_PROC overhead.
+    \item Worst-case busy time per sample (Conv1+Conv2+Conv3 triggered by the same sample): $8 + 20 + 160 + 640 = 828$ cycles plus overhead, against a sample period of $\approx166\,666$ cycles.
+    \item Spec worst-case accumulator bound: $40\times16384 = 655\,360 < 2^{20}$ (21-bit signed). For Conv2/Conv3 the inputs are post-ReLU ($[0,127]$), so the true bound is lower; the \emph{reachable} bound depends on the hardwired weights (Section~\ref{sec:cov}).
+\end{itemize}
+
+% ==========================================
+% 2. VERIFICATION STRATEGY
+% ==========================================
+\section{Verification Strategy}
+
+\subsection{Verification Levels}
+A single top-level testbench cannot efficiently reach every arithmetic corner: the weights are hardwired \texttt{localparam}s, so many operand combinations (e.g.\ $-128\times-128$) are \emph{structurally unreachable} through the pins.
+Verification is therefore split across levels, each closing the features it observes best.
+
+\spectabletitle{Verification Levels}{tab:levels}
+\begin{tabularx}{\textwidth}{P{2.6cm} Y Y l}
+    \toprule
+    \textbf{Level} & \textbf{Scope} & \textbf{Method} & \textbf{Features} \\
+    \midrule
+    Static checks & Weights, biases, shifts (exported package) & Elaboration-time assertions on \texttt{localparam}s + offline script & F4, F10 \\
+    Unit level & MAC, requant/ReLU, MaxPool, deserializer & SV/UVM block TB; exhaustive where the input space is small & F1, F3--F6, F10 \\
+    Top level (UVM) & \texttt{afib\_target\_top} & Constrained-random + directed + golden vectors, white-box checkpoints, SVA & All \\
+    Formal (optional) & FSM, deserializer, accumulator & SVA proofs (e.g.\ SymbiYosys or a commercial FPV tool) & F1, F2, F4, F13, F15 \\
+    Gate level & Synthesized / PnR netlist & Zero-delay and SDF-annotated simulation of a reduced set & F8, F13 \\
+    FPGA & Prototype & Real ECG streamed by the host & F8 (system) \\
+    \bottomrule
+\end{tabularx}
+
+\subsection{Reference Model Hierarchy}
+Bit-true equivalence ([R1] Section~6) requires an oracle that reproduces the \emph{integer} datapath, not the floating-point network.
+\begin{itemize}
+    \item \textbf{M0 -- Algorithmic model (PyTorch, FP32 / fake-quant).} Used only to report accuracy. \emph{Not} a DV oracle: PyTorch rounding (round-half-to-even) differs from the RTL arithmetic right shift (floor).
+    \item \textbf{M1 -- Bit-accurate integer model (Python/NumPy).} Reproduces exactly: INT8 inputs, folded weights/biases, 21-bit accumulation, bias truncation, arithmetic right shift, INT8 saturation, ReLU, zero-padding/flush, MaxPool remainder discard, GAP $\gg6$ and FC. Generates the golden vector files (Appendix~\ref{app:vectors}).
+    \item \textbf{M2 -- DPI-C model.} C implementation of M1, called by the scoreboard for on-the-fly prediction under random stimulus. M1 and M2 are cross-checked on the full golden vector set (bit-exact) before use.
+\end{itemize}
+\textbf{Single source of truth for parameters.} One export script produces both the SystemVerilog \texttt{localparam} package and the C header, together with a content hash stored in both. TP23 checks that the hashes match at time zero; stale weights are a classic cause of false failures (and of false passes).
+
+\subsection{Observability: Architectural Checkpoints}
+\texttt{pred\_out} carries one bit per 1500 samples. A CNN is robust by construction, so a datapath bug in one channel frequently does \emph{not} flip the final class; checking only \texttt{pred\_out} would let such bugs escape.
+The scoreboard therefore compares the following checkpoints bit-exactly, which also localizes the first divergence during debug.
+
+\spectabletitle{Scoreboard Checkpoints}{tab:checkpoints}
+\begin{tabularx}{\textwidth}{l P{6.0cm} Y l}
+    \toprule
+    \textbf{ID} & \textbf{Checkpoint} & \textbf{Sampled when} & \textbf{Features} \\
+    \midrule
+    CP0 & Deserialized INT8 sample & SHIFT\_IN $\rightarrow$ MAC\_CALC & F1 \\
+    CP1 & Conv1 output (post bias, shift, sat., ReLU) per channel/position & INTER\_PROC, Layer 1 & F3--F5, F9, F10 \\
+    CP2 & Pool1 output & Pool1 window complete & F6 \\
+    CP3 & Conv2 output & INTER\_PROC, Layer 2 & F3--F5, F9, F10 \\
+    CP4 & Pool2 output (166 values/channel) & Pool2 window complete & F6 \\
+    CP5 & Conv3 output & INTER\_PROC, Layer 3 & F3--F5, F9, F10 \\
+    CP6 & Pool3 output (55 values/channel) & Pool3 window complete & F6 \\
+    CP7 & GAP sums (16) and shifted values & End of window & F11 \\
+    CP8 & FC accumulator (21-bit logit) & Before TX\_OUT & F7 \\
+    CP9 & \texttt{pred\_out} & \texttt{valid\_out}=1 & F7, F8, F12 \\
+    \bottomrule
+\end{tabularx}
+
+\smallskip
+\noindent Conv outputs that are later discarded by pooling (Conv2 positions 498--499, Conv3 position 165) are compared only if [R1] states that they are computed (issue SPEC-18).
+
+\subsection{DV Hooks (Internal Signals)}
+Checkpoints and white-box assertions need stable internal names. They are accessed through a \texttt{bind}-ed module (\texttt{afib\_dv\_bind}), never through hard-coded hierarchical paths in UVM classes. Final names must be aligned with the RTL and listed in [R1] Rev.~1.2.
+
+\spectabletitle{Required DV Hooks}{tab:hooks}
+\begin{tabularx}{\textwidth}{l Y}
+    \toprule
+    \textbf{Hook} & \textbf{Meaning} \\
+    \midrule
+    \sig{state}, \sig{layer\_idx}, \sig{oc\_idx} & FSM state; current layer; current output channel \\
+    \sig{sample\_cnt}, \sig{win\_done} & Accepted samples in the current window; end-of-window flag \\
+    \sig{deser\_q} & Deserializer register (CP0) \\
+    \sig{acc\_en}, \sig{acc\_clr}, \sig{acc\_q} & Accumulate strobe, accumulator clear, 21-bit accumulator \\
+    \sig{shifted}, \sig{sat\_q}, \sig{relu\_q} & Full-width value after bias + shift; after INT8 saturation; after ReLU \\
+    \sig{pool\_vld}, \sig{pool\_q} & Pooled output strobe and value (per layer) \\
+    \sig{gap\_sum[16]}, \sig{logit} & GAP accumulators; final FC accumulator \\
+    \sig{flush\_act} & Trailing zero-flush in progress \\
+    \sig{clk\_gate\_en} & Datapath clock-gate enable (if implemented) \\
+    \bottomrule
+\end{tabularx}
+
+\subsection{Host Interface Assumptions}
+[R1] does not include a timing diagram for the serial interface. Until it does, the testbench implements the assumptions below, with the open points configurable in the driver.
+\begin{enumerate}[label=\textbf{A\arabic*}]
+    \item All inputs are synchronous to \sig{clk} (host-provided clock); otherwise synchronizers and a different capture timing are required (SPEC-12).
+    \item A byte is transferred with \sig{valid\_in}=1 for consecutive cycles, MSB first. The exact alignment between the IDLE$\rightarrow$SHIFT\_IN edge and bit~7 is \emph{open} (SPEC-01); the driver exposes a \sig{first\_bit\_offset} knob.
+    \item \sig{valid\_in} is not deasserted in the middle of a byte (SPEC-02). Gaps are inserted only \emph{between} bytes.
+    \item The host starts a new byte only when \sig{busy}=0. Violations are generated on purpose by TP11 and must be ignored by the DUT.
+    \item A window is the sequence of 1500 accepted samples since reset or since the previous TX\_OUT; there is no frame marker (SPEC-09).
+\end{enumerate}
+
+% ==========================================
+% 3. TESTBENCH ARCHITECTURE
+% ==========================================
+\section{UVM Testbench Architecture}
+The environment drives the serial input of the DUT, monitors the result pins and, through \texttt{afib\_dv\_bind}, the internal checkpoints. All checking is self-contained; no waveform inspection is needed to declare pass/fail.
+
+\begin{figure}[htbp]
+    \centering
+    % Para usar o diagrama antigo: \includegraphics[width=0.6\textwidth]{tb_diagram.png}
+    \begin{tikzpicture}[
+        font=\footnotesize,
+        blk/.style={draw, rounded corners=2pt, align=center, text width=2.4cm, minimum height=8mm, inner sep=2pt, fill=white},
+        ext/.style={blk, fill=gray!12, dashed},
+        dut/.style={draw, thick, align=center, text width=4.6cm, minimum height=10mm, fill=blue!6},
+        grp/.style={draw, rounded corners=4pt, inner sep=7pt},
+        >={Stealth[length=2mm]}
+    ]
+        % ambiente
+        \node[blk] (seqr) at (-2.2, 5.0) {Sequencer\\\scriptsize\texttt{afib\_*\_seq}};
+        \node[blk] (drv)  at (-2.2, 3.4) {Driver};
+        \node[blk] (mon)  at ( 1.6, 3.4) {Monitor};
+        \node[blk] (cov)  at ( 1.6, 6.5) {Coverage collector};
+        \node[blk] (sb)   at ( 5.4, 5.0) {Scoreboard\\\scriptsize CP0--CP9};
+        \node[blk] (ref)  at ( 5.4, 6.5) {Ref.\ model M2\\\scriptsize (DPI-C)};
+        \node[blk] (pmon) at ( 5.4, 3.4) {Probe monitor};
+        % fora do ambiente
+        \node[ext] (vec)  at (-5.6, 5.0) {Golden vectors\\\scriptsize (M1, \texttt{.hex})};
+        \node[draw, align=center, text width=6.6cm, minimum height=7mm] (aif) at (-0.3, 1.5)
+            {\texttt{afib\_if}\\\scriptsize clk, rst\_n, en, valid\_in, data\_in,\\\scriptsize valid\_out, pred\_out, busy};
+        \node[dut] (dut) at (-0.3, -0.1) {\textbf{DUT}\\\texttt{afib\_target\_top}};
+        \node[blk, fill=orange!10] (bind) at (5.4, -0.1) {\texttt{afib\_dv\_bind}\\\scriptsize SVA + \texttt{probe\_if}};
+        \node[ext, text width=4.6cm] (wsrc) at (-0.3, -1.8) {Parameter export\\(single source)\\\scriptsize SV pkg + C header + hash};
+
+        % grupos
+        \begin{scope}[on background layer]
+            \node[grp, fill=green!5, fit=(seqr)(drv)(mon), label={[anchor=south west, font=\scriptsize]north west:\texttt{afib\_agent}}] (agent) {};
+            \node[grp, fit=(agent)(cov)(sb)(ref)(pmon), inner sep=10pt, label={[anchor=north west, font=\scriptsize]north west:\texttt{afib\_env} (in \texttt{afib\_base\_test})}] (env) {};
+        \end{scope}
+
+        % conexoes
+        \draw[->] (vec) -- (seqr);
+        \draw[->] (vec.north) |- ++(0,3.0) -| node[pos=0.25, above, font=\scriptsize]{expected checkpoints (file mode)} (ref.north);
+        \draw[->] (seqr) -- (drv);
+        \draw[->] (drv.south) -- (drv.south |- aif.north);
+        \draw[->] (mon.south |- aif.north) -- (mon.south);
+        \draw[<->] (aif) -- (dut);
+        \draw[->] (mon) -- (cov);
+        \draw[->] (mon.east) -- ++(0.9,0) |- (sb.west);
+        \draw[->] (pmon) -- (sb);
+        \draw[->] (ref) -- (sb);
+        \draw[dashed] (dut.east) -- node[above, font=\scriptsize]{\texttt{bind}} (bind.west);
+        \draw[->] (bind) -- (pmon);
+        \draw[->] (wsrc) -- (dut);
+        \draw[->] (wsrc.east) -| ++(4.75,0) |- (ref.east);
+    \end{tikzpicture}
+    \caption{Top-level UVM testbench architecture.}
+    \label{fig:tb_arch}
+\end{figure}
+
+\spectabletitle{Testbench Components}{tab:tb_comp}
+\begin{tabularx}{\textwidth}{l Y}
+    \toprule
+    \textbf{Component} & \textbf{Responsibility} \\
+    \midrule
+    \texttt{afib\_seq\_item} & One INT8 sample plus control knobs: inter-byte gap, \sig{en} value, reset injection point. \\
+    \texttt{afib\_driver} & Serializes MSB first per A1--A4; inserts gaps between bytes only; waits for \sig{busy}=0 unless a protocol-violation knob is set. \\
+    \texttt{afib\_monitor} & Reconstructs accepted bytes from the pins; captures \sig{pred\_out} when \sig{valid\_out}=1; publishes window transactions. \\
+    \texttt{afib\_probe\_monitor} & Samples CP0--CP8 from \texttt{probe\_if} and publishes them with (layer, channel, position) tags. \\
+    \texttt{afib\_scoreboard} & Compares every checkpoint against M1 vectors (file mode) or M2 (DPI-C mode); reports first mismatch with full tag. \\
+    \texttt{afib\_cov} & Implements the covergroups of Section~\ref{sec:cov}. \\
+    \texttt{afib\_dv\_bind} & Hosts all white-box SVA (Section~\ref{sec:sva}) and the \texttt{probe\_if}. \\
+    \texttt{afib\_vseq\_lib} & Window-level sequences: golden, random, extreme, impulse, protocol, reset. \\
+    \bottomrule
+\end{tabularx}
+
+\spectabletitle{VIP Signals and Responsibilities}{tab:vip_signals}
+\begin{tabularx}{\textwidth}{l l Y Y}
+    \toprule
+    \textbf{Signal (DUT Pin)} &
+    \textbf{Direction (DUT)} &
+    \textbf{VIP Role (UVM Agent)} &
+    \textbf{Behavior Description} \\
+    \midrule
+    \texttt{clk / rst\_n} & Input & Top testbench / reset agent &
+    10\,MHz clock. \sig{rst\_n} is asynchronous active-low; it is asserted at random points by TP13. \\
+
+    \texttt{en} & Input & Driver &
+    Module enable / wake-up. Qualifies the IDLE$\rightarrow$SHIFT\_IN transition (\sig{en} \&\& \sig{valid\_in}). \\
+
+    \texttt{valid\_in} & Input & Driver &
+    High while bits of one byte are shifted. Gaps only between bytes (A3). Driven during \sig{busy}=1 only in protocol-violation tests. \\
+
+    \texttt{data\_in} & Input & Driver &
+    Serialized INT8 sample, MSB first. \\
+
+    \texttt{valid\_out} & Output & Monitor &
+    One-cycle pulse in TX\_OUT, once per window; trigger to sample \sig{pred\_out}. \\
+
+    \texttt{pred\_out} & Output & Monitor &
+    1 = AFib, 0 = Normal. Valid only while \sig{valid\_out}=1 (Moore output, 0 elsewhere). \\
+
+    \texttt{busy} & Output & Monitor / SVA &
+    1 in every state except IDLE (including SHIFT\_IN and TX\_OUT). Deasserts between samples. \\
+    \bottomrule
+\end{tabularx}
+
+% ==========================================
+% 4. FEATURE LIST
+% ==========================================
+\section{Feature List}
+\spectabletitle{Features Under Verification}{tab:features}
+\begin{xltabular}{\textwidth}{l Y l l}
+    \toprule
+    \textbf{ID} & \textbf{Feature (expected behavior)} & \textbf{[R1] ref.} & \textbf{Primary check} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{ID} & \textbf{Feature (expected behavior)} & \textbf{[R1] ref.} & \textbf{Primary check} \\
+    \midrule
+    \endhead
+    F1 & Deserializer captures 8 consecutive valid bits into one INT8 sample, MSB first. & T2, T3 & Directed + SVA \\
+    F2 & \sig{busy} asserts on acceptance of \sig{en}~\&\&~\sig{valid\_in} and is 0 only in IDLE. & T2, T3, Fig.~2 & SVA \\
+    F3 & $8\times8$ signed multiplier is exact over the full INT8 range (incl.\ $-128\times-128$). & T2, 4.2, 4.5 & Unit exhaustive + SB \\
+    F4 & Accumulator never wraps for the maximum depth (40 MAC) including bias addition; accumulation depth per output equals $C_{in}\cdot K$. & T2, 4.2, 4.5 & Static + SVA \\
+    F5 & ReLU clamps negative requantized values to 0 and passes non-negative values unchanged. & T2, 4.6 & SB + SVA \\
+    F6 & MaxPool1D (K=3, S=3) outputs the maximum of each 3-element window and discards incomplete trailing windows. & T2, 4.6 & SB \\
+    F7 & \sig{pred\_out} $=\lnot$\,MSB of the final FC accumulator (logit $\ge 0 \Rightarrow$ AFib). & T2, 4.6 & SB (CP8, CP9) \\
+    F8 & Top-level output and all checkpoints match the bit-accurate model for any input window. & T2, 6 & SB, random + golden \\
+    F9 & Line buffers start at zero (leading padding) and 2 zero-flush cycles are injected at the end of each Conv layer (\texttt{padding=2}). & T2, 4.1 & Directed impulse + SB \\
+    F10\derived & Requantization: bias add (21-bit), arithmetic right shift (floor), INT8 saturation. & 4.5, T3 & Unit exhaustive + SVA \\
+    F11\derived & GAP: per-channel sum of 55 post-ReLU values, then $\gg 6$. & 4.6 & SB (CP7) \\
+    F12\derived & Output handshake: \sig{valid\_out} is a 1-cycle pulse in TX\_OUT, once per window; TX\_OUT returns to IDLE. & T1, T3 & SVA + SB \\
+    F13\derived & Asynchronous reset returns the DUT to IDLE with all datapath state cleared, from any state. & T1 & SVA + directed \\
+    F14\derived & Window framing: exactly one result per 1500 accepted samples; no state leaks between consecutive windows. & 4.1, T3 & SB + SVA \\
+    F15\derived & Input protocol: no capture when \sig{en}=0; \sig{valid\_in} ignored outside IDLE/SHIFT\_IN; arbitrary inter-byte gaps tolerated. & T1, T3 & SVA + directed \\
+    F16\derived & Clock gating active only in IDLE; control logic remains clocked to detect wake-up. & 7.2, T3 & SVA + directed \\
+    F17\derived & Per-sample processing completes well within the sample period; end-of-window latency is bounded. & 7.1, 7.2 & SVA (bounded latency) \\
+    \bottomrule
+\end{xltabular}
+\noindent\footnotesize T = table, Fig.\ = figure, numbers = sections of [R1]. \derived{} Derived by this vPlan; proposed for [R1] Rev.~1.2.\normalsize
+
+% ==========================================
+% 5. TESTPLAN
+% ==========================================
+\section{Testplan (Testpoints)}
+Testpoints follow the OpenTitan convention [R4]: each has a target stage (V1/V2/V3, Section~\ref{sec:signoff}), a stimulus and a check, and maps to one or more tests.
+Unless stated otherwise every top-level test runs the full checkpoint scoreboard and all SVA.
+
+\spectabletitle{Testpoints}{tab:testpoints}
+\begin{xltabular}{\textwidth}{l P{3.0cm} c Y l}
+    \toprule
+    \textbf{ID} & \textbf{Test / sequence} & \textbf{Stg.} & \textbf{Stimulus and check} & \textbf{Feat.} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{ID} & \textbf{Test / sequence} & \textbf{Stg.} & \textbf{Stimulus and check} & \textbf{Feat.} \\
+    \midrule
+    \endhead
+    TP01 & \texttt{afib\_smoke\_byte} & V1 & One sample (\texttt{0xAA}). Check CP0, \sig{busy} rise/fall, return to IDLE, \sig{sample\_cnt}=1, \emph{no} \sig{valid\_out}. & F1, F2 \\
+    TP02 & \texttt{afib\_smoke\_zero\_window} & V1 & 1500 zero samples. Output depends only on biases: easiest full-path debug. Check CP1--CP9. & F8, F12 \\
+    TP03 & \texttt{afib\_smoke\_ecg\_window} & V1 & One Normal and one AFib golden window. Check CP1--CP9. & F8 \\
+    TP04 & \texttt{afib\_deser\_patterns} & V1 & \texttt{0x80, 0x7F, 0x01, 0xFE, 0xAA, 0x55, 0x00, 0xFF}, walking-1/0. Detects bit-order and off-by-one errors. & F1 \\
+    TP05 & \texttt{afib\_golden\_ecg} & V2 & All test-split windows of both classes from M1. Oracle = M1 checkpoints and logit; dataset label is used for coverage only, never as pass/fail. & F8 \\
+    TP06 & \texttt{afib\_random\_window} & V2 & Constrained-random windows (uniform, Gaussian, sparse, synthetic ECG-like). M2 on the fly. & F3--F7, F10, F11 \\
+    TP07 & \texttt{afib\_extreme\_window} & V2 & All $-128$, all $+127$, alternating $\pm$ extremes, square waves. Drive accumulators and saturation to reachable limits. & F4, F5, F10 \\
+    TP08 & \texttt{afib\_pad\_flush\_impulse} & V2 & Non-zero samples only at positions 0, 1, 1498, 1499. Wrong padding or missing flush changes CP1. & F9 \\
+    TP09 & \texttt{afib\_pool\_remainder} & V2 & Large activations near window end so that discarded positions would win the max if not discarded. & F6 \\
+    TP10 & \texttt{afib\_inter\_byte\_gap} & V2 & Random gaps between bytes: 0, 1, short, long ($>10^4$ cycles). & F15, F17 \\
+    TP11 & \texttt{afib\_valid\_in\_while\_busy} & V2 & Host asserts \sig{valid\_in} during MAC\_CALC, INTER\_PROC and TX\_OUT. Check no capture, no counter change. & F2, F15 \\
+    TP12 & \texttt{afib\_en\_ctrl} & V2 & \sig{valid\_in} with \sig{en}=0 (no capture); \sig{en} toggled between bytes and between windows. Mid-processing behavior per SPEC-10. & F15, F16 \\
+    TP13 & \texttt{afib\_reset\_any\_state} & V2 & Async reset at random cycles in every FSM state (incl.\ mid-byte, mid-flush, TX\_OUT), then a full golden window: result must equal a clean run. & F13, F14 \\
+    TP14 & \texttt{afib\_multi\_window} & V2 & $\ge3$ back-to-back windows with alternating classes and no reset in between. & F12, F14 \\
+    TP15 & \texttt{afib\_clock\_gating} & V2 & Long IDLE periods; wake-up on first byte; check gating enable and that no bit is lost. N/A if no ICG. & F16 \\
+    TP16 & \texttt{afib\_latency\_budget} & V2 & Worst-case samples (those triggering Conv1+Conv2+Conv3) and end-of-window; measure busy duration. & F17 \\
+    TP17 & \texttt{afib\_logit\_boundary} & V3 & Windows mined offline with M1 to give logit $\in\{-1, 0, +1\}$ and small $|$logit$|$. & F7 \\
+    TP18 & \texttt{unit\_mac\_exhaustive} & V2 & Unit TB: all $2^{16}$ operand pairs; random 5/20/40-deep accumulations with max-magnitude operands. & F3, F4 \\
+    TP19 & \texttt{unit\_requant\_exhaustive} & V2 & Unit TB: every 21-bit accumulator value $\times$ every layer shift, with and without bias. & F5, F10 \\
+    TP20 & \texttt{unit\_maxpool} & V2 & Unit TB: random triples, ties (2- and 3-way), all-zero windows. & F6 \\
+    TP21 & \texttt{static\_param\_check} & V1 & Elaboration-time checks: biases fit 21 bits; for every output channel $\sum|w|\cdot x_{max}+|b| < 2^{20}$. & F4, F10 \\
+    TP22 & \texttt{gls\_smoke} & V3 & TP02, TP03 and TP13 on the netlist (zero-delay and SDF). & F8, F13 \\
+    TP23 & \texttt{param\_consistency} & V1 & Hash of RTL \texttt{localparam} package equals hash of the C header and of the vector set. & F8 \\
+    \bottomrule
+\end{xltabular}
+
+% ==========================================
+% 6. SELF-CHECKING STRATEGY
+% ==========================================
+\section{Self-Checking Strategy}
+
+\subsection{Scoreboard}
+\begin{itemize}
+    \item \textbf{File mode} (TP02--TP05, TP08, TP13, TP14, TP17): expected CP0--CP9 are read from M1 vector files.
+    \item \textbf{DPI-C mode} (TP06, TP07, TP09--TP12, TP15, TP16): M2 computes expected checkpoints from the samples actually accepted by the DUT, as reported by the monitor.
+    \item Every mismatch reports checkpoint, layer, channel, position, expected and actual value. The test fails at the first mismatch (configurable).
+    \item End-of-test checks: no pending expected items; number of results equals number of complete windows.
+\end{itemize}
+
+\subsection{Assertions}\label{sec:sva}
+All assertions live in \texttt{afib\_dv\_bind}, are disabled during reset (\texttt{disable iff (!rst\_n)}) unless stated, and each has a companion \texttt{cover property} so vacuous passes are detected.
+Properties marked \emph{aux} use small modeling counters inside the bind module.
+
+\spectabletitle{SystemVerilog Assertions}{tab:sva}
+\begin{xltabular}{\textwidth}{l Y l}
+    \toprule
+    \textbf{Assertion ID} & \textbf{Property} & \textbf{Feat.} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{Assertion ID} & \textbf{Property} & \textbf{Feat.} \\
+    \midrule
+    \endhead
+    \texttt{SVA\_BUSY\_IDLE} & \texttt{busy == (state != IDLE)}. Replaces the old \texttt{(state==IDLE)<->(busy==0)}, now valid for TX\_OUT as well. & F2 \\
+    \texttt{SVA\_IDLE\_WAKE} & \texttt{(state==IDLE \&\& en \&\& valid\_in) |=> state==SHIFT\_IN}. & F2, F15 \\
+    \texttt{SVA\_SHIFT\_ENTRY} & \texttt{\$rose(state==SHIFT\_IN) |-> \$past(state==IDLE \&\& en \&\& valid\_in)}. Replaces \texttt{SVA\_BUSY\_PROT}: \sig{valid\_in} is \emph{required} inside SHIFT\_IN, so ``ignore \sig{valid\_in} when busy'' was wrong. & F15 \\
+    \texttt{SVA\_DESER\_STABLE} & \texttt{state != SHIFT\_IN |=> \$stable(deser\_q)}: no capture outside SHIFT\_IN. & F1, F15 \\
+    \texttt{SVA\_SHIFT\_LEN} & \texttt{\$rose(state==SHIFT\_IN) |-> (state==SHIFT\_IN)[*8] \#\#1 state==MAC\_CALC}. Length parameterized pending SPEC-01. & F1 \\
+    \texttt{SVA\_MAC\_DEPTH} & (aux) Number of \sig{acc\_en} cycles between consecutive \sig{acc\_clr} equals $C_{in}(\texttt{layer\_idx})\cdot K$ = 5, 20 or 40 (FC: 16). Replaces \texttt{SVA\_FSM\_CYCLES} (20/160/640), whose units were inconsistent with [R1] (SPEC-05). & F4 \\
+    \texttt{SVA\_ACC\_CLR} & \texttt{acc\_clr |=> acc\_q == 0}. & F4, F14 \\
+    \texttt{SVA\_ACC\_NO\_WRAP} & For every accumulation and for the bias add: operands of equal sign never produce a result of opposite sign (signed-overflow detection on 21 bits). & F4, F10 \\
+    \texttt{SVA\_REQ\_SAT} & \texttt{sat\_q == (shifted > 127 ? 127 : shifted < -128 ? -128 : shifted)}. & F10 \\
+    \texttt{SVA\_RELU} & \texttt{relu\_q == (shifted < 0 ? 0 : sat\_q)}: sign taken from the full-width value, not from a truncated byte (SPEC-06). & F5 \\
+    \texttt{SVA\_VALID\_OUT\_PULSE} & \texttt{valid\_out |-> state==TX\_OUT}; \texttt{valid\_out |=> !valid\_out}; \texttt{state==TX\_OUT |=> state==IDLE}. Previously mapped to F1 by mistake. & F12 \\
+    \texttt{SVA\_PRED\_QUAL} & \texttt{!valid\_out |-> !pred\_out} (Moore: unlabeled outputs are 0, [R1] Fig.~2). & F12 \\
+    \texttt{SVA\_ONE\_PER\_WIN} & (aux) \texttt{\$rose(valid\_out) |-> accepted\_samples\_since\_last\_result == 1500}. & F14 \\
+    \texttt{SVA\_RST\_VALUES} & While \sig{rst\_n}=0 (deferred immediate assertion): \texttt{state==IDLE}, \sig{busy}=0, \sig{valid\_out}=0, \sig{pred\_out}=0. & F13 \\
+    \texttt{SVA\_OUT\_KNOWN} & \texttt{!\$isunknown(\{busy, valid\_out, pred\_out\})} out of reset (OpenTitan \texttt{ASSERT\_KNOWN} practice). & F13 \\
+    \texttt{SVA\_CG\_IDLE} & \texttt{clk\_gate\_en |-> state==IDLE}. & F16 \\
+    \texttt{SVA\_SAMPLE\_LAT} & \texttt{\$rose(busy) |-> \#\#[1:MAX\_SAMPLE\_CYC] !busy}, with \texttt{MAX\_SAMPLE\_CYC} from the schedule ($\approx$\,1\,000) and a separate bound for end-of-window. & F17 \\
+    \texttt{STATIC\_PARAM\_RANGE} & Elaboration-time (\texttt{initial} / \texttt{ASSERT\_INIT}-style) checks on the \texttt{localparam} package (TP21). & F4, F10 \\
+    \bottomrule
+\end{xltabular}
+
+% ==========================================
+% 7. FUNCTIONAL COVERAGE
+% ==========================================
+\section{Functional Coverage Model}\label{sec:cov}
+
+\noindent\textbf{Reachability rule.} Because weights are hardwired, the accumulator range at top level is bounded by
+$A^{max}_{l,c} = \sum_i \max(w_i\,x^{max}_i,\; w_i\,x^{min}_i) + b_c$ (and symmetrically $A^{min}_{l,c}$), which is far below $\pm2^{20}$.
+Top-level bins are therefore generated from these \emph{reachable} limits by the export script; full-range corners ($\pm2^{20}$, $-128\times-128$) are closed at unit level (TP18, TP19).
+Bins that remain unreachable are excluded with a written justification (Section~\ref{sec:codecov}).
+
+\spectabletitle{Covergroups}{tab:covergroups}
+\begin{xltabular}{\textwidth}{P{2.7cm} P{2.4cm} Y l}
+    \toprule
+    \textbf{Covergroup} & \textbf{Sampled on} & \textbf{Coverpoints, bins and crosses} & \textbf{Feat.} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{Covergroup} & \textbf{Sampled on} & \textbf{Coverpoints, bins and crosses} & \textbf{Feat.} \\
+    \midrule
+    \endhead
+    \texttt{cg\_input} & Byte accepted & Value: $\{-128\}, [-127{:}-1], \{0\}, [1{:}126], \{127\}$; inter-byte gap: $\{0\}, \{1\}, [2{:}15], [16{:}1023], [1024{:}\$]$. & F1, F15 \\
+    \texttt{cg\_fsm} & Every clock & All states; all legal transitions (incl.\ those added by SPEC-04); state at reset assertion (5 bins). & F2, F13 \\
+    \texttt{cg\_acc} & \sig{acc\_clr} (final value) & Per layer: bottom 5\,\% and top 5\,\% of reachable range, negative, zero, positive. Cross layer $\times$ bin. & F3, F4 \\
+    \texttt{cg\_requant} & INTER\_PROC & Pre-saturation value: $<-128$, $[-128{:}-1]$, 0, $[1{:}127]$, $>127$. Cross with layer. & F5, F10 \\
+    \texttt{cg\_pool} & \sig{pool\_vld} & Winner index $\{0,1,2\}$; ties $\{$none, 2-way, 3-way$\}$; all-zero window. Cross layer $\times$ winner. & F6 \\
+    \texttt{cg\_boundary} & Conv output & Positions $\{0, 1, n{-}2, n{-}1\}$ per layer; flush cycles observed; discard events (Pool2 $\times2$, Pool3 $\times1$). & F6, F9 \\
+    \texttt{cg\_gap} & End of window & Channel sum: 0, low, mid, $\ge 64\cdot100$; shifted value $= 0$ and $\ge 100$. & F11 \\
+    \texttt{cg\_classifier} & \sig{valid\_out} & Logit: very negative, $[-64{:}-1]$, 0, $[1{:}64]$, very positive. \sig{pred\_out} $\times$ dataset label (TP, TN, FP, FN) for TP05 only. & F7, F8 \\
+    \texttt{cg\_protocol} & Events & \sig{valid\_in} high in MAC\_CALC / INTER\_PROC / TX\_OUT; \sig{en}=0 with \sig{valid\_in}=1; back-to-back windows; reset mid-window. & F14, F15 \\
+    \texttt{cg\_power} & \sig{clk\_gate\_en} & Gate on, gate off, wake-up on first byte after long IDLE. & F16 \\
+    \bottomrule
+\end{xltabular}
+
+% ==========================================
+% 8. CODE COVERAGE
+% ==========================================
+\section{Code Coverage Goals and Waiver Policy}\label{sec:codecov}
+\spectabletitle{Code Coverage Goals}{tab:coverage}
+\begin{tabularx}{\textwidth}{l c Y}
+    \toprule
+    \textbf{Metric} & \textbf{Goal (V3)} & \textbf{Notes} \\
+    \midrule
+    Line / statement & 100\,\% & Waivers only for defensive code (e.g.\ \texttt{default} of a fully decoded \texttt{case}). \\
+    Branch & 100\,\% & -- \\
+    Condition / expression & 100\,\% & With waivers; target $\ge 95\,\%$ at V2. \\
+    FSM state and transition & 100\,\% & Includes reset from every state. \\
+    Toggle -- ports & 100\,\% & Both directions on all 8 pins. \\
+    Toggle -- internal & 100\,\% & With waivers for bits proven unreachable by \texttt{STATIC\_PARAM\_RANGE} (upper accumulator bits) and for constant \texttt{localparam} logic. \\
+    Assertions & 100\,\% & Every \texttt{assert} has a non-vacuous \texttt{cover} hit at least once. \\
+    \bottomrule
+\end{tabularx}
+
+\smallskip
+\noindent\textbf{Waiver policy.} Every exclusion carries an ID, the reason (unreachable by construction / defensive / not applicable), the evidence (static computation, formal proof or review note) and the reviewer. Waivers are reviewed before V3.
+
+% ==========================================
+% 9. TRACEABILITY
+% ==========================================
+\section{Traceability Matrix}
+\spectabletitle{Feature $\rightarrow$ Testpoint $\rightarrow$ Checker $\rightarrow$ Coverage}{tab:traceability}
+\begin{xltabular}{\textwidth}{l Y Y Y}
+    \toprule
+    \textbf{ID} & \textbf{Testpoints} & \textbf{Assertions / checkpoints} & \textbf{Covergroups} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{ID} & \textbf{Testpoints} & \textbf{Assertions / checkpoints} & \textbf{Covergroups} \\
+    \midrule
+    \endhead
+    F1  & TP01, TP04 & \texttt{SVA\_SHIFT\_LEN}, \texttt{SVA\_DESER\_STABLE}, CP0 & \texttt{cg\_input} \\
+    F2  & TP01, TP11 & \texttt{SVA\_BUSY\_IDLE}, \texttt{SVA\_IDLE\_WAKE} & \texttt{cg\_fsm} \\
+    F3  & TP06, TP18 & CP1, CP3, CP5 & \texttt{cg\_acc} \\
+    F4  & TP07, TP18, TP21 & \texttt{SVA\_MAC\_DEPTH}, \texttt{SVA\_ACC\_CLR}, \texttt{SVA\_ACC\_NO\_WRAP}, \texttt{STATIC\_PARAM\_RANGE} & \texttt{cg\_acc} \\
+    F5  & TP06, TP07, TP19 & \texttt{SVA\_RELU}, CP1, CP3, CP5 & \texttt{cg\_requant} \\
+    F6  & TP06, TP09, TP20 & CP2, CP4, CP6 & \texttt{cg\_pool}, \texttt{cg\_boundary} \\
+    F7  & TP06, TP17 & CP8, CP9 & \texttt{cg\_classifier} \\
+    F8  & TP02, TP03, TP05, TP22, TP23 & CP0--CP9 & \texttt{cg\_classifier} \\
+    F9  & TP08 & CP1, CP3, CP5 (boundary positions) & \texttt{cg\_boundary} \\
+    F10 & TP06, TP07, TP19, TP21 & \texttt{SVA\_REQ\_SAT}, \texttt{SVA\_ACC\_NO\_WRAP} & \texttt{cg\_requant} \\
+    F11 & TP06 & CP7 & \texttt{cg\_gap} \\
+    F12 & TP02, TP14 & \texttt{SVA\_VALID\_OUT\_PULSE}, \texttt{SVA\_PRED\_QUAL}, CP9 & \texttt{cg\_fsm} \\
+    F13 & TP13, TP22 & \texttt{SVA\_RST\_VALUES}, \texttt{SVA\_OUT\_KNOWN} & \texttt{cg\_fsm} \\
+    F14 & TP13, TP14 & \texttt{SVA\_ONE\_PER\_WIN}, \texttt{SVA\_ACC\_CLR} & \texttt{cg\_protocol} \\
+    F15 & TP10, TP11, TP12 & \texttt{SVA\_SHIFT\_ENTRY}, \texttt{SVA\_DESER\_STABLE} & \texttt{cg\_input}, \texttt{cg\_protocol} \\
+    F16 & TP12, TP15 & \texttt{SVA\_CG\_IDLE} & \texttt{cg\_power} \\
+    F17 & TP10, TP16 & \texttt{SVA\_SAMPLE\_LAT} & \texttt{cg\_input} \\
+    \bottomrule
+\end{xltabular}
+
+% ==========================================
+% 10. SIGN-OFF
+% ==========================================
+\section{Sign-off Criteria}\label{sec:signoff}
+Stages are adapted from the OpenTitan hardware verification stages [R4].
+
+\spectabletitle{Verification Stages and Exit Criteria}{tab:signoff}
+\begin{tabularx}{\textwidth}{l Y}
+    \toprule
+    \textbf{Stage} & \textbf{Exit criteria} \\
+    \midrule
+    V1 & vPlan reviewed against [R1]; TB compiles with DUT and all interfaces connected; all SVA bound; V1 testpoints (TP01--TP04, TP21, TP23) passing; smoke regression automated. No coverage target. \\
+    V2 & All testpoints and covergroups implemented; end-to-end scoreboard on CP0--CP9; all tests passing in nightly regression with multiple seeds ($>90\,\%$ pass rate); code and functional coverage $\ge 90\,\%$; high-priority bugs fixed; all SPEC issues of severity High closed. \\
+    V3 & All tests passing with all seeds; 100\,\% code and functional coverage with reviewed waivers; zero open bugs; TP17 and TP22 passing; open-issues log closed or formally deferred. \\
+    Tapeout & V3 plus: lint clean; reset-domain and synchronizer review closed (SPEC-12); logic equivalence RTL vs.\ netlist passing; GLS (TP22) passing on final netlist. \\
+    \bottomrule
+\end{tabularx}
+
+% ==========================================
+% 11. OPEN ISSUES
+% ==========================================
+\section{Open Issues and Specification Clarifications}\label{sec:issues}
+Items found while mapping [R1] to this vPlan. Severity reflects impact on verification and silicon: \textbf{H} = blocks checker definition or risks silicon; \textbf{M} = ambiguity with a working assumption; \textbf{L} = documentation.
+
+\spectabletitle{Open Issues Log}{tab:issues}
+\begin{xltabular}{\textwidth}{l c l Y Y}
+    \toprule
+    \textbf{ID} & \textbf{Sev.} & \textbf{[R1] ref.} & \textbf{Issue} & \textbf{vPlan assumption / proposed fix} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{ID} & \textbf{Sev.} & \textbf{[R1] ref.} & \textbf{Issue} & \textbf{vPlan assumption / proposed fix} \\
+    \midrule
+    \endhead
+    SPEC-01 & H & T3, Fig.~2 & Capture alignment undefined: IDLE detects \sig{en}\&\&\sig{valid\_in}, then SHIFT\_IN lasts 8 cycles. Is bit~7 sampled on the detection edge (9 cycles total) or on the first SHIFT\_IN edge? & Add a timing diagram. Driver offset knob; \texttt{SVA\_SHIFT\_LEN} parameterized. \\
+    SPEC-02 & H & T1, Fig.~2 & SHIFT\_IN self-loop does not depend on \sig{valid\_in}: behavior when \sig{valid\_in} drops mid-byte is undefined. & Assume no mid-byte gaps (A3). Spec must define: abort byte, stall, or capture regardless. \\
+    SPEC-03 & M & T2 (F2) & F2 says \sig{busy} deasserts ``only after inference completes'', but the FSM returns to IDLE (\sig{busy}=0) after every sample. & Interpret ``inference'' as per-sample processing; reword F2. \\
+    SPEC-04 & H & Fig.~2, T3 & FSM incomplete: no arc INTER\_PROC$\rightarrow$MAC\_CALC (next channel/layer); no states or arcs for zero-flush, GAP finalization and FC; the MAC\_CALC self-loop label is clipped. & Provide complete state/arc list and loop counters; \texttt{cg\_fsm} bins follow. \\
+    SPEC-05 & M & T3 & MAC\_CALC duration mixes units: ``20 cycles/position for Layer~1'' ($C_{in}KC_{out}$) vs.\ ``up to 40 for Layer~3'' ($C_{in}K$ per channel). & Use Table~\ref{tab:dims}; \texttt{SVA\_MAC\_DEPTH} checks $C_{in}K$ per output. \\
+    SPEC-06 & H & 4.6, T3 & INT8 saturation is one-sided (127). If the 21-bit value is truncated to 8 bits before ReLU, values $<-128$ can wrap to positive and pass ReLU. & Saturate both sides, or take the ReLU sign from the full-width value. Checked by \texttt{SVA\_RELU}, TP19. \\
+    SPEC-07 & M & 4.5 & Bias: ``verified offline \emph{or} guarded with saturation''. & Choose one. vPlan assumes offline proof (TP21) plus \texttt{SVA\_ACC\_NO\_WRAP}. \\
+    SPEC-08 & M & 4.6, Fig.~1 & GAP sums ``fit in the 21-bit accumulator'', but that accumulator is busy with Conv3 between Pool3 outputs; 16 GAP registers ($\ge$13 bits) are needed. Line buffers of L2/L3, pool trackers and GAP storage are absent from Fig.~1. & Add a storage map (element, width, count, reset/clear condition). \\
+    SPEC-09 & M & 4.1 & No frame marker: a window is implicit (1500 samples since reset/TX\_OUT). A host/ASIC desync is recoverable only by \sig{rst\_n}. & Document as system requirement on the host; TP13 verifies recovery. \\
+    SPEC-10 & M & T1 & Behavior of \sig{en} outside IDLE (deassertion mid-window) undefined; relation to clock gating undefined. & Spec must define; TP12 limited to IDLE until then. \\
+    SPEC-11 & M & 7.2, T3 & If the FSM clock is gated in IDLE, the wake-up (\sig{en}\&\&\sig{valid\_in}) cannot be detected. & Gate datapath only; FSM and deserializer on free-running clock; ICG cell from library. \\
+    SPEC-12 & H & T1 & Clock relationship of host inputs not stated; reset deassertion synchronization not stated. & State host-provided clock (A1) or add synchronizers; add reset synchronizer (async assert, sync deassert). \\
+    SPEC-13 & M & 4.5, 6 & Golden vectors ``from the PyTorch Golden Model'': PyTorch rounding differs from ASR floor. Per-layer shift values not listed. & Oracle is M1 (integer-exact). List shift per layer in [R1]. \\
+    SPEC-14 & L & 4.6 & Tie: logit $=0 \Rightarrow$ \sig{pred\_out}=1. FC bias inclusion not stated. & M1 must use logit $\ge0$; TP17 covers the boundary. \\
+    SPEC-15 & L & Fig.~1 & \sig{valid\_out} drawn as 2-bit bus; \sig{busy} not drawn; no feedback path from requantizer to L2/L3 line buffers. & Update Fig.~1. \\
+    SPEC-16 & L & T2 & Requantization, GAP, output handshake, reset, window framing, clock gating and latency have no feature ID. & Add F10--F17 to [R1] Table~2. \\
+    SPEC-17 & L & T2 & F4 listed as SVA only, but overflow of the bare accumulator is impossible by sizing; the real risk is the bias add. F6 listed as SVA, scoreboard is more effective. & Methods updated in Table~\ref{tab:features}. \\
+    SPEC-18 & L & 4.1, 4.6 & Conv2 flush outputs (positions 498--499) and Conv3 position 165 are discarded by pooling. Not stated whether RTL computes them. & State it; scoreboard compares only consumed positions otherwise. \\
+    \bottomrule
+\end{xltabular}
+
+% ==========================================
+% APPENDIX
+% ==========================================
+\appendix
+\section{Golden Vector Package}\label{app:vectors}
+Generated by M1 for every window; one directory per window.
+\begin{itemize}
+    \item \texttt{meta.json}: window ID, dataset label, source record, parameter hash, logit.
+    \item \texttt{in.hex}: 1500 lines, one INT8 sample per line (two's complement, hex).
+    \item \texttt{cp1\_conv1.hex} \dots{} \texttt{cp6\_pool3.hex}: one line per (channel, position), channel-major, in the order produced by the RTL schedule.
+    \item \texttt{cp7\_gap.hex}: 16 sums and 16 shifted values.
+    \item \texttt{cp8\_logit.hex}, \texttt{cp9\_pred.hex}: final 21-bit logit and expected \sig{pred\_out}.
+\end{itemize}
+
+\end{document}

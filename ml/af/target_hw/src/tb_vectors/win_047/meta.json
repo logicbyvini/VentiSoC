@@ -1,0 +1,10 @@
+{
+  "window": "win_047",
+  "test_index": 1003,
+  "tag": "boundary",
+  "label": 0,
+  "pred": 0,
+  "logit": -15,
+  "param_hash32": "772D2AC1",
+  "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+}
