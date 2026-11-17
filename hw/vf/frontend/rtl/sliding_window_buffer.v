@@ -1,7 +1,7 @@
 `timescale 1ns / 1ps
 
 /**
- * @file sliding_window_buffer.sv
+ * @file sliding_window_buffer.v
  * @brief Buffer de Janela Deslizante 1D para processamento de sinais de ECG.
  * 
  * @details Este módulo atua como um shift register (registrador de deslocamento) 

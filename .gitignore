@@ -1,5 +1,5 @@
 # ==============================================================================
-# AMBIENTE & DEPENDÊNCIAS PESADAS (Evita o erro de >100MB)
+# Environment and heavy dependencies (avoids GitHub's >100 MB file limit)
 # ==============================================================================
 *.sh.bin
 *Linux-x86_64.sh
@@ -8,54 +8,106 @@ libtorch/
 *.a
 *.so
 *.o
-__pycache__/
-*.py[cod]
-.venv/
-env/
 
 # ==============================================================================
-# CADENCE XCELIUM / SIMVISION (Simulação)
+# Python
+# ==============================================================================
+__pycache__/
+*.py[cod]
+# Virtual environments: anchored to the repository root so that source
+# directories such as hw/af/frontend/tb/env/ (UVM environment) are not ignored.
+/.venv/
+/venv/
+/env/
+.spyproject/
+.ipynb_checkpoints/
+
+# ==============================================================================
+# Machine learning: datasets, large arrays, checkpoints, generated plots
+# ==============================================================================
+# PhysioNet records
+**/*.dat
+**/*.atr
+**/*.hea
+**/*.xws
+**/data/
+
+# Large NumPy / Keras / TFLite files
+**/*.npy
+**/*.npz
+**/*.h5
+**/*.tflite
+
+# Checkpoints stored directly in weights/ (versioned sub-directories are tracked)
+**/weights/*.pt
+**/weights/*.pth
+
+# Per-version training outputs (ml/af/target_hw/{metrics,images}/<tag>/)
+**/logs/
+**/images/
+**/metrics/
+**/reports/
+
+# ==============================================================================
+# Cadence Xcelium / SimVision (simulation)
 # ==============================================================================
 xcelium.d/
 INCA_libs/
 xrun.history
 xrun.log*
 xrun.key
-*.history
 *.diag
-*.key
+.simvision/
+*_autosave.tcl.svcf
+.symbolnamelist
+.symbolportinfomap
 
-# Dumps de formas de onda (podem ter gigabytes)
+# Waveform dumps (can be gigabytes)
 *.shm/
 *.vcd
 *.fsdb
 *.trn
 *.dsn
-
-# Logs de simulação gerados em lote
-hw/*/frontend/logs/*.log
-hw/*/frontend/logs/*.history
+*.vpd
 
 # ==============================================================================
-# CADENCE IMC (Coverage)
+# Cadence IMC (coverage)
+# Note: cov.ccf (coverage configuration file) is source code, do not ignore it.
 # ==============================================================================
 cov_work/
 imc.log*
 imc.key*
+mdv.log
+refine*.vRefine
 *.ucd
 *.ucm
 icc.log*
 
 # ==============================================================================
-# CADENCE GENUS / INNOVUS / CONFORMAL (Síntese e Backend)
+# Synopsys VCS / Verdi (AF flow: hw/af/frontend/Makefile)
 # ==============================================================================
-# Diretórios de trabalho temporário e equivalência formal
+hw/*/frontend/build/
+csrc/
+simv
+simv.daidir/
+*.vdb/
+verdiLog/
+novas.*
+vc_hdrs.h
+ucli.key
+.fsm.sch.verilog.xml
+
+# ==============================================================================
+# Cadence Genus / Innovus / Conformal (synthesis and back end)
+# ==============================================================================
 hw/*/backend/synthesis/work/*
+hw/*/backend/synthesis/deliverables/*
+hw/*/backend/synthesis/reports/*
 !hw/*/backend/synthesis/work/.gitkeep
+!hw/*/backend/synthesis/deliverables/.gitkeep
+!hw/*/backend/synthesis/reports/.gitkeep
 fv/
 fv_map/
-
-# Logs e históricos de comandos de ferramentas
 genus.cmd*
 genus.log*
 genus.history*
@@ -66,77 +118,18 @@ conformal.cmd*
 conformal.log*
 
 # ==============================================================================
-# SISTEMA OPERACIONAL & EDITORES
+# Xilinx Vitis HLS / Vivado
 # ==============================================================================
-.DS_Store
-*~
-.#*
-.vscode/
-.idea/
-
-
-# =========================
-# Python
-# =========================
-__pycache__/
-*.py[cod]
-*.pyo
-
-# =========================
-# Ambientes Python
-# =========================
-.venv/
-venv/
-env/
-
-# =========================
-# Spyder
-# =========================
-.spyproject/
-
-# =========================
-# Jupyter
-# =========================
-.ipynb_checkpoints/
-
-# =========================
-# Logs / temporários
-# =========================
-*.log
-*.tmp
-*.temp
-
-# =========================
-# LaTeX - arquivos gerados
-# =========================
-*.aux
-*.bbl
-*.blg
-*.fdb_latexmk
-*.fls
-*.log
-*.out
-*.synctex.gz
-*.toc
-*.lof
-*.lot
-
-# =========================
-# Vitis HLS / Vivado
-# =========================
-.autopilot/
-solution*/.autopilot/
-solution*/syn/
-solution*/sim/
-solution*/impl/
+**/.autopilot/
+**/*.bc
+**/*.adb
+**/solution*/syn/
+**/solution*/sim/
+**/solution*/impl/
+**/solution*/export/
+**/solution*/.Xil/
 solution*/csynth.rpt
 solution*/csynth.xml
-solution*/export/
-solution*/.Xil/
-
-# =========================
-# Vivado
-# =========================
 .Xil/
 *.jou
 *.str
@@ -148,124 +141,43 @@ solution*/.Xil/
 *.sim/
 *.gen/
 
-# =========================
-# macOS
-# =========================
-.DS_Store
+# ==============================================================================
+# LaTeX build files
+# ==============================================================================
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
 
-# =========================
-# VS Code
-# =========================
-.vscode/
+# ==============================================================================
+# Logs, histories and temporary files (all tools)
+# ==============================================================================
+*.log
+*.history
+*.key
+*.tmp
+*.temp
 
-# =========================
-# Arquivos compactados pesados
-# =========================
+# ==============================================================================
+# Archives and large reference documents
+# ==============================================================================
 *.zip
 *.tar.gz
 *.rar
 *.7z
-
-# =========================
-# Vitis HLS em subpastas profundas
-# =========================
-**/.autopilot/
-**/*.bc
-**/*.adb
-**/solution*/syn/
-**/solution*/sim/
-**/solution*/impl/
-**/solution*/export/
-**/solution*/.Xil/
-
-# Ignorar arquivos de dados do PhysioNet
-**/*.dat
-**/*.atr
-**/*.hea
-**/*.xws
-
-# Ignorar matrizes Numpy gigantes
-**/*.npy
-**/*.npz
-
-# Ignorar modelos pesados salvos
-**/*.h5
-**/*.tflite
-
-# Ignorar pastas virtuais do Python
-__pycache__/
-*.pyc
-.ipynb_checkpoints/
-
-# ==========================================
-# CADENCE TOOLS (Xcelium, Genus, IMC, etc)
-# ==========================================
-# Pastas de banco de dados e compilação
-xcelium.d/
-INCA_libs/
-cov_work/
-*.shm/
-
-# Logs e históricos
-*.log
-*.history
-*.key
-simvision*.diag
-mdv.log
-imc.log
-refine*.vRefine
-
-# Ondas e Dumps
-*.vcd
-*.fsdb
-*.dsn
-*.trn
-
-# Binários e bibliotecas compiladas
-*.o
-*.so
-
-# Pastas de output do Backend (Genus/Innovus)
-hw/*/backend/synthesis/work/*
-hw/*/backend/synthesis/deliverables/*
-hw/*/backend/synthesis/reports/*
-!hw/*/backend/synthesis/work/.gitkeep
-!hw/*/backend/synthesis/deliverables/.gitkeep
-!hw/*/backend/synthesis/reports/.gitkeep
-
-# Machine Learning Data and Weights
-**/data/
-**/weights/*.pt
-**/weights/*.pth
-**/logs/
-**/images/
-**/metrics/
-**/reports/
-
-# Documentos grandes
 ref/**/*.pdf
 
-# Arquivos de compilação C/SystemVerilog
-*.o
-*.out
-*.vcd
-*.fsdb
-INCA_libs/
-xcelium.d/
-
-# Obs: O arquivo cov.ccf (Coverage Configuration File) é código fonte, não ignore.
-
-# ==========================================
-# SYNOPSYS VCS / VERDI (fluxo AF: hw/af/frontend/Makefile)
-# ==========================================
-hw/*/frontend/build/
-csrc/
-simv
-simv.daidir/
-*.vdb/
-*.vpd
-verdiLog/
-novas.*
-vc_hdrs.h
-ucli.key
-.fsm.sch.verilog.xml
+# ==============================================================================
+# Operating system and editors
+# ==============================================================================
+.DS_Store
+*~
+.#*
+.vscode/
+.idea/

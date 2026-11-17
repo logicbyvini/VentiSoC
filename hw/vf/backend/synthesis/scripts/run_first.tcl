@@ -58,7 +58,7 @@ xrun -64bit -uvm -sv \
     rtl/weights_pkg.sv \
     rtl/conv1d_fsm.v \
     rtl/processing_element.v \
-    rtl/sinding_window_buffer.v \
+    rtl/sliding_window_buffer.v \
     rtl/average_pooling_1d.sv \
     rtl/max_pooling_1d.sv \
     rtl/folded_batchnorm_relu.sv \

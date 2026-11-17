@@ -1,153 +1,183 @@
-# Especificação Funcional e Plano de Verificação (Testplan)
-**Projeto:** Acelerador de Inferência CNN 1D para Detecção de Fibrilação Ventricular (Sinais de ECG)  
-**Formato Numérico:** Ponto Fixo Q6.10 (16 bits)  
-**Protocolo de Comunicação:** AXI4-Stream com controle de fluxo (Backpressure)  
-**Tecnologia Alvo:** Padrão CMOS 65nm  
+# Functional Specification and Verification Plan (Testplan)
+
+**Project:** 1D-CNN inference accelerator for ventricular fibrillation detection (ECG signals)
+**Number format:** fixed point Q6.10 (16 bits)
+**Interface:** AXI4-Stream with flow control (backpressure)
+**Target technology:** standard-cell CMOS. The synthesis scripts in `hw/vf/backend/synthesis/` use the Cadence GPDK 45 nm library (`gsclib045`).
+
+> *Translator's note:* earlier revisions of this document gave "CMOS 65 nm" as the target. The 65 nm LP node is the target of the AF accelerator; the VF synthesis flow is set up for 45 nm.
 
 ---
 
-## Estratégia Global de Verificação (UVM Methodology)
-A metodologia adotada é a **Coverage-Driven Verification (CDV)** utilizando a arquitetura UVM (Universal Verification Methodology). O ambiente de verificação opera em modelo *Black-Box* no Top-Level, instanciando *Virtual Interfaces* conectadas exclusivamente às portas AXI4-Stream externas.
-* **Golden Model (Scoreboard):** O UVM Scoreboard compara, transação a transação (Bit-True), as saídas do RTL com vetores de predição gerados pelo modelo de referência desenvolvido em Python/HLS4ML.
-* **Tratamento de Cobertura (Waivers):** Identificou-se que a natureza dos pesos fixados estaticamente via package (`weights_pkg`) e a baixa entropia pós-ReLU causavam quedas artificiais no *Toggle Coverage*. Para garantir a integridade do *Sign-off*, foram aplicadas regras de exclusão (*Waivers*) na ferramenta de simulação para ignorar as redes estáticas, focando o processamento computacional na lógica transacional dinâmica.
+## Global Verification Strategy (UVM)
+
+The methodology is **coverage-driven verification (CDV)** with the Universal Verification Methodology (UVM). At top level the environment works as a black box: virtual interfaces connect only to the external AXI4-Stream ports.
+
+- **Golden model (scoreboard).** The UVM scoreboard compares the RTL outputs with the reference predictions transaction by transaction (bit-true). The reference vectors come from the Python/hls4ml model.
+- **Coverage waivers.** The weights are fixed statically in a package (`weights_pkg`) and activations have low entropy after ReLU, which artificially lowers *toggle coverage*. To keep sign-off meaningful, exclusion rules (*waivers*) are applied in the simulator so that the static nets are ignored and the analysis focuses on the dynamic transactional logic.
 
 ---
 
 ## 1. Processing Element (PE)
 
-### 1.1 Especificação Funcional
-Unidade aritmética elementar responsável pelo cálculo de produto escalar (Multiply-Accumulate - MAC). 
-* **Aritmética:** Opera com entradas *signed* de 8 ou 16 bits.
-* **Prevenção de Overflow:** Acumulador parametrizado com bits de guarda (`ACCUM_WIDTH = 24`), garantindo que até 256 somas contínuas de valores máximos não causem estouro de faixa.
-* **Prioridade de Controle:** Reset Assíncrono (`rst_n`) > Limpeza Síncrona (`clear_acc`) > Habilitação de Acúmulo (`start_mac`).
+### 1.1 Functional Specification
 
-### 1.2 Plano de Verificação (Testplan)
-| ID | Cenário / Feature | Descrição do Teste | Meta de Cobertura |
+Basic arithmetic unit that computes a dot product (multiply-accumulate, MAC).
+
+- **Arithmetic:** signed 8- or 16-bit inputs.
+- **Overflow prevention:** accumulator with guard bits (`ACCUM_WIDTH = 24`), so up to 256 consecutive sums of maximum values cannot overflow.
+- **Control priority:** asynchronous reset (`rst_n`) > synchronous clear (`clear_acc`) > accumulate enable (`start_mac`).
+
+### 1.2 Testplan
+
+| ID | Scenario / feature | Test description | Coverage goal |
 | :--- | :--- | :--- | :--- |
-| **PE_01** | Reset Initialization | Aplicação de `rst_n` ativo baixo. A saída `accum_out` deve zerar imediatamente. | Code Coverage (Branch Reset). |
-| **PE_02** | Synchronous Clear | Ativação do sinal `clear_acc` por 1 ciclo. `accum_out` deve zerar na borda de subida seguinte. | Functional (Priority Logic). |
-| **PE_03** | Continuous Accumulation | Habilitação contínua de `start_mac` com dados variados. Validar a árvore do somador. | Functional (Adder Tree). |
-| **PE_04** | Signed Extremes (Corner Cases) | Teste com pares extremos: `MaxPos x MaxPos`, `MaxNeg x MaxNeg`, `Zero x Any`. | Covergroups de valores limites. |
-| **PE_05** | **Guard Bit Stress (Toggle)** | Forçar múltiplos ciclos com `start_mac = 1` injetando magnitudes máximas. | **100% Toggle Coverage no barramento de 24 bits**. |
+| **PE_01** | Reset initialization | Assert active-low `rst_n`. `accum_out` must clear immediately. | Code coverage (reset branch) |
+| **PE_02** | Synchronous clear | Assert `clear_acc` for 1 cycle. `accum_out` must clear on the next rising edge. | Functional (priority logic) |
+| **PE_03** | Continuous accumulation | Keep `start_mac` enabled with varied data. Check the adder tree. | Functional (adder tree) |
+| **PE_04** | Signed extremes (corner cases) | Extreme pairs: `MaxPos x MaxPos`, `MaxNeg x MaxNeg`, `Zero x Any`. | Boundary-value covergroups |
+| **PE_05** | **Guard-bit stress (toggle)** | Many cycles with `start_mac = 1` and maximum magnitudes. | **100 % toggle coverage on the 24-bit bus** |
 
 ---
 
 ## 2. Sliding Window Buffer
 
-### 2.1 Especificação Funcional
-Memória sequencial configurada como registrador de deslocamento (Shift Register) 1D.
-* **Função:** Converte o fluxo serial temporal de amostras de ECG em um vetor paralelo espacial para alimentar os PEs.
-* **Interface:** Parametrizado para `KERNEL_SIZE = 11`. A saída expõe todas as 11 posições paralelamente.
-* **Controle:** O deslocamento ocorre sob comando do sinal `shift_en` gerenciado pela FSM central.
+### 2.1 Functional Specification
 
-### 2.2 Plano de Verificação (Testplan)
-| ID | Cenário / Feature | Descrição do Teste | Meta de Cobertura |
+Sequential memory organized as a 1D shift register (`sliding_window_buffer.v`).
+
+- **Function:** turns the serial stream of ECG samples into a parallel vector that feeds the PEs.
+- **Interface:** parameterized with `KERNEL_SIZE = 11`. All 11 positions are exposed in parallel.
+- **Control:** shifting is commanded by `shift_en`, driven by the central FSM.
+
+### 2.2 Testplan
+
+| ID | Scenario / feature | Test description | Coverage goal |
 | :--- | :--- | :--- | :--- |
-| **SWB_01** | Sequential Shift Operation | Injeção de sequência ordinal contínua com `shift_en = 1`. Monitorar a propagação. | Functional (Array indexing). |
-| **SWB_02** | Buffer Data Hold | Desativação de `shift_en` no meio de uma sequência. O vetor deve permanecer estático. | Functional (Stall capability). |
-| **SWB_03** | **Direct Stimulus Randomization** | Injeção de dados aleatórios diretamente no buffer para forçar entropia máxima. | **100% Toggle Coverage nos 11 registradores**. |
+| **SWB_01** | Sequential shift | Inject an ordinal sequence with `shift_en = 1` and monitor the propagation. | Functional (array indexing) |
+| **SWB_02** | Data hold | Drop `shift_en` in the middle of a sequence. The vector must stay unchanged. | Functional (stall capability) |
+| **SWB_03** | **Direct random stimulus** | Inject random data directly into the buffer to maximize entropy. | **100 % toggle coverage on the 11 registers** |
 
 ---
 
-## 3. Folded BatchNorm & ReLU Pipeline
+## 3. Folded BatchNorm and ReLU Pipeline
 
-### 3.1 Especificação Funcional
-Processamento que funde matematicamente normalização em lote, bias e ativação ReLU.
-* **Pipeline:** 2 estágios temporais com saturação avaliada via *Reduction OR* (máximo em `0x7FFF`).
-* **Arredondamento:** *Round Half Up* somando o bit de peso $0.5$ (bit 9 descartado).
-* **Protocolo:** AXI4-Stream nativo propagando *Backpressure* combinacional.
+### 3.1 Functional Specification
 
-### 3.2 Plano de Verificação (Testplan)
-| ID | Cenário / Feature | Descrição do Teste | Meta de Cobertura |
+Fuses batch normalization, bias and ReLU activation into one datapath.
+
+- **Pipeline:** 2 stages, with saturation detected by a reduction OR (maximum `0x7FFF`).
+- **Rounding:** round half up, by adding the weight of bit 9 (0.5 LSB of the discarded bits).
+- **Protocol:** native AXI4-Stream with combinational backpressure propagation.
+
+### 3.2 Testplan
+
+| ID | Scenario / feature | Test description | Coverage goal |
 | :--- | :--- | :--- | :--- |
-| **BN_01** | **AXI Backpressure Handling** | Forçar `m_axis_tready = 0`. O pipeline deve reter os dados internamente sem corromper amostras. | Functional (Pipeline stall). |
-| **BN_02** | ReLU Activation Function | Forçar condições aritméticas negativas. A saída deve zerar obrigatoriamente. | Branch Coverage (ReLU). |
-| **BN_03** | Numerical Clipping | Injetar valores que extrapolem 16 bits. A saída deve ser grampeada em `0x7FFF`. | Branch Coverage (Saturation). |
-| **BN_04** | **Random Weight Injection** | Forçar constantes (`w_bn`, `b_bn`) a receberem aleatoriedade da sequence UVM. | **100% Toggle Coverage nas ALUs**. |
+| **BN_01** | **AXI backpressure handling** | Force `m_axis_tready = 0`. The pipeline must hold data internally without corrupting samples. | Functional (pipeline stall) |
+| **BN_02** | ReLU activation | Force negative arithmetic results. The output must be zero. | Branch coverage (ReLU) |
+| **BN_03** | Numerical clipping | Inject values beyond 16 bits. The output must clamp at `0x7FFF`. | Branch coverage (saturation) |
+| **BN_04** | **Random weight injection** | Drive the constants (`w_bn`, `b_bn`) with random values from the UVM sequence. | **100 % toggle coverage on the ALUs** |
 
 ---
 
 ## 4. Average Pooling 1D
 
-### 4.1 Especificação Funcional
-Subamostragem temporal (`POOL_SIZE = 50`) baseada em multiplicação por constante recíproca ($1/50$) para otimização de área DSP. Acumulador protegido com 6 bits de guarda.
+### 4.1 Functional Specification
 
-### 4.2 Plano de Verificação (Testplan)
-| ID | Cenário / Feature | Descrição do Teste | Meta de Cobertura |
+Temporal down-sampling by multiplication with a reciprocal constant (1/`POOL_SIZE`) to save DSP area. The accumulator has 6 guard bits.
+
+> *Translator's note:* this testplan was written for `POOL_SIZE = 50` (1250-sample window: 1250 / 5 / 5 = 50). The current RTL (`cnn_top.sv`) instantiates `average_pooling_1d` with `POOL_SIZE = 40`, i.e. a 1000-sample window. See *Known Divergences* in the root `README.md`. The tests below use `POOL_SIZE` generically.
+
+### 4.2 Testplan
+
+| ID | Scenario / feature | Test description | Coverage goal |
 | :--- | :--- | :--- | :--- |
-| **AP_01** | Single Window Decimation | Injetar exatamente 50 transações. O módulo deve gerar 1 saída consolidada. | Functional (Decimation). |
-| **AP_02** | Flow Control Robustness | Inserir stalls AXI no meio da contagem de janela. O contador interno não deve resetar. | FSM/Counter Logic. |
-| **AP_03** | **Reciprocal Constant Jitter** | Variar aleatoriamente a porta `reciprocal_val` para garantir excitação do multiplicador. | Toggle Coverage (DSP multiplier). |
+| **AP_01** | Single-window decimation | Inject exactly `POOL_SIZE` transfers. The module must produce 1 output. | Functional (decimation) |
+| **AP_02** | Flow-control robustness | Insert AXI stalls in the middle of a window. The internal counter must not reset. | FSM / counter logic |
+| **AP_03** | **Reciprocal-constant jitter** | Randomize the `reciprocal_val` port to exercise the multiplier. | Toggle coverage (DSP multiplier) |
 
 ---
 
 ## 5. Max Pooling 1D
 
-### 5.1 Especificação Funcional
-Subamostragem de pico espacial por agrupamento (`POOL_SIZE = 5`).
-* **Hardware Efficiency:** Arquitetura Folded multiplexada no tempo, requerendo apenas um comparador em hardware.
-* **Representação Assinada:** Registrador inicializado obrigatoriamente com o limite negativo absoluto em Complemento de 2 (`0x8000`) para não corromper sinais de ECG puramente negativos.
+### 5.1 Functional Specification
 
-### 5.2 Plano de Verificação (Testplan)
-| ID | Cenário / Feature | Descrição do Teste | Meta de Cobertura |
+Peak down-sampling over groups of `POOL_SIZE = 5`.
+
+- **Hardware efficiency:** folded, time-multiplexed architecture that needs only one comparator.
+- **Signed representation:** the register must be initialized with the most negative two's-complement value (`0x8000`) so that purely negative ECG windows are not corrupted.
+
+### 5.2 Testplan
+
+| ID | Scenario / feature | Test description | Coverage goal |
 | :--- | :--- | :--- | :--- |
-| **MP_01** | Negatives Override | Enviar apenas valores negativos para a janela. Deve reportar o menos negativo sem prender em zero. | Covergroup (Negative limits). |
-| **MP_02** | Monotonically Decreasing | Enviar janela onde o primeiro valor é o máximo. `max_reg` deve congelar no ciclo 1. | Datapath Stability. |
-| **MP_03** | SVA: Counter Limits | Garantir formalmente que o contador jamais atinge o valor de overflow. | SVA: `count < POOL_SIZE`. |
+| **MP_01** | Negative values | Send only negative values. The module must report the least negative one, not get stuck at zero. | Covergroup (negative limits) |
+| **MP_02** | Monotonically decreasing | Send a window whose first value is the maximum. `max_reg` must stay at the cycle-1 value. | Datapath stability |
+| **MP_03** | SVA: counter limits | Prove that the counter never reaches the overflow value. | SVA: `count < POOL_SIZE` |
 
 ---
 
 ## 6. Convolutional Layer 1D
 
-### 6.1 Especificação Funcional
-Motor de extração temporal. Soma espacial (canais de entrada) combinacional em árvore (`partial_sum`) e soma temporal (dimensão do kernel) acumulada pela FSM em $N$ ciclos.
+### 6.1 Functional Specification
 
-### 6.2 Plano de Verificação (Testplan)
-| ID | Cenário / Feature | Descrição do Teste | Meta de Cobertura |
+Temporal feature extractor. The spatial sum (over input channels) is a combinational adder tree (`partial_sum`); the temporal sum (over the kernel) is accumulated by the FSM over $N$ cycles.
+
+### 6.2 Testplan
+
+| ID | Scenario / feature | Test description | Coverage goal |
 | :--- | :--- | :--- | :--- |
-| **CV_01** | **FSM Legal Transitions** | Garantir travessia `IDLE -> CALC -> DONE -> IDLE`. | **100% FSM Transition Coverage**. |
-| **CV_02** | **Illegal Transition (SVA)** | Provar que a FSM é incapaz de saltar de `IDLE` direto para `DONE`. | SystemVerilog Assertions. |
-| **CV_03** | Spatial Demux Verification | Monitorar as saídas empacotadas via part-select (`+:`) validando segurança de borda de canal. | Functional (Boundary). |
+| **CV_01** | **Legal FSM transitions** | Cover the path `IDLE -> CALC -> DONE -> IDLE`. | **100 % FSM transition coverage** |
+| **CV_02** | **Illegal transition (SVA)** | Prove that the FSM cannot jump from `IDLE` straight to `DONE`. | SystemVerilog assertions |
+| **CV_03** | Spatial demux | Monitor the packed outputs (part-select `+:`) and check channel boundaries. | Functional (boundary) |
 
 ---
 
-## 7. Serializador de Barramento (AXI Parallel to Serial)
+## 7. Bus Serializer (AXI Parallel to Serial)
 
-### 7.1 Especificação Funcional
-Adaptador de largura de banda que desserializa o barramento massivo da Camada 3 (304 bits) em 19 iterações seriais de 16 bits.
-* **PPA & Entropia:** Resolve gargalos de roteamento físico no silício (Congestion) e aumenta drasticamente a taxa de *Toggle Coverage* multiplexando features ativas e inativas no mesmo canal físico.
+### 7.1 Functional Specification
 
-### 7.2 Plano de Verificação (Testplan)
-| ID | Cenário / Feature | Descrição do Teste | Meta de Cobertura |
+Width adapter that splits the wide layer-3 bus (304 bits) into 19 serial 16-bit transfers (`axis_parallel_to_serial.sv`).
+
+- **PPA and entropy:** relieves routing congestion in silicon and strongly increases toggle coverage, because active and inactive features share the same physical channel.
+
+### 7.2 Testplan
+
+| ID | Scenario / feature | Test description | Coverage goal |
 | :--- | :--- | :--- | :--- |
-| **SER_01** | AXI Handshake Interruption | Injetar delays no Master. O contador interno deve congelar estritamente. | SVA / Datapath Hold. |
-| **SER_02** | Data Integrity (Scoreboard) | Validar se os 19 vetores seriais mapeiam perfeitamente o vetor paralelo único. | Array Matching. |
-| **SER_03** | FSM Default Recovery | Forçar estado corrompido (`1'bx`). Garantir recuperação para `IDLE`. | Safe State Machine. |
+| **SER_01** | AXI handshake interruption | Insert delays on the master side. The internal counter must freeze. | SVA / datapath hold |
+| **SER_02** | Data integrity (scoreboard) | Check that the 19 serial words map exactly onto the single parallel vector. | Array matching |
+| **SER_03** | FSM default recovery | Force a corrupted state (`1'bx`). The FSM must recover to `IDLE`. | Safe state machine |
 
 ---
 
-## 8. Fully Connected Layer (Dense Layer)
+## 8. Fully Connected (Dense) Layer
 
-### 8.1 Especificação Funcional
-Classificador terminal mapeando 19 features para 3 classes de decisão (Vetor Flat de 48 bits). Utiliza Loop Unrolling para calcular os 3 logits concorrentemente via 3 MACs paralelas com absorção de Skid Buffer (Zero Stalls).
+### 8.1 Functional Specification
 
-### 8.2 Plano de Verificação (Testplan)
-| ID | Cenário / Feature | Descrição do Teste | Meta de Cobertura |
+Final classifier that maps 19 features to 3 class logits (flat 48-bit vector, logit *i* in bits `[16*i +: 16]`). Loop unrolling computes the 3 logits concurrently with 3 parallel MACs; a skid buffer absorbs backpressure (zero stalls).
+
+### 8.2 Testplan
+
+| ID | Scenario / feature | Test description | Coverage goal |
 | :--- | :--- | :--- | :--- |
-| **FC_01** | Flat Bus Demux Integrity | Desempacotar os 48 bits e conferir o roteamento restrito por classe. | Array extraction matching. |
-| **FC_02** | Output Backpressure Hold | Forçar interrupção após o logit final. O vetor flat deve ser sustentado estaticamente. | AXI Handshake Rule. |
-| **FC_03** | **Weight Matrix Saturation** | Injetar padrões de tabuleiro de xadrez nas matrizes randômicas do block-level testbench. | **100% Toggle Coverage**. |
+| **FC_01** | Flat-bus demux integrity | Unpack the 48 bits and check the per-class routing. | Array extraction matching |
+| **FC_02** | Output backpressure hold | Stall after the last logit. The flat vector must stay stable. | AXI handshake rule |
+| **FC_03** | **Weight-matrix saturation** | Inject checkerboard patterns into the random weight matrices of the block-level testbench. | **100 % toggle coverage** |
 
 ---
 
 ## 9. Top-Level Integration (`cnn_top`)
 
-### 9.1 Especificação Funcional
-Integração estrutural via matrizes paramétricas (`generate blocks`). Expande mapas de características (1 -> 6 -> 12 -> 19 canais), consolida o barramento e classifica a inferência de ECG mantendo controle de fluxo *Stall-Free* ponta a ponta.
+### 9.1 Functional Specification
 
-### 9.2 Plano de Verificação (Testplan)
-| ID | Cenário / Feature | Descrição do Teste | Meta de Cobertura |
+Structural integration through parameterized `generate` blocks. Expands the feature maps (1 → 6 → 12 → 19 channels), serializes the layer-3 bus and classifies the ECG window with stall-free end-to-end flow control.
+
+### 9.2 Testplan
+
+| ID | Scenario / feature | Test description | Coverage goal |
 | :--- | :--- | :--- | :--- |
-| **TOP_01** | **End-to-End Golden Matching** | Injetar banco de dados MIT-BIH quantizado. UVM Scoreboard deve reportar 100% de match contra predição HLS4ML. | **System Accuracy Verification**. |
-| **TOP_02** | Global Backpressure Wave | Saturar a interface de saída final. Os delays devem propagar de trás para frente até travar o fluxo de entrada. | Global Handshake Propagation. |
-| **TOP_03** | In-flight Reset Recovery | Aplicar `rst_n` global no meio de uma inferência. Todos os fios de validação (`*_valid`) devem ser purgados no ciclo seguinte. | Global Reset Assertion. |
+| **TOP_01** | **End-to-end golden matching** | Inject the quantized MIT-BIH database. The UVM scoreboard must report 100 % match against the hls4ml prediction. | **System accuracy verification** |
+| **TOP_02** | Global backpressure wave | Saturate the final output interface. The stall must propagate backwards until it blocks the input. | Global handshake propagation |
+| **TOP_03** | In-flight reset recovery | Assert global `rst_n` in the middle of an inference. Every valid signal (`*_valid`) must clear on the next cycle. | Global reset assertion |

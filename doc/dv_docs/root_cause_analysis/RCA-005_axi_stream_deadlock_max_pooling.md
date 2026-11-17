@@ -1,44 +1,61 @@
-# AXI-Stream Deadlock no Max Pooling
+# RCA-005: AXI-Stream Deadlock in Max Pooling
 
-**Data:** Outubro/2026 
-**Módulo Afetado:** `max_pooling_1d.sv` / `cnn_top.sv`  
-**Sintoma:** Durante a simulação RTL, a Camada 1 processava os dados normalmente, mas a Camada 2 permanecia permanentemente no estado de `IDLE`. O sinal `m_axis_tvalid` na saída do Max Pooling da Camada 1 ficava travado em nível lógico baixo (`0`), apesar da Camada 2 sinalizar prontidão (`m_axis_tready = 1`).
+| Field | Value |
+| :--- | :--- |
+| **Record ID** | RCA-005 |
+| **Application** | Ventricular Fibrillation (VF) |
+| **Date identified** | 2026-10 |
+| **Subsystem / module** | `max_pooling_1d.sv` / `cnn_top.sv` |
+| **Tools** | Cadence Xcelium / SimVision |
+| **Severity** | Blocker (pipeline stall) |
+| **Status** | Resolved |
 
-### 1. Descrição do Problema
-O fluxo de dados da CNN sofria um *Stall* (bloqueio) total na interface entre a Camada 1 e a Camada 2. A ferramenta de verificação indicava que o handshake AXI4-Stream não estava sendo completado devido à ausência do sinal de validade (`tvalid`), causando um efeito cascata (backpressure) que travava todo o pipeline do acelerador.
+---
 
-### 2. Análise da Causa Raiz (Root Cause)
-A investigação no nível de RTL revelou um problema de **Race Condition (Múltiplas atribuições não-bloqueantes)** no bloco sequencial (`always_ff`) responsável pelo controle do `m_axis_tvalid`.
+**Symptom.** In RTL simulation, layer 1 processed data normally, but layer 2 stayed in `IDLE` forever. `m_axis_tvalid` at the output of the layer-1 max pooling was stuck at `0`, even though layer 2 was ready (`m_axis_tready = 1`).
 
-No código original, quando o cálculo da janela terminava (`calc_ready = 1`) e a próxima camada já estava pronta (`m_axis_tready = 1`), o código executava duas atribuições conflitantes no mesmo ciclo de clock:
-1. `m_axis_tvalid <= 1'b1;` (No escopo externo do IF)
-2. `m_axis_tvalid <= 1'b0;` (No escopo interno do IF de handshake)
+## 1. Problem Description
 
-Pelas regras de simulação do SystemVerilog, a última atribuição sobrepõe a anterior. Como resultado, o registrador `m_axis_tvalid` recebia `0` perpetuamente, impedindo que o pulso lógico chegasse à próxima camada.
+The CNN data flow stalled completely at the interface between layer 1 and layer 2. The verification environment showed that the AXI4-Stream handshake never completed because `tvalid` was never asserted. The resulting backpressure cascaded upstream and froze the whole accelerator pipeline.
 
-### 3. Solução Implementada (Fix)
-A lógica de Handshake AXI Master foi desacoplada da máquina de estados sequencial. Os sinais `m_axis_tvalid` e `m_axis_tdata` foram refatorados para lógica **combinacional**, sendo diretamente guiados pela flag interna de cálculo completo (`calc_ready`).
+## 2. Root Cause Analysis
 
-**Código Anterior (Com Bug):**
+The RTL investigation found **multiple conflicting non-blocking assignments** to `m_axis_tvalid` in the sequential (`always_ff`) block.
+
+When a window finished (`calc_ready = 1`) and the next layer was already ready (`m_axis_tready = 1`), the original code made two conflicting assignments in the same clock cycle:
+
+1. `m_axis_tvalid <= 1'b1;` (outer `if` scope)
+2. `m_axis_tvalid <= 1'b0;` (inner handshake `if` scope)
+
+Under SystemVerilog scheduling rules the last non-blocking assignment wins. `m_axis_tvalid` therefore always received `0`, and the valid pulse never reached the next layer.
+
+## 3. Corrective Action (Fix)
+
+The AXI master handshake was decoupled from the sequential state logic. `m_axis_tvalid` and `m_axis_tdata` are now **combinational**, driven directly by the internal "calculation done" flag (`calc_ready`).
+
+**Before (bug):**
+
 ```systemverilog
 if (calc_ready) begin
-    m_axis_tvalid <= 1'b1; // Sobrescrito
+    m_axis_tvalid <= 1'b1; // overwritten below
     if (m_axis_tready) begin
-        m_axis_tvalid <= 1'b0; 
+        m_axis_tvalid <= 1'b0;
     end
 end
 ```
-**Código Corrigido (Fix):**
+
+**After (fix):**
+
 ```systemverilog
 assign m_axis_tvalid = calc_ready;
 // always_ff block
 if (calc_ready) begin
     if (m_axis_tready) begin
-        calc_ready <= 1'b0; 
+        calc_ready <= 1'b0;
     end
 end
 ```
 
-### 4. Lições Aprendidas
-* Em interfaces de protocolo de handshake (como AXI), atrelar os sinais de saída (`valid` e `data`) de forma combinacional aos estados/flags internos previne latências de 1 ciclo e evita condições de corrida em blocos sequenciais complexos.
-```
+## 4. Lessons Learned
+
+- In handshake interfaces such as AXI, deriving the output signals (`valid`, `data`) combinationally from internal state/flags avoids a one-cycle latency and prevents conflicting assignments inside complex sequential blocks.

@@ -26,7 +26,7 @@ set MAIN_CLOCK_NAME clk
 set MAIN_RST_NAME rst_n
 set BEST_LIB_OPERATING_CONDITION PVT_1P32V_0C
 set WORST_LIB_OPERATING_CONDITION PVT_0P9V_125C
-set period_clk 0.8 ;#clk = 10.00 MHz = 100 ns (period)
+set period_clk 0.8 ;# ns -> 1.25 GHz. TODO: the spec target is 10 MHz (100 ns), and in_delay/out_delay below exceed 0.8 ns; confirm the intended period before sign-off
 set clk_uncertainty 0.25 ;# ns (“a guess”)
 set clk_latency 0.35 ;# ns (“a guess”)
 set in_delay 1 ;# ns

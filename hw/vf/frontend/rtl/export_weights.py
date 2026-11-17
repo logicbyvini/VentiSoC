@@ -1,6 +1,6 @@
 import torch
 import torch.nn as nn
-from treinar_cnn_fv import VentricularFibrillationCNN
+from train_cnn_vf import VentricularFibrillationCNN
 
 def to_q5_10(tensor):
     """Converte um tensor float do PyTorch para Q5.10 (multiplica por 1024 e arredonda)"""

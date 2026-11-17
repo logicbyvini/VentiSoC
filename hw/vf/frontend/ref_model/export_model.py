@@ -1,6 +1,6 @@
 import torch
 import torch.nn as nn
-from treinar_cnn_fv import VentricularFibrillationCNN
+from train_cnn_vf import VentricularFibrillationCNN
 
 # Este valor DEVE ser o mesmo que o RTL e o Testbench usarão (1000)
 WINDOW_SIZE = 1000  

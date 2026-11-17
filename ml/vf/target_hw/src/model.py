@@ -264,7 +264,7 @@ def save_history_plot(history, output_path):
     plt.grid(True, alpha=0.25) 
     plt.legend() 
     plt.tight_layout() 
-    plt.savefig(output_path.with_name("loss_treinamento_validacao.png"), dpi=160) 
+    plt.savefig(output_path.with_name("train_val_loss.png"), dpi=160) 
     plt.close() 
 
 
@@ -275,7 +275,7 @@ def clip_history_to_best_epoch(history, best_epoch):
 def plotar_falsos_positivos(model, test_loader, device, output_dir, max_plots=5):
     model.eval()
     salvos = 0
-    plots_dir = output_dir / "erros_analise"
+    plots_dir = output_dir / "error_analysis"
     plots_dir.mkdir(parents=True, exist_ok=True)
     
     with torch.no_grad():
@@ -295,7 +295,7 @@ def plotar_falsos_positivos(model, test_loader, device, output_dir, max_plots=5)
                     plt.ylabel("Amplitude (Robust Scaled & Clipped)")
                     plt.grid(True, alpha=0.3)
                     plt.tight_layout()
-                    plt.savefig(plots_dir / f"falso_positivo_{salvos+1}.png", dpi=140)
+                    plt.savefig(plots_dir / f"false_positive_{salvos+1}.png", dpi=140)
                     plt.close()
                     
                     salvos += 1
@@ -479,7 +479,7 @@ def main():
     }
 
     # Salva métricas em results/
-    metrics_path = RESULTS_DIR / "metricas_desempenho_3classes.csv"
+    metrics_path = RESULTS_DIR / "performance_metrics_3classes.csv"
     with metrics_path.open("w", newline="") as file: 
         writer = csv.writer(file)
         writer.writerow(["metrica", "valor"]) 
@@ -487,11 +487,11 @@ def main():
             writer.writerow([key, value])
 
     # Salva plots em results/
-    history_plot_path = RESULTS_DIR / "acuracia_treinamento_validacao_3classes.png" 
+    history_plot_path = RESULTS_DIR / "train_val_accuracy_3classes.png" 
     save_history_plot(history, history_plot_path) 
     
     best_history = clip_history_to_best_epoch(history, melhor_epoca) 
-    best_history_plot_path = RESULTS_DIR / "acuracia_treinamento_validacao_melhor_epoca.png"
+    best_history_plot_path = RESULTS_DIR / "train_val_accuracy_best_epoch.png"
     save_history_plot(best_history, best_history_plot_path) 
 
     print(f"\nO Arquivo DEFINITIVO para a FPGA foi salvo em: {caminho_melhor_modelo}") 

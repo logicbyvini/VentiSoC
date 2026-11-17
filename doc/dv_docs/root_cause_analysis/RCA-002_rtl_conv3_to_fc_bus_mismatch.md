@@ -1,52 +1,54 @@
-# Relatório de Verificação e Arquitetura: Gargalo de Cobertura e Serialização da Camada FC
- 
-**Módulos Impactados:** `cnn_top.sv`, `gen_bn_pool3`, `fully_connected_layer.sv`  
-**Ferramentas Utilizadas:** Cadence IMC (Integrated Metrics Center), SimVision / Xcelium  
+# RCA-002: Conv3 → FC Bus-Width Mismatch (Coverage Bottleneck and FC Serialization)
+
+| Field | Value |
+| :--- | :--- |
+| **Record ID** | RCA-002 |
+| **Application** | Ventricular Fibrillation (VF) |
+| **Subsystem / module** | `cnn_top.sv`, `gen_bn_pool3`, `fully_connected_layer.sv` |
+| **Tools** | Cadence IMC (Integrated Metrics Center), SimVision / Xcelium |
+| **Severity** | Blocker (wrong predictions) |
+| **Status** | Resolved: `axis_parallel_to_serial.sv` is instantiated as `u_p2s` in `cnn_top.sv` |
 
 ---
 
-## 1. Contexto e Problema Identificado
+## 1. Problem Description
 
-Durante a análise das métricas de cobertura de código (*Code Coverage*) através do **Cadence IMC**, observou-se uma discrepância nos índices de cobertura das instâncias da terceira camada convolucional (`gen_bn_pool3`):
+The code-coverage analysis in **Cadence IMC** showed an anomaly in the instances of the third convolutional layer (`gen_bn_pool3`):
 
-* **Média Geral de Cobertura:** Abaixo do esperado (~30% a 48%).
-* **Toggle Coverage:** Atingindo valores em torno de **1.11%**.
-* **Comportamento Incomum:** As instâncias de `0` a `18` da terceira camada convolucional apresentavam grande inatividade em seus barramentos de sinal, indicando ausência de estímulos ou estagnação lógica (*dead logic*).
+- **Average coverage** below target (about 30 % to 48 %).
+- **Toggle coverage** around **1.11 %**.
+- **Unusual behavior:** instances `0` to `18` of the third layer showed almost no activity on their signal buses, which pointed to missing stimulus or dead logic.
 
----
+## 2. Root Cause Analysis
 
-## 2. Diagnóstico da Causa Raiz
+Inspection of the RTL (`cnn_top.sv`) and the classifier (`fully_connected_layer.sv`) found a **data-width and data-rate mismatch**:
 
-Aprofundando a inspeção no RTL (`cnn_top.sv`) e no módulo do classificador (`fully_connected_layer.sv`), constatou-se um **descasamento temporal e dimensional de dados** (*Data Width / Rate Mismatch*):
+1. **Structural width mismatch.**
+   - The output of layer 3 (`c3_avg`) carries **19 channels** of 16 bits each in parallel: a flat **304-bit** bus in a single transfer.
+   - The next layer, `fully_connected_layer`, has a **16-bit** `s_axis_tdata` input. It was designed to receive the features serially, one per clock cycle, accumulating the weights through `feature_idx` over 19 cycles.
 
-1. **Assincronia Dimensional / Estrutural:**
-   - A saída da Camada 3 (`c3_avg`) gera **19 canais simultâneos** de 16 bits cada, resultando em um barramento plano (*flat*) de **304 bits** em uma única transação paralela.
-   - A camada subsequente, `fully_connected_layer`, possui porta de entrada `s_axis_tdata` de apenas **16 bits**, pois foi projetada para receber os dados de forma serializada (uma feature por ciclo de clock, acumulando os pesos via `feature_idx` até atingir 19 ciclos).
-
-2. **Truncamento Indevido no Topo:**
-   - No `cnn_top.sv`, a conexão foi feita diretamente como:
+2. **Truncation at the top level.**
+   - In `cnn_top.sv` the connection was made directly as:
      ```systemverilog
-     .s_axis_tdata(c3_avg[15:0]) // Envia apenas o Canal 0 repetidamente
+     .s_axis_tdata(c3_avg[15:0]) // sends only channel 0, repeatedly
      ```
-   - Isso acarretou o **descarte completo dos canais 1 a 18**, fazendo com que o simulador/sintetizador tratasse esses canais como sinais ociosos, derrubando a cobertura de Toggle da Camada 3.
-   - Além disso, a rede calculava as predições de forma incorreta, avaliando 19 vezes a mesma feature em vez de usar as 19 características distintas da convolução.
+   - Channels 1 to 18 were **discarded**. The simulator and the synthesizer treated them as idle signals, which pulled down the toggle coverage of layer 3.
+   - The network also computed wrong predictions: it evaluated the same feature 19 times instead of the 19 different features of the convolution.
 
----
+## 3. Corrective Action (Fix)
 
-## 3. Solução Proposta: Implementação de Módulo Serializador / Buffer
+An intermediate block was added between Conv3 and the fully connected layer:
 
-Para reestabelecer a integridade do fluxo de dados e recuperar a cobertura das instâncias da CNN, determinou-se a criação de um bloco intermediário entre a Convolução 3 e a Fully Connected:
+- **Parallel-to-serial converter (unpacker), `axis_parallel_to_serial.sv`.**
+  - Latches the 304-bit vector from layer 3 when `c3_avg_v` is high.
+  - Sends it to `fully_connected_layer` in 16-bit slices, one channel per cycle over 19 cycles, with AXI4-Stream `tvalid`/`tready` flow control.
+- **Asymmetric FIFO (considered).** A small AXI-Stream FIFO/buffer (write 304 bits, read 16 bits) was also evaluated to decouple throughput and absorb backpressure (`tready`). The implemented serializer already holds the vector and applies backpressure upstream (`s_axis_tready` is high only in `IDLE`).
 
-* **Conversor Paralelo-Serial (Unpacker):**
-  - Trava o vetor de 304 bits vindo da Camada 3 quando `c3_avg_v` estiver alto.
-  - Distribui em fatias de 16 bits para a `fully_connected_layer`, um canal por ciclo ao longo de 19 ciclos de clock.
-* **Avaliação de Buffer / FIFO AXI-Stream:**
-  - Estuda-se o acréscimo de uma pequena FIFO/Buffer assimétrico (Write: 304 bits, Read: 16 bits) para desacoplar a taxa de transferência (*throughput*) e absorver o *backpressure* (`tready`), evitando travamentos no pipeline da CNN.
+## 4. Closure Evidence (Validation)
 
----
+- [x] RTL serializer implemented (`hw/vf/frontend/rtl/axis_parallel_to_serial.sv`).
+- [x] `cnn_top.sv` updated with the new flow-control connections (`u_p2s`).
+- [ ] New UVM sequence with random stimulus (`fc_random_seq`) to toggle the most significant bits.
+- [ ] Re-run the regression and record the coverage increase in Cadence IMC.
 
-## 4. Próximos Passos
-- [ ] Implementar o módulo RTL do Serializador / Buffer AXI-Stream.
-- [ ] Atualizar o `cnn_top.sv` com as novas conexões de controle de fluxo (`tvalid`/`tready`).
-- [ ] Criar nova sequência UVM com estímulos aleatórios (`fc_random_seq`) para forçar o Toggle Coverage dos bits mais significativos.
-- [ ] Re-executar a simulação e verificar o salto na cobertura via Cadence IMC.
+> *Translator's note:* in the original document these four items were all listed as open "next steps". The first two are done in the current RTL, so they are marked as such; the last two could not be confirmed from the repository.

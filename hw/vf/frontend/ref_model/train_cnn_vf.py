@@ -223,7 +223,7 @@ def save_history_plot(history, output_path):
     plt.grid(True, alpha=0.25) 
     plt.legend() 
     plt.tight_layout() 
-    plt.savefig(output_path.with_name("loss_treinamento_validacao.png"), dpi=160) 
+    plt.savefig(output_path.with_name("train_val_loss.png"), dpi=160) 
     plt.close() 
 
 
@@ -424,17 +424,17 @@ def main():
         "f1_score_macro": report_dict['macro avg']['f1-score'] 
     }
 
-    metrics_path = RESULTADOS_DIR / "metricas_desempenho_3classes.csv"
+    metrics_path = RESULTADOS_DIR / "performance_metrics_3classes.csv"
     with metrics_path.open("w", newline="") as file: 
         writer = csv.writer(file)
         writer.writerow(["metrica", "valor"]) 
         for key, value in metrics.items(): 
             writer.writerow([key, value])
 
-    history_plot_path = RESULTADOS_DIR / "acuracia_treinamento_validacao_3classes.png" 
+    history_plot_path = RESULTADOS_DIR / "train_val_accuracy_3classes.png" 
     save_history_plot(history, history_plot_path) 
     best_history = clip_history_to_best_epoch(history, melhor_epoca) 
-    best_history_plot_path = RESULTADOS_DIR / "acuracia_treinamento_validacao_melhor_epoca.png"
+    best_history_plot_path = RESULTADOS_DIR / "train_val_accuracy_best_epoch.png"
     save_history_plot(best_history, best_history_plot_path) 
 
     print(f"\nO Arquivo DEFINITIVO para a FPGA foi salvo em: {caminho_melhor_modelo}") 

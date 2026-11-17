@@ -181,7 +181,7 @@ def main():
     nomes_classes = ['VT/VF (0)', 'Normal (1)', 'Ruído (2)']
     
     report = classification_report(y_test, y_pred, labels=[0, 1, 2], target_names=nomes_classes, zero_division=0)
-    with open(RESULTS_DIR / 'relatorio_metricas_artigo.txt', 'w') as f:
+    with open(RESULTS_DIR / 'metrics_report_paper.txt', 'w') as f:
         f.write(report)
         
     cm = confusion_matrix(y_test, y_pred, labels=[0, 1, 2])
@@ -191,7 +191,7 @@ def main():
     plt.ylabel('Real')
     plt.xlabel('Previsto')
     plt.tight_layout()
-    plt.savefig(RESULTS_DIR / 'matriz_confusao_artigo.png')
+    plt.savefig(RESULTS_DIR / 'confusion_matrix_paper.png')
     plt.close()
 
     print("[SUCESSO] Treinamento de auditoria concluído. Verifique a pasta '../results/'!")

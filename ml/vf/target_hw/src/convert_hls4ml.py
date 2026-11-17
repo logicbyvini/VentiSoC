@@ -104,7 +104,7 @@ def main():
         fig, ax = plt.subplots(figsize=(10, 5))
         numerical(model=model, hls_model=hls_model, ax=ax)
         
-        caminho_plot_perfil = RESULTS_DIR / "perfilamento_numerico_pesos_podados.png"
+        caminho_plot_perfil = RESULTS_DIR / "numeric_profile_pruned_weights.png"
         plt.savefig(caminho_plot_perfil, dpi=150)
         plt.close()
         print(f"[INFO] Perfilamento numérico salvo em: {caminho_plot_perfil}")
