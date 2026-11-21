@@ -1,3 +1,5 @@
+> **Aviso (2026-11-21):** número de 17/11 (v17, `772D2AC1`; hash inferido de `hw/af/frontend/build/acc_reach_smoke.json:2`, arquivo local não versionado, e do svh no commit `53afa85`, pois o log da regressão não grava o hash). Número vigente (v18, `4EBF3FF6`): 95,25 % bruto; 95,97 % só com a ressalva dos waivers. Ver `doc/ml_spec/handoff_cap7.md` §9.
+
 # Functional-coverage waivers — `afib_cov` (vPlan Rev. 2.0, Sections 7 and 8)
 
 `make cov` writes two URG reports of the same merged database `build/cov.vdb`:

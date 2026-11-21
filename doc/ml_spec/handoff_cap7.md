@@ -129,7 +129,7 @@ Também registrado no cap. 6:
 - **Achados desta rodada:** DRC de rota v18 = 0 *hard* / 1 *soft* (`clk_ndr`), v17 = 0/0; registrado, não corrigido (melhoria opcional em `lacunas.md`). Área pós-rota pelo PrimeTime nas três tabelas; utilização pela área do FC. *Removal* +0,001 ns descrito como "fechado sem margem", como o *hold*. DEF/GDS/LEF/SPEF/SDF em `~/arquivos/ventisoc_backend_v18_2026-11-21.tar.zst` (sha256 em `OUTPUTS_SHA256.txt`); o fluxo não é bit-reprodutível.
 
 ### Para a próxima sessão (pendências do item 3, ainda abertas)
-1. **Bug de cache do VCS e regressões antigas:** o Makefile reaproveitava `build/csrc`, `simv`, `simv.daidir` quando `afib_params` mudava (corrigido em `6a1de59`). Falta verificar quais regressões anteriores à correção podem ter rodado com o modelo DPI antigo.
+1. ~~**Bug de cache do VCS e regressões antigas:**~~ **FECHADA em 2026-11-21 (ver §9).** o Makefile reaproveitava `build/csrc`, `simv`, `simv.daidir` quando `afib_params` mudava (corrigido em `6a1de59`). Falta verificar quais regressões anteriores à correção podem ter rodado com o modelo DPI antigo.
 2. **Origem do golden dos 48 testes não clínicos** (19 janelas sintéticas da regressão 57/57): documentar de onde vem o esperado.
 3. **`make prove-acc` sai com código 0 com bins não provados** (conv2 ACC_TOP5/ACC_LOW5 NOT proven; cone ch 4 pos 497 OPEN); deveria falhar.
 4. **3a/3b na Tab. 7.2:** separar o item 3 em 3a/3b para as pendências acima (decisão de 2026-11-21 foi não renumerar os 21 itens; revisar).
@@ -148,7 +148,8 @@ Também registrado no cap. 6:
   | `phase2_uvm_regress_stdout.log` (af_soc_v18 57/57) | 01:22:31 (`:28`) | pré-fix | idêntica (soc_rerun) |
   | `phase5b_uvm_afib_golden_ecg_firmware32.log` (32/32) | ~02:53 | pré-fix, com prova de hash em execução (`:23`, RTL == M2 == 4ebf3ff6) | não rodada (decisão do autor) |
   | GLS, Formality, 78/78, prove-acc | — | não se aplica (sem DPI-C: `backend_v18/Makefile:88,105,117`; Python) | — |
-  | `handoff_cap5.md:114` (57/57), `tb/cov/README.md` (99,17 %) | 17/11, v17b | histórico | aviso v17b no README (commit separado) |
+  | `handoff_cap5.md:114` (57/57; documento histórico, não reescrito) | 21/11; é a mesma regressão do `phase2_uvm_regress_stdout.log` (v18) | pré-fix | idêntica (soc_rerun) |
+  | `tb/cov/README.md` (99,17 %), frontend e cópia `af_soc_v18` | 17/11, compilado às 11:02:47 (`build/regress_final.out:6`); **v17 (`772D2AC1`)**, hash inferido (`build/acc_reach_smoke.json:2`, local e não versionado; svh em `53afa85`), porque o log não grava o hash | histórico (v17) | não se aplica; aviso no topo dos dois READMEs |
 
 - **Testes negativos** (cópias `git archive` do HEAD, fora do repo):
   - n1 (header v17b no DPI): 0/57 por TP23.
@@ -160,3 +161,12 @@ Também registrado no cap. 6:
 - **Arquivos:** `scripts/cache_vcs_rodadas.sh` (comandos; `S` e `R` no topo), `scripts/cache_vcs_compara.py` → `dados/cache_vcs_compara.txt` (todas as conferências OK), `evidencias/cache_vcs/{fe_rerun,soc_rerun,n1,n2,n0,n0c}/` (3,6 MB; exceções no `doc/ml_spec/.gitignore`, sem `add -f`).
 - **Verificação final:** sha256 de todos os `afib_params.{svh,h}` e dos dois Makefiles, `git status --ignored` e a impressão digital dos `build/` originais iguais antes e depois.
 - Pendências 2–4 do §8 continuam abertas. Item 6 não iniciado. Não tocado: `ml/vf/target_hw_v2/`. Push: o autor faz.
+- **Correção (commit posterior ao `06289d0`):** a tabela acima dizia "17/11, v17b" para o `handoff_cap5.md:114` e para o `tb/cov/README.md`. O primeiro é v18 (21/11); o segundo é v17 (`772D2AC1`). Não houve commit do `rtl/afib_params.svh` do frontend em 17/11 entre 11:02 e 11:32: o primeiro commit que o toca é `53afa85`, às 16:59. Mudanças não commitadas nesse intervalo não são determináveis pelo git.
+- Referências indefinidas do ml_spec (`ml:chap:fv_auditoria`, `ml:chap:fv_target_hw`): já registradas (§5, l. 84 e 90; `rastreabilidade.md:334`). Resolvem-se com os caps. 8 e 10.
+
+### Para a próxima sessão (pendências do §8 ainda abertas)
+1. Pendência 1: **fechada** (acima).
+2. Pendência 2 do §8 (origem do golden dos 48 testes não clínicos): aberta. Ver também o ponto cego acima.
+3. Pendência 3 do §8 (`make prove-acc` sai com 0 com bins não provados): aberta. **Relevante para ela:** `AFIB_ACC_MIN/MAX` (`afib_ref_model.c:30-31`) e as constantes estruturais do RTL estão fora do `param_hash32` (`afib_golden.py:158-166`). Mudança nos limites do acumulador (conv2 ACC_TOP5/ACC_LOW5) não é detectada pela guarda TP23, só pela comparação de valores.
+4. Pendência 4 do §8 (3a/3b na Tab. 7.2): aberta.
+- Item 6 não iniciado. Push: o autor faz.
