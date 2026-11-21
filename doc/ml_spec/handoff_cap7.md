@@ -73,5 +73,8 @@ Também registrado no cap. 6:
   - simulação do extremo da FC;
   - teste externo.
   - O `sumario.md` §7.2 já foi atualizado.
+- **Decisão do autor (2026-11-21): v17 e v17b descartados; o modelo oficial é o v18.** O backend fechado (772D2AC1, v17) fica só como histórico do fluxo. **Pendência: reexecutar o backend em v18.** Risco: o *hold* fechou com +0,001 ns e pode violar no novo P&R. Na tabela de custo do cap. 7, os números do backend são do v17 e devem ser marcados como tal.
+- **FC:** o argumento max|W| = 127 não vale para a FC (não há laço, `scale_w_fc` é de uma passada). A garantia é analítica: pior caso 108 099 / −66 301 (18 bits, folga 9,7×).
+- Commits desta frente: `.gitignore` (2292dee), spec rev. 1.3 (dd8762f), backend (7c9e2ae, cbd2c54, 17429f7). `afib_params` (942D22C3) e `tb_vectors` v17b continuam sem commit.
 - **Resumo e conclusão** (ainda não escritos) devem usar **77 janelas distintas** no RTL (48 + 32, com 3 índices em comum), e nunca 80.
 - Convenções: as mesmas do handoff_cap6 §3 (linhas de transcript 0-based, limiar sempre declarado, somente leitura fora de `doc/ml_spec`, grep depois de cada escrita).
