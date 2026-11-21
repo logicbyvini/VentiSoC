@@ -1,0 +1,322 @@
+% =============================================================================
+% Capítulo ML-6 — FA target_hw: quantização INT8 e equivalência bit-exata
+% Fontes: evidencias/export_v18.log; ml/af/target_hw/src/export_weights.py; doc/hw_docs/spec_af/af_spec.tex;
+% ml/af/target_hw/staging/v18/ (afib_params.svh, tb_vectors/manifest.json, export_ecg_vectors.log);
+% sw/af_v18/reports/local_logs/phase2_*, phase5b_*; analises/v17*_reexport; dados/af_int8_v18_confere.txt.
+% Rastreabilidade: "Capítulo 6".
+% =============================================================================
+\chapter{Fibrilação Atrial \texttt{target\_hw}: Quantização INT8 e Equivalência \textit{Bit-Exata}}\label{ml:chap:fa_int8}
+
+Este capítulo descreve como o \textit{checkpoint} FP32 do v18 (Capítulo~\ref{ml:chap:fa_iteracoes}) se torna o pacote de parâmetros inteiros do acelerador. Também mostra o que foi verificado em cada elo da cadeia FP32 $\rightarrow$ INT8 $\rightarrow$ RTL e o que ainda não foi. Os valores do v18 vêm da execução do \textit{export} gravada em \nolinkurl{doc/ml_spec/evidencias/export_v18.log}. Essa execução é idêntica, salvo o prefixo de caminho, a \nolinkurl{sw/af_v18/reports/local_logs/phase1_export_weights_v18.log}. O código citado é \nolinkurl{ml/af/target_hw/src/export_weights.py} (Seção~\ref{ml:sec:fa_src_arquivos}). A especificação de hardware \nolinkurl{doc/hw_docs/spec_af/af_spec.tex} é citada aqui apenas para o esquema numérico e o \textit{datapath}. Os números de métricas dessa especificação são do v17b (Seção~\ref{ml:sec:fa_int8_estado}).
+
+\section{Esquema de quantização}\label{ml:sec:fa_int8_esquema}
+
+A quantização é pós-treinamento (PTQ): o \textit{checkpoint} não é retreinado. Os passos, na ordem de \texttt{main()} do \textit{export}, são:
+
+\begin{enumerate}
+    \item \textbf{Limiar.} O \textit{export} recalcula $\tau$ na validação com a mesma função do treinamento: busca em grade e encolhimento por 0,65 (\texttt{CALIB\_\allowbreak{}SHRINKAGE}; Seção~\ref{ml:sec:fa_divisao}). No v18, $\tau = +0{,}1495$, que corresponde à probabilidade 0,5373.
+    \item \textbf{Entrada.} $\mathit{scale}_x = P_{99{,}95}(|X_{train}|)/127$. O \textit{clip} é $\pm 6{,}7064$ em unidades de \textit{z-score}, e $\mathit{scale}_x = 0{,}052807$. A amostra quantizada é $x_q = \mathrm{clip}(\mathrm{round}(x/\mathit{scale}_x), -128, 127)$, ou seja, INT8 completo e assimétrico na entrada.
+    \item \textbf{Calibração.} São sorteadas 2048 janelas do treino (\texttt{default\_\allowbreak{}rng(42)}, sem reposição). Validação e teste não são usados na escolha de escalas e \textit{shifts}.
+    \item \textbf{\textit{Folding} de BN} (\texttt{fold\_\allowbreak{}conv\_\allowbreak{}bn}): $W_{fold} = \frac{\gamma}{\sqrt{\sigma^2+\epsilon}}\,W_{conv}$ e $b_{fold} = \frac{\gamma\,(b_{conv}-\mu)}{\sqrt{\sigma^2+\epsilon}} + \beta$, em \texttt{float64}.
+    \item \textbf{Pesos convolucionais} (\texttt{quantize\_\allowbreak{}conv\_\allowbreak{}layer\_\allowbreak{}bit\_\allowbreak{}true}): INT8 simétrico, $W_l = \mathrm{clip}(\mathrm{round}(W_{fold}/\mathit{scale}_w), -127, 127)$, com $\mathit{scale}_w = \max|W_{fold}|/127$. O valor $-128$ nunca é usado. Se o pior caso do acumulador passar de $2^{20} - 4096$ (margem de 4096), $\mathit{scale}_w$ é multiplicada por 1,15, em até 10 tentativas. No v18, $\max|W_l| = 127$ nas três camadas. Isso só ocorre se a escala não foi ampliada, ou seja, o laço parou na primeira tentativa (\nolinkurl{dados/af_int8_v18_confere.txt}).
+    \item \textbf{\textit{Shift} de requantização.} $\mathit{SHIFT}_l$ é escolhido por mínimo erro quadrático médio pós-ReLU entre a saída inteira reescalada e a saída em ponto flutuante, nas janelas de calibração. O centro da busca é $c = \mathrm{round}(\log_2(\mathit{scale}_{out}^{ideal}/\mathit{scale}_{acc}))$, com $\mathit{scale}_{out}^{ideal} = P_{99{,}95}(\text{ativação FP})/127$. Candidatos que violam o limite de 21~bits são descartados.
+    \item \textbf{\textit{Bias} com meio LSB}: $B_l = \mathrm{round}(b_{fold}/\mathit{scale}_{acc}) + 2^{\mathit{SHIFT}_l-1}$, em INT21. Com o deslocamento aritmético (arredondamento para $-\infty$), a operação composta arredonda ao inteiro mais próximo (meio para cima), sem \textit{hardware} de arredondamento.
+    \item \textbf{\textit{Clamp} único}: $a = \mathrm{clip}(\mathrm{acc} \ggg \mathit{SHIFT}_l, 0, 127)$, que faz ReLU e saturação INT8 em um passo, seguido de $\mathrm{MaxPool}_{3,3}$.
+    \item \textbf{GAP e FC.} $g[c] = (\sum_{p=0}^{54} h_3[c,p]) \gg 6$. O fator $64/55$ entra na escala da FC ($\mathit{scale}_{gap} = \mathit{scale}_{out,3}\cdot 2^6/55$). $W_{FC}$ é INT8 simétrico ($\max|W_{FC}|/127$).
+    \item \textbf{Correção de \textit{bias} e limiar em $B_{FC}$}, com média nas 2048 janelas de calibração:
+    \[
+        B_{FC} = \mathrm{round}\!\left(\frac{\overline{(z_{FP32} - \tau) - z_{INT}\cdot\mathit{scale}_{acc,FC}}}{\mathit{scale}_{acc,FC}}\right),
+    \]
+    em que $z_{INT} = \sum_c W_{FC}[c]\,g[c]$ é a parte inteira do logit, sem \textit{bias}. É a correção empírica de \textit{bias} de Nagel et al., citada no código, com $-\tau$ incorporado. A decisão do \textit{hardware} é $\texttt{pred\_out} = 1 \Leftrightarrow z \ge 0$, sem registrador de limiar.
+\end{enumerate}
+
+A Tabela~\ref{ml:tab:fa_int8_params} resume os valores do v18. A Tabela~\ref{ml:tab:fa_int8_spec_codigo} lista os pontos em que o código e a especificação de hardware não dizem a mesma coisa. Nenhum deles altera o resultado do v18, mas o texto da especificação não descreve exatamente o que o \textit{export} faz.
+
+\begin{table}[htpb]
+    \centering
+    \caption{Parâmetros de quantização do v18 (hash \texttt{4EBF3FF6}). Fontes: \nolinkurl{evidencias/export_v18.log} (passos 2--4); contagens, faixas e larguras do pior caso da FC em \nolinkurl{dados/af_int8_v18_confere.txt}, gerado por \nolinkurl{scripts/af_int8_v18_confere.py} a partir de \nolinkurl{ml/af/target_hw/staging/v18/afib_params.svh}.}
+    \label{ml:tab:fa_int8_params}
+    \footnotesize
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lrrrrr}
+        \toprule
+        \textbf{Grandeza} & \textbf{Entrada} & \textbf{CONV1} & \textbf{CONV2} & \textbf{CONV3} & \textbf{GAP+FC} \\
+        \midrule
+        Escala & $\mathit{scale}_x = 0{,}052807$ & $\mathit{scale}_{out}$ 0,056886 & 0,029536 & 0,061769 & $\mathit{scale}_{gap}$ 0,071877 \\
+        $\mathit{SHIFT}$ & --- & 7 & 7 & 6 & 6 (fixo) \\
+        Pesos INT8 (quantidade; $\max|W|$) & --- & 20; 127 & 160; 127 & 640; 127 & 16; 127 \\
+        \textit{Bias} INT21 (faixa) & --- & $[2, 417]$ & $[-2889, 3509]$ & $[-2741, 1393]$ & $B_{FC} = -1991$ \\
+        Faixa do operando & $[-128, 127]$ & $[-128, 127]$ & $[0, 127]$ & $[0, 127]$ & $g \in [0, 109]$ \\
+        \bottomrule
+    \end{tabular}%
+    }
+
+    \smallskip
+    \parbox{\textwidth}{\footnotesize Total: 836 pesos INT8 e 29 \textit{biases} INT21, ou seja, $836\times8 + 29\times21 = 7297$~bits, igual à Tabela ``Parameter Package Contents'' da especificação (l.~495--520). Limiar: $\tau = +0{,}1495$ (probabilidade 0,5373), incorporado a $B_{FC}$; \textit{clip} da entrada $\pm 6{,}7064$.}
+\end{table}
+
+\begin{table}[htpb]
+    \centering
+    \caption{Código do \textit{export} $\times$ texto da especificação de hardware. Linhas da especificação: \nolinkurl{doc/hw_docs/spec_af/af_spec.tex}; linhas do código: \nolinkurl{ml/af/target_hw/src/export_weights.py}.}
+    \label{ml:tab:fa_int8_spec_codigo}
+    \footnotesize
+    \begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{5.2cm}}
+        \toprule
+        \textbf{Item} & \textbf{Código} & \textbf{Especificação} \\
+        \midrule
+        Faixa da busca de $\mathit{SHIFT}_l$ & $[c-2,\; c+3] \cap [0, 15]$, em torno do centro $c$ (\texttt{range(max(0, c-2), min(16, c+4))}) & ``$\mathit{SHIFT}_l \in [0,15]$ minimizing post-ReLU MSE'' (l.~248); ``Exporter search range'' $[0,15]$ (l.~434) \\
+        Ampliação de $\mathit{scale}_w$ & Até 10 tentativas $\times 1{,}15$, com margem de 4096 abaixo de $2^{20}$ & Não descrita; só $\mathit{scale}_w$ e o \textit{clip} $\pm127$ (l.~247) \\
+        \textit{Clamp} de $g$ & \texttt{clamp(gap\_sum >> 6, 0, 127)} (\texttt{simulate\_\allowbreak{}asic\_\allowbreak{}bit\_\allowbreak{}true}) & ``no clamp required'' (l.~436). Equivalentes: o máximo é $6985 \gg 6 = 109 < 127$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Ausência de \textit{overflow} em 21 bits}\label{ml:sec:fa_int8_overflow}
+
+A especificação (Seção ``Bias Preload and 21-bit Overflow Freedom'', l.~461--471) prova o seguinte. Seja $[x_{min}, x_{max}] = [-128, 127]$ na Camada~1, $[0, 127]$ nas Camadas~2 e~3 e $[0, 109]$ na FC. Se, para todo canal,
+\[
+    B[c] + \textstyle\sum_t \min(w_t x_{min}, w_t x_{max}) \ge -2^{20}
+    \quad\text{e}\quad
+    B[c] + \textstyle\sum_t \max(w_t x_{min}, w_t x_{max}) \le 2^{20}-1,
+\]
+então nenhuma soma parcial, em nenhuma ordem de acumulação, sai da faixa de 21~bits, desde que o \textit{bias} seja pré-carregado. Como $x_{min} \le 0 \le x_{max}$, cada termo satisfaz $\min(\cdot) \le 0 \le \max(\cdot)$, e qualquer subconjunto de termos fica dentro do mesmo limite. Por isso o acumulador não tem lógica de saturação. A condição é verificada pelo \textit{export}:
+\begin{itemize}
+    \item \texttt{compute\_\allowbreak{}adversarial\_\allowbreak{}acc\_\allowbreak{}bounds} na escolha de cada $\mathit{SHIFT}_l$;
+    \item um \texttt{assert} analítico na FC;
+    \item \texttt{assert}s nos valores observados em \texttt{simulate\_\allowbreak{}asic\_\allowbreak{}bit\_\allowbreak{}true}, sobre as 6638 janelas de teste.
+\end{itemize}
+
+\begin{table}[htpb]
+    \centering
+    \caption{Acumulador do v18: faixa observada nas 2048 janelas de calibração e pior caso adversarial. Fonte: \nolinkurl{evidencias/export_v18.log}, passo~3. Larguras e folga: \nolinkurl{dados/af_int8_v18_confere.txt}. A largura é a do menor inteiro com sinal que contém o pior caso.}
+    \label{ml:tab:fa_int8_acc}
+    \footnotesize
+    \begin{tabular}{lrrrr}
+        \toprule
+        \textbf{Camada} & \textbf{Observado (calibração)} & \textbf{Pior caso} & \textbf{Largura} & \textbf{Folga até $2^{20}$} \\
+        \midrule
+        CONV1 & $[-21982,\; 25915]$ & $[-37585,\; 37640]$ & 17~bits & $27{,}9\times$ \\
+        CONV2 & $[-48901,\; 21022]$ & $[-77898,\; 50070]$ & 18~bits & $13{,}5\times$ \\
+        CONV3 & $[-7634,\; 6399]$ & $[-65409,\; 67871]$ & 18~bits & $15{,}4\times$ \\
+        FC & não impresso & $[-66301,\; 108099]$ & 18~bits & $9{,}7\times$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Leitura da Tabela~\ref{ml:tab:fa_int8_acc}:
+\begin{itemize}
+    \item O pior caso de todas as camadas cabe em 18~bits. Sobram ao menos 3~bits nos 21 do acumulador.
+    \item A FC é a camada com menor folga.
+    \item Na regressão UVM, o gerador de vetores sintéticos tentou produzir uma janela que levasse o logit para perto do extremo da FC e não conseguiu. Registro: \nolinkurl{sw/af_v18/reports/local_logs/phase2_uvm_regress_stdout.log}, l.~2: ``FC extreme: acc\_fc=+50638, top-5\% edge +99379 -> NOT reached, window skipped''.
+    \item Por isso, \textbf{o limite da FC está demonstrado só pela prova analítica}. Nenhuma simulação o exercitou.
+\end{itemize}
+Na sua execução de equivalência, a especificação também registra 537\,826 como o maior valor absoluto de acumulador parcial. Essa execução usou parâmetros aleatórios, não os do v18 (Seção~\ref{ml:sec:fa_int8_rtl}).
+
+``Sem saturação'' vale só para o acumulador. A ativação satura por projeto no \textit{clamp} $[0, 127]$, tanto na entrada (\textit{clip} da amostra) quanto após cada \textit{shift}. Esse é o comportamento especificado. A fração de amostras saturadas não foi medida.
+
+\section{Modelos de referência e vetores de teste}\label{ml:sec:fa_int8_ref}
+
+A Seção~\ref{ml:sec:fa_src_arquivos} descreve os modelos de referência. A cadeia verificada é:
+\begin{enumerate}
+    \item \textbf{FP32} (PyTorch, \texttt{model.eval()}): o \textit{checkpoint} \texttt{3e9f58c3\ldots};
+    \item \textbf{bit-exato em PyTorch} (\texttt{simulate\_\allowbreak{}asic\_\allowbreak{}bit\_\allowbreak{}true}): aritmética inteira em \texttt{int64} sobre os parâmetros quantizados;
+    \item \textbf{bit-exato em NumPy} (\texttt{afib\_\allowbreak{}golden.bit\_\allowbreak{}true\_\allowbreak{}forward}): implementação independente que gera os pontos de verificação CP0--CP9. O \textit{export} aborta se 2 e 3 divergirem em qualquer logit do teste;
+    \item \textbf{modelo C M2} (\texttt{afib\_\allowbreak{}ref\_\allowbreak{}model.c}, via DPI-C), usado pelo \textit{scoreboard} UVM;
+    \item \textbf{RTL}, simulado em VCS com UVM.
+\end{enumerate}
+
+O elo 1--2 é aproximado: é o efeito da quantização, medido como concordância de decisão (Seção~\ref{ml:sec:fa_int8_metricas}). Os demais elos são de igualdade exata.
+\begin{itemize}
+    \item \textbf{2--3}: os 6638 logits de teste são idênticos (``PyTorch x NumPy bit-true: 6638 logits idênticos''). É uma equivalência \emph{software $\times$ software}.
+    \item \textbf{3--5}: o RTL foi comparado, ponto a ponto, com os vetores gerados pelo modelo~3, em 48 e 32 janelas (Seção~\ref{ml:sec:fa_int8_rtl}), e não nas 6638. Os placares contam essas comparações como ``file 48'' e ``file 32'', com ``dpi 0''.
+    \item \textbf{M2 (4)}: nos logs, o M2 aparece na conferência de \textit{hash} e na opção \texttt{m2\_xcheck=1} da configuração. O placar não registra comparações janela a janela contra o M2.
+    \item \textbf{Identidade dos parâmetros}: o \texttt{.svh}, o \texttt{.h} e o \texttt{manifest.json} carregam o \textit{hash} \texttt{AFIB\_PARAM\_HASH32} = \texttt{4EBF3FF6} (SHA-256 \texttt{4ebf3ff6db856f8b\ldots}). Na co-simulação, o \textit{scoreboard} confere no tempo zero que o RTL e o M2 têm o mesmo \textit{hash} (TP23).
+\end{itemize}
+
+Os vetores do v18 ficam no diretório \nolinkurl{ml/af/target_hw/staging/v18/tb_vectors/}, descrito por \texttt{manifest.json} (SHA-256 \texttt{0e21c328\ldots}). São 48 janelas do conjunto de teste:
+\begin{itemize}
+    \item \textbf{32 balanceadas}: 16 de FA e 16 normais, todas classificadas corretamente pelo INT8;
+    \item \textbf{16 de fronteira} (menor $|z|$): 6 VN, 4 VP, 4 FP e 2 FN.
+\end{itemize}
+Para cada janela há um arquivo por ponto de verificação (Tabela~\ref{ml:tab:fa_int8_cp}). O \textit{manifest} declara \texttt{consumed\_conv\_positions} = $[1500, 498, 165]$ e \texttt{pool\_lengths} = $[500, 166, 55]$. Os vetores das convoluções contêm apenas as posições que o \textit{MaxPool} consome, como exige a especificação (``Conv1/2/3 activations (consumed positions only)'', Seção ``Golden Vector Requirements'').
+
+\begin{table}[htpb]
+    \centering
+    \caption{Pontos de verificação e contagens comparadas pelo \textit{scoreboard} UVM nas 48 janelas do v18 (\nolinkurl{sw/af_v18/reports/local_logs/phase2_uvm_afib_golden_ecg_seed1.log}, l.~35--53). A coluna ``Esperado'' é calculada a partir do \textit{manifest} (\nolinkurl{dados/af_int8_v18_confere.txt}).}
+    \label{ml:tab:fa_int8_cp}
+    \footnotesize
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{llllrr}
+        \toprule
+        \textbf{CP} & \textbf{Arquivo} & \textbf{Grandeza} & \textbf{Formato} & \textbf{Esperado} & \textbf{Comparado / erros} \\
+        \midrule
+        CP0 & \texttt{in.hex} & amostra de entrada & INT8 & $48\times1500 = 72\,000$ & 72\,000 / 0 \\
+        CP1 & \texttt{cp1\_conv1} & Conv1 pós-\textit{clamp} & UINT7 & $48\times4\times1500 = 288\,000$ & 288\,000 / 0 \\
+        CP2 & \texttt{cp2\_pool1} & Pool1 & UINT7 & $48\times4\times500 = 96\,000$ & 96\,000 / 0 \\
+        CP3 & \texttt{cp3\_conv2} & Conv2 (posições 0--497) & UINT7 & $48\times8\times498 = 191\,232$ & 191\,232 / 0 \\
+        CP4 & \texttt{cp4\_pool2} & Pool2 & UINT7 & $48\times8\times166 = 63\,744$ & 63\,744 / 0 \\
+        CP5 & \texttt{cp5\_conv3} & Conv3 (posições 0--164) & UINT7 & $48\times16\times165 = 126\,720$ & 126\,720 / 0 \\
+        CP6 & \texttt{cp6\_pool3} & Pool3 & UINT7 & $48\times16\times55 = 42\,240$ & 42\,240 / 0 \\
+        CP7 & \texttt{cp7\_gap\_sum}, \texttt{cp7\_gap\_int8} & soma do GAP; $g = \text{soma} \gg 6$ & UINT13; UINT7 & $48\times16 = 768$ & 768 / 0 \\
+        CP8 & \texttt{cp8\_logit} & logit $z$ & INT21 & 48 & 48 / 0 \\
+        CP9 & \texttt{cp9\_pred} & decisão & 1~bit & 48 & 48 / 0 \\
+        \midrule
+        --- & --- & saídas extras de Conv2 (498--499) e Conv3 (165) & --- & $48\times(8\times2+16\times1) = 1536$ & \textbf{não comparadas} \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+\section{\texorpdfstring{Métricas INT8 e concordância FP32 $\times$ INT8}{Métricas INT8 e concordância FP32 × INT8}}\label{ml:sec:fa_int8_metricas}
+
+A Tabela~\ref{ml:tab:fa_int8_metricas} reúne as métricas de teste do v18 e de dois \textit{checkpoints} anteriores, todas da mesma versão do \textit{export}. Os limiares do FP32 e do INT8 são declarados de forma diferente, mas aplicam o mesmo $\tau$:
+\begin{itemize}
+    \item \textbf{FP32}: probabilidade $\ge$ \texttt{best\_th}, o que equivale a $z_{FP32} \ge \tau$;
+    \item \textbf{INT8}: $z \ge 0$, com $-\tau$ já incorporado a $B_{FC}$;
+    \item \textbf{AUC do INT8}: calculada sobre o logit inteiro reescalado ($z\cdot\mathit{scale}_{acc,FC}$);
+    \item \textbf{concordância}: fração das 6638 janelas em que as duas decisões coincidem.
+\end{itemize}
+
+\begin{table}[htpb]
+    \centering
+    \caption{Teste (6638 janelas, 5 pacientes): FP32 no limiar $z_{FP32} \ge \tau$ $\times$ INT8 bit-exato em $z \ge 0$ ($-\tau$ em $B_{FC}$). Fontes: v18, \nolinkurl{evidencias/export_v18.log}; v17b, \nolinkurl{analises/v17b_reexport/export_v17b.log} (as mesmas linhas de métricas aparecem em \nolinkurl{sw/af_v18/reports/local_logs/phase1_export_weights_default.log}); v17 (\textit{checkpoint} \texttt{f000f513\ldots}, o do \textit{back-end}), \nolinkurl{analises/v17_reexport/export_v17.log}.}
+    \label{ml:tab:fa_int8_metricas}
+    \footnotesize
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{llrrrrrr}
+        \toprule
+        \textbf{Modelo (hash)} & \textbf{Execução} & \textbf{G-Mean} & \textbf{Se} & \textbf{Sp} & \textbf{F1} & \textbf{AUC} & \textbf{Concordância} \\
+        \midrule
+        v18 (\texttt{4EBF3FF6}), $\tau = +0{,}1495$ & FP32 & 89,07 & 93,16 & 85,17 & 86,52 & 95,64 & \multirow{2}{*}{99,53} \\
+         & INT8 & 89,00 & 93,08 & 85,10 & 86,43 & 95,66 & \\
+        \midrule
+        v17b (\texttt{942D22C3}), $\tau = +0{,}2697$ & FP32 & 88,43 & 95,94 & 81,50 & 85,81 & 97,08 & \multirow{2}{*}{98,96} \\
+         & INT8 & 89,13 & 95,83 & 82,91 & 86,56 & 97,08 & \\
+        \midrule
+        v17 / \textit{back-end} (\texttt{772D2AC1}), $\tau = +0{,}2405$ & FP32 & 69,43 & 56,26 & 85,67 & 63,32 & 82,85 & \multirow{2}{*}{98,96} \\
+         & INT8 & 69,37 & 56,53 & 85,12 & 63,23 & 82,78 & \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+Leitura:
+\begin{itemize}
+    \item \textbf{No v18, a quantização muda pouco as métricas agregadas.} O G-Mean passa de 89,07 para 89,00, e Se e Sp caem menos de 0,1 ponto. Pela porcentagem arredondada, a concordância de 99,53\% equivale a cerca de 31 das 6638 decisões trocadas.
+    \item \textbf{No v17b, o INT8 tem G-Mean maior que o FP32} (89,13 contra 88,43), com concordância menor (98,96\%). As decisões trocadas melhoraram a Sp no teste. Não há medição que explique por quê. A diferença é da ordem da variação entre sementes (Seção~\ref{ml:sec:fa_it_sementes}) e não indica que a quantização melhore o modelo.
+    \item \textbf{v17 do \textit{back-end}.} A linha confirma, também em INT8, que os parâmetros \texttt{772D2AC1} vêm de um \textit{checkpoint} com G-Mean de teste em torno de 69\%, e não do modelo das métricas ``v17'' (Seção~\ref{ml:sec:fa_it_v17}).
+    \item \textbf{As métricas são de teste, e esse conjunto foi consultado entre iterações} (Seção~\ref{ml:sec:vazamento}, forma~5). Elas medem a fidelidade da quantização. Não são uma estimativa não enviesada do desempenho do modelo.
+\end{itemize}
+
+\section{Equivalência com o RTL}\label{ml:sec:fa_int8_rtl}
+
+\subsection{O que foi executado}
+
+A Tabela~\ref{ml:tab:fa_int8_rtl} lista as execuções do RTL com os parâmetros do v18. O RTL simulado é a cópia \nolinkurl{hw/af_soc_v18}, cujo \texttt{rtl/afib\_params.svh} tem o mesmo SHA-256 do \textit{staging} (\texttt{798fb318\ldots}, \textit{hash} \texttt{4EBF3FF6}). Não é o RTL de \textit{tape-out} em \nolinkurl{hw/af/frontend} (Seção~\ref{ml:sec:fa_int8_estado}).
+
+\begin{table}[htpb]
+    \centering
+    \caption{Execuções do RTL com os parâmetros do v18. Fontes em \nolinkurl{sw/af_v18/reports/local_logs/}; resumo em \nolinkurl{sw/af_v18/reports/README_reports.md}, l.~15--19. Contagens conferidas em \nolinkurl{dados/af_int8_v18_confere.txt}.}
+    \label{ml:tab:fa_int8_rtl}
+    \footnotesize
+    \begin{tabular}{>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{4.8cm}}
+        \toprule
+        \textbf{Execução (log)} & \textbf{Estímulo} & \textbf{Resultado} \\
+        \midrule
+        Regressão UVM, 19 testes $\times$ 3 sementes (\texttt{phase2\_\allowbreak{}uvm\_\allowbreak{}regress\_\allowbreak{}stdout.log}) & 16 testes: 19 janelas sintéticas geradas de \texttt{rtl/afib\_params.svh} (\texttt{hash32=4EBF3FF6 ok}, l.~3). 3 testes (\texttt{afib\_\allowbreak{}golden\_\allowbreak{}ecg}, \texttt{afib\_\allowbreak{}logit\_\allowbreak{}boundary}, \texttt{afib\_\allowbreak{}smoke\_\allowbreak{}ecg\_\allowbreak{}window}): vetores ECG do \textit{staging} & 57/57 PASS; 9 das 57 execuções usam os vetores ECG \\
+        \texttt{afib\_\allowbreak{}golden\_\allowbreak{}ecg}, semente 1 (\texttt{phase2\_\allowbreak{}uvm\_\allowbreak{}afib\_\allowbreak{}golden\_\allowbreak{}ecg\_\allowbreak{}seed1.log}) & 48 janelas do \textit{manifest} & 48/48; CP0--CP9 sem erro (Tabela~\ref{ml:tab:fa_int8_cp}); 1536 saídas descartadas \\
+        \texttt{afib\_\allowbreak{}golden\_\allowbreak{}ecg}, janelas do \textit{firmware} (\texttt{phase5b\_\allowbreak{}uvm\_\allowbreak{}afib\_\allowbreak{}golden\_\allowbreak{}ecg\_\allowbreak{}firmware32.log}) & 32 janelas de \texttt{ecg\_\allowbreak{}vectors.h} (\texttt{export\_\allowbreak{}ecg\_\allowbreak{}vectors.py}, semente 2026) & 32/32; CP0--CP9 sem erro; 1024 $= 32\times32$ saídas descartadas; ``parameter hash RTL == M2 == 4ebf3ff6'' (l.~23) \\
+        TB do \textit{wrapper} AXIS, janelas do \textit{firmware} (\texttt{phase5b\_\allowbreak{}axis\_\allowbreak{}tb\_\allowbreak{}firmware32\_\allowbreak{}seed11.log}) & as mesmas 32 janelas & PASS (\texttt{pred} e logit) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+As 32 janelas do \textit{firmware} e as 48 do \textit{manifest} têm 3 índices de teste em comum (\nolinkurl{ml/af/target_hw/staging/v18/export_ecg_vectors.log}). Ao todo, \textbf{77 janelas distintas do conjunto de teste} foram comparadas ponto a ponto com o RTL, de um total de 6638.
+
+\subsection{O que ``\textit{bit-exato}'' significa aqui}\label{ml:sec:fa_int8_bitexato}
+
+Neste documento, ``RTL \textit{bit-exato}'' significa: \textbf{igualdade, em todos os bits, de todas as grandezas que o modelo de referência define}, ou seja, das posições de convolução que o \textit{MaxPool} consome, de todas as saídas de \textit{pooling}, do GAP, do logit e da decisão. Não significa que o RTL produza a mesma sequência de saídas que o modelo de referência.
+
+O RTL faz \textit{flush} final 2/2/2 (\texttt{FLUSH\_CYCLES = PAD}, \nolinkurl{afib_pkg.sv} l.~85, idêntico em \nolinkurl{hw/af/frontend/rtl/} e \nolinkurl{hw/af_soc_v18/rtl/}), enquanto a especificação pede 2/0/1. Com isso, o RTL calcula saídas que o modelo não define: Conv2 nas posições 498--499 e Conv3 na posição 165. São $8\times2 + 16\times1 = 32$ valores por janela, que o \textit{scoreboard} descarta sem comparar (``discarded conv outs: 1536 (SPEC-18, not compared)''). Essas posições caem nas fases 0 e 1 do $\mathrm{MaxPool}_{3,3}$ e não completam grupo. Por isso não afetam Pool2, Pool3, GAP, logit nem decisão, e a igualdade acima continua valendo. O custo delas é de 995 ciclos por janela, a divergência D5 de \nolinkurl{divergencias_tcc.md}. A decisão entre corrigir o RTL ou a especificação está pendente (\nolinkurl{lacunas.md}, ``Pendência de hardware'').
+
+\subsection{A execução de equivalência da especificação}
+
+A especificação (Seção ``Equivalence Evidence'', l.~895--912) relata 78/78 janelas \textit{bit-exatas} em todos os pontos de verificação, com \texttt{sched\_\allowbreak{}model.py}. Esse resultado é diferente dos anteriores em três aspectos:
+\begin{itemize}
+    \item o comparado é um modelo de ciclos em Python, não o RTL;
+    \item os parâmetros são 6 conjuntos aleatórios que satisfazem o limite de 21~bits, não os do v18;
+    \item o modelo implementa o \textit{flush} 2/0/1 da especificação, não o 2/2/2 do RTL.
+\end{itemize}
+A própria especificação pede que essa execução seja repetida com os parâmetros congelados antes do \textit{tape-out}. Não há registro de que tenha sido repetida com o v18.
+
+\section{Comparação com o artigo de referência}\label{ml:sec:fa_int8_artigo}
+
+A comparação de protocolo, prevalência e G-Mean com o AFibri-Net \cite{phukan2023afibri} está nas Seções~\ref{ml:sec:afibri_vs_target} e~\ref{ml:sec:fa_prevalencia}. A Tabela~\ref{ml:tab:fa_int8_artigo} acrescenta a coluna INT8 e o tamanho do modelo. A comparação de métricas usa o G-Mean, porque a acurácia depende da proporção de classes (Eq.~\eqref{ml:eq:acc_prev}).
+
+\begin{table}[htpb]
+    \centering
+    \caption{AFibri-Net (relatado) $\times$ v18 (obtido). G-Mean do artigo: derivado de Se/Sp relatadas ou calculado da Tabela~XII (Tabela~\ref{ml:tab:fa_prevalencia}). v18: teste interno, limiar $\tau$ (FP32) e $z \ge 0$ com $-\tau$ em $B_{FC}$ (INT8). Os protocolos diferem (Tabela~\ref{ml:tab:afibri_diff}).}
+    \label{ml:tab:fa_int8_artigo}
+    \footnotesize
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lllrr}
+        \toprule
+        \textbf{Resultado} & \textbf{Divisão / base} & \textbf{Aritmética} & \textbf{G-Mean (\%)} & \textbf{Tamanho do modelo} \\
+        \midrule
+        AFibri-Net, AFDB & 20\% dos segmentos (5~s) & ponto flutuante & 97,26 (derivado) & 0,74--3,14~MB (modelos citados) \\
+        AFibri-Net, ADB, 8 registros & por registro (5~s) & ponto flutuante & 89,53 (agregado, Tab.~XII) & idem \\
+        AFibri-Net, LTAF & base não vista (5~s) & ponto flutuante & 94,80 (derivado) & idem \\
+        \midrule
+        v18, teste AFDB (5 pacientes, 25~s) & por paciente & FP32 & 89,07 & 921 parâmetros \\
+        v18, idem & por paciente & INT8 / INT21 & 89,00 & 836 pesos INT8 + 29 \textit{biases} INT21 = 7297~bits ($\approx 0{,}9$~KiB) \\
+        v18, LTAF & base não vista & FP32 e INT8 & \textbf{pendente} (teste externo) & --- \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+O G-Mean INT8 do v18 (89,00\%) fica próximo do G-Mean agregado do artigo na avaliação por registro da ADB (89,53\%), com um modelo cerca de três ordens de grandeza menor. Os limites dessa proximidade são os mesmos da Seção~\ref{ml:sec:fa_prevalencia}:
+\begin{itemize}
+    \item bases, duração de segmento e proporção de classes diferentes;
+    \item teste do v18 consultado entre iterações.
+\end{itemize}
+A comparação com a LTAF, a base não vista do artigo, depende do teste externo do modelo congelado, ainda não executado.
+
+\section{Estado dos artefatos e limitações}\label{ml:sec:fa_int8_estado}
+
+\subsection{Qual parâmetro está em cada artefato (2026-11-21)}
+
+A decisão do projeto é usar o v18 como alvo do FPGA e do \textit{tape-out}. A convergência dos artefatos de \textit{hardware} será feita em outra frente de trabalho. Este documento só registra o estado atual (Tabela~\ref{ml:tab:fa_int8_artefatos}).
+
+\begin{table}[htpb]
+    \centering
+    \caption{\textit{Hash} dos parâmetros em cada artefato de FA, lido em 2026-11-21. ``Árvore'' é a cópia de trabalho; ``HEAD'' é o último \textit{commit}.}
+    \label{ml:tab:fa_int8_artefatos}
+    \footnotesize
+    \begin{tabular}{>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{5.4cm}}
+        \toprule
+        \textbf{Artefato} & \textbf{Hash} & \textbf{Observação} \\
+        \midrule
+        \nolinkurl{ml/af/target_hw/staging/v18/} e \nolinkurl{hw/af_soc_v18/rtl/afib_params.svh} & \texttt{4EBF3FF6} (v18) & Usado em toda a verificação deste capítulo \\
+        \nolinkurl{ml/af/target_hw/src/} (\texttt{.svh}, \texttt{.h}, \texttt{tb\_vectors/}), árvore & \texttt{942D22C3} (v17b) & Saída do \textit{export} sem argumentos, que ainda aponta para o v17b. Sem \textit{commit} \\
+        \nolinkurl{hw/af/frontend/rtl/afib_params.svh} (RTL de \textit{tape-out}), árvore & \texttt{942D22C3} (v17b) & Desde 2026-11-18 07:54 $-$03. Sem \textit{commit} \\
+        Os dois anteriores no HEAD & \texttt{772D2AC1} (v17, \textit{checkpoint} \texttt{f000f513\ldots}) & G-Mean de teste 69,37\% em INT8 (Tabela~\ref{ml:tab:fa_int8_metricas}) \\
+        \textit{Back-end} (\nolinkurl{doc/hw_docs/backend_af}) & \texttt{772D2AC1} & Fechado com os parâmetros do v17 \\
+        Especificação (\nolinkurl{af_spec.tex}): métricas & v17b & Números do v17b sob a tag do v17 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Ou seja, \textbf{nenhum artefato de \textit{tape-out} usa hoje os parâmetros do v18}. A cadeia \textit{bit-exata} deste capítulo foi demonstrada na cópia de FPGA (\nolinkurl{hw/af_soc_v18}).
+
+\subsection{Limitações}
+
+\begin{itemize}
+    \item \textbf{Métricas no teste interno consultado.} As métricas INT8 usam o mesmo conjunto de teste consultado em todas as iterações. Medem a fidelidade da quantização, não o desempenho em pacientes novos.
+    \item \textbf{Cobertura do RTL.} A equivalência com o RTL cobre 77 das 6638 janelas de teste (48 + 32, com 3 em comum), além das 19 sintéticas. A equivalência nas 6638 janelas é só entre as duas implementações em \textit{software}.
+    \item \textbf{Pior caso da FC.} O limite de 21~bits da FC está demonstrado analiticamente, mas não foi exercitado em simulação.
+    \item \textbf{Saídas fora do modelo.} ``\textit{Bit-exato}'' exclui as 32 saídas por janela produzidas pelo \textit{flush} 2/2/2 (Seção~\ref{ml:sec:fa_int8_bitexato}).
+    \item \textbf{Execução de equivalência da especificação.} Os 78/78 da especificação usam parâmetros aleatórios e o \textit{flush} 2/0/1. Não foram repetidos com o v18.
+    \item \textbf{RTL de \textit{tape-out} e \textit{back-end}.} Ambos ainda não estão no v18 (Tabela~\ref{ml:tab:fa_int8_artefatos}).
+    \item \textbf{Teste externo.} A avaliação do modelo congelado (\texttt{3e9f58c3\ldots} / \texttt{4EBF3FF6}, $\tau$ fixo) na LTAFDB e na NSRDB, em FP32 e INT8, está \textbf{pendente}.
+\end{itemize}

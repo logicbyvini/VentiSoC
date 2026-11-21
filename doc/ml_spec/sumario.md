@@ -41,14 +41,17 @@
 - 5.5 Resultados: v17b × v18b × v18, validação × teste, por paciente
 
 **6. FA — quantização INT8 e equivalência bit-exata** (`06_fa_int8.tex`)
-- 6.1 Esquema (fold BN, INT8 simétrico, acumulador de 21 bits, shifts, GAP ≫ 6, τ no bias)
-- 6.2 Prova de não overflow, golden models, vetores CP0–CP9, hash dos parâmetros
-- 6.3 Métricas INT8 e concordância FP32×INT8: **pendente até existir `export_v18.log`**
-- 6.4 Comparação com o artigo: tabela "artigo relata × obtido", com as diferenças de protocolo
+- 6.1 Esquema (fold BN, INT8 simétrico, acumulador de 21 bits, shifts, GAP ≫ 6, τ no bias); tabela spec × código
+- 6.2 Ausência de overflow: prova da spec, pior caso e observado do v18 em bits; pior caso da FC só analítico
+- 6.3 Modelos de referência (FP32 → bit-true PyTorch → NumPy → C M2 → RTL), vetores CP0–CP9, hash 4EBF3FF6
+- 6.4 Métricas INT8 e concordância FP32×INT8: v18 (`evidencias/export_v18.log`), v17b e v17/back-end (reexports) — **escrito em 2026-11-21**
+- 6.5 Equivalência com o RTL (`hw/af_soc_v18`): 57/57, 48/48 e 32/32 (77 janelas distintas); "bit-exato" = posições consumidas; 1536 saídas extras do flush 2/2/2 (D5); 78/78 da spec com parâmetros aleatórios
+- 6.6 Comparação com o artigo: tabela "artigo relata × obtido" com INT8 e tamanho; LTAF pendente
+- 6.7 Estado dos artefatos (hash por artefato; nenhum de tape-out em v18) e limitações
 
 **7. Matriz comparativa geral e pendências** (`07_matriz.tex`)
 - 7.1 Variantes × casos × métricas (células "pendente")
-- 7.2 Trabalhos pendentes: baseline de FA, optim_sw de FA e FV, revalidação de baseline/baseline_leakage de FV com rótulos corrigidos, INT8 v18, síntese/cosim do HLS
+- 7.2 Trabalhos pendentes: baseline de FA, optim_sw de FA e FV, revalidação de baseline/baseline_leakage de FV com rótulos corrigidos, convergência de spec/RTL de tape-out/back-end ao v18 (INT8 do v18 já medido, Cap. 6), teste externo LTAFDB/NSRDB, síntese/cosim do HLS
 
 **8. FV — artigo de referência e auditoria (vazamento + rótulo)** (`08_fv_auditoria.tex`)
 - 8.1 Phukan et al. (2025): protocolo e métricas relatadas; onde a divisão por segmento ocorre (Seç. III-A, p. 5)

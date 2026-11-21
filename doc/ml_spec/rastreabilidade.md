@@ -88,6 +88,8 @@ f3e2241285491e1f33e1b7f8ef677decff30b9d6bde0b8b65000226f147efccb  dados/af_fc_po
 819beb5dff0c1f20e189fcf3c6e315f3f26ce9d2aaf6b30f7769dcb98bf10f41  scripts/af_avalia_checkpoints.py
 aadfd9252b40e92a183e7b82e8e12629122f61730feb1401edafe287936823c6  dados/af_avalia_checkpoints.txt
 5babbed26bcfe77ae047c0e40796164e07f1cfead8a89ea86838435716039f6a  evidencias/v17_original_afib_params_53afa85.svh  (= git show 53afa85:ml/af/target_hw/weights/quantized_weights/afib_params.svh)
+bd5f961b231fb6dd4f66089606abf53ac73694bd02569f184046330aba19b428  scripts/af_int8_v18_confere.py  (Cap. 6; só lê arquivos)
+d23c5031556bf30e81dff1ca565a373ce97bbae1068a5bb027e691835d26ff62  dados/af_int8_v18_confere.txt  (= python3 -I scripts/af_int8_v18_confere.py, da raiz)
 ```
 
 ## Capítulo 1 — capitulos/01_protocolo.tex
@@ -189,8 +191,8 @@ Fonte de todos os números do artigo: ref/ml_models/af/AFibri-Net_A_Lightweight_
 | Saída do export v18 (fase 1) | sw/af_v18/reports/local_logs/phase1_export_weights_v18.log (sha256 5a00b884f81f02379450bd862bc8bf7fa4c59f054387661d1055dcb18206fcac); conteúdo igual a evidencias/export_v18.log exceto o prefixo de caminho `<VentiSoC>` (diff: 2 linhas) |
 | Script executado = ml/af/target_hw/src/export_weights.py | caminho dos pesos no log (passo 1: `<VentiSoC>/ml/af/target_hw/weights/...`) + `weights_path = join(current_dir, "..", "weights", ...)` em export_weights.py `main()` |
 | Cópias hw/af/frontend/afib_export_ext/export_weights.py e hw/af_soc_v18/afib_export_ext/export_weights.py: sha256 5200c9798e608bd8753e3f81f23d4efd8d4f78afb5e6c82d1d818b8c79eb0b3b | `find . -name export_weights.py -exec sha256sum` |
-| Export sem argumentos após o patch: 582/582 arquivos idênticos | sw/af_v18/reports/README_reports.md, l. 10 (sha256 af4f52b6e502e151c386377425cb8c78c973331aa8cb59e2f158cf906d007700); local_logs/phase1_export_weights_default.log (sha256 75406046bddefc505ae721a7b65d11a54ab5527e7790a057e2f26d8f18442ded) |
-| Regressão UVM com pesos v18: 57/57 PASS; 48/48 janelas | sw/af_v18/reports/README_reports.md, tabela "Validado localmente", fase 2 |
+| Export sem argumentos após o patch: 582/582 arquivos idênticos | sw/af_v18/reports/README_reports.md, l. 10 (sha256 af4f52b6e502e151c386377425cb8c78c973331aa8cb59e2f158cf906d007700); **reconferido em 2026-11-21 (Cap. 6): o arquivo foi reescrito pela sessão do FPGA, sha256 0b35f5cda787b3c4ad5b4632f84717b4505616c768a1bbc51d2bb72d3fd87071, e a afirmação está na l. 13**; local_logs/phase1_export_weights_default.log (sha256 75406046bddefc505ae721a7b65d11a54ab5527e7790a057e2f26d8f18442ded) |
+| Regressão UVM com pesos v18: 57/57 PASS; 48/48 janelas | sw/af_v18/reports/README_reports.md, tabela "Validado localmente", fase 2 (na versão 0b35f5cd…: l. 15) |
 | Comando exato de export_ecg_vectors não registrado | sw/af_v18/reports/local_logs/phase4_export_ecg_vectors.log (só saída); sw/af_v18/README.md l. 168 (só menciona o script) |
 
 ## Capítulo 4 — capitulos/04_fa_modelo.tex
@@ -273,3 +275,32 @@ Fonte de todos os números do artigo: ref/ml_models/af/AFibri-Net_A_Lightweight_
 | Afirmação | Origem |
 |---|---|
 | Linhas de transcript contadas a partir de zero | convenção deste arquivo (cabeçalho); scripts/extract_seed_sweep.py (`enumerate` sem `start`) |
+
+## Capítulo 6 — capitulos/06_fa_int8.tex
+| Valor/afirmação | Origem |
+|---|---|
+| τ +0,1495 (prob. 0,5373); clip ±6,7064; scale_x 0,052807; SHIFT 7/7/6; scale_out 0,056886/0,029536/0,061769; scale_gap 0,071877; B_FC −1991; acumulador observado e pior caso (Tab. `ml:tab:fa_int8_acc`); FP32/INT8/concordância do v18; 6638 logits idênticos | evidencias/export_v18.log, passos 2–5 (= sw/af_v18/reports/local_logs/phase1_export_weights_v18.log, sha256 5a00b884…) |
+| **Hash do v18 = 4EBF3FF6** (SHA-256 4ebf3ff6db856f8b…) | evidencias/export_v18.log, passo 4; ml/af/target_hw/staging/v18/export_ecg_vectors.log l. 31 (sha256 41f8e00e67431eae44bf4104cf569330319bc4e509559b3a384c4098b00a4307); staging/v18/tb_vectors/manifest.json `param_sha256` |
+| Passos do export (encolhimento 0,65, calibração 2048/semente 42, fold, laço ×1,15 com margem 4096, busca de SHIFT `range(max(0,c-2), min(16,c+4))`, half-LSB, clamp, GAP ≫ 6 e 64/55, B_FC com Nagel e −τ, z ≥ 0) | ml/af/target_hw/src/export_weights.py: `fold_conv_bn`, `compute_adversarial_acc_bounds`, `quantize_conv_layer_bit_true`, `simulate_asic_bit_true`, `main()`; constantes l. 86–90 (sha256 d60efdb1…, Cap. 3) |
+| FP32 em prob ≥ `best_th` (≡ z ≥ τ); INT8 em `preds_hw` (z ≥ 0); AUC INT8 sobre `acc_fc * scale_acc_fc` | export_weights.py, `main()`, bloco "5. Sign-Off" |
+| max\|W_l\| = 127 nas 4 camadas (laço ×1,15 parou na 1ª tentativa); faixas de bias; 836 pesos, 29 biases, 7297 bits; FC pior caso [−66301, 108099], 18 bits; larguras 17/18/18; folgas 27,9×/13,5×/15,4×/9,7× | dados/af_int8_v18_confere.txt ← scripts/af_int8_v18_confere.py, lendo staging/v18/afib_params.svh (sha256 798fb318…) |
+| Spec × código: SHIFT [0,15] (l. 248, 434); clip ±127 (l. 247); "no clamp required" (l. 436); prova de overflow (l. 461–471); requantização (l. 473–479); Equivalence Evidence 78/78, parâmetros aleatórios, flush 2/0/1, 537 826 (l. 895–910); "repeated with the frozen afib_params.svh" (l. 912); "consumed positions only" (l. 915) | doc/hw_docs/spec_af/af_spec.tex (árvore de 2026-11-21) |
+| Manifest: 48 janelas; balanceadas 16 (1,1) + 16 (0,0); fronteira 6 VN, 4 VP, 4 FP, 2 FN; consumed [1500, 498, 165]; pools [500, 166, 55]; arquivos CP | ml/af/target_hw/staging/v18/tb_vectors/manifest.json (sha256 0e21c328…); contagens em dados/af_int8_v18_confere.txt |
+| Placar CP0–CP9 das 48 janelas, 0 erros; 1536 descartadas; busy 855 / 2575 | sw/af_v18/reports/local_logs/phase2_uvm_afib_golden_ecg_seed1.log l. 35–53 (sha256 bb5eefcb…); comando (l. 1) com `+AFIB_VEC_DIR=…/staging/v18/tb_vectors` |
+| **Regressão UVM 57/57 com 4EBF3FF6**; 19 testes × 3 sementes; 9 execuções com vetores ECG do staging; 19 janelas sintéticas; "FC extreme … NOT reached" | sw/af_v18/reports/local_logs/phase2_uvm_regress_stdout.log (sha256 34522004…): l. 1–3 (1-based), linhas `PASS`, `passed: 57 / 57`; contagem em dados/af_int8_v18_confere.txt |
+| Firmware32: 32/32, CP0–CP9 sem erro, 1024 descartadas, "parameter hash RTL == M2 == 4ebf3ff6" | sw/af_v18/reports/local_logs/phase5b_uvm_afib_golden_ecg_firmware32.log (sha256 a9ef9a6c…) l. 23, 108–122 |
+| TB AXIS com as 32 janelas do firmware: PASS | sw/af_v18/reports/local_logs/phase5b_axis_tb_firmware32_seed11.log (sha256 d8eda1f3…) l. 43 `TB_AXIS PASS` |
+| 32 janelas do firmware (test_idx), 3 em comum com as 48, 77 distintas | staging/v18/export_ecg_vectors.log l. 33–64; dados/af_int8_v18_confere.txt |
+| RTL testado = hw/af_soc_v18 (afib_params.svh sha256 798fb318… = staging) | `sha256sum hw/af_soc_v18/rtl/afib_params.svh` (2026-11-21); comando dos logs UVM (`hw/af_soc_v18/build/simv`) |
+| Flush 2/2/2 também na cópia FPGA | hw/af_soc_v18/rtl/afib_pkg.sv l. 85 (sha256 0e63a023… = hw/af/frontend/rtl/afib_pkg.sv) |
+| README_reports reconferido: 582/582 l. 13; 57/57 l. 15; 5b 32/32 l. 19; RTL_TAPEOUT intacto l. 26 | sw/af_v18/reports/README_reports.md (sha256 0b35f5cda787b3c4ad5b4632f84717b4505616c768a1bbc51d2bb72d3fd87071) |
+| v17b FP32/INT8 (88,43/95,94/81,50/85,81/97,08; 89,13/95,83/82,91/86,56/97,08; 98,96 %) | analises/v17b_reexport/export_v17b.log; idênticas em sw/af_v18/reports/local_logs/phase1_export_weights_default.log l. 49–51 (`diff` das linhas, 2026-11-21) |
+| v17/back-end FP32/INT8 (69,43/56,26/85,67/63,32/82,85; 69,37/56,53/85,12/63,23/82,78; 98,96 %) | analises/v17_reexport/export_v17.log |
+| **Arquivos v17b (942D22C3) em ml/af/target_hw/src e tb_vectors vêm da exportação default** (l. 1 carrega v17b_TapeOutCandidate; l. 45 hash 942D22C3), gerada pela sessão a244eb03 por volta de 04:18Z de 21/11; a exportação default ainda aponta para o v17b | sw/af_v18/reports/local_logs/phase1_export_weights_default.log (sha256 75406046…); mtime de src/afib_params.svh 2026-11-21 01:18:32 −03 e de src/tb_vectors/manifest.json 01:18:39 −03 (`ls --time-style=full-iso`); manifest `version_tag` v17b_TapeOutCandidate; `VERSION_TAG` de export_weights.py (Cap. 3); atribuição à sessão a244eb03: informação do autor (2026-11-21) |
+| **RTL de tape-out em 942D22C3 desde 2026-11-18 07:54 −03, sem commit; HEAD em 772D2AC1** | `ls --time-style=full-iso hw/af/frontend/rtl/afib_params.svh`; `grep HASH32` (32'h942D22C3); sha256 113a2ec7… = src/afib_params.svh; `git show HEAD:hw/af/frontend/rtl/afib_params.svh \| grep HASH32` (32'h772D2AC1); `git log -- hw/af/frontend/rtl/afib_params.svh` (último commit 53afa85) |
+| HEAD de src/afib_params.svh e src/tb_vectors/manifest.json = 772D2AC1 (tag v17) | `git show HEAD:<arquivo> \| grep` (2026-11-21) |
+| **Alvo de FPGA e de tape-out: v18; convergência em outra sessão; aqui só documentação** | decisão do autor (mensagem desta sessão, 2026-11-21) |
+| 0,74–3,14 MB do artigo; G-Mean 97,26 / 89,53 / 94,80 | Cap. 2, Tab. `ml:tab:afibri_metricas` e `ml:tab:fa_prevalencia` (dados/afibri_proporcoes.txt) |
+| "≈ 31 decisões trocadas" | 6638 × (1 − 0,9953) = 31,2, calculado da porcentagem arredondada |
+| "cerca de três ordens de grandeza menor": 0,74 MB / 912 B ≈ 811 | cálculo sobre 7297 bits ≈ 912 B |
+
