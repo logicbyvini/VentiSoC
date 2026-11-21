@@ -64,6 +64,8 @@ all: comp sim
 
 $(GEN)/afib_params.h: rtl/afib_params.svh tb/scripts/gen_tb_vectors.py afib_export_ext/afib_golden.py
 	$(PYTHON) tb/scripts/gen_tb_vectors.py --svh rtl/afib_params.svh --golden afib_export_ext --out $(GEN)
+	@# VCS does not track afib_params.h: drop its incremental cache so comp rebuilds the DPI model
+	@rm -rf $(BUILD)/csrc $(BUILD)/simv.daidir $(SIMV)
 
 vectors: $(GEN)/afib_params.h
 
