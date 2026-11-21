@@ -1,0 +1,25 @@
+; stream_out.map - Fusion Compiler write_gds layer map (backend issue BE-07)
+; NangateOpenCellLibrary.tf numbers layers 1..21; the FreePDK45 cell GDS
+; (ORFS NangateOpenCellLibrary.gds, FreePDK45.lyp) uses the layer numbers below.
+; format: tool_layer[:purpose]  gds_layer[:datatype]
+1   9:0    ; poly
+2   1:0    ; active
+3   11:0   ; metal1
+4   12:0   ; via1
+5   13:0   ; metal2
+6   14:0   ; via2
+7   15:0   ; metal3
+8   16:0   ; via3
+9   17:0   ; metal4
+10  18:0   ; via4
+11  19:0   ; metal5
+12  20:0   ; via5
+13  21:0   ; metal6
+14  22:0   ; via6
+15  23:0   ; metal7
+16  24:0   ; via7
+17  25:0   ; metal8
+18  26:0   ; via8
+19  27:0   ; metal9
+20  28:0   ; via9
+21  29:0   ; metal10
