@@ -215,7 +215,7 @@ Fonte de todos os números do artigo: ref/ml_models/af/AFibri-Net_A_Lightweight_
 | Blocos nulos de 10,24 s em 04043, 08405, 08434 | docstring de src/dsp_pipeline.py |
 | Auditoria (planos/picos) | train_v18.log, l. 36–38, 42–44, 48–50 |
 | Parâmetros por camada 24+8 / 168+16 / 656+32 / 17 = 921; 836 W INT8, 29 B INT21, 3 shifts | src/model.py; af_spec.tex, Tab. Network Topology (l. 199–206) |
-| MAC exec. 30 000 / 79 680 / 105 600 / 16 = 215 296; tensor 30 000 / 80 000 / 106 240 / 16 = 216 256 | af_spec.tex, Tab. Workload (l. 175–176) e Tab. Cycle Budget; conferido por cálculo |
+| MAC mínimo (2/0/1) 30 000 / 79 680 / 105 600 / 16 = 215 296; tensor = executado pelo RTL (2/2/2, spec rev. 1.4) 30 000 / 80 000 / 106 240 / 16 = 216 256 | af_spec.tex, Tab. Workload (l. 175–176) e Tab. Cycle Budget; conferido por cálculo |
 | v18 não altera model.py nem Config | docstring de src/train.py, classe `Protocol` ("None of the Config hyperparameters ... nor model.py are modified") |
 | Perda, pesos de classe 1,007/0,994, AdamW β, wd, SAM ρ, LR, warmup, cosseno, clip, lote 64, 230 passos, EMA 1,25 / 0,99759, BN exato, amostragem n^−0,5, ECG2, augmentation (probabilidades), dropout 0,22, avaliação apples-to-apples, semente 42 | src/train.py (`Config`, `Protocol`, `CalibratedMedicalKLLoss`, `build_decoupled_optimizer_and_scheduler`, `train_one_epoch_sam`, `apply_data_augmentation`, `apply_rate_resampling`, `patient_balanced_weights`, `evaluate_split`); train_v18.log l. 52 (pesos), l. 79 (EMA); 230 = 14 730 // 64 |
 | 4 threads no v18 | transcript ae7c9a0b, jsonl l. 730 |
@@ -256,7 +256,8 @@ Fonte de todos os números do artigo: ref/ml_models/af/AFibri-Net_A_Lightweight_
 |---|---|
 | Causa dos +995 ciclos: flush 2/2/2 no RTL × 2/0/1 no spec; núcleo 240 920 = 239 925 + 995; extras 3 + 336 + 656; bit-exato; SVA F17 usa `MAX_EOW_CYC` | sw/af_v18/reports/divergencia_latencia.md (sha256 85811bb8d78174c3017b0a015a5e825931df35a92cadabcf590d482925ea66af) |
 | `FLUSH_CYCLES = PAD` (l. 85) | hw/af/frontend/rtl/afib_pkg.sv = sw/af_v18/rtl/afib/afib_pkg.sv (sha256 0e63a0236276a48122a54a0858070aeb3a3f5d9f2aed69562ae1f1fd8df6d55a) |
-| Spec pede 2/0/1 | doc/hw_docs/spec_af/af_spec.tex l. 104 ("minimal trailing flush (2/0/1)"), l. 625 (`sec:flush`), l. 732 (F9) |
+| Spec rev. 1.3 pedia 2/0/1 (rev. 1.4, 2026-11-21: 2/2/2; linhas citadas são da rev. 1.3) | doc/hw_docs/spec_af/af_spec.tex l. 104 ("minimal trailing flush (2/0/1)"), l. 625 (`sec:flush`), l. 732 (F9) |
+| Decisão B (spec → 2/2/2): Cycle Budget 240 920, fim de janela 2544; 240 920/2544 e 239 925/1549 (`--flush 2,0,1`) reproduzidos por `sched_model.py`; 2575 = 31 + 2544 | commits `c54bdd7` (spec) e `c4aa79d` (sched_model); `scripts/cycles_reconcile.py`; `hw/af/backend/scripts/gls/tb_gls.sv` (`t_last`) |
 
 ## Capítulo 5 — revisão de 2026-11-21 (acréscimos)
 | Valor/afirmação | Origem |

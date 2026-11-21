@@ -237,7 +237,7 @@ As 32 janelas do \textit{firmware} e as 48 do \textit{manifest} têm 3 índices 
 
 Neste documento, ``RTL \textit{bit-exato}'' significa: \textbf{igualdade, em todos os bits, de todas as grandezas que o modelo de referência define}, ou seja, das posições de convolução que o \textit{MaxPool} consome, de todas as saídas de \textit{pooling}, do GAP, do logit e da decisão. Não significa que o RTL produza a mesma sequência de saídas que o modelo de referência.
 
-O RTL faz \textit{flush} final 2/2/2 (\texttt{FLUSH\_CYCLES = PAD}, \nolinkurl{afib_pkg.sv} l.~85, idêntico em \nolinkurl{hw/af/frontend/rtl/} e \nolinkurl{hw/af_soc_v18/rtl/}), enquanto a especificação pede 2/0/1. Com isso, o RTL calcula saídas que o modelo não define: Conv2 nas posições 498--499 e Conv3 na posição 165. São $8\times2 + 16\times1 = 32$ valores por janela, que o \textit{scoreboard} descarta sem comparar (``discarded conv outs: 1536 (SPEC-18, not compared)''). Essas posições caem nas fases 0 e 1 do $\mathrm{MaxPool}_{3,3}$ e não completam grupo. Por isso não afetam Pool2, Pool3, GAP, logit nem decisão, e a igualdade acima continua valendo. O custo delas é de 995 ciclos por janela, a divergência D5 de \nolinkurl{divergencias_tcc.md}. A decisão entre corrigir o RTL ou a especificação está pendente (\nolinkurl{lacunas.md}, ``Pendência de hardware'').
+O RTL faz \textit{flush} final 2/2/2 (\texttt{FLUSH\_CYCLES = PAD}, \nolinkurl{afib_pkg.sv} l.~85, idêntico em \nolinkurl{hw/af/frontend/rtl/} e \nolinkurl{hw/af_soc_v18/rtl/}), e a especificação (rev.~1.4) descreve o mesmo \textit{flush}; até a rev.~1.3 ela descrevia o \textit{schedule} mínimo 2/0/1, hoje otimização futura. Com isso, o RTL calcula saídas que o modelo de referência não define: Conv2 nas posições 498--499 e Conv3 na posição 165. São $8\times2 + 16\times1 = 32$ valores por janela, que o \textit{scoreboard} descarta sem comparar (``discarded conv outs: 1536 (SPEC-18, not compared)''). Essas posições caem nas fases 0 e 1 do $\mathrm{MaxPool}_{3,3}$ e não completam grupo. Por isso não afetam Pool2, Pool3, GAP, logit nem decisão, e a igualdade acima continua valendo. O custo delas é de 995 ciclos por janela (0,41\%), a divergência D5 de \nolinkurl{divergencias_tcc.md}. Ela foi resolvida em 2026-11-21 alinhando a especificação ao RTL (rev.~1.4); o 2/0/1 fica como otimização futura (\nolinkurl{lacunas.md}).
 
 \subsection{A execução de equivalência da especificação}
 
@@ -245,7 +245,7 @@ A especificação (Seção ``Equivalence Evidence'', l.~895--912) relata 78/78 j
 \begin{itemize}
     \item o comparado é um modelo de ciclos em Python, não o RTL;
     \item os parâmetros são 6 conjuntos aleatórios que satisfazem o limite de 21~bits, não os do v18;
-    \item o modelo implementa o \textit{flush} 2/0/1 da especificação, não o 2/2/2 do RTL.
+    \item o resultado de 78/78 da especificação foi obtido com o \textit{flush} 2/0/1 da rev.~1.3; o modelo agora tem \textit{flush} parametrizado e usa 2/2/2 como padrão, como o RTL.
 \end{itemize}
 A própria especificação pede que essa execução seja repetida com os parâmetros congelados antes do \textit{tape-out}. Não há registro de que tenha sido repetida com o v18.
 
@@ -316,7 +316,7 @@ Ou seja, \textbf{nenhum artefato de \textit{tape-out} usa hoje os parâmetros do
     \item \textbf{Cobertura do RTL.} A equivalência com o RTL cobre 77 das 6638 janelas de teste (48 + 32, com 3 em comum), além das 19 sintéticas. A equivalência nas 6638 janelas é só entre as duas implementações em \textit{software}.
     \item \textbf{Pior caso da FC.} O limite de 21~bits da FC está demonstrado analiticamente, mas não foi exercitado em simulação.
     \item \textbf{Saídas fora do modelo.} ``\textit{Bit-exato}'' exclui as 32 saídas por janela produzidas pelo \textit{flush} 2/2/2 (Seção~\ref{ml:sec:fa_int8_bitexato}).
-    \item \textbf{Execução de equivalência da especificação.} Os 78/78 da especificação usam parâmetros aleatórios e o \textit{flush} 2/0/1. Não foram repetidos com o v18.
+    \item \textbf{Execução de equivalência da especificação.} Os 78/78 da especificação usam parâmetros aleatórios e o \textit{flush} 2/0/1 da rev.~1.3. Não foram repetidos com o v18 (item 6 da matriz de pendências).
     \item \textbf{RTL de \textit{tape-out} e \textit{back-end}.} Ambos ainda não estão no v18 (Tabela~\ref{ml:tab:fa_int8_artefatos}).
     \item \textbf{Teste externo.} A avaliação do modelo congelado (\texttt{3e9f58c3\ldots} / \texttt{4EBF3FF6}, $\tau$ fixo) na LTAFDB e na NSRDB, em FP32 e INT8, está \textbf{pendente}.
 \end{itemize}

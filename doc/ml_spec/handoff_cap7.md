@@ -30,7 +30,7 @@ Seções do cap. 6:
 
 Também registrado no cap. 6:
 - "bit-exato" = igualdade nas grandezas que o modelo de referência define, ou seja, nas posições consumidas. As 1536 saídas extras do flush 2/2/2 (1024 no firmware32) não são comparadas (D5).
-- Os 78/78 do spec usam parâmetros aleatórios e flush 2/0/1, e não foram repetidos com o v18 (spec l. 912).
+- Os 78/78 do spec usam parâmetros aleatórios e (rev. 1.3) flush 2/0/1; o modelo agora tem `--flush` com padrão 2/2/2; não foram repetidos com o v18 (spec l. 912).
 - A fração de ativações saturadas não foi medida.
 
 ## 3. Pendências
@@ -47,7 +47,7 @@ Também registrado no cap. 6:
    - SHIFT: "busca em [c−2, c+3] ∩ [0, 15] em torno de c = round(log2(scale_out_ideal/scale_acc))" no lugar de "[0, 15]" (l. 248, 434);
    - descrever o laço de `scale_w` (até 10 × 1,15, margem de 4096);
    - **manter** o clamp de `gap >> 6` em [0, 127] como está no código, ajustando o "no clamp required" (l. 436) para dizer que o clamp existe e nunca atua (máx. 109).
-   - Somam-se às pendências já registradas: métricas v17b → v18, flush 2/0/1 × 2/2/2 e a repetição do 78/78 com os parâmetros congelados.
+   - Somam-se às pendências já registradas: métricas v17b → v18, ~~flush 2/0/1 × 2/2/2~~ (resolvido: spec → 2/2/2, rev. 1.4) e a repetição do 78/78 com os parâmetros congelados.
 4. **hyperref no cap. 5, l. 141:** `\section{v17b $\rightarrow$ v18: …}` gera "Token not allowed in a PDF string". Corrigir com `\texorpdfstring{v17b $\rightarrow$ v18}{v17b → v18}`. É só um aviso, e o cap. 5 já está aprovado: alterar só com o aval do autor.
 
 ## 4. O que o cap. 7 (`07_matriz.tex`) precisa saber do cap. 6
@@ -89,3 +89,16 @@ Também registrado no cap. 6:
 - **Para os caps. 8–11:** o cap. 8 resolve `ml:chap:fv_auditoria`, o cap. 10 resolve `ml:chap:fv_target_hw`. O cap. 9 não é referenciado pelo cap. 7.
 - **Resumo e conclusão:** continuam a usar 77 janelas distintas, nunca 80. Grep no cap. 7: sem ocorrência no sentido de janelas.
 - Fora do escopo desta sessão e não commitados por ela: `afib_params`/`tb_vectors` v17b e `ml/vf/target_hw_v2/`.
+
+## 6. Atualização — item 1 (flush) decidido e diagramação da 7.2 (2026-11-21, sessão "fa-flush")
+
+- **Decisão do autor (opção B): spec → 2/2/2.** O RTL (`FLUSH_CYCLES = PAD`) não muda. O 2/0/1 (−995 ciclos, 0,41 %) fica como otimização futura.
+  - Spec `af_spec.tex` rev. 1.4 (commit `c54bdd7`): §6.4, F9, F17 (≤ 2544), SPEC-18, Tab. Cycle Budget (**240 920 ciclos; fim de janela 2544**; 24,09 ms), FSM (`fl_step` 0–6, 3 bits; FF 52/≈957), Tab. workload (216 256 MAC), nota do §11.3, entrada de revisão.
+  - `sched_model.py` (`ml/af/target_hw/src/afib_export_ext/`, commit `c4aa79d`): `--flush`, padrão 2/2/2, `FLUSH_MINIMAL = [2,0,1]`. **As cópias em `hw/af/frontend/afib_export_ext/` e `hw/af_soc_v18/afib_export_ext/` (byte-idênticas antes) não foram alteradas**; hoje divergem da cópia de `ml/`.
+  - O item de latência do vPlan usa **240 920 ciclos e fim de janela 2544** (não 239 925 / 1549).
+  - Resíduo de 31 ciclos (2575 núcleo × 2544 spec): explicado, 31 = processamento da amostra 1500; GLS 2567 = 2575 − 8. Ver D5.
+- Corrigido por consequência: `lacunas.md` (bloco de ciclos e itens 1–3 de hardware), `divergencias_tcc.md` (D5, D7, D11, pendências), cap. 4 (Tab. de arquitetura: colunas "MAC mín." e "MAC tensor"), cap. 6 (§ bit-exato e 78/78), cap. 7 (custo, item 1 resolvido, item 8).
+- **Verificação da inversão** pedida: cap. 7 e D5 já diziam "RTL 2/2/2, spec 2/0/1" (correto); nada estava invertido.
+- **Execução incidental:** `sched_model.py` rodou com parâmetros aleatórios (semente 2026) em 2/2/2 e 2/0/1: 78/78 nos dois. Não é o item 6 (parâmetros congelados do v18).
+- **Diagramação da 7.2:** as tabelas das pendências viraram `longtable` (preâmbulo: `\usepackage{longtable}`), cada uma logo após a frase introdutória da sua subseção; `\FloatBarrier` antes de 7.2.2 e de 7.3; legenda da Tab. 7.4 encurtada. Conferido em PNG (págs. 59–61). Resta uma folga no pé da pág. 60 (a Tab. 7.5 começa na pág. 61).
+- `rastreabilidade.md`: linhas de MAC e de flush atualizadas. Não tocados: `handoff_cap5.md` e `handoff_cap6.md` (históricos), `sumario.md` l. 34 e `inventario_fase0.md` l. 28 (ainda dizem 215 296 MAC executados).

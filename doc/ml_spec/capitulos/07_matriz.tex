@@ -73,8 +73,8 @@ A Tabela~\ref{ml:tab:mat_custo} reúne tamanho do modelo, custo computacional e 
         \texttt{baseline}, \texttt{optim\_sw} & FA & Não implementada & --- \\
         \texttt{optim\_sw} & FV & Não implementada & --- \\
         \midrule
-        \texttt{target\_hw} (v18) & FA & 921 parâmetros (FP32 $\approx$ 3,6~KiB). Pacote INT8: 836 pesos e 29 \textit{biases}, 7297~bits ($\approx$ 912~B). MACs: 215\,296 executados (especificação) / 216\,256 (tensores) & Cap.~\ref{ml:chap:fa_int8}, Tab.~\ref{ml:tab:fa_int8_params}; \nolinkurl{divergencias_tcc.md}, D7 \\
-        \texttt{target\_hw} (v18) & FA & Ciclos por janela: 239\,925 (especificação) $\times$ 240\,922 (GLS do \textit{back-end}, +997). Causa identificada: \textit{flush} 2/2/2 no RTL contra 2/0/1 na especificação (995 ciclos). Correção a decidir & \nolinkurl{sw/af_v18/reports/divergencia_latencia.md}; D5 em \nolinkurl{divergencias_tcc.md} \\
+        \texttt{target\_hw} (v18) & FA & 921 parâmetros (FP32 $\approx$ 3,6~KiB). Pacote INT8: 836 pesos e 29 \textit{biases}, 7297~bits ($\approx$ 912~B). MACs: 216\,256 por janela (tensores completos, o que o RTL executa com \textit{flush} 2/2/2; o \textit{schedule} mínimo 2/0/1 executaria 215\,296) & Cap.~\ref{ml:chap:fa_int8}, Tab.~\ref{ml:tab:fa_int8_params}; \nolinkurl{divergencias_tcc.md}, D7 \\
+        \texttt{target\_hw} (v18) & FA & Ciclos por janela: 240\,920 (especificação rev.~1.4 e núcleo do RTL, \textit{flush} 2/2/2) $\times$ 240\,922 (GLS do \textit{back-end}; os 2 ciclos são convenção de contagem do GLS, não verificada). Divergência D5 resolvida: especificação alinhada ao RTL. O 2/0/1 (239\,925 ciclos, $-$995, 0,41\%) fica como otimização futura & \nolinkurl{sw/af_v18/reports/divergencia_latencia.md}; D5 em \nolinkurl{divergencias_tcc.md} \\
         \texttt{target\_hw} & FV & Poda 16/32/48 $\rightarrow$ 6/12/19 canais; parâmetros e MACs não registrados. Estimativa HLS do repositório (entrada de 1000 amostras, RF 11/42/60/57): BRAM 170 (60\%), DSP 57 (25\%), FF 85\,855 (80\%), LUT 42\,073 (79\%), \textit{timing} estimado 7,966~ns para meta de 5~ns, latência 0,274~ms & \nolinkurl{ml/vf/target_hw/hls/myproject_prj/solution1/syn/report/myproject_csynth.rpt}. Sem csim, sem cosim e sem potência. Diverge do modelo do TCC (entrada de 1250; RF 176) \\
         \midrule
         \multicolumn{4}{l}{\textit{Back-end de FA: v17 (descartado) --- fluxo demonstrado}} \\
@@ -129,45 +129,60 @@ A classificação foi aprovada pelo autor em 2026-11-21. O escopo do TCC2 inclui
 
 \subsection{Fibrilação atrial}
 
-\begin{table}[htpb]
-    \centering
-    \caption{Pendências da FA. Os itens 1 a 4 são a convergência de todos os artefatos ao v18 (outra frente de trabalho). A ordem de execução está no texto acima.}
-    \label{ml:tab:mat_pend_fa}
-    \footnotesize
-    \setlength{\tabcolsep}{3pt}
-    \begin{tabular}{r>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{2.4cm}}
-        \toprule
-        \textbf{\#} & \textbf{Item} & \textbf{Depende de / registro} & \textbf{Prioridade} \\
-        \midrule
-        1 & Decidir o \textit{flush}: RTL para 2/0/1 ou especificação para 2/2/2 & D5; afeta itens 3 e 4 & Bloqueia o TCC \\
+A Tabela~\ref{ml:tab:mat_pend_fa} lista as 13 pendências da FA. Os itens 1 a 4 formam a convergência ao v18; o item 1 está resolvido e os demais seguem a ordem de execução acima.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{r>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{2.4cm}}
+\caption{Pendências da FA (itens 1 a 4: convergência ao v18).}
+\label{ml:tab:mat_pend_fa}\\
+\toprule
+\textbf{\#} & \textbf{Item} & \textbf{Depende de / registro} & \textbf{Prioridade} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Item} & \textbf{Depende de / registro} & \textbf{Prioridade} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+        1 & Decidir o \textit{flush}: \textbf{resolvido} (2026-11-21), especificação $\rightarrow$ 2/2/2 (rev.~1.4), RTL inalterado; 2/0/1 é otimização futura & D5 resolvido; libera os itens 3 e 4 & Resolvido (era bloqueante) \\
         2 & Especificação: trocar as métricas v17b pelas do v18 & Cap.~\ref{ml:chap:fa_int8} & Bloqueia o TCC \\
         3 & RTL de \textit{tape-out} e regressão UVM com os parâmetros do v18 (\texttt{4EBF3FF6}) & Item 1; Tab.~\ref{ml:tab:fa_int8_artefatos} & Bloqueia o TCC \\
         4 & \textit{Back-end} em v18 (síntese, P\&R, STA, GLS, potência); risco de \textit{hold} & Itens 1 e 3; o TCC reporta custo e energia do \textit{hardware} e não pode usar o v17 & Bloqueia o TCC \\
         5 & Teste externo do v18 congelado (LTAFDB principal; NSRDB para Sp; FP32 e INT8) & Avaliação única, só com o v18 congelado, depois dos itens 1 a 3; pré-registro datado; \nolinkurl{lacunas.md} & Bloqueia o TCC \\
         6 & Repetir os 78/78 da especificação com os parâmetros congelados do v18 & Item 3 & Desejável antes da defesa \\
         7 & Simular o extremo da FC (limite de 21~bits) & Gerador de estímulo que alcance o extremo & Desejável antes da defesa \\
-        8 & Rebaselinar o vPlan contra a especificação Rev.~1.3 e criar item de latência por janela & D5, D11 & Desejável antes da defesa \\
+        8 & Rebaselinar o vPlan contra a especificação Rev.~1.4 e criar item de latência por janela (240\,920 ciclos; fim de janela 2\,544) & D5, D11 & Desejável antes da defesa \\
         9 & Variante \texttt{baseline} de FA (replicação do AFibri-Net sem vazamento) & Cap.~\ref{ml:chap:fa_referencia} & Desejável antes da defesa \\
         10 & Variante \texttt{optim\_sw} de FA & Tab.~\ref{ml:tab:variantes} & Trabalho futuro \\
         11 & Comparação janela a janela RTL $\times$ M2 (C/DPI-C) & Placares com \texttt{dpi 0} & Trabalho futuro \\
         12 & Medir a fração de ativações saturadas no \textit{clamp} [0, 127] & --- & Trabalho futuro \\
         13 & Ablação da frequência cardíaca; reprodução comparada do treino do v18 & Cap.~\ref{ml:chap:fa_iteracoes} & Trabalho futuro \\
-        \bottomrule
-    \end{tabular}
-\end{table}
+        
+\end{longtable}
+}
 
+\FloatBarrier
 \subsection{Fibrilação ventricular e transversais}
 
-\begin{table}[htpb]
-    \centering
-    \caption{Pendências da FV e transversais.}
-    \label{ml:tab:mat_pend_fv}
-    \footnotesize
-    \setlength{\tabcolsep}{3pt}
-    \begin{tabular}{r>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{2.4cm}}
-        \toprule
-        \textbf{\#} & \textbf{Item} & \textbf{Depende de / registro} & \textbf{Prioridade} \\
-        \midrule
+A Tabela~\ref{ml:tab:mat_pend_fv} lista as 9 pendências da FV e as transversais, na mesma escala de prioridade.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{r>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{2.4cm}}
+\caption{Pendências da FV e transversais.}
+\label{ml:tab:mat_pend_fv}\\
+\toprule
+\textbf{\#} & \textbf{Item} & \textbf{Depende de / registro} & \textbf{Prioridade} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Item} & \textbf{Depende de / registro} & \textbf{Prioridade} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
         14 & Revisar no TCC os resultados de FV (89,90 / 91,34 / 85,76; RF 176; 1250 $\times$ 1000) sem arquivo de origem & \nolinkurl{divergencias_tcc.md}, itens 1, 2, 8 e 22 & Bloqueia o TCC \\
         15 & \texttt{target\_hw\_v2}: treino com protocolo pré-registrado e avaliação de teste & \nolinkurl{ml/vf/target_hw_v2/PROTOCOLO.md} (rascunho) & Bloqueia o TCC \\
         16 & Revalidar \texttt{baseline} e \texttt{baseline\_leakage} com rótulos corrigidos & Item 15 (rotulagem) & Bloqueia o TCC \\
@@ -177,10 +192,11 @@ A classificação foi aprovada pelo autor em 2026-11-21. O escopo do TCC2 inclui
         19 & Figura de conferência visual da auditoria de rótulos & \nolinkurl{ml/vf/target_hw_v2/results/audit/} & Desejável antes da defesa \\
         20 & Origem das figuras de curvas do TCC (sem \textit{script} ou \textit{log}) & \nolinkurl{lacunas.md}, transversais & Desejável antes da defesa \\
         21 & Variante \texttt{optim\_sw} de FV & Tab.~\ref{ml:tab:variantes} & Trabalho futuro \\
-        \bottomrule
-    \end{tabular}
-\end{table}
+        
+\end{longtable}
+}
 
+\FloatBarrier
 \section{Limites de leitura da matriz}\label{ml:sec:mat_limites}
 
 A matriz mostra o estado dos arquivos em 2026-11-21. Ela não substitui os capítulos de origem e deve ser lida com estas ressalvas:

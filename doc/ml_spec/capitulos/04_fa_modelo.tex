@@ -128,13 +128,13 @@ A rede \texttt{AFib\_ASIC} (\texttt{model.py}) corresponde ao acelerador \texttt
 
 \begin{table}[htpb]
     \centering
-    \caption{Arquitetura \texttt{AFib\_ASIC}: formatos de saída, parâmetros treináveis e MACs. Parâmetros de BN: $\gamma$ e $\beta$ por canal, incorporados à convolução no \textit{export} (\textit{folding}). MACs por janela: ``executadas'' é a contagem do acelerador (posições consumidas pelo \textit{pooling}); ``tensor completo'' é a do PyTorch. Fontes: \texttt{model.py}; \texttt{af\_spec.tex}, Tabelas \textit{Network Topology} e \textit{Workload}.}
+    \caption{Arquitetura \texttt{AFib\_ASIC}: formatos de saída, parâmetros treináveis e MACs. Parâmetros de BN: $\gamma$ e $\beta$ por canal, incorporados à convolução no \textit{export} (\textit{folding}). MACs por janela: ``MAC mín.'' é a contagem do \textit{schedule} de \textit{flush} 2/0/1 (só posições consumidas pelo \textit{pooling}), otimização futura não implementada; ``MAC tensor'' é a do PyTorch e também a do acelerador (RTL e especificação rev.~1.4, \textit{flush} 2/2/2). Fontes: \texttt{model.py}; \texttt{af\_spec.tex}, Tabelas \textit{Network Topology} e \textit{Workload}.}
     \label{ml:tab:fa_arquitetura}
     \small
     \setlength{\tabcolsep}{4pt}
     \begin{tabular}{>{\raggedright\arraybackslash}p{5.6cm}lrrr}
         \toprule
-        \textbf{Camada} & \textbf{Saída} & \textbf{Parâm.} & \textbf{MAC exec.} & \textbf{MAC tensor} \\
+        \textbf{Camada} & \textbf{Saída} & \textbf{Parâm.} & \textbf{MAC mín.} & \textbf{MAC tensor} \\
         \midrule
         Entrada & $1\times1500$ & --- & --- & --- \\
         Conv1d(1$\rightarrow$4, $k$=5, \textit{pad}=2) + BN(4) + ReLU & $4\times1500$ & 24 + 8 & 30\,000 & 30\,000 \\
