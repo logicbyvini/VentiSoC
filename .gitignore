@@ -208,3 +208,14 @@ ml/af/target_hw/images/*
 !doc/ml_spec/evidencias/export_v18.log
 !doc/ml_spec/analises/v17_reexport/export_v17.log
 !doc/ml_spec/analises/v17b_reexport/export_v17b.log
+
+# AFib backend flow (hw/af/backend): run artefacts and tool-generated files stay out
+hw/af/backend/work/
+hw/af/backend/outputs/
+hw/af/backend/*.svf
+hw/af/backend/lm_output.txt
+hw/af/backend/fc_output.txt
+# Nangate45 kit: Synopsys-format binaries (regenerable from the open ITF/lib)
+hw/af/backend/tech/nangate45/db/*.db
+hw/af/backend/tech/nangate45/tlup/*.nxtgrd
+hw/af/backend/tech/nangate45/tlup/*.tlup
