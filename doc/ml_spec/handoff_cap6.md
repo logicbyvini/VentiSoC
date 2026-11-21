@@ -1,3 +1,5 @@
+> **Documento histórico.** Flush resolvido em 2/2/2 (spec rev. 1.4); números de ciclos e MAC aqui refletem a rev. 1.3.
+
 # Handoff — capítulo 6 (INT8), preparado em 2026-11-21 (sessão f7b9e944)
 
 ## 1. Estado

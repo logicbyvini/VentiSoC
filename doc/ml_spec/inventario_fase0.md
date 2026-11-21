@@ -25,7 +25,7 @@ o estado lido é o do momento da leitura. O export v18 completo está em `ml/af/
 | Parada / seleção | 32 épocas fixas | 32 épocas fixas | val_loss (do teste), paciência 10 | escore val = 0,7·G-Mean suave + 0,3·AUC, paciência 20, até 65 épocas; limiar τ calibrado na validação |
 | Métricas salvas | `results/metrics_report_leakage.txt` (P/R/F1 por classe, 829 jan.) | `results/metrics_report_paper.txt` (1762 jan.) | `results/performance_metrics_3classes.csv` (5 números) | `metrics/<tag>/medical_metrics.txt`, `training_history.json` (só v18, v18b) |
 | Hardware | — | — | hls4ml→Vitis HLS 2023.2, xc7z020clg400-1, só csynth+export | ASIC TSMC 65 nm (spec), INT8 PTQ, MAC 8×8→21 bits |
-| Parâmetros / MACs | não registrados (comentário no código diz "~699k"; artigo diz 699 427 — alegações, não medidas) | idem | não registrados (calculáveis) | 921 parâmetros; 215 296 MAC por janela como executado no ASIC, 216 256 com tensores completos do PyTorch (af_spec.tex, Tab. workload) |
+| Parâmetros / MACs | não registrados (comentário no código diz "~699k"; artigo diz 699 427 — alegações, não medidas) | idem | não registrados (calculáveis) | 921 parâmetros; 215 296 MAC por janela como executado no ASIC, 216 256 com tensores completos do PyTorch (af_spec.tex, Tab. workload) (rev. 1.3; 216 256 na rev. 1.4) |
 
 ## 2. Métricas encontradas (com origem)
 

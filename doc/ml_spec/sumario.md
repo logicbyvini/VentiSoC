@@ -31,7 +31,7 @@
 - 4.1 AFDB: registros, rotulagem por anotação de ritmo, pureza de janela, limites por paciente
 - 4.2 Divisão 15/3/5 e seleção (escore de validação, calibração de τ)
 - 4.3 Processamento de sinais (cada etapa com parâmetros; impacto medido só onde houver comparação)
-- 4.4 Arquitetura (921 parâmetros, 215 296 MAC), perda, otimizador, augmentation
+- 4.4 Arquitetura (921 parâmetros, 216 256 MAC), perda, otimizador, augmentation
 
 **5. FA — processo iterativo v1 → v18 e escolha do modelo** (`05_fa_iteracoes.tex`)
 - 5.1 v1–v04 (documentados por RCA)

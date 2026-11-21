@@ -1,3 +1,5 @@
+> **Documento histórico.** Flush resolvido em 2/2/2 (spec rev. 1.4); números de ciclos e MAC aqui refletem a rev. 1.3.
+
 # Handoff — sessão f7b9e944 (2026-11-21), capítulo 5
 
 Este é o único arquivo escrito em `doc/ml_spec` depois do checkpoint do capítulo 5. O conteúdo da §1.3 (ordem dos eventos) é **novo** e **ainda não está** em `lacunas.md`, `divergencias_tcc.md`, `rastreabilidade.md` nem no capítulo 5. Cabe à próxima sessão registrá-lo, conferindo cada escrita com grep.
