@@ -22,11 +22,11 @@
 % ==========================================
 % Variaveis do documento
 % ==========================================
-\newcommand{\specrevision}{1.0}
-\newcommand{\specdate}{November 18, 2026}
+\newcommand{\specrevision}{2.0}
+\newcommand{\specdate}{November 21, 2026}
 \newcommand{\specstatus}{Released (flow closed on generic library)}
 \newcommand{\specname}{AFIB\_ASIC\_BACKEND}
-\newcommand{\refspec}{AFIB\_ASIC\_MICRO Rev.~1.3}
+\newcommand{\refspec}{AFIB\_ASIC\_MICRO Rev.~1.6}
 
 \input{results.tex}
 
@@ -98,7 +98,7 @@
     \end{tabular}
 \end{titlepage}
 
-\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textbf{Historical document (v17).} This report describes the backend run of 2026-11-18 with the v17 parameters (hash \texttt{772D2AC1}), a discarded model. The current backend uses the v18 parameters (\texttt{4EBF3FF6}) and lives in \texttt{hw/af/backend\_v18}; the v17/v18 comparison is in \texttt{doc/ml\_spec} (Table ``Back-end de FA, v17 $\times$ v18''). The body of this document was not edited.}}
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textbf{Revision 2.0 (v18).} This report describes the backend run of 2026-11-21 with the v18 parameters (hash \texttt{4EBF3FF6}), the official model, in \file{hw/af/backend\_v18}. The run of 2026-11-18 with the discarded v17 parameters (\texttt{772D2AC1}) is kept, frozen, in \file{af\_backend\_v17.tex}; the v17/v18 comparison is Section~\ref{sec:v17} and the table ``Back-end de FA, v17 $\times$ v18'' of \file{doc/ml\_spec}.}}
 
 \section*{Document Control}
 \spectabletitle{Revision History}{tab:revhist}
@@ -106,16 +106,19 @@
     \toprule
     \textbf{Rev.} & \textbf{Date} & \textbf{Description} \\
     \midrule
-    1.0 & \specdate & First complete RTL-to-GDSII run of \texttt{afib\_target\_top} at 10\,MHz on the Nangate45 generic library.
+    1.0 & November 18, 2026 & First complete RTL-to-GDSII run of \texttt{afib\_target\_top} at 10\,MHz on the Nangate45 generic library.
     Flow scripts, constraints, signoff results, post-layout gate-level simulation and the log of the nineteen
-    implementation issues (BE-01 to BE-19) with their resolutions. \\
+    implementation issues (BE-01 to BE-19) with their resolutions. Parameters v17 (\texttt{772D2AC1}); frozen copy in \file{af\_backend\_v17.tex}. \\
+    2.0 & \specdate & Re-run of the unchanged flow with the v18 parameters (\texttt{4EBF3FF6}) in \file{hw/af/backend\_v18}: all results, figures and run data replaced; zero-delay GLS and the negative control added (Section~\ref{sec:gls}); route DRC split into hard/soft; final cell area from PrimeTime; run time per stage from the tool logs; comparison with the v17 run (Section~\ref{sec:v17}). Scripts, SDC and library unchanged (\file{hw/af/backend\_v18/DIFF\_v17.md}). \\
     \bottomrule
 \end{tabularx}
 
 \medskip
 \noindent\textbf{Numbers.} Every figure quoted in this report is copied from a tool report of the run identified in
-Table~\ref{tab:runid}; the report file is named next to the value. Reports live in \file{hw/af/backend/reports/<stage>/},
-logs in \file{hw/af/backend/work/logs/}.
+Table~\ref{tab:runid}; the report file is named next to the value. Reports live in \file{hw/af/backend\_v18/reports/<stage>/}
+(versioned), logs in \file{hw/af/backend\_v18/work/logs/} (not versioned; the logs quoted here are copied, unchanged, to
+\file{doc/ml\_spec/evidencias/backend\_v18/}, with SHA-256). The numbers are generated into \file{results.tex} by
+\file{hw/af/backend\_v18/scripts/common/collect\_results.py}.
 
 \newpage
 \tableofcontents
@@ -164,14 +167,39 @@ generic process, not of TSMC 65LP; the flow, the constraints, the checks and the
     \toprule
     \textbf{Item} & \textbf{Value} \\
     \midrule
-    Run & \texttt{make clean all} in \file{hw/af/backend}, \resRunDate \\
+    Run & \file{hw/af/backend\_v18}, \resRunDate: \texttt{make ndm syn fm\_syn pnr fm\_pnr sta}, then \texttt{make gls\_zd gls gls\_min power} (two invocations, same tree) \\
     Tools & Fusion Compiler, Library Manager, Formality, PrimeTime, VCS -- all X-2025.06-SP2 \\
-    RTL & \file{hw/af/frontend/rtl} (golden, unchanged), parameter hash \texttt{772D2AC1} (\versiontagnote) \\
+    RTL & \file{hw/af/frontend/rtl} (golden, unchanged), parameter hash \texttt{\resParamHash} (\versiontagnote); SHA-256 of every input in \file{INPUTS\_SHA256.txt} \\
     Library & NangateOpenCellLibrary, typical corner, 1.10\,V, 25\,\textdegree C, NLDM \\
     Host & 16 cores, 15.5\,GB RAM, Linux \\
-    Total run time & \resRunTime \\
+    Total run time & \resRunTime{} (Table~\ref{tab:runtime}) \\
     \bottomrule
 \end{tabularx}
+
+\spectabletitle{Run Time per Stage, as Printed by Each Tool (logs in \file{doc/ml\_spec/evidencias/backend\_v18/})}{tab:runtime}
+\begin{tabularx}{\textwidth}{l r l Y}
+    \toprule
+    \textbf{Stage} & \textbf{Time (s)} & \textbf{Kind} & \textbf{Source (file:line)} \\
+    \midrule
+    NDM (Library Manager) & \resRtNdm{} & elapsed & \file{build\_ndm.log:848} \\
+    Synthesis (FC) & \resRtSyn{} & elapsed & \file{syn.log:934} \\
+    Formality, RTL vs synthesis & \resRtFmSyn{} & elapsed & \file{fm\_syn.log:308} \\
+    Floorplan (FC) & \resRtFp{} & elapsed & \file{01\_floorplan.log:262} \\
+    Placement (FC) & \resRtPlace{} & elapsed & \file{02\_place.log:3316} \\
+    CTS (FC) & \resRtCts{} & elapsed & \file{03\_cts.log:7970} \\
+    Routing (FC) & \resRtRoute{} & elapsed & \file{04\_route.log:3276} \\
+    Finishing (FC) & \resRtFinish{} & elapsed & \file{05\_finish.log:254} \\
+    Formality, RTL vs post-route & \resRtFmPnr{} & elapsed & \file{fm\_pnr.log:307} \\
+    PrimeTime signoff & \resRtSta{} & elapsed & \file{pt\_signoff.log:190} \\
+    PrimeTime power & \resRtPwr{} & elapsed & \file{pt\_power.log:142} \\
+    GLS zero delay (VCS) & \resRtCpuGlsZd{} & CPU & \file{gls\_zd\_sim.log:347} \\
+    GLS SDF max (VCS) & \resRtCpuGls{} & CPU & \file{gls\_sim.log:348} \\
+    GLS SDF min (VCS) & \resRtCpuGlsMin{} & CPU & \file{gls\_min\_sim.log:40} \\
+    \bottomrule
+\end{tabularx}
+
+\smallskip
+\noindent VCS prints only CPU time; the GLS rows are CPU, not elapsed time.
 
 % ==========================================
 % 2. FLOW
@@ -233,20 +261,23 @@ generic process, not of TSMC 65LP; the flow, the constraints, the checks and the
     \texttt{finish} & \texttt{fc\_shell} & \file{pnr/05\_finish.tcl} & Fillers, checks; GDSII, DEF, LEF, SPEF, netlists, SDC \\
     \texttt{fm\_pnr} & \texttt{fm\_shell} & \file{fm/fm.tcl} & Golden RTL vs post-route netlist \\
     \texttt{sta} & \texttt{pt\_shell} & \file{sta/pt\_signoff.tcl} & Signoff STA (SPEF), vectorless power, SDF \\
-    \texttt{gls} & \texttt{vcs} & \file{gls/tb\_gls.sv} & Post-layout simulation with SDF, 48 clinical ECG windows, SAIF \\
+    \texttt{gls\_zd} & \texttt{vcs} & \file{gls/tb\_gls.sv} & Post-layout simulation, zero delay, no SDF, timing checks off (added in rev.~2.0) \\
+    \texttt{gls} & \texttt{vcs} & \file{gls/tb\_gls.sv} & Post-layout simulation with SDF (max), 48 clinical ECG windows, SAIF \\
+    \texttt{gls\_min} & \texttt{vcs} & \file{gls/tb\_gls.sv} & Post-layout simulation with SDF (min), first 4 windows \\
     \texttt{power} & \texttt{pt\_shell} & \file{sta/pt\_power.tcl} & Power with the SAIF of one complete inference window \\
     \bottomrule
 \end{xltabular}
 
 \subsection{Directory Structure and Usage}
 \begin{lstlisting}
-hw/af/backend/
-  Makefile                    make all | syn | pnr | sta | gls | power | summary | clean
+hw/af/backend_v18/
+  Makefile                    make all | syn | pnr | sta | gls_zd | gls | gls_min | power | summary | clean
   constraints/                afib_target_top.sdc
   rtl/                        afib_clock_gate_ng45.sv  (technology view of the ICG)
   scripts/common|lib|syn|fm|pnr|sta|gls
-  tech/nangate45/             db lib lef tf tlup gds cdl verilog klayout drc
-  doc/                        ISSUE_LOG.md, img/
+  tech -> ../backend/tech     symlink to the Nangate45 kit (SHA-256 in TECH_SHA256.txt)
+  DIFF_v17.md                 every difference from hw/af/backend (v17)
+  doc/img/                    layout snapshots
   outputs/ reports/ work/     generated
 \end{lstlisting}
 \noindent Every tool is invoked in batch with standard input from \file{/dev/null} and a wall-clock timeout. A make target
@@ -455,7 +486,12 @@ Result (\file{reports/place/}): legal placement, setup WNS \resPlaceWNS\,ns, no 
 \subsection{Routing}
 Timing-driven global, track and detail routing (\texttt{route\_auto}, 40 detail iterations), crosstalk-aware
 \texttt{route\_opt}, then a DRV ECO (BE-13). Final routing checks (\file{reports/finish/check\_routes.rpt}):
-\textbf{\resRouteDRC{} DRC violations, \resRouteOpens{} open nets} out of \resNets{} nets. The technology data contain no antenna
+\textbf{\resRouteDRC{} hard DRC violations, \resRouteOpens{} open nets} out of \resNets{} nets, and \resRouteSoftDRC{} soft
+violation (\textit{\resRouteSoftType}, l.~62, 65--66). The soft violation belongs to the clock non-default spacing rule
+(\texttt{clk\_ndr}, double spacing, \file{scripts/pnr/03\_cts.tcl:20}); there is none on metal3 and below (l.~185). It was
+not repaired: rerouting the clock would put the hold slack, closed with +0.4\,ps, at risk, and the library is not a
+foundry library. The v17 run had none; the change between runs is treated as variation of the flow, which is not
+bit-reproducible (Section~\ref{sec:v17}). The technology data contain no antenna
 rules, so antenna checking is not available in this enablement (Section~\ref{sec:limits}).
 
 % ==========================================
@@ -469,12 +505,12 @@ rules, so antenna checking is not available in this enablement (Section~\ref{sec
     \textbf{Check} & \textbf{Result} & \textbf{Tool / report} \\
     \midrule
     Filler insertion & \texttt{FILLCELL\_X1..X32}, violating fillers removed & \texttt{create\_stdcell\_fillers} \\
-    Routing DRC (tech-file rules) & \resRouteDRC{} violations & \texttt{check\_routes} \\
+    Routing DRC (tech-file rules) & \resRouteDRC{} hard; \resRouteSoftDRC{} soft (\texttt{clk\_ndr} spacing) & \texttt{check\_routes} (l.~62, 65--66) \\
     Connectivity LVS (shorts/opens/floating) & \resLvsShorts{} shorts, \resLvsOpens{} opens, 0 floating & \texttt{check\_lvs} \\
     Placement legality & passed & \texttt{check\_legality} \\
     PG connectivity / PG DRC & 0 floating / 0 errors & \texttt{check\_pg\_connectivity}, \texttt{check\_pg\_drc} \\
-    Final utilisation & \resUtil & \texttt{report\_utilization} \\
-    Cell area (logic) & \resFinalArea\,$\mu$m$^2$ & \texttt{report\_qor} \\
+    Final utilisation & \resUtil{} = \resFinalAreaFC{} / \resCoreAreaFC & \texttt{report\_utilization} (l.~7, 13, 11): FC cell area over the core site-row area \\
+    Cell area (logic) & \resFinalArea\,$\mu$m$^2$ & PrimeTime \texttt{report\_qor} (\file{reports/sta/qor.rpt:65}), the signoff netlist of Section~\ref{sec:sta} \\
     \bottomrule
 \end{tabularx}
 
@@ -526,9 +562,10 @@ falling edge at 50\,ns plus 10\,ns and captured at 100\,ns: slack \resStaIn\,ns.
 (\file{timing.outputs.rpt}) has \resStaOut\,ns of slack against the host's falling-edge sampling. The design closes at
 10\,MHz with a very large setup margin, as anticipated by Spec 8.1. The design-wide worst setup path is the half-cycle
 input interface itself (\resStaIn\,ns); the worst internal register-to-register path (FSM index $\rightarrow$ weight ROM $\rightarrow$ multiplier $\rightarrow$ 21-bit accumulator, \file{timing.reg2reg.rpt}) has \resStaRtoR\,ns of slack. Hold was the only
-closure item: it is fixed by the post-CTS and post-route optimisation down to a worst slack of \resStaHold\,ns, which is
-measured \emph{after} the 50\,ps hold uncertainty and is therefore a real margin of about 51\,ps; the hold corner is also
-exercised by the min-delay gate-level simulation (Section~\ref{sec:gls}).
+closure item: it is fixed by the post-CTS and post-route optimisation to a worst slack of \resStaHold\,ns, that is,
+\textbf{closed with +0.4\,ps after the 50\,ps hold uncertainty} (\file{scripts/sta/pt\_signoff.tcl:32}): closed without
+margin. The removal check of the synchronised reset closes in the same way (\resStaRem\,ns, without margin). No hold ECO
+was run. The hold side is also exercised by the min-delay gate-level simulation (Section~\ref{sec:gls}).
 
 % ==========================================
 % 11. POWER
@@ -539,10 +576,10 @@ exercised by the min-delay gate-level simulation (Section~\ref{sec:gls}).
     \toprule
     \textbf{Scenario} & \textbf{Total} & \textbf{Note} \\
     \midrule
-    Vectorless (inputs 10\,\% toggle) & \resPowerVL & Early estimate only: lower than the measured window activity, so not a bound \\
+    Vectorless (inputs 10\,\% toggle) & \resPowerVL & Not comparable with the window: activity only on the inputs, propagated (\file{pt\_signoff.tcl:65}); its leakage also differs, because Nangate45 leakage depends on the input state (\texttt{leakage\_power} with \texttt{when}) \\
     Inference window, SAIF from GLS & \resPowerWin & Average over one 1500-sample window (\resWinCycles{} cycles) \\
     Leakage & \resPowerLeak & Always present, also with the clock stopped \\
-    Energy per inference & \resEnergy & Window power $\times$ window time at 10\,MHz \\
+    Energy per inference & \resEnergy & Window power $\times$ \resWinCycles{} cycles (measured by the GLS) $\times$ 100\,ns \\
     \bottomrule
 \end{tabularx}
 
@@ -558,18 +595,27 @@ The UVM environment binds to internal RTL nets and cannot run on a netlist. A di
 therefore drives only the 8 pins exactly as the host of Spec~3: falling-edge launch, reset assertion and synchronised release,
 bytes MSB first with \sig{valid\_in}, a new byte only when \sig{busy}=0, and a check of \sig{pred\_out} on the one-cycle
 \sig{valid\_out} pulse against \file{cp9\_pred.hex} of the bit-true golden model. The post-route netlist is simulated with the
-Nangate Verilog models and the PrimeTime SDF (\resSdfInst{} of \resSdfTot{} instances annotated, timing checks enabled).
+Nangate Verilog models and the PrimeTime SDF (\resSdfInst{} of \resSdfTot{} instances annotated, timing checks enabled),
+and once more without SDF and with zero delay (\texttt{gls\_zd}), which separates function from timing.
+
+\noindent\textbf{What the testbench compares.} Only \sig{pred\_out}, one bit per window, against \file{cp9\_pred.hex}
+(\file{tb\_gls.sv:92}), plus the one-cycle \sig{valid\_out} pulse and the reset values. Logits and internal points are not
+compared. The GLS acceptance is therefore ``same decision in the 48 windows''; bit-level equivalence is the job of
+Formality (Section~\ref{sec:lec}). As a negative control, the v17 post-route netlist was simulated against the v18
+vectors: it fails only where the v17 decision differs from the v18 one, so the GLS discriminates the netlists only in part.
 
 \spectabletitle{GLS Results (\file{work/logs/gls\_sim.log})}{tab:gls}
 \begin{tabularx}{\textwidth}{l Y}
     \toprule
     \textbf{Item} & \textbf{Result} \\
     \midrule
-    Vectors & 48 clinical ECG windows (\file{ml/af/target\_hw/src/tb\_vectors}, test split) \\
+    Vectors & 48 clinical ECG windows of the test split (\file{ml/af/target\_hw/src/tb\_vectors/manifest.json}): 32 balanced and 16 decision-boundary windows (smallest $|$logit$|$) \\
+    Result, zero delay (\texttt{gls\_zd}) & \textbf{\resGlsZd} \\
     Result, setup corner (\texttt{-sdf max}) & \textbf{\resGls} \\
     Result, hold corner (\texttt{-sdf min}, 4 windows) & \textbf{\resGlsMin} \\
     Timing-check violations & \resGlsTviol{} (setup corner), \resGlsMinTviol{} (hold corner) \\
-    Cycles per window & \resWinCycles{}, measured by the test host from the first byte to \sig{valid\_out}; 997 cycles (0.4\,\%) above the 239\,925-cycle budget of Spec Table~14 because of the test host's \sig{busy} polling. Informative only, not an F17 check \\
+    Negative control & v17 netlist $\times$ v18 vectors, zero delay: \resGlsCtrl{} (partial discrimination) \\
+    Cycles per window & \resWinCycles{} measured by the test host, first byte to \sig{valid\_out}. The RTL with an ideal host takes 240\,920 (Spec cycle budget); the +2 are two IDLE cycles after samples 1 and 2, which trigger no convolution while the host waits one falling edge after each byte (\file{tb\_gls.sv:57}); measured by the passive probe \file{doc/ml\_spec/scripts/gls\_probe\_ciclos.sv}. The energy uses \resWinCycles{} \\
     \bottomrule
 \end{tabularx}
 
@@ -577,7 +623,7 @@ Nangate Verilog models and the PrimeTime SDF (\resSdfInst{} of \resSdfTot{} inst
 % 13. OUTPUTS
 % ==========================================
 \section{Deliverables}\label{sec:outputs}
-\spectabletitle{Implementation Outputs (\file{hw/af/backend/outputs/})}{tab:outputs}
+\spectabletitle{Implementation Outputs (\file{hw/af/backend\_v18/outputs/})}{tab:outputs}
 \begin{tabularx}{\textwidth}{l Y}
     \toprule
     \textbf{File} & \textbf{Content} \\
@@ -595,6 +641,12 @@ Nangate Verilog models and the PrimeTime SDF (\resSdfInst{} of \resSdfTot{} inst
 \end{tabularx}
 
 \smallskip
+\noindent \textbf{Storage.} The netlists and SDC files (\file{syn.v}, \file{pnr.v}, \file{syn.sdc}, \file{pnr/*.sdc}) are in
+git. DEF, GDSII, LEF, SPEF and SDF are kept outside the repository, in one archive whose SHA-256, together with that of
+every output file, is recorded in \file{hw/af/backend\_v18/OUTPUTS\_SHA256.txt}. The flow is not bit-reproducible: a
+re-run produces different files, so the archive is the reference copy.
+
+\smallskip
 \noindent \textbf{GDSII check} (\file{scripts/common/gds\_layers.py}): top cell \texttt{afib\_target\_top} present, \resGdsStructs{}
 structures (the top cell plus every used library cell), routing on FreePDK45 layers 11--25 (metal1--metal8 with vias), cell
 base layers (active 1, wells 2/3, implants 4/5, poly 9, contact 10) from the merged library GDS.
@@ -603,8 +655,10 @@ base layers (active 1, wells 2/3, implants 4/5, poly 9, contact 10) from the mer
 % 14. ISSUES
 % ==========================================
 \section{Issues and Resolutions}\label{sec:issues}
-Nineteen issues were met while bringing the flow up. They are grouped by stage; the symptom is quoted from the tool where
-possible. The raw log is \file{hw/af/backend/doc/ISSUE\_LOG.md}.
+Nineteen issues were met while bringing the flow up (v17 run, rev.~1.0). They are grouped by stage; the symptom is quoted
+from the tool where possible. The raw log is \file{hw/af/backend/doc/ISSUE\_LOG.md}. The v18 re-run, with the same scripts,
+met no new issue; the automatic DRV ECO of BE-13 found nothing to repair. Its only new observation is the soft routing
+violation of Section~\ref{sec:pv}.
 
 {\small
 \begin{xltabular}{\textwidth}{l P{3.6cm} Y Y}
@@ -667,6 +721,23 @@ rather than errors. They were found because the signoff scripts check the expect
 slack values printed by PrimeTime, outputs checked for X after reset in the testbench).
 
 % ==========================================
+% 14b. V17 COMPARISON
+% ==========================================
+\section{Comparison with the v17 Run}\label{sec:v17}
+The same flow, scripts, SDC and library were run with the v17 parameters on 2026-11-18 (\file{af\_backend\_v17.tex},
+\file{hw/af/backend}) and with the v18 parameters on 2026-11-21 (this report). The side-by-side table, with every number
+traced to file and line, is ``Back-end de FA, v17 $\times$ v18'' in \file{doc/ml\_spec} (chapter~7). Reading rules:
+\begin{itemize}
+    \item \textbf{Area, power and energy are equivalent.} The differences (cell area $-0.7$\,\%, window power and energy
+    $-3.3$\,\%) come from different weights and from the variation of the synthesis and P\&R flow; they are not a gain of v18.
+    \item \textbf{Hold and removal closed without margin in both runs}, in the only corner analysed. The slacks are not
+    compared between runs.
+    \item \textbf{Routing:} 0 hard DRC in both runs; 0 soft (v17) and 1 soft (v18, \texttt{clk\_ndr} spacing), treated as flow
+    variation.
+    \item \textbf{Cycles:} \resWinCycles{} in both runs; the RTL scheduling (flush 2/2/2) did not change between them.
+\end{itemize}
+
+% ==========================================
 % 15. LIMITS
 % ==========================================
 \section{Limitations and Path to the TSMC 65LP Tape-out}\label{sec:port}\label{sec:limits}
@@ -692,10 +763,13 @@ slack values printed by PrimeTime, outputs checked for X after reset in the test
 \appendix
 \section{Reproduction}
 \begin{lstlisting}
-cd hw/af/backend
-make clean all          # complete flow, ~1.5 h on the reference host
-make summary            # signoff summary
+cd hw/af/backend_v18
+make ndm syn fm_syn pnr fm_pnr sta        # implementation, equivalence, signoff STA
+make gls_zd gls gls_min power             # gate-level simulation and SAIF power
+RUN_DATE=2026-11-21 python3 -I scripts/common/collect_results.py . \
+    ../../../doc/hw_docs/backend_af/results.tex
 cd ../../../doc/hw_docs/backend_af && ./compile.sh   # this report
+# The flow is not bit-reproducible: a re-run gives different files and numbers.
 \end{lstlisting}
 
 \section{Key Script Excerpts}
