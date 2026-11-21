@@ -78,3 +78,14 @@ Também registrado no cap. 6:
 - Commits desta frente: `.gitignore` (2292dee), spec rev. 1.3 (dd8762f), backend (7c9e2ae, cbd2c54, 17429f7). `afib_params` (942D22C3) e `tb_vectors` v17b continuam sem commit.
 - **Resumo e conclusão** (ainda não escritos) devem usar **77 janelas distintas** no RTL (48 + 32, com 3 índices em comum), e nunca 80.
 - Convenções: as mesmas do handoff_cap6 §3 (linhas de transcript 0-based, limiar sempre declarado, somente leitura fora de `doc/ml_spec`, grep depois de cada escrita).
+
+## 5. Atualização — cap. 7 escrito (2026-11-21, sessão "cap7")
+
+- `capitulos/07_matriz.tex` (`ml:chap:matriz`) escrito e incluído em `main_ml.tex`. Compila sem *overfull*. Referências indefinidas: `ml:chap:fv_auditoria` (cap. 8) e `ml:chap:fv_target_hw` (cap. 10).
+- Seções: 7.1 (qualidade, custo, equivalência, histórico v17/v17b), 7.2 (21 itens com prioridade) e 7.3 (limites de leitura).
+- **Escopo (autor):** FA e FV entram no TCC2; `optim_sw` (FA e FV) é trabalho futuro.
+- **Prioridades aprovadas:** bloqueia o TCC = 1, 2, 3, 4, 5, 14, 15, 16, 18, 17a; desejável = 6, 7, 8, 9, 17b, 19, 20; futuro = 10, 11, 12, 13, 21. O item 17 foi separado em 17a (csim) e 17b (cosim).
+- **ORDEM DE EXECUÇÃO:** FA 1 → 2 → 3 → 4. FV 16 → 15 → 14 → 18 → 17a. Por último, 5 (teste externo: avaliação única, só com o v18 congelado, depois de 1–3).
+- **Para os caps. 8–11:** o cap. 8 resolve `ml:chap:fv_auditoria`, o cap. 10 resolve `ml:chap:fv_target_hw`. O cap. 9 não é referenciado pelo cap. 7.
+- **Resumo e conclusão:** continuam a usar 77 janelas distintas, nunca 80. Grep no cap. 7: sem ocorrência no sentido de janelas.
+- Fora do escopo desta sessão e não commitados por ela: `afib_params`/`tb_vectors` v17b e `ml/vf/target_hw_v2/`.

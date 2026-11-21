@@ -1,0 +1,195 @@
+% =============================================================================
+% Capítulo ML-7 — Matriz de variantes, casos e métricas; trabalhos pendentes
+% Fontes: capítulos 1--6 (remissões); lacunas.md; divergencias_tcc.md; handoff_cap7.md;
+% ml/vf/{baseline,baseline_leakage,target_hw}/results/; ml/vf/target_hw/hls/;
+% doc/hw_docs/backend_af/results.tex (gerado por collect_results.py); dados/tcc_label_audit.csv.
+% Rastreabilidade: "Capítulo 7".
+% =============================================================================
+\chapter{Matriz de Variantes, Casos e Métricas, e Trabalhos Pendentes}\label{ml:chap:matriz}
+
+Este capítulo reúne em tabelas o que os Capítulos~\ref{ml:chap:protocolo} a~\ref{ml:chap:fa_int8} estabeleceram e mostra, para cada variante e cada caso (FA e FV), o que está medido, o que não está e o que foi descartado. Cada célula traz a fonte e, quando há métrica de classificação, o limiar usado. As convenções são as seguintes:
+\begin{itemize}
+    \item \textbf{Pendente}: não há evidência no repositório (arquivo, \textit{log} ou relatório) para o valor.
+    \item \textbf{Não implementada}: o código da variante não existe (Tabela~\ref{ml:tab:variantes}).
+    \item \textbf{Não registrado}: o valor poderia existir, mas nenhum arquivo o contém. Cada caso vira item da Seção~\ref{ml:sec:mat_pendentes}.
+    \item \textbf{Descartado}: modelo que não é mais o oficial. Aparece só como histórico do fluxo.
+\end{itemize}
+O modelo oficial de FA é o \textbf{v18} (hash \texttt{4EBF3FF6}). O v17 e o v17b foram descartados por decisão do autor em 2026-11-21. Os números do v17 que restam na matriz estão em linhas próprias, rotuladas como descartadas. Os números de FV foram obtidos com rótulos inválidos (Capítulo~\ref{ml:chap:fv_auditoria}) e aparecem \textbf{como relatados}, sem serem tomados como medida de desempenho.
+
+\section{Variantes \texorpdfstring{$\times$}{×} casos \texorpdfstring{$\times$}{×} métricas}\label{ml:sec:mat_matriz}
+
+A matriz é dividida em três tabelas, que respondem a perguntas diferentes: qualidade da classificação (Seção~\ref{ml:sec:mat_qualidade}), custo (Seção~\ref{ml:sec:mat_custo}) e equivalência com o RTL (Seção~\ref{ml:sec:mat_equiv}). As linhas são as quatro variantes da Tabela~\ref{ml:tab:variantes}, mais o \texttt{target\_hw\_v2} da FV.
+
+\subsection{Matriz de qualidade}\label{ml:sec:mat_qualidade}
+
+A Tabela~\ref{ml:tab:mat_qualidade} traz as métricas de teste. As métricas de FA são as da Tabela~\ref{ml:tab:fa_int8_metricas} e não são repetidas além da linha do v18. Em FV, os relatórios do repositório trazem acurácia e \textit{recall} por classe, e não G-Mean nem AUC (\texttt{grep -i auc} nos \textit{scripts} de FV não retorna ocorrências). A sensibilidade da FV é o \textit{recall} da classe VT/VF. A especificidade não foi calculada por nenhum \textit{script}, e o rótulo ``especificidade Normal'' do \textit{script} do \texttt{target\_hw} é o \textit{recall} da classe Normal (\nolinkurl{ml/vf/target_hw/src/model.py}).
+
+\begin{table}[htpb]
+    \centering
+    \caption{Qualidade por variante e caso, no conjunto de teste de cada modelo. Limiares: FA em $z \ge \tau = +0{,}1495$ (FP32) e $z \ge 0$ com $-\tau$ em $B_{FC}$ (INT8); FV pelo \textit{argmax} das três classes. Fontes na última coluna.}
+    \label{ml:tab:mat_qualidade}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{7.2cm}>{\raggedright\arraybackslash}p{4.6cm}}
+        \toprule
+        \textbf{Variante} & \textbf{Caso} & \textbf{Resultado} & \textbf{Fonte e estado} \\
+        \midrule
+        \texttt{baseline} & FA & Não implementada & Tabela~\ref{ml:tab:variantes} \\
+        \texttt{baseline} & FV & Pacientes separados; 1762 janelas de teste; acurácia 0,92; \textit{recall} VT/VF 0,70, Normal 0,92, Ruído 1,00 & \nolinkurl{ml/vf/baseline/results/metrics_report_paper.txt}. \textbf{Rótulo inválido}; revalidação pendente (Cap.~\ref{ml:chap:fv_auditoria}) \\
+        \texttt{baseline\_}\allowbreak\texttt{leakage} & FA & Não se aplica & Tabela~\ref{ml:tab:variantes} \\
+        \texttt{baseline\_}\allowbreak\texttt{leakage} & FV & Divisão por janela; 829 janelas de teste; acurácia 1,00; \textit{recall} VT/VF 0,98 & \nolinkurl{ml/vf/baseline_leakage/results/metrics_report_leakage.txt}. \textbf{Rótulo inválido}; mede a inflação por vazamento só de modo qualitativo \\
+        \texttt{optim\_sw} & FA & Não implementada & Tabela~\ref{ml:tab:variantes} \\
+        \texttt{optim\_sw} & FV & Não implementada & Tabela~\ref{ml:tab:variantes} \\
+        \midrule
+        \texttt{target\_hw} (v18, oficial) & FA & \textbf{INT8} (6638 janelas, 5 pacientes): G-Mean 89,00, Se 93,08, Sp 85,10, F1 86,43, AUC 95,66. \textbf{FP32}: 89,07 / 93,16 / 85,17 / 86,52 / 95,64. Concordância 99,53\% & \nolinkurl{evidencias/export_v18.log}; Tab.~\ref{ml:tab:fa_int8_metricas}. Teste interno consultado (nota abaixo) \\
+        \texttt{target\_hw} (v18, oficial) & FA & Teste externo (LTAFDB; NSRDB para Sp), FP32 e INT8 & \textbf{Pendente}; protocolo reservado em \nolinkurl{lacunas.md} \\
+        \texttt{target\_hw} & FV & Acurácia 0,8765; Se (FV) 0,9864; precisão (FV) 0,8346; \textit{recall} Normal 0,6892; F1 macro 0,8789 & \nolinkurl{ml/vf/target_hw/results/performance_metrics_3classes.csv}. \textbf{Rótulo inválido}; seleção no teste. Os números do TCC (89,90 / 91,34 / 85,76) não têm arquivo de origem \\
+        \texttt{target\_hw\_v2} & FV & Pendente --- ver Capítulo~\ref{ml:chap:fv_target_hw} & Só a Fase 0 (auditoria e protocolo em rascunho); nenhum treino \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+\medskip
+\noindent\textbf{Nota sobre as métricas de teste.} O conjunto de teste da FA foi consultado entre iterações, da v1 à v18, e a escolha final do v18 também o levou em conta (Seção~\ref{ml:sec:vazamento}, forma~5; Capítulo~\ref{ml:chap:fa_iteracoes}). As métricas de FA da Tabela~\ref{ml:tab:mat_qualidade} são, por isso, \textbf{otimistas}: funcionam como uma segunda validação, e não como estimativa não enviesada do desempenho em pacientes novos. Na FV, o \texttt{target\_hw} selecionou época e taxa de aprendizado no teste (formas 4 e 5), e só 213 das 808 janelas ``FV'' do teste estão inteiramente dentro de FV anotada (\nolinkurl{dados/tcc_label_audit.csv}). As células de FV não sustentam nenhuma afirmação de desempenho.
+
+\subsection{Matriz de custo}\label{ml:sec:mat_custo}
+
+A Tabela~\ref{ml:tab:mat_custo} reúne tamanho do modelo, custo computacional e custo de implementação. O \textit{back-end} de FA fica em linha própria, separado do v18: foi executado com parâmetros do v17, que foi descartado. Os números dessa linha serão substituídos quando o fluxo for reexecutado com o v18.
+
+\begin{table}[htpb]
+    \centering
+    \caption{Custo por variante e caso. O \textit{back-end} (Nangate45, 10~MHz, \textit{corner} típico) vem de \nolinkurl{doc/hw_docs/backend_af/results.tex}, gerado por \texttt{collect\_results.py} para a execução de 2026-11-18.}
+    \label{ml:tab:mat_custo}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{1.0cm}>{\raggedright\arraybackslash}p{7.3cm}>{\raggedright\arraybackslash}p{4.0cm}}
+        \toprule
+        \textbf{Variante} & \textbf{Caso} & \textbf{Custo} & \textbf{Fonte e estado} \\
+        \midrule
+        \texttt{baseline}, \texttt{baseline\_}\allowbreak\texttt{leakage} & FV & Parâmetros e MACs não registrados & Calculáveis por \textit{script} próprio; item da Seção~\ref{ml:sec:mat_pendentes} \\
+        \texttt{baseline}, \texttt{optim\_sw} & FA & Não implementada & --- \\
+        \texttt{optim\_sw} & FV & Não implementada & --- \\
+        \midrule
+        \texttt{target\_hw} (v18) & FA & 921 parâmetros (FP32 $\approx$ 3,6~KiB). Pacote INT8: 836 pesos e 29 \textit{biases}, 7297~bits ($\approx$ 912~B). MACs: 215\,296 executados (especificação) / 216\,256 (tensores) & Cap.~\ref{ml:chap:fa_int8}, Tab.~\ref{ml:tab:fa_int8_params}; \nolinkurl{divergencias_tcc.md}, D7 \\
+        \texttt{target\_hw} (v18) & FA & Ciclos por janela: 239\,925 (especificação) $\times$ 240\,922 (GLS do \textit{back-end}, +997). Causa identificada: \textit{flush} 2/2/2 no RTL contra 2/0/1 na especificação (995 ciclos). Correção a decidir & \nolinkurl{sw/af_v18/reports/divergencia_latencia.md}; D5 em \nolinkurl{divergencias_tcc.md} \\
+        \texttt{target\_hw} & FV & Poda 16/32/48 $\rightarrow$ 6/12/19 canais; parâmetros e MACs não registrados. Estimativa HLS do repositório (entrada de 1000 amostras, RF 11/42/60/57): BRAM 170 (60\%), DSP 57 (25\%), FF 85\,855 (80\%), LUT 42\,073 (79\%), \textit{timing} estimado 7,966~ns para meta de 5~ns, latência 0,274~ms & \nolinkurl{ml/vf/target_hw/hls/myproject_prj/solution1/syn/report/myproject_csynth.rpt}. Sem csim, sem cosim e sem potência. Diverge do modelo do TCC (entrada de 1250; RF 176) \\
+        \midrule
+        \multicolumn{4}{l}{\textit{Back-end de FA: v17 (descartado) --- fluxo demonstrado}} \\
+        \midrule
+        \textit{Back-end} \texttt{afib\_target\_top} & FA & \textbf{Pesos v17, hash \texttt{772D2AC1}, G-Mean de teste 69,43 (FP32) / 69,37 (INT8).} Área de células 8641,81~$\mu$m$^2$ (síntese 8573,98); núcleo 15\,553,8~$\mu$m$^2$; 942 registradores. Potência: janela 198~$\mu$W, vazamento 167~$\mu$W; energia por inferência 4,77~$\mu$J. Setup $+39{,}378$~ns; \textit{hold} $+0{,}001438$~ns; GLS 48/48 janelas & \nolinkurl{doc/hw_docs/backend_af/results.tex}; Tab.~\ref{ml:tab:fa_int8_metricas} para o G-Mean. \textbf{Reexecução em v18 pendente}; o \textit{hold} fechou com $+0{,}001$~ns e pode violar no novo P\&R \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+\subsection{Matriz de equivalência com o RTL}\label{ml:sec:mat_equiv}
+
+A Tabela~\ref{ml:tab:mat_equiv} resume a cobertura da verificação. O detalhe, as ressalvas e o significado de ``\textit{bit-exato}'' estão na Seção~\ref{ml:sec:fa_int8_rtl}, e o estado dos parâmetros por artefato na Tabela~\ref{ml:tab:fa_int8_artefatos}, sem repetição aqui.
+
+\begin{table}[htpb]
+    \centering
+    \caption{Equivalência entre o modelo de referência e o RTL, por variante e caso.}
+    \label{ml:tab:mat_equiv}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{1.0cm}>{\raggedright\arraybackslash}p{8.6cm}}
+        \toprule
+        \textbf{Variante} & \textbf{Caso} & \textbf{Cobertura} \\
+        \midrule
+        \texttt{target\_hw} (v18) & FA & \textbf{Cópia de FPGA} (\nolinkurl{hw/af_soc_v18}, não o RTL de \textit{tape-out}): regressão UVM 57/57, das quais 9 com ECG real (as outras 48 usam 19 janelas sintéticas). Janelas reais: 48 + 32 = \textbf{77 distintas} (3 índices em comum) das 6638. Igualdade nas 6638 janelas: só PyTorch bit-true $\times$ NumPy. \\
+         &  & Limites: o extremo de 21~bits da FC só está demonstrado analiticamente (pior caso $[-66\,301;\,108\,099]$, 18~bits); o M2 (C/DPI-C) só é conferido por \textit{hash}; os 78/78 da especificação não foram repetidos com o v18. \\
+        \texttt{target\_hw} (v18) & FA & \textit{Tape-out} e \textit{back-end}: nenhum usa o v18 hoje (Tab.~\ref{ml:tab:fa_int8_artefatos}). \\
+        \texttt{target\_hw} & FV & Sem csim nem cosim do IP HLS; sem medida de concordância ponto-fixo $\times$ PyTorch. Entrada do IP, do TorchScript e do RTL: 1000 amostras. \\
+        Demais variantes & FA, FV & Não se aplica (sem implementação em \textit{hardware}). \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{O histórico descartado: v17 e v17b}\label{ml:sec:mat_historico}
+
+O v17 e o v17b não são modelos oficiais. O v17b reproduziu as métricas ``v17'' de 2026-11-17 e o corpo de parâmetros INT8 do export original. O \textit{back-end}, porém, \textbf{foi fechado com parâmetros do v17} (\texttt{772D2AC1}), de um \textit{checkpoint} com G-Mean de teste de 69,43\% em FP32, e não com o modelo das métricas ``v17'' (88,43\%). As métricas dos três modelos, a cronologia dos \textit{hashes} e o que não foi determinado sobre a sobrescrita do \textit{checkpoint} estão na Tabela~\ref{ml:tab:fa_int8_metricas} e na Seção~\ref{ml:sec:fa_int8_estado}.
+
+\section{Trabalhos pendentes}\label{ml:sec:mat_pendentes}
+
+Cada item recebe uma prioridade, em três níveis:
+\begin{itemize}
+    \item \textbf{Bloqueia o TCC}: sem o item, o texto do TCC afirmaria algo não sustentado pela evidência ou ficaria inconsistente com o modelo oficial.
+    \item \textbf{Desejável antes da defesa}: melhora a qualidade ou fecha um risco, mas o TCC pode ser escrito declarando a lacuna.
+    \item \textbf{Trabalho futuro}: fora do escopo do TCC; ficará registrado como limitação.
+\end{itemize}
+A classificação foi aprovada pelo autor em 2026-11-21. O escopo do TCC2 inclui FA e FV; a variante \texttt{optim\_sw} (FA e FV) é trabalho futuro. A ordem de execução é:
+\begin{itemize}
+    \item \textbf{FA}: 1 $\rightarrow$ 2 $\rightarrow$ 3 $\rightarrow$ 4;
+    \item \textbf{FV}: 16 $\rightarrow$ 15 $\rightarrow$ 14 $\rightarrow$ 18 $\rightarrow$ 17a;
+    \item \textbf{por último}: 5 (teste externo, avaliação única com o v18 congelado).
+\end{itemize}
+
+\subsection{Fibrilação atrial}
+
+\begin{table}[htpb]
+    \centering
+    \caption{Pendências da FA. Os itens 1 a 4 são a convergência de todos os artefatos ao v18 (outra frente de trabalho). A ordem de execução está no texto acima.}
+    \label{ml:tab:mat_pend_fa}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{r>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{2.4cm}}
+        \toprule
+        \textbf{\#} & \textbf{Item} & \textbf{Depende de / registro} & \textbf{Prioridade} \\
+        \midrule
+        1 & Decidir o \textit{flush}: RTL para 2/0/1 ou especificação para 2/2/2 & D5; afeta itens 3 e 4 & Bloqueia o TCC \\
+        2 & Especificação: trocar as métricas v17b pelas do v18 & Cap.~\ref{ml:chap:fa_int8} & Bloqueia o TCC \\
+        3 & RTL de \textit{tape-out} e regressão UVM com os parâmetros do v18 (\texttt{4EBF3FF6}) & Item 1; Tab.~\ref{ml:tab:fa_int8_artefatos} & Bloqueia o TCC \\
+        4 & \textit{Back-end} em v18 (síntese, P\&R, STA, GLS, potência); risco de \textit{hold} & Itens 1 e 3; o TCC reporta custo e energia do \textit{hardware} e não pode usar o v17 & Bloqueia o TCC \\
+        5 & Teste externo do v18 congelado (LTAFDB principal; NSRDB para Sp; FP32 e INT8) & Avaliação única, só com o v18 congelado, depois dos itens 1 a 3; pré-registro datado; \nolinkurl{lacunas.md} & Bloqueia o TCC \\
+        6 & Repetir os 78/78 da especificação com os parâmetros congelados do v18 & Item 3 & Desejável antes da defesa \\
+        7 & Simular o extremo da FC (limite de 21~bits) & Gerador de estímulo que alcance o extremo & Desejável antes da defesa \\
+        8 & Rebaselinar o vPlan contra a especificação Rev.~1.3 e criar item de latência por janela & D5, D11 & Desejável antes da defesa \\
+        9 & Variante \texttt{baseline} de FA (replicação do AFibri-Net sem vazamento) & Cap.~\ref{ml:chap:fa_referencia} & Desejável antes da defesa \\
+        10 & Variante \texttt{optim\_sw} de FA & Tab.~\ref{ml:tab:variantes} & Trabalho futuro \\
+        11 & Comparação janela a janela RTL $\times$ M2 (C/DPI-C) & Placares com \texttt{dpi 0} & Trabalho futuro \\
+        12 & Medir a fração de ativações saturadas no \textit{clamp} [0, 127] & --- & Trabalho futuro \\
+        13 & Ablação da frequência cardíaca; reprodução comparada do treino do v18 & Cap.~\ref{ml:chap:fa_iteracoes} & Trabalho futuro \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Fibrilação ventricular e transversais}
+
+\begin{table}[htpb]
+    \centering
+    \caption{Pendências da FV e transversais.}
+    \label{ml:tab:mat_pend_fv}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{r>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{2.4cm}}
+        \toprule
+        \textbf{\#} & \textbf{Item} & \textbf{Depende de / registro} & \textbf{Prioridade} \\
+        \midrule
+        14 & Revisar no TCC os resultados de FV (89,90 / 91,34 / 85,76; RF 176; 1250 $\times$ 1000) sem arquivo de origem & \nolinkurl{divergencias_tcc.md}, itens 1, 2, 8 e 22 & Bloqueia o TCC \\
+        15 & \texttt{target\_hw\_v2}: treino com protocolo pré-registrado e avaliação de teste & \nolinkurl{ml/vf/target_hw_v2/PROTOCOLO.md} (rascunho) & Bloqueia o TCC \\
+        16 & Revalidar \texttt{baseline} e \texttt{baseline\_leakage} com rótulos corrigidos & Item 15 (rotulagem) & Bloqueia o TCC \\
+        17a & Simulação C do HLS (csim): concordância ponto-fixo $\times$ PyTorch, com RF e entrada coerentes com o modelo & Vitis/Vivado ausentes na máquina atual & Bloqueia o TCC \\
+        17b & Cosimulação do HLS (cosim) e nova síntese & Item 17a & Desejável antes da defesa \\
+        18 & Contar parâmetros e MACs de \texttt{baseline}, \texttt{baseline\_leakage} e \texttt{target\_hw} (antes e depois da poda) & \textit{Script} próprio; também fecha a falta de métricas pré-poda & Bloqueia o TCC \\
+        19 & Figura de conferência visual da auditoria de rótulos & \nolinkurl{ml/vf/target_hw_v2/results/audit/} & Desejável antes da defesa \\
+        20 & Origem das figuras de curvas do TCC (sem \textit{script} ou \textit{log}) & \nolinkurl{lacunas.md}, transversais & Desejável antes da defesa \\
+        21 & Variante \texttt{optim\_sw} de FV & Tab.~\ref{ml:tab:variantes} & Trabalho futuro \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Limites de leitura da matriz}\label{ml:sec:mat_limites}
+
+A matriz mostra o estado dos arquivos em 2026-11-21. Ela não substitui os capítulos de origem e deve ser lida com estas ressalvas:
+\begin{itemize}
+    \item \textbf{Teste consultado.} As métricas de teste da FA não são uma estimativa não enviesada (nota da Seção~\ref{ml:sec:mat_qualidade}). Essa estimativa depende do item~5 da Tabela~\ref{ml:tab:mat_pend_fa}.
+    \item \textbf{FV sem valor de desempenho.} Rótulo inválido e seleção no teste tornam os números de FV registros históricos. Uma conclusão de desempenho de FV só virá do \texttt{target\_hw\_v2}.
+    \item \textbf{Treino do v18 não reproduzido.} Não há reexecução comparada. A cadeia \textit{checkpoint} $\rightarrow$ INT8 $\rightarrow$ RTL é verificável, mas a obtenção do \textit{checkpoint} não foi repetida (harness $\times$ \texttt{train.py} com a mesma semente: 91,14 $\times$ 90,32).
+    \item \textbf{Cobertura do RTL parcial.} Foram 77 janelas reais de 6638, e o extremo da FC só foi demonstrado analiticamente (Tabela~\ref{ml:tab:mat_equiv}).
+    \item \textbf{Custos de \textit{hardware} de outra versão.} Os números do \textit{back-end} são do v17 e não se transferem ao v18. O acelerador executa a mesma rede, mas área, potência e folga de \textit{hold} dependem dos valores dos parâmetros e devem ser medidos de novo.
+    \item \textbf{Sem associação causal da frequência cardíaca.} Há associação medida nos dados (\nolinkurl{dados/af_fc_por_paciente.csv}), mas nenhuma ablação mostra que o modelo a usa.
+\end{itemize}
+O registro completo das lacunas, com as evidências, está em \nolinkurl{doc/ml_spec/lacunas.md}.

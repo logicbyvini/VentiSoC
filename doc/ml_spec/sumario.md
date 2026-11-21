@@ -50,8 +50,9 @@
 - 6.7 Estado dos artefatos (hash por artefato; nenhum de tape-out em v18) e limitações
 
 **7. Matriz comparativa geral e pendências** (`07_matriz.tex`)
-- 7.1 Variantes × casos × métricas (células "pendente")
-- 7.2 Trabalhos pendentes: baseline de FA, optim_sw de FA e FV, revalidação de baseline/baseline_leakage de FV com rótulos corrigidos, convergência de spec/RTL de tape-out/back-end ao v18 (INT8 do v18 já medido, Cap. 6), teste externo LTAFDB/NSRDB, síntese/cosim do HLS
+- 7.1 Variantes × casos × métricas, em três tabelas: qualidade (nota: teste consultado, métricas otimistas), custo (back-end em linha própria, "v17 (descartado) — fluxo demonstrado") e equivalência com o RTL; 7.1.4 histórico v17/v17b, curto, com remissão ao Cap. 6
+- 7.2 Trabalhos pendentes, 21 itens com prioridade (bloqueia o TCC / desejável antes da defesa / trabalho futuro), em duas tabelas (FA; FV e transversais). Escopo do TCC2: FA e FV; optim_sw é trabalho futuro. Ordem de execução: FA 1→2→3→4; FV 16→15→14→18→17a; por último 5 (teste externo)
+- 7.3 Limites de leitura da matriz
 
 **8. FV — artigo de referência e auditoria (vazamento + rótulo)** (`08_fv_auditoria.tex`)
 - 8.1 Phukan et al. (2025): protocolo e métricas relatadas; onde a divisão por segmento ocorre (Seç. III-A, p. 5)

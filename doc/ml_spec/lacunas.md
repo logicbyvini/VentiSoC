@@ -116,3 +116,11 @@
 - **Variante optim_sw: NÃO IMPLEMENTADA.**
 
 - **Backend em v18 (pendência, risco de timing):** o backend fechado (RTL-to-GDSII, Nangate45) foi executado sobre o v17 (hash 772D2AC1), modelo descartado (decisão de 2026-11-21: o oficial é o v18). Evidência: logs de 18/11 (síntese 03:43, P&R 04:33, GLS 05:08) anteriores à troca do `afib_params.svh` (07:54); `pred_out` das 48 janelas do GLS igual ao `expected_outputs.hex` do HEAD (772D2AC1) e diferente do atual (942D22C3). Versionado como histórico do fluxo (`hw/af/backend`, `doc/hw_docs/backend_af`, spec rev. 1.3). **Reexecução em v18 pendente.** Risco: o *hold* fechou com folga de apenas +0,001 ns (WNS, após 50 ps de incerteza) e pode violar no novo P&R; setup, equivalência, GLS e potência também devem ser refeitos.
+
+## Cap. 7 — prioridades dos trabalhos pendentes (decisão do autor, 2026-11-21)
+Escopo do TCC2: FA e FV; `optim_sw` (FA e FV) é trabalho futuro. Numeração da Seção 7.2 (Tabs. `ml:tab:mat_pend_fa` e `ml:tab:mat_pend_fv`).
+- **Bloqueia o TCC:** 1 (decidir o flush), 2 (spec com métricas v18), 3 (RTL de tape-out e regressão em v18), 4 (back-end em v18; sobe porque o TCC reporta custo e energia do hardware e não pode usar o v17), 5 (teste externo; avaliação única, só com o v18 congelado, depois de 1–3), 14, 15, 16, 18 e 17a (csim do HLS).
+- **Desejável antes da defesa:** 6, 7, 8, 9, 17b (cosim), 19, 20.
+- **Trabalho futuro:** 10, 11, 12, 13, 21.
+- **Ordem de execução:** FA 1 → 2 → 3 → 4; FV 16 → 15 → 14 → 18 → 17a; por último 5.
+- **Lacunas novas registradas no Cap. 7:** parâmetros e MACs da FV não registrados (item 18); nenhum script de FV calcula AUC nem especificidade da FV.

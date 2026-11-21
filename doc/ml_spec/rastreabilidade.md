@@ -304,3 +304,19 @@ Fonte de todos os números do artigo: ref/ml_models/af/AFibri-Net_A_Lightweight_
 | "≈ 31 decisões trocadas" | 6638 × (1 − 0,9953) = 31,2, calculado da porcentagem arredondada |
 | Tamanho: FP32 921 × 4 B ≈ 3,6 KiB → 0,74 MB / 3,6 KiB ≈ 200×; INT8 7297 bits ≈ 912 B → ≈ 800× | cálculo na sessão (0,74e6/3684 = 201; 0,74e6/912 = 811) |
 
+
+## Capítulo 7 — capitulos/07_matriz.tex (2026-11-21)
+
+| Afirmação | Fonte | Local |
+|---|---|---|
+| Células INT8/FP32 do v18 (89,00 / 93,08 / 85,10 / 86,43 / 95,66; 89,07 / 93,16 / 85,17 / 86,52 / 95,64; concordância 99,53 %) | evidencias/export_v18.log; Cap. 6, Tab. `ml:tab:fa_int8_metricas` | cópia, sem recálculo |
+| FV baseline: 1762 janelas; acc 0,92; recall VT/VF 0,70 / Normal 0,92 / Ruído 1,00 | ml/vf/baseline/results/metrics_report_paper.txt | tabela de classificação |
+| FV baseline_leakage: 829 janelas; acc 1,00; recall VT/VF 0,98 | ml/vf/baseline_leakage/results/metrics_report_leakage.txt | idem |
+| FV target_hw: acc 0,8765; Se FV 0,9864; precisão FV 0,8346; recall Normal 0,6892; F1 macro 0,8789 | ml/vf/target_hw/results/performance_metrics_3classes.csv | linhas 2–6 |
+| Estimativa HLS da FV (BRAM 170, DSP 57, FF 85 855, LUT 42 073, 7,966 ns, 0,274 ms) | ml/vf/target_hw/hls/myproject_prj/solution1/syn/report/myproject_csynth.rpt (via divergencias_tcc.md, item 2) | o .rpt não foi relido nesta sessão |
+| Back-end v17: área de células 8641,81 µm² (síntese 8573,98), núcleo 15 553,8 µm², 942 registradores, 198 µW (janela), 167 µW (vazamento), 4,77 µJ, setup +39,378 ns, hold +0,001438 ns, GLS 48/48, 240 922 ciclos | doc/hw_docs/backend_af/results.tex (gerado por collect_results.py; execução de 2026-11-18) | macros \resFinalArea, \resSynArea, \resCoreArea, \resSynRegs, \resPowerWin, \resPowerLeak, \resEnergy, \resStaSetup, \resStaHold, \resGls, \resWinCycles |
+| 213/808 janelas "FV" do teste dentro de FV anotada | dados/tcc_label_audit.csv | linha `teste,cudb,TOTAL` |
+| Nenhum script de FV calcula AUC; especificidade da FV não é calculada | `grep -i auc ml/vf/*/src/*.py` (sem ocorrências; ver Cap. 1); model.py `"especificidade_Normal": report_dict['Normal']['recall']` | — |
+| Parâmetros/MACs da FV: não registrados | busca em ml/vf (manifests, logs, .md, .json, .yml) em 2026-11-21: nenhum valor | item 18 da Tab. `ml:tab:mat_pend_fv` |
+| Prioridades, escopo (FA e FV no TCC2; optim_sw futuro) e ordem de execução (FA 1→2→3→4; FV 16→15→14→18→17a; por último 5) | decisão do autor, 2026-11-21 (mensagem desta sessão) | Seção 7.2 |
+| Referências indefinidas: `ml:chap:fv_auditoria` (cap. 8) e `ml:chap:fv_target_hw` (cap. 10) | compilação de main_ml.tex | resolvem quando esses capítulos existirem |
