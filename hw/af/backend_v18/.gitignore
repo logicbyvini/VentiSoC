@@ -9,7 +9,8 @@ FM_INFO/
 !reports/
 !reports/**
 # outputs/: so as netlists e SDCs entram no git; DEF/GDS/SPEF/SDF/LEF ficam fora
-# (regeneraveis por make pnr/sta; SHA-256 em OUTPUTS_SHA256.txt).
+# (copia de referencia em ~/arquivos/ventisoc_backend_v18_2026-11-21.tar.zst; SHA-256 em
+# OUTPUTS_SHA256.txt; o fluxo nao e bit-reprodutivel).
 outputs/**
 !outputs/
 !outputs/syn/

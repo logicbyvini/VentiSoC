@@ -11,3 +11,8 @@ ee9768e60e58f9570b1b424eae4b67c66c4401ee4665268790f3355efdffbfec  outputs/syn/af
 1b4def040d41ef1db21f75b579d9940d0fad0d18ccb46dbee499cf9a59d7c298  outputs/syn/afib_target_top.syn.sdc
 fdd4b62ec5f9f8436c406bf1f57040519e30bb8a315a400a22e6372c62ef34fe  outputs/syn/afib_target_top.syn.v
 03db273416a260563fbd4dfd01f9188da7a878515669e1b148c1959c340e7a05  outputs/floorplan.def
+
+# Arquivo fora do repo com DEF/GDS/LEF/SPEF/SDF (os não versionados acima, exceto .pnr.pg.v e .svf):
+# ~/arquivos/ventisoc_backend_v18_2026-11-21.tar.zst (tar + zstd -19), conferido por sha256sum -c contra as linhas acima.
+# O fluxo não é bit-reprodutível: reexecutar make gera arquivos diferentes; o tar é a cópia de referência.
+31d4d52b4cb5a1a2aaec43ca0ca8710ace08092b746199e28bd4f69ac31a352b  ~/arquivos/ventisoc_backend_v18_2026-11-21.tar.zst
