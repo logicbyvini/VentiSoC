@@ -73,4 +73,5 @@ Também registrado no cap. 6:
   - simulação do extremo da FC;
   - teste externo.
   - O `sumario.md` §7.2 já foi atualizado.
+- **Resumo e conclusão** (ainda não escritos) devem usar **77 janelas distintas** no RTL (48 + 32, com 3 índices em comum), e nunca 80.
 - Convenções: as mesmas do handoff_cap6 §3 (linhas de transcript 0-based, limiar sempre declarado, somente leitura fora de `doc/ml_spec`, grep depois de cada escrita).
