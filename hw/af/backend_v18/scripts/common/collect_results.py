@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """collect_results.py - extract the signoff numbers of a backend run into LaTeX macros.
 
-Reads hw/af/backend/{reports,work/logs,outputs} and writes
+Reads <backend_root>/{reports,work/logs,outputs} (here hw/af/backend_v18) and writes
 doc/hw_docs/backend_af/results.tex (\\res... macros used by af_backend.tex) and
 prints a plain summary. Every value comes from a tool report; missing values
 are written as '??' so that they are visible in the PDF.
 
 usage: collect_results.py <backend_root> <out.tex>
 """
+import json
 import os
 import re
 import subprocess
@@ -78,14 +79,22 @@ else:
     for k in ("CtsSinks", "CtsLevels", "CtsRep", "CtsLat", "CtsSkew"):
         R[k] = "??"
 cr = rd("reports/finish/check_routes.rpt")
-R["RouteDRC"] = grab(cr, r"Total number of DRCs = (\d+)")
+# [v18] hard and soft route DRCs separately (the tool total mixes both).
+R["RouteDRC"] = grab(cr, r"TOTAL VIOLATIONS =\s*(\d+)")
+R["RouteSoftDRC"] = grab(cr, r"TOTAL SOFT VIOLATIONS =\s*(\d+)")
+m = re.search(r"TOTAL SOFT VIOLATIONS =\s*\d+\s*\n\s*([A-Za-z][^:\n]*?)\s*:\s*(\d+)", cr)
+R["RouteSoftType"] = m.group(1) if m else "none"
 R["RouteOpens"] = grab(cr, r"Total number of open nets = (\d+)")
 R["Nets"] = grab(cr, r"Total number of nets = (\d+)")
 lv = rd("reports/finish/check_lvs.rpt")
 R["LvsShorts"] = grab(lv, r"Total number of short violations is (\d+)")
 R["LvsOpens"] = grab(lv, r"Total number of open nets is (\d+)")
 R["Util"] = grab(rd("reports/finish/utilization.rpt"), r"Utilization Ratio:\s+([\d.]+)")
-R["FinalArea"] = grab(rd("reports/finish/qor.rpt"), r"Cell Area \(netlist\):\s+([\d.]+)")
+# [v18] final cell area from the PrimeTime signoff report (same netlist/SPEF as timing and power);
+# the FC area used by the utilization ratio is kept separately.
+R["FinalArea"] = grab(rd("reports/sta/qor.rpt"), r"Total cell area:\s+([\d.]+)")
+R["FinalAreaFC"] = grab(rd("reports/finish/utilization.rpt"), r"Total Area of cells:\s+([\d.]+)")
+R["CoreAreaFC"] = grab(rd("reports/finish/utilization.rpt"), r"^Total Area:\s+([\d.]+)")
 
 # ---- STA -----------------------------------------------------------------------
 pt = rd("work/logs/pt_signoff.log")
@@ -138,6 +147,12 @@ if cyc and wt != "??":
     R["Energy"] = (f"{e*1e6:.3g}\\,$\\mu$J" if e >= 1e-6 else f"{e*1e9:.3g}\\,nJ")
 else:
     R["Energy"] = "??"
+gz = rd("work/logs/gls_zd_sim.log")   # [v18] zero-delay GLS
+s3 = re.search(r"GLS SUMMARY: (\d+) windows, (\d+) PASS, (\d+) FAIL", gz)
+R["GlsZd"] = f"{s3.group(2)} / {s3.group(1)} windows PASS, {s3.group(3)} FAIL" if s3 else "??"
+gc = rd("work/ctrl_v17/ctrl_zd_sim.log")   # [v18] negative control: v17 netlist x v18 vectors
+s4 = re.search(r"GLS SUMMARY: (\d+) windows, (\d+) PASS, (\d+) FAIL", gc)
+R["GlsCtrl"] = f"{s4.group(2)} / {s4.group(1)} windows PASS, {s4.group(3)} FAIL" if s4 else "??"
 gm = rd("work/logs/gls_min_sim.log")
 s2 = re.search(r"GLS SUMMARY: (\d+) windows, (\d+) PASS, (\d+) FAIL", gm)
 R["GlsMin"] = f"{s2.group(2)} / {s2.group(1)} windows PASS, {s2.group(3)} FAIL" if s2 else "??"
@@ -156,21 +171,43 @@ else:
     R["GdsStructs"] = "??"
 
 # ---- run ---------------------------------------------------------------------------
-tot = 0.0
-nseg = 0
-for f in sorted(os.listdir(BE)):
-    if f.startswith("work_full_run") and f.endswith(".log"):
-        m = re.search(r"real\s+(\d+)m([\d.,]+)s", rd(f))
-        if m:
-            tot += int(m.group(1)) * 60 + float(m.group(2).replace(",", "."))
-            nseg += 1
-R["RunTime"] = (f"{int(tot // 3600)}\\,h\\,{int(tot % 3600 // 60):02d}\\,min wall clock "
-                f"({nseg} segments: interrupted by BE-17, resumed; GLS re-run after BE-18)") if nseg else "??"
-R["RunDate"] = os.environ.get("RUN_DATE", "2026-11-18")
+# [v18] Run time per stage as printed by each tool in its own log: elapsed seconds for
+# Library Manager / Fusion Compiler / Formality / PrimeTime; VCS prints only CPU time.
+EL = {}
+for st, log, pat in (("Ndm", "build_ndm", r"Elapsed time for this session:\s+(\d+) seconds"),
+                     ("Syn", "syn", r"Elapsed time for this session:\s+(\d+) seconds"),
+                     ("FmSyn", "fm_syn", r"Elapsed time: (\d+) seconds"),
+                     ("Fp", "01_floorplan", r"Elapsed time for this session:\s+(\d+) seconds"),
+                     ("Place", "02_place", r"Elapsed time for this session:\s+(\d+) seconds"),
+                     ("Cts", "03_cts", r"Elapsed time for this session:\s+(\d+) seconds"),
+                     ("Route", "04_route", r"Elapsed time for this session:\s+(\d+) seconds"),
+                     ("Finish", "05_finish", r"Elapsed time for this session:\s+(\d+) seconds"),
+                     ("FmPnr", "fm_pnr", r"Elapsed time: (\d+) seconds"),
+                     ("Sta", "pt_signoff", r"Elapsed time for this session: (\d+) seconds"),
+                     ("Pwr", "pt_power", r"Elapsed time for this session: (\d+) seconds")):
+    EL[st] = grab(rd(f"work/logs/{log}.log"), pat)
+    R[f"Rt{st}"] = EL[st]
+CPU = {}
+for st, log in (("GlsZd", "gls_zd_sim"), ("Gls", "gls_sim"), ("GlsMin", "gls_min_sim")):
+    v = grab(rd(f"work/logs/{log}.log"), r"CPU Time:\s+([\d.]+) seconds")
+    CPU[st] = v
+    R[f"RtCpu{st}"] = f"{float(v):.0f}" if v != "??" else "??"
+el_ok = [int(v) for v in EL.values() if v != "??"]
+cpu_ok = [float(v) for v in CPU.values() if v != "??"]
+R["RunTime"] = (f"{sum(el_ok) // 60}\\,min elapsed (LM/FC/Formality/PrimeTime, sum of {len(el_ok)} tool sessions); "
+                f"GLS: {sum(cpu_ok) / 60:.0f}\\,min CPU (VCS prints CPU time only)")
+R["RunDate"] = os.environ.get("RUN_DATE", "??")
 
 with open(OUT, "w") as f:
-    f.write("% Generated by hw/af/backend/scripts/common/collect_results.py - do not edit\n")
-    f.write("\\newcommand{\\versiontagnote}{\\texttt{v17\\_TapeOutCandidate\\_SAM\\_CleanDSP\\_60HzASIC}}\n")
+    f.write("% Generated by hw/af/backend_v18/scripts/common/collect_results.py - do not edit\n")
+    # [v18] version tag and parameter hash read from the GLS vector manifest (no hard-coded tag).
+    try:
+        man = json.load(open(os.path.join(BE, "../../../ml/af/target_hw/src/tb_vectors/manifest.json")))
+        vt, ph = man["version_tag"], man["param_hash32"]
+    except (OSError, KeyError, ValueError):
+        vt, ph = "??", "??"
+    f.write(f"\\newcommand{{\\versiontagnote}}{{\\texttt{{{tex(vt)}}}}}\n")
+    f.write(f"\\newcommand{{\\resParamHash}}{{{tex(ph)}}}\n")
     for k, v in R.items():
         val = v if ("\\" in str(v) or "$" in str(v)) else tex(v)
         f.write(f"\\newcommand{{\\res{k}}}{{{val}}}\n")
