@@ -904,14 +904,15 @@ resolution in the backend report and in \texttt{hw/af/backend/doc/ISSUE\_LOG.md}
     \midrule
     Parameter sets & 6 random sets satisfying the exporter's 21-bit adversarial bound \\
     Stimuli per set & 13: zeros, all $-128$, all $+127$, alternating extremes, boundary impulse (0, 1, 1498, 1499), tail burst, 6 uniform random, synthetic ECG-like \\
-    Bit-exact windows & \textbf{78 / 78} (all checkpoints) \\
-    Max $|$partial accumulator$|$ & 537\,826 $< 2^{20}$ \\
-    Cycles & As Table~\ref{tab:budget} \\
+    Bit-exact windows, Rev.~1.3 run (flush 2/0/1) & \textbf{78 / 78} (all checkpoints), random parameters \\
+    Bit-exact windows, Rev.~1.4 run (flush 2/2/2, seed 2026) & \textbf{78 / 78} (all checkpoints), random parameters \\
+    Max $|$partial accumulator$|$ & 537\,826 $< 2^{20}$ (same in both runs) \\
+    Cycles & As Table~\ref{tab:budget}: 240\,920 per window and 2\,544 end of window in the 2/2/2 run (239\,925 and 1\,549 in the 2/0/1 run) \\
     \bottomrule
 \end{tabularx}
  
 \smallskip
-\noindent Before tapeout the run shall be repeated with the frozen \texttt{afib\_params.svh} values of \versiontag{} and with the exported test windows.
+\noindent Neither run uses the frozen v18 parameters; the repetition with them is a pending item (item~6 of the pending-work matrix of the ML specification). Before tapeout the run shall be repeated with the frozen \texttt{afib\_params.svh} values of \versiontag{} and with the exported test windows.
  
 \section{Golden Vector Requirements}
 The UVM environment requires, per exported window, the expected values of every checkpoint, not only the decision. The exporter should therefore write, in addition to \texttt{stimulus\_ecg\_int8.hex} and \texttt{expected\_outputs.hex}: Conv1/2/3 activations (consumed positions only), Pool1/2/3 outputs, the 16 GAP sums and the 21-bit logit, plus the experiment tag and parameter hash.
