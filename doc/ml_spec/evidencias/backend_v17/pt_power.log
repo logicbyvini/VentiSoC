@@ -1,0 +1,145 @@
+Error: Library Compiler executable path is not set. (PT-063)
+
+                                 PrimeTime (R)
+
+               Version X-2025.06-SP2 for linux64 - Oct 17, 2025 
+
+                    Copyright (c) 1988 - 2025 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+# =============================================================================
+# pt_power.tcl - Activity-based power analysis (PrimeTime / PrimePower)
+#   Post-route netlist + SPEF + SAIF recorded by the GLS over one complete
+#   inference window (1500 samples, ~24 ms at 10 MHz, Spec 6.5).
+# =============================================================================
+source [file dirname [info script]]/../common/setup.tcl
+set STAGE power
+power
+set PNR_OUT $OUT_DIR/pnr
+/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend/outputs/pnr
+set SAIF $WORK_DIR/run_gls/afib_window.saif
+/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend/work/run_gls/afib_window.saif
+set power_enable_analysis true
+Information: Checked out license 'PrimePower' (PT-019)
+true
+set power_analysis_mode averaged
+averaged
+set search_path [list . [file dirname $CELL_DB]]
+. /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend/tech/nangate45/db
+set link_path   [list * $CELL_DB]
+* /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend/tech/nangate45/db/NangateOpenCellLibrary_typical.db
+read_verilog $PNR_OUT/$DESIGN.pnr.v
+1
+current_design $DESIGN
+Information: current_design won't return any data before link (DES-071)
+link_design
+Loading verilog file '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend/outputs/pnr/afib_target_top.pnr.v'
+Loading db file '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend/tech/nangate45/db/NangateOpenCellLibrary_typical.db'
+Linking design afib_target_top...
+Information: 88 (65.19%) library cells are unused in library NangateOpenCellLibrary..... (LNK-045)
+Information: total 88 library cells are unused (LNK-046)
+Design 'afib_target_top' was successfully linked.
+Information: There are 3984 leaf cells, ports, hiers and 4990 nets in the design (LNK-047)
+1
+read_parasitics -format spef $PNR_OUT/$DESIGN.nominal_25.spef
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+Information: read_parasitics command is executed in background
+1
+read_sdc $SDC_FILE
+
+Reading SDC version 2.2...
+Information: Loading library 'NangateOpenCellLibrary' data due to accessing lib cells not linked in the current design. (LNK-041)
+1
+1
+set_propagated_clock [all_clocks]
+1
+read_saif -strip_path tb_gls/dut $SAIF
+
+======================================================================
+Summary:
+Total number of nets = 4990
+Number of annotated nets = 4977 (99.74%)
+Total number of leaf cells = 3975
+Number of fully annotated leaf cells = 3917 (98.54%)
+======================================================================
+
+1
+redirect -file [be_rpt $STAGE saif_annotation.rpt] {report_switching_activity -list_not_annotated}
+update_power
+Warning: Some timing arcs have been disabled for breaking timing loops or because of constant propagation. Use the 'report_disable_timing' command to get the list of these disabled timing arcs. (PTE-003)
+Information: Building multi voltage information for entire design. (MV-022)
+Information: Running averaged power analysis... (PWR-601)
+Information: Running power calculation with 4 threads. (PWR-602)
+1
+redirect -file [be_rpt $STAGE power.window.rpt]      {report_power}
+redirect -file [be_rpt $STAGE power.window.hier.rpt] {report_power -hierarchy -levels 2}
+redirect -file [be_rpt $STAGE power.window.clock.rpt] {report_power -groups {clock_network register combinational sequential}}
+set p [get_attribute [current_design] total_power]
+0.0001978512778347818
+set l [get_attribute [current_design] leakage_power]
+0.0001665451883199331
+puts "PT_POWER window_avg_total_W=$p leakage_W=$l"
+PT_POWER window_avg_total_W=0.0001978512778347818 leakage_W=0.0001665451883199331
+exit
+Information: Defining new variable 'd'. (CMD-041)
+Information: Defining new variable 'l'. (CMD-041)
+Information: Defining new variable 'p'. (CMD-041)
+Information: Defining new variable 'CELL_DB'. (CMD-041)
+Information: Defining new variable 'WORK_DIR'. (CMD-041)
+Information: Defining new variable 'FC_LIB'. (CMD-041)
+Information: Defining new variable 'MIN_ROUTE_LYR'. (CMD-041)
+Information: Defining new variable 'TLUP_MAP'. (CMD-041)
+Information: Defining new variable 'CORE_UTIL'. (CMD-041)
+Information: Defining new variable 'CLK_PORT'. (CMD-041)
+Information: Defining new variable 'PNR_OUT'. (CMD-041)
+Information: Defining new variable 'DESIGN'. (CMD-041)
+Information: Defining new variable 'SAIF'. (CMD-041)
+Information: Defining new variable 'MAX_ROUTE_LYR'. (CMD-041)
+Information: Defining new variable 'FILLER_CELLS'. (CMD-041)
+Information: Defining new variable 'NDM_DIR'. (CMD-041)
+Information: Defining new variable 'CELL_CDL'. (CMD-041)
+Information: Defining new variable 'OUT_DIR'. (CMD-041)
+Information: Defining new variable 'STAGE'. (CMD-041)
+Information: Defining new variable 'TECH_DIR'. (CMD-041)
+Information: Defining new variable 'CELL_GDS'. (CMD-041)
+Information: Defining new variable 'SDC_FILE'. (CMD-041)
+Information: Defining new variable 'TF_SITE'. (CMD-041)
+Information: Defining new variable 'RTL_INC'. (CMD-041)
+Information: Defining new variable 'RTL_FILES'. (CMD-041)
+Information: Defining new variable 'RPT_DIR'. (CMD-041)
+Information: Defining new variable 'FE_ROOT'. (CMD-041)
+Information: Defining new variable 'CELL_LEF'. (CMD-041)
+Information: Defining new variable 'CELL_LIB'. (CMD-041)
+Information: Defining new variable 'BE_ROOT'. (CMD-041)
+Information: Defining new variable 'TECH_LEF'. (CMD-041)
+Information: Defining new variable 'CELL_NDM'. (CMD-041)
+Information: Defining new variable 'CLK_PERIOD'. (CMD-041)
+Information: Defining new variable 'CORE_OFFSET'. (CMD-041)
+Information: Defining new variable 'TECH_TF'. (CMD-041)
+Information: Defining new variable 'TLUP'. (CMD-041)
+Information: Defining new variable 'DONT_USE_CELLS'. (CMD-041)
+Information: Defining new variable 'LEF_SITE'. (CMD-041)
+Information: Defining new variable 'TIE_CELLS'. (CMD-041)
+Information: Defining new variable 'RTL_REF_FILES'. (CMD-041)
+Information: Defining new variable 'GDS_MAP'. (CMD-041)
+
+Timing updates: 1 (1 implicit, 0 explicit) (0 incremental, 1 full, 0 logical)
+Noise updates: 0 (0 implicit, 0 explicit) (0 incremental, 0 full)
+Maximum memory usage for this session: 2752.76 MB
+CPU usage for this session: 15 seconds 
+Elapsed time for this session: 12 seconds
+Diagnostics summary: 1 error, 1 warning, 51 informationals
+
+Thank you for using pt_shell!

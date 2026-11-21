@@ -2,3 +2,6 @@
 # Excecao ao "*.log" da raiz, restrita a esta pasta (sem add -f).
 !evidencias/regress_v18/*.log
 !evidencias/regress_v18/runs/*.log
+
+# Evidencias de log: back-end v17 (hw/af/backend, hash 772D2AC1), historico.
+!evidencias/backend_v17/*.log

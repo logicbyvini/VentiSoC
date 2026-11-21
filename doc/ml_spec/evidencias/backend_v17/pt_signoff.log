@@ -1,0 +1,194 @@
+Error: Library Compiler executable path is not set. (PT-063)
+
+                                 PrimeTime (R)
+
+               Version X-2025.06-SP2 for linux64 - Oct 17, 2025 
+
+                    Copyright (c) 1988 - 2025 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+# =============================================================================
+# pt_signoff.tcl - Signoff static timing analysis with PrimeTime (pt_shell)
+#   Post-route netlist + FC-extracted SPEF (TLU+ based, BE-03), typical corner.
+#   Setup, hold, recovery/removal, clock-gating checks, DRVs, power, SDF.
+# =============================================================================
+source [file dirname [info script]]/../common/setup.tcl
+set STAGE sta
+sta
+set PNR_OUT $OUT_DIR/pnr
+/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend/outputs/pnr
+set STA_OUT $OUT_DIR/sta
+/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend/outputs/sta
+file mkdir $STA_OUT
+set_host_options -max_cores 4
+0
+set power_enable_analysis true
+Information: Checked out license 'PrimePower' (PT-019)
+true
+set timing_remove_clock_reconvergence_pessimism true
+true
+set report_default_significant_digits 3
+3
+# ---- Libraries / design --------------------------------------------------------
+set search_path [list . [file dirname $CELL_DB]]
+. /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend/tech/nangate45/db
+set link_path   [list * $CELL_DB]
+* /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend/tech/nangate45/db/NangateOpenCellLibrary_typical.db
+read_verilog $PNR_OUT/$DESIGN.pnr.v
+1
+current_design $DESIGN
+Information: current_design won't return any data before link (DES-071)
+link_design
+Loading db file '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend/tech/nangate45/db/NangateOpenCellLibrary_typical.db'
+Loading verilog file '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend/outputs/pnr/afib_target_top.pnr.v'
+Linking design afib_target_top...
+Information: 88 (65.19%) library cells are unused in library NangateOpenCellLibrary..... (LNK-045)
+Information: total 88 library cells are unused (LNK-046)
+Design 'afib_target_top' was successfully linked.
+Information: There are 3984 leaf cells, ports, hiers and 4990 nets in the design (LNK-047)
+1
+# ---- Parasitics ---------------------------------------------------------------
+read_parasitics -format spef -keep_capacitive_coupling $PNR_OUT/$DESIGN.nominal_25.spef
+Information: Checked out license 'PrimeTime-SI' (PT-019)
+Information: Log for 'read_parasitics command' will be generated in 'parasitics_command.log'. (PARA-107)
+Information: read_parasitics command is executed in background
+1
+redirect -file [be_rpt $STAGE parasitics.rpt] {report_annotated_parasitics -check -list_not_annotated}
+# ---- Constraints: golden SDC + post-CTS clocking ---------------------------------
+read_sdc $SDC_FILE
+
+Reading SDC version 2.2...
+Information: Loading library 'NangateOpenCellLibrary' data due to accessing lib cells not linked in the current design. (LNK-041)
+1
+1
+set_propagated_clock [all_clocks]
+1
+set_clock_uncertainty -setup 0.20 [get_clocks clk]
+1
+set_clock_uncertainty -hold  0.05 [get_clocks clk]
+1
+remove_clock_transition [get_clocks clk]
+1
+update_timing -full
+Warning: Some timing arcs have been disabled for breaking timing loops or because of constant propagation. Use the 'report_disable_timing' command to get the list of these disabled timing arcs. (PTE-003)
+Information: Building multi voltage information for entire design. (MV-022)
+1
+# ---- Checks -----------------------------------------------------------------------
+redirect -file [be_rpt $STAGE check_timing.rpt]     {check_timing -verbose}
+redirect -file [be_rpt $STAGE analysis_coverage.rpt] {report_analysis_coverage}
+redirect -file [be_rpt $STAGE global_timing.rpt]    {report_global_timing}
+redirect -file [be_rpt $STAGE qor.rpt]              {report_qor}
+redirect -file [be_rpt $STAGE constraint_all_violators.rpt] {report_constraint -all_violators -verbose}
+redirect -file [be_rpt $STAGE constraint_summary.rpt] {report_constraint}
+# Register-to-register / I/O, setup and hold.
+redirect -file [be_rpt $STAGE timing.setup.rpt] {report_timing -delay_type max -max_paths 20 -slack_lesser_than 1000 -nworst 1 -path_type full_clock_expanded -input_pins -nets -transition_time -capacitance}
+redirect -file [be_rpt $STAGE timing.hold.rpt]  {report_timing -delay_type min -max_paths 20 -slack_lesser_than 1000 -nworst 1 -path_type full_clock_expanded -input_pins -nets -transition_time}
+# Internal register-to-register worst path (MAC datapath).
+redirect -file [be_rpt $STAGE timing.reg2reg.rpt] {report_timing -from [all_registers -clock_pins] -to [all_registers -data_pins] -delay_type max -max_paths 1 -slack_lesser_than 1000 -path_type full_clock_expanded -input_pins}
+# Half-cycle input interface (Spec 3.1): falling-edge launch at the host.
+redirect -file [be_rpt $STAGE timing.inputs.rpt]  {report_timing -from [get_ports {en valid_in data_in}] -delay_type max -max_paths 5 -slack_lesser_than 1000 -path_type full_clock_expanded}
+redirect -file [be_rpt $STAGE timing.inputs.hold.rpt] {report_timing -from [get_ports {en valid_in data_in}] -delay_type min -max_paths 5 -slack_lesser_than 1000 -path_type full_clock_expanded}
+redirect -file [be_rpt $STAGE timing.outputs.rpt] {report_timing -to [get_ports {valid_out pred_out busy}] -delay_type max -max_paths 5 -slack_lesser_than 1000 -path_type full_clock_expanded}
+# Asynchronous reset release (recovery/removal through the synchronizer).
+redirect -file [be_rpt $STAGE timing.recovery.rpt] {report_timing -to [get_pins -hier */RN] -delay_type max -max_paths 5 -slack_lesser_than 1000}
+redirect -file [be_rpt $STAGE timing.removal.rpt]  {report_timing -to [get_pins -hier */RN] -delay_type min -max_paths 5 -slack_lesser_than 1000}
+# Integrated clock-gating enable checks.
+redirect -file [be_rpt $STAGE timing.clock_gating.rpt] {report_clock_gating_check -significant_digits 3}
+redirect -file [be_rpt $STAGE clock_timing.rpt] {report_clock_timing -type summary}
+redirect -file [be_rpt $STAGE clock_skew.rpt]   {report_clock_timing -type skew -nworst 5}
+# ---- Power (vectorless, default toggle 0.1 / static probability 0.5) -----------
+# Optimistic for this design: the window is processed in 24 ms every 25 s and
+# the datapath clock is gated in IDLE (Spec 8.3); see doc for duty-cycle scaling.
+set_switching_activity -toggle_rate 0.1 -base_clock clk -static_probability 0.5 [all_inputs]
+1
+redirect -file [be_rpt $STAGE power.rpt]       {report_power -hierarchy -levels 2}
+redirect -file [be_rpt $STAGE power.summary.rpt] {report_power}
+# ---- Outputs -------------------------------------------------------------------
+write_sdf -version 3.0 -significant_digits 4 $STA_OUT/$DESIGN.sdf
+****************************************
+Report : write_sdf /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend/outputs/sta/afib_target_top.sdf
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Wed Nov 18 06:33:13 2026
+****************************************
+
+1
+save_session $WORK_DIR/pt_session
+Information: Cleaning and overwriting all data in the existing directory '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend/work/pt_session'. (SR-002)
+Saving environmental constraints.....
+Saving netlist information.....
+Saving miscellaneous application information.....
+Saving timing information.....
+Saving power information.....
+Saving variable information.....
+Information: At least 3 MB of free disk space in pt_tmp_dir will be required to restore this session.  (SR-044)
+1
+set wns_s [get_attribute [get_timing_paths -delay_type max] slack]
+39.377808
+set wns_h [get_attribute [get_timing_paths -delay_type min] slack]
+0.001438
+puts "PT_SIGNOFF setup_wns=$wns_s hold_wns=$wns_h"
+PT_SIGNOFF setup_wns=39.377808 hold_wns=0.001438
+exit
+Information: Defining new variable 'd'. (CMD-041)
+Information: Defining new variable 'CELL_DB'. (CMD-041)
+Information: Defining new variable 'WORK_DIR'. (CMD-041)
+Information: Defining new variable 'FC_LIB'. (CMD-041)
+Information: Defining new variable 'MIN_ROUTE_LYR'. (CMD-041)
+Information: Defining new variable 'TLUP_MAP'. (CMD-041)
+Information: Defining new variable 'CORE_UTIL'. (CMD-041)
+Information: Defining new variable 'CLK_PORT'. (CMD-041)
+Information: Defining new variable 'PNR_OUT'. (CMD-041)
+Information: Defining new variable 'DESIGN'. (CMD-041)
+Information: Defining new variable 'MAX_ROUTE_LYR'. (CMD-041)
+Information: Defining new variable 'FILLER_CELLS'. (CMD-041)
+Information: Defining new variable 'NDM_DIR'. (CMD-041)
+Information: Defining new variable 'CELL_CDL'. (CMD-041)
+Information: Defining new variable 'OUT_DIR'. (CMD-041)
+Information: Defining new variable 'STAGE'. (CMD-041)
+Information: Defining new variable 'TECH_DIR'. (CMD-041)
+Information: Defining new variable 'CELL_GDS'. (CMD-041)
+Information: Defining new variable 'SDC_FILE'. (CMD-041)
+Information: Defining new variable 'TF_SITE'. (CMD-041)
+Information: Defining new variable 'RTL_INC'. (CMD-041)
+Information: Defining new variable 'RTL_FILES'. (CMD-041)
+Information: Defining new variable 'RPT_DIR'. (CMD-041)
+Information: Defining new variable 'FE_ROOT'. (CMD-041)
+Information: Defining new variable 'CELL_LEF'. (CMD-041)
+Information: Defining new variable 'CELL_LIB'. (CMD-041)
+Information: Defining new variable 'BE_ROOT'. (CMD-041)
+Information: Defining new variable 'TECH_LEF'. (CMD-041)
+Information: Defining new variable 'CELL_NDM'. (CMD-041)
+Information: Defining new variable 'CLK_PERIOD'. (CMD-041)
+Information: Defining new variable 'CORE_OFFSET'. (CMD-041)
+Information: Defining new variable 'TECH_TF'. (CMD-041)
+Information: Defining new variable 'TLUP'. (CMD-041)
+Information: Defining new variable 'DONT_USE_CELLS'. (CMD-041)
+Information: Defining new variable 'wns_h'. (CMD-041)
+Information: Defining new variable 'wns_s'. (CMD-041)
+Information: Defining new variable 'STA_OUT'. (CMD-041)
+Information: Defining new variable 'LEF_SITE'. (CMD-041)
+Information: Defining new variable 'TIE_CELLS'. (CMD-041)
+Information: Defining new variable 'RTL_REF_FILES'. (CMD-041)
+Information: Defining new variable 'GDS_MAP'. (CMD-041)
+
+Timing updates: 1 (0 implicit, 1 explicit) (0 incremental, 1 full, 0 logical)
+Noise updates: 0 (0 implicit, 0 explicit) (0 incremental, 0 full)
+Maximum memory usage for this session: 2736.74 MB
+CPU usage for this session: 16 seconds 
+Elapsed time for this session: 11 seconds
+Diagnostics summary: 1 error, 6 warnings, 55 informationals
+
+Thank you for using pt_shell!

@@ -1,0 +1,316 @@
+
+                                 Formality (R)
+
+               Version X-2025.06-SP2 for linux64 - Aug 25, 2025 
+
+                    Copyright (c) 1988 - 2025 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Build: 10063046
+Hostname: fedora
+Current time: Wed Nov 18 03:43:19 2026
+
+Loading db file '/opt/synopsys/fm/X-2025.06-SP2/libraries/syn/gtech.db'
+
+Script: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend/scripts/fm/fm.tcl
+
+Information: Term was not able to be set up using xterm-256color . Using "xterm" by default instead. (CLE-10)
+# =============================================================================
+# fm.tcl - Logic equivalence checking with Formality (fm_shell)
+# Reference     : golden frontend RTL (behavioural afib_clock_gate)
+# Implementation: netlist selected by FM_IMPL = syn | pnr
+#   syn : outputs/syn/afib_target_top.syn.v  (+ SVF of compile_fusion)
+#   pnr : outputs/pnr/afib_target_top.pnr.v  (+ same SVF)
+# =============================================================================
+source [file dirname [info script]]/../common/setup.tcl
+set IMPL [expr {[info exists ::env(FM_IMPL)] ? $::env(FM_IMPL) : "syn"}]
+syn
+set STAGE fm_$IMPL
+fm_syn
+set IMPL_NET [expr {$IMPL eq "syn" ? "$OUT_DIR/syn/$DESIGN.syn.v" : "$OUT_DIR/pnr/$DESIGN.pnr.v"}]
+/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend/outputs/syn/afib_target_top.syn.v
+set synopsys_auto_setup true
+true
+# BE-10: the external datapath solver fm_e1_exec ("Combat"), launched to
+# pre-verify the guide_datapath block of the MAC (DP_OP_397_*), exits at once
+# and is re-spawned forever (zombie children, fm_shell idle in "Processing
+# Guide Commands"), also with a single core. The datapath guidance is
+# therefore not used: the 8x8 multiplier + 21-bit adder is proven by the main
+# Formality engines without the SVF datapath hint.
+set svf_datapath false
+false
+set_host_options -max_cores 4
+1
+# Tool-inserted integrated clock gates (compile_fusion) and the RTL ICG: the
+# gated registers are compared with clock-gating awareness.
+set verification_clock_gate_hold_mode COLLAPSE_ALL_CG_CELLS
+COLLAPSE_ALL_CG_CELLS
+set hdlin_dwroot /opt/synopsys/fusioncompiler/X-2025.06-SP2
+/opt/synopsys/fusioncompiler/X-2025.06-SP2
+set_svf $OUT_DIR/syn/$DESIGN.svf
+Warning:  Ignoring guide_environment argument {hdlin_out_of_bounds_X_to_0 false}.
+SVF set to '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend/outputs/syn/afib_target_top.svf'.
+Info:  Configuring FM with Fusion settings...
+1
+read_db -technology_library $CELL_DB
+Loading db file '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend/tech/nangate45/db/NangateOpenCellLibrary_typical.db'
+1
+# ---- Reference: golden RTL ------------------------------------------------------
+set search_path [concat . $RTL_INC]
+. /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl
+read_sverilog -r -define SYNTHESIS $RTL_REF_FILES
+No target library specified, default is WORK
+Initializing DesignWare ...
+Initialization Complete
+Loading verilog file '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv'
+Loading include file '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_params.svh'
+Loading verilog file '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_clock_gate.sv'
+Loading verilog file '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/shift_reg.sv'
+Loading verilog file '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/fsm.sv'
+Loading verilog file '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/folded_mac.sv'
+Loading verilog file '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/out_reg.sv'
+Loading verilog file '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_target_top.sv'
+Current container set to 'r'
+1
+set_top r:/WORK/$DESIGN
+Setting top design to 'r:/WORK/afib_target_top'
+Status:   Elaborating design afib_target_top   ...  
+Warning: Unsigned to signed assignment occurs. (File: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv Line: 398)  (FMR_VLOG-057)
+Status:   Elaborating design fsm   ...  
+Warning: Index may take values outside array bound, may cause simulation mismatch .. (Signal: warm_q Block: /fsm File: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/fsm.sv Line: 314)  (FMR_ELAB-147)
+Warning: Index may take values outside array bound, may cause simulation mismatch .. (Signal: warm_q Block: /fsm File: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/fsm.sv Line: 315)  (FMR_ELAB-147)
+Warning: Index may take values outside array bound, may cause simulation mismatch .. (Signal: warm_q Block: /fsm File: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/fsm.sv Line: 331)  (FMR_ELAB-147)
+Warning: Index may take values outside array bound, may cause simulation mismatch .. (Signal: warm_q Block: /fsm File: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/fsm.sv Line: 338)  (FMR_ELAB-147)
+Warning: Index may take values outside array bound, may cause simulation mismatch .. (Signal: phase_q Block: /fsm File: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/fsm.sv Line: 224)  (FMR_ELAB-147)
+Warning: Index may take values outside array bound, may cause simulation mismatch .. (Signal: phase_q Block: /fsm File: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/fsm.sv Line: 225)  (FMR_ELAB-147)
+Status:   Elaborating design afib_clock_gate   ...  
+Status:   Elaborating design shift_reg   ...  
+Warning: Index may take values outside array bound, may cause simulation mismatch .. (Signal: lb1_q Block: /shift_reg File: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/shift_reg.sv Line: 162)  (FMR_ELAB-147)
+Warning: Index may take values outside array bound, may cause simulation mismatch .. (Signal: fm_Nd88 Block: /shift_reg File: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/shift_reg.sv Line: 163)  (FMR_ELAB-147)
+Warning: Index may take values outside array bound, may cause simulation mismatch .. (Signal: fm_Nd98 Block: /shift_reg File: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/shift_reg.sv Line: 164)  (FMR_ELAB-147)
+Warning: Unsigned to signed assignment occurs. (File: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/shift_reg.sv Line: 165)  (FMR_VLOG-057)
+Status:   Elaborating design folded_mac   ...  
+Warning: Unsigned to signed assignment occurs. (File: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/folded_mac.sv Line: 137)  (FMR_VLOG-057)
+Warning: Unsigned to signed assignment occurs. (File: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/folded_mac.sv Line: 138)  (FMR_VLOG-057)
+Warning: Index may take values outside array bound, may cause simulation mismatch .. (Signal: fm_Nf1e Block: /afib_pkg/rom_weight File: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv Line: 277)  (FMR_ELAB-147)
+Warning: Index may take values outside array bound, may cause simulation mismatch .. (Signal: fm_Nf45 Block: /afib_pkg/rom_weight File: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv Line: 278)  (FMR_ELAB-147)
+Warning: Index may take values outside array bound, may cause simulation mismatch .. (Signal: fm_Nf6d Block: /afib_pkg/rom_weight File: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv Line: 279)  (FMR_ELAB-147)
+Warning: Unsigned to signed assignment occurs. (File: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv Line: 334)  (FMR_VLOG-057)
+Warning: Unsigned to signed assignment occurs. (File: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv Line: 335)  (FMR_VLOG-057)
+Warning: Unsigned to signed assignment occurs. (File: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv Line: 336)  (FMR_VLOG-057)
+Warning: Unsigned to signed assignment occurs. (File: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv Line: 346)  (FMR_VLOG-057)
+Status:   Elaborating design out_reg   ...  
+Status:  Implementing inferred operators...
+
+************ Library Checking Summary ************
+Warning:  92 unlinked power cell(s) with no power down functions on outputs.
+Warning:  29 unlinked power cell(s) with no power down function on an ff or latch.
+        Use 'report_libraries -defects all' for more details.
+**************************************************
+
+Top design set to 'r:/WORK/afib_target_top' with warnings
+   ATTENTION: RTL interpretation messages were produced during link.
+              Verification results may disagree with a logic simulator.
+
+************ RTL Interpretation Summary ************
+************ Design: r:/WORK/afib_target_top
+12 FMR_ELAB-147 messages produced   
+
+Please refer to the Formality log file for more details,
+or execute report_hdlin_mismatches.
+****************************************************
+
+Reference design set to 'r:/WORK/afib_target_top'
+GHM BEGIN: Timestamp: Cpu: 0.001h, Wall: 0.001h, Mem: 0.927G, Current time: Wed Nov 18 03:43:23 2026
+GHM END: Timestamp: Cpu: 0.001h, Wall: 0.001h, Mem: 0.927G, Current time: Wed Nov 18 03:43:23 2026
+1
+# ---- Implementation --------------------------------------------------------------
+read_verilog -i $IMPL_NET
+No target library specified, default is WORK
+Loading verilog file '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend/outputs/syn/afib_target_top.syn.v'
+Current container set to 'i'
+1
+set_top i:/WORK/$DESIGN
+Setting top design to 'i:/WORK/afib_target_top'
+Status:  Implementing inferred operators...
+
+************ Library Checking Summary ************
+Warning:  92 unlinked power cell(s) with no power down functions on outputs.
+Warning:  29 unlinked power cell(s) with no power down function on an ff or latch.
+        Use 'report_libraries -defects all' for more details.
+**************************************************
+
+Top design successfully set to 'i:/WORK/afib_target_top'
+Implementation design set to 'i:/WORK/afib_target_top'
+1
+match
+Reference design is 'r:/WORK/afib_target_top'
+Implementation design is 'i:/WORK/afib_target_top'
+Status:  Checking designs...
+Status:  Building verification models...
+Status:  Checking Consistency...
+    Info: Design(ref) vs SVF ...
+    Warning: Inconsistency found between Formality Design Files and Synthesis guide files information. (FM-622)
+    
+	SVF-DESIGN: Files with checksum difference: 1
+		Reference Design File: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_clock_gate.sv
+		Guide File Info Path: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend/rtl/afib_clock_gate_ng45.sv
+
+    Info: Completed
+
+Status:  Processing Guide Commands...
+    SVF BEGIN: Timestamp: Cpu: 0.002h, Wall: 0.002h, Mem: 0.927G, Current time: Wed Nov 18 03:43:25 2026
+    SVF END: Timestamp: Cpu: 0.002h, Wall: 0.002h, Mem: 0.927G, Current time: Wed Nov 18 03:43:25 2026
+
+***************************** Guidance Summary *****************************
+                                         Status
+Command                 Accepted   Rejected    Pending Unprocessed     Total
+----------------------------------------------------------------------------
+architecture_netlist:          1          0          0          0          1
+boundary            :          1          0          0          0          1
+boundary_netlist    :          1          0          0          0          1
+breakpoint          :          0          0          0          3          3
+change_names        :          2          4          0          0          6
+datapath            :          0          1          0          0          1
+environment         :         10          0          0          0         10
+file_info           :          9          0          0          0          9
+hier_map            :          5          0          0          0          5
+inv_push            :        327          0          0          0        327
+mark                :         13          0          0          0         13
+merge               :          0          1          0          0          1
+replace             :          1          4          0          0          5
+ungroup             :         22          1          0          0         23
+----------------------------------------------------------------------------
+Total               :        392         11          0          3        406
+
+Note: If verification succeeds you can safely ignore unaccepted guidance commands.
+
+SVF files read:
+      /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend/outputs/syn/afib_target_top.svf
+
+SVF files produced:
+  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend/work/run_fm_syn/formality_svf/
+    svf.txt
+****************************************************************************
+
+Status:  Matching...
+    
+*********************************** Matching Results ***********************************    
+ 945 Compare points matched by name    
+ 0 Compare points matched by signature analysis    
+ 0 Compare points matched by topology    
+ 5 Matched primary inputs, black-box outputs    
+ 1(56) Unmatched reference(implementation) compare points    
+ 0(0) Unmatched reference(implementation) primary inputs, black-box outputs    
+----------------------------------------------------------------------------------------    
+Unmatched Objects                                                        REF        IMPL    
+----------------------------------------------------------------------------------------    
+ Registers                                                                 1          56    
+   DFF                                                                     1           0    
+   Clock-gate LAT                                                          0          56    
+****************************************************************************************
+
+1
+redirect -file [be_rpt $STAGE unmatched.rpt] {report_unmatched_points}
+set ok [verify]
+Reference design is 'r:/WORK/afib_target_top'
+Implementation design is 'i:/WORK/afib_target_top'
+    
+*********************************** Matching Results ***********************************    
+ 945 Compare points matched by name    
+ 0 Compare points matched by signature analysis    
+ 0 Compare points matched by topology    
+ 5 Matched primary inputs, black-box outputs    
+ 1(56) Unmatched reference(implementation) compare points    
+ 0(0) Unmatched reference(implementation) primary inputs, black-box outputs    
+----------------------------------------------------------------------------------------    
+Unmatched Objects                                                        REF        IMPL    
+----------------------------------------------------------------------------------------    
+ Registers                                                                 1          56    
+   DFF                                                                     1           0    
+   Clock-gate LAT                                                          0          56    
+****************************************************************************************
+
+Status:  Verifying...
+.......
+    
+Status:  Matching hierarchy...
+    
+    
+Status:  Verifying...
+.......
+
+***************************** Synopsys Auto Setup Summary ******************************
+
+!!! Synopsys Auto Setup Mode was enabled. !!!
+!!! Verification results are valid assuming the following setup constraints: !!!
+
+### RTL Interpretation Setup
+   set hdlin_ignore_parallel_case false
+   set hdlin_ignore_full_case false
+   set hdlin_error_on_mismatch_message false
+   set hdlin_ignore_embedded_configuration true
+
+### Undriven Signal Handling Setup
+   set verification_set_undriven_signals synthesis
+
+### Test Logic Setup
+   set verification_verify_directly_undriven_output false
+   For details see report_dont_verify_points and report_constants
+
+For further details on Synopsys Auto Setup Mode: Type man synopsys_auto_setup
+****************************************************************************************
+
+
+********************************* Verification Results *********************************
+Verification SUCCEEDED
+   ATTENTION: synopsys_auto_setup mode was enabled.
+              See Synopsys Auto Setup Summary for details.
+   ATTENTION: RTL interpretation messages were produced during link
+              of reference design.
+              Verification results may disagree with a logic simulator.
+-----------------------------------------------------------------------
+ Reference design: r:/WORK/afib_target_top
+ Implementation design: i:/WORK/afib_target_top
+ 945 Passing compare points
+----------------------------------------------------------------------------------------
+Matched Compare Points     BBPin    Loop   BBNet     Cut    Port     DFF     LAT   TOTAL
+----------------------------------------------------------------------------------------
+Passing (equivalent)           0       0       0       0       3     942       0     945
+Failing (not equivalent)       0       0       0       0       0       0       0       0
+Not Compared
+  Clock-gate LAT                                                               1       1
+****************************************************************************************
+1
+catch {redirect -file [be_rpt $STAGE status.rpt]       {report_status}}
+0
+catch {redirect -file [be_rpt $STAGE failing.rpt]      {report_failing_points}}
+0
+catch {redirect -file [be_rpt $STAGE aborted.rpt]      {report_aborted_points}}
+0
+catch {redirect -file [be_rpt $STAGE svf.rpt]          {report_guidance -summary}}
+0
+puts "FM_RESULT($IMPL) = [expr {$ok ? "SUCCEEDED" : "FAILED"}]"
+FM_RESULT(syn) = SUCCEEDED
+exit
+
+Maximum memory usage for this session: 1049 MB
+CPU usage for this session: 858.35 seconds ( 0.24 hours )
+Current time: Wed Nov 18 03:57:40 2026
+Elapsed time: 861 seconds ( 0.24 hours )
+Number of cores used: 4
+
+Thank you for using Formality (R)!
