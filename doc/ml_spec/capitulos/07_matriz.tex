@@ -162,6 +162,9 @@ A Tabela~\ref{ml:tab:mat_equiv} resume a cobertura da verificação. O detalhe, 
     \end{tabular}
 \end{table}
 
+% Fonte: dados/cache_vcs_compara.txt (scripts/cache_vcs_compara.py); handoff_cap7.md §9.
+As duas regressões 57/57 e a cobertura de 95,25\% (95,97\% com os \textit{waivers}) foram geradas antes da correção do cache incremental do VCS (\textit{commit} \texttt{6a1de59}), que reaproveitava o modelo DPI-C antigo quando os parâmetros mudavam. Elas foram reproduzidas, com resultado idêntico, em \textit{build} limpo no \textit{commit} \texttt{e3f5754}. Os testes negativos mostram que esse defeito faz a regressão falhar (0/57 pela verificação de \textit{hash}), e não passar indevidamente (\nolinkurl{handoff_cap7.md}, §9).
+
 \subsection{O histórico descartado: v17 e v17b}\label{ml:sec:mat_historico}
 
 O v17 e o v17b não são modelos oficiais. O v17b reproduziu as métricas ``v17'' de 2026-11-17 e o corpo de parâmetros INT8 do export original. O \textit{back-end}, porém, \textbf{foi fechado com parâmetros do v17} (\texttt{772D2AC1}), de um \textit{checkpoint} com G-Mean de teste de 69,43\% em FP32, e não com o modelo das métricas ``v17'' (88,43\%). As métricas dos três modelos, a cronologia dos \textit{hashes} e o que não foi determinado sobre a sobrescrita do \textit{checkpoint} estão na Tabela~\ref{ml:tab:fa_int8_metricas} e na Seção~\ref{ml:sec:fa_int8_estado}.
