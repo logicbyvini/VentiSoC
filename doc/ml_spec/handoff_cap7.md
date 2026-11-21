@@ -115,3 +115,13 @@ Também registrado no cap. 6:
 - **Armadilha:** antes do commit `6a1de59`, trocar `afib_params` sem apagar `build/csrc`, `build/simv`, `build/simv.daidir` reaproveitava o modelo DPI antigo (0/57 por hash 942D22C3 × 4EBF3FF6; depois 57 INFRA).
 - **Próximo da ordem:** item 4 (back-end em v18). O item 6 (78/78 com params congelados) depende do item 3 e está liberado.
 - Não commitado e fora de escopo: `ml/vf/target_hw_v2/`.
+
+## 8. Atualização — item 4 (back-end em v18) concluído (2026-11-21, sessão "fa-item4")
+
+- **Feito.** `hw/af/backend_v18/` (cópia do fluxo v17; única diferença: alvo `gls_zd`; `DIFF_v17.md`). `tech` é symlink para `../backend/tech` (`make ndm` só escreve em `work/ndm`). v17 (`hw/af/backend`) intocado; `doc/hw_docs/backend_af` e a §11 do spec só ganharam aviso.
+- **Resultados (corner único `typ`):** Formality 945/945 (syn e pnr); setup +39,339 ns; *hold* +0,000383 ns, fechado sem margem, sem ECO; GLS zd 48/48, SDF max 48/48, min 4/4; 240 922 ciclos; janela 191,3 µW; 4,61 µJ. Tabela `ml:tab:mat_backend` no cap. 7.
+- **Controle negativo:** netlist v17 × vetores v18 = 35/48 (13 FAIL): discriminação parcial, porque o TB compara só `pred_out`.
+- **Ciclos:** 240 922 − 240 920 = 2 ciclos ociosos do host do `tb_gls` depois das amostras 1 e 2 (medido por sonda). **Pendente, decisão do autor:** corrigir a nota do spec §11.3 (atribui +997 ao *polling*).
+- Pendência "GLS netlist v17 × vetores v18" removida de `lacunas.md`.
+- Commits: ver tabela na mensagem final da sessão (conferida com `git log --oneline`).
+- Fora de escopo e não iniciado: item 6. Não tocado: `ml/vf/target_hw_v2/`.

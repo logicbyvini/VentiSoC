@@ -329,3 +329,20 @@ Fonte de todos os números do artigo: ref/ml_models/af/AFibri-Net_A_Lightweight_
 | Prioridades, escopo (FA e FV no TCC2; optim_sw futuro) e ordem de execução (FA 1→2→3→4; FV 16→15→14→18→17a; por último 5) | decisão do autor, 2026-11-21 (mensagem desta sessão) | Seção 7.2 |
 | Referências indefinidas: `ml:chap:fv_auditoria` (cap. 8) e `ml:chap:fv_target_hw` (cap. 10) | compilação de main_ml.tex | resolvem quando esses capítulos existirem |
 | Item 3: params/vetores v18 em tape-out, `src/`, `weights/` byte-idênticos a `staging/v18`; regressão UVM 57/57 (9 ECG); cobertura 95,25 % bruto / 95,97 % waived; `prove-acc` com conv2 ACC_TOP5/ACC_LOW5 não provados | commits `6a873be`, `211f08f`, `17030b5`, `6a1de59`, `063dba4`; `evidencias/regress_v18/` (`regress.log`, `urg_dashboard_raw.txt`, `urg_dashboard_waived.txt`, `acc_reach.json`, `prove_acc_stdout.txt`, `runs/`) |
+
+## Item 4 — back-end em v18 (2026-11-21)
+
+| Afirmação | Fonte | Local |
+|---|---|---|
+| Fluxo v18 = cópia byte a byte do v17 salvo `gls_zd`; entradas e kit com SHA-256 | hw/af/backend_v18/DIFF_v17.md, INPUTS_SHA256.txt, TECH_SHA256.txt | commit `e1b8441` |
+| v18: área síntese 8473,96 / pós-rota 8580,91 µm²; 3907 células; núcleo 15 285,42 µm²; utilização 0,5614 | hw/af/backend_v18/reports: syn/qor.rpt:47; sta/qor.rpt:65,75; finish/utilization.rpt:11,7 | mesmas linhas no v17 (hw/af/backend/reports): 8573,98 / 8641,80 / 3975 / 15 553,82 / 0,5556 |
+| Setup WNS +39,339 (v18) / +39,378 (v17); hold WNS +0,000383 / +0,001438; TNS 0 | evidencias/backend_v18/pt_signoff.log:142; evidencias/backend_v17/pt_signoff.log:143; reports/sta/qor.rpt:13,22,31,40,49,58 | hold "fechado sem margem" nas duas |
+| Potência janela SAIF 191,3 µW (v18) / 197,9 (v17); vazamento 161,9 / 166,5; sem vetores 148,2 / 150,0 | reports/power/power.window.rpt:30,28; reports/sta/power.summary.rpt:30 | sem vetores: não comparável |
+| Energia 4,61 µJ (v18) / 4,77 (v17) | scripts/backend_energia.py (fórmula de collect_results.py:136-138) | P_janela × 240 922 × 100 ns |
+| Formality 945/945 syn e pnr | evidencias/backend_v18/fm_syn.log:283,302; fm_pnr.log:282,301 | v17: fm_*.log:288,307 |
+| GLS v18: zd 48/48, max 48/48, min 4/4 | evidencias/backend_v18/gls_zd_sim.log:341; gls_sim.log:342; gls_min_sim.log:34 | — |
+| Controle negativo 35/48 (13 falhas) | evidencias/backend_v18/ctrl_netlist_v17_vetores_v18_zd_sim.log:341; comando em COMANDOS.txt | discriminação parcial |
+| 240 922 = 240 920 + 2 ciclos ociosos (amostras 1 e 2) | scripts/gls_probe_ciclos.sv; evidencias/backend_v18/gls_probe_ciclos_sim.log:5,6,14; tb_gls.sv:57; fsm.sv:38 | — |
+| TB compara só pred_out | hw/af/backend_v18/scripts/gls/tb_gls.sv:92 | — |
+| 48 janelas do GLS = manifest (32 balanceadas + 16 fronteira) | ml/af/target_hw/src/tb_vectors/manifest.json; export_weights.py:419-441 | — |
+| Vazamento dependente de estado | hw/af/backend/tech/nangate45/lib/NangateOpenCellLibrary_typical.lib:323-337 | — |

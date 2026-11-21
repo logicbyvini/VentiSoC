@@ -103,14 +103,13 @@
   1. **Rebaselinar o vPlan** (`af_vplan.tex` Rev. 2.0) contra o spec Rev. 1.4: *busy* de pior caso 828 + overhead (vPlan l. 179) × 855 (spec). O orçamento de 216 256 MAC do vPlan (l. 178) agora coincide com o spec. Ver D11 em `divergencias_tcc.md`.
   2. **Criar no vPlan um item de latência por janela contra o spec**: total de ciclos por janela (**240 920**) e latência de fim de janela (**2544**, definição do spec: após a última amostra processada; 2575 se medida desde o último byte), com ponto de medição definido. Ver D5 em `divergencias_tcc.md`.
   3. ~~Explicar os ~987 ciclos~~ **resolvido: spec → 2/2/2** (flush 2/2/2 × 2/0/1 = 995 ciclos; decisão de 2026-11-21).
-  4. Refazer spec (tabela de métricas), ~~RTL de tape-out, regressão~~ e back-end com os pesos do v18 (hash 4EBF3FF6). **RTL de tape-out e regressão: feitos em 2026-11-21 (item 3)**; spec e back-end seguem pendentes.
+  4. Refazer spec (tabela de métricas), ~~RTL de tape-out, regressão~~ e back-end com os pesos do v18 (hash 4EBF3FF6). **RTL de tape-out e regressão: feitos em 2026-11-21 (item 3)**; **back-end: feito em 2026-11-21 (item 4)**; spec segue pendente.
 - **Item 3 (RTL de tape-out e regressão em v18) — CONCLUÍDO em 2026-11-21.** `afib_params.svh` (tape-out, `ml/.../src`, `weights/quantized_weights`), `afib_params.h` e `src/tb_vectors/` byte-idênticos a `staging/v18` (4EBF3FF6; `tb_vectors` 580 arquivos). Commits `6a873be` (sched_model), `211f08f` (convergência), `17030b5` (`CLIN_VEC_DIR` do `af_soc_v18/Makefile`), `6a1de59` (Makefile limpa o cache do VCS), `063dba4` (logs). Evidência: `evidencias/regress_v18/`.
   - **Regressão `hw/af/frontend`: 57/57 PASS** (19 testes × 3 sementes; 9 ECG sobre `src/tb_vectors` v18).
   - **Cobertura v18: 95,25 % bruto é o número principal.** 95,97 % só com a ressalva: waivers AFIB-COV-W* de conv2 (ACC_TOP5 +43672, ACC_LOW5 −71500) **sem prova no v18**; o cone ch 4 pos 497 tem limite LP −77898, além da aresta, então a inalcançabilidade não está demonstrada.
   - **Pendência (desejável antes da defesa): investigar `tb/scripts/prove_acc_reach.py` no v18** (bins conv2 NOT proven; 1 cone OPEN).
   - **Pendência: `make prove-acc` sai com código 0 com bins não provados; deveria falhar.**
   - **Corrigido:** o Makefile não recompilava o modelo DPI quando `afib_params` mudava (primeira tentativa: 0/57, hash 942D22C3 × 4EBF3FF6; segunda: 57 INFRA, `simv.daidir` reaproveitado). Agora a regra de `afib_params.h` apaga `build/csrc`, `build/simv.daidir` e `build/simv` (nos dois Makefiles).
-  - **GLS do back-end (netlist v17) passa a falhar contra `src/tb_vectors` v18 até o item 4** (`hw/af/backend/Makefile`: `GLS_VEC` aponta para `src/tb_vectors`).
   - **Corrigido:** `hw/af_soc_v18/Makefile` apontava `CLIN_VEC_DIR` para fora do repositório (`../../../ml`).
   - `doc/ml_spec/.gitignore` abre exceção de `*.log` restrita a `evidencias/regress_v18/` (sem `add -f`).
 - **Lacuna de cobertura do vPlan** (`doc/hw_docs/vplan_af/af_vplan.tex`, Rev. 2.0):
@@ -127,11 +126,20 @@
 - Contagem de parâmetros/MACs de baseline/baseline_leakage: não registrada (calculável por script próprio).
 - **Variante optim_sw: NÃO IMPLEMENTADA.**
 
-- **Backend em v18 (pendência, risco de timing):** o backend fechado (RTL-to-GDSII, Nangate45) foi executado sobre o v17 (hash 772D2AC1), modelo descartado (decisão de 2026-11-21: o oficial é o v18). Evidência: logs de 18/11 (síntese 03:43, P&R 04:33, GLS 05:08) anteriores à troca do `afib_params.svh` (07:54); `pred_out` das 48 janelas do GLS igual ao `expected_outputs.hex` do HEAD (772D2AC1) e diferente do atual (942D22C3). Versionado como histórico do fluxo (`hw/af/backend`, `doc/hw_docs/backend_af`, spec rev. 1.3). **Reexecução em v18 pendente.** Risco: o *hold* fechou com folga de apenas +0,001 ns (WNS, após 50 ps de incerteza) e pode violar no novo P&R; setup, equivalência, GLS e potência também devem ser refeitos.
+- **Backend em v18 (pendência, risco de timing):** o backend fechado (RTL-to-GDSII, Nangate45) foi executado sobre o v17 (hash 772D2AC1), modelo descartado (decisão de 2026-11-21: o oficial é o v18). Evidência: logs de 18/11 (síntese 03:43, P&R 04:33, GLS 05:08) anteriores à troca do `afib_params.svh` (07:54); `pred_out` das 48 janelas do GLS igual ao `expected_outputs.hex` do HEAD (772D2AC1) e diferente do atual (942D22C3). Versionado como histórico do fluxo (`hw/af/backend`, `doc/hw_docs/backend_af`, spec rev. 1.3). **RESOLVIDO em 2026-11-21 (item 4): reexecutado em v18 em `hw/af/backend_v18`** (ver bloco "Item 4" abaixo). O v17 fica como histórico.
+
+- **Item 4 (back-end em v18) — CONCLUÍDO em 2026-11-21.** Fluxo em `hw/af/backend_v18/` (cópia byte a byte do v17 + alvo `gls_zd`; `DIFF_v17.md`, `INPUTS_SHA256.txt`, `TECH_SHA256.txt`). Evidência: `evidencias/backend_v18/` (v17: `evidencias/backend_v17/`). Tabela v17 × v18 no cap. 7 (`ml:tab:mat_backend`).
+  - Formality RTL × síntese e × pós-rota: SUCCEEDED, 945/945. STA (`typ`): setup +39,339 ns, *hold* +0,000383 ns, TNS 0 — *hold* **fechado sem margem**, como no v17; sem ECO.
+  - GLS: zero-delay 48/48, SDF `max` 48/48, SDF `min` 4/4; 240 922 ciclos por janela.
+  - Controle negativo (netlist v17 × vetores v18, zero-delay): 35/48 PASS, 13 FAIL → **discriminação parcial**: o GLS separa as netlists só nas janelas em que a decisão difere.
+  - **Limitação do aceite:** `tb_gls.sv` compara só `pred_out` (l. 92), não logits; bit a bit fica com Formality e com a regressão 57/57.
+  - **Limitação: corner único `typ`** (o Nangate45 do kit só tem `typical`); o SDF `max`/`min` não é corner de PVT.
+  - **Ciclos 240 922 × 240 920 — explicado:** o host do `tb_gls.sv` espera ≥ 1 borda de descida depois de cada byte (l. 57); nas amostras 1 e 2 (sem convolução, `fsm.sv:38`) isso deixa 1 ciclo IDLE cada. A sonda `scripts/gls_probe_ciclos.sv` mede 2 lacunas (ciclos rel. 8 e 17) e 240 922 (`evidencias/backend_v18/gls_probe_ciclos_sim.log:5,6,14`). O flush 2/2/2 não mudou nada no RTL (item 1 só alterou a spec; `afib_pkg.sv:85`). A nota do spec §11.3 que atribui os +997 ao *polling* não foi corrigida (aguarda o autor).
+  - **Potência:** a "sem vetores" (150,0 µW no v17) e a da janela SAIF (197,9 µW) não são comparáveis: atividade só nas entradas × SAIF, e vazamento dependente de estado na lib (`when`). Número principal: janela SAIF.
 
 ## Cap. 7 — prioridades dos trabalhos pendentes (decisão do autor, 2026-11-21)
 Escopo do TCC2: FA e FV; `optim_sw` (FA e FV) é trabalho futuro. Numeração da Seção 7.2 (Tabs. `ml:tab:mat_pend_fa` e `ml:tab:mat_pend_fv`).
-- **Bloqueia o TCC:** 1 (decidir o flush: **resolvido, spec → 2/2/2**), 2 (spec com métricas v18), 3 (RTL de tape-out e regressão em v18), 4 (back-end em v18; sobe porque o TCC reporta custo e energia do hardware e não pode usar o v17), 5 (teste externo; avaliação única, só com o v18 congelado, depois de 1–3), 14, 15, 16, 18 e 17a (csim do HLS).
+- **Bloqueia o TCC:** 1 (decidir o flush: **resolvido, spec → 2/2/2**), 2 (spec com métricas v18), 3 (RTL de tape-out e regressão em v18), 4 (back-end em v18: **resolvido em 2026-11-21**), 5 (teste externo; avaliação única, só com o v18 congelado, depois de 1–3), 14, 15, 16, 18 e 17a (csim do HLS).
 - **Desejável antes da defesa:** 6, 7, 8, 9, 17b (cosim), 19, 20.
 - **Trabalho futuro:** 10, 11, 12, 13, 21.
 - **Ordem de execução:** FA 1 → 2 → 3 → 4; FV 16 → 15 → 14 → 18 → 17a; por último 5.

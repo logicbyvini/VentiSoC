@@ -2,7 +2,8 @@
 % Capítulo ML-7 — Matriz de variantes, casos e métricas; trabalhos pendentes
 % Fontes: capítulos 1--6 (remissões); lacunas.md; divergencias_tcc.md; handoff_cap7.md;
 % ml/vf/{baseline,baseline_leakage,target_hw}/results/; ml/vf/target_hw/hls/;
-% doc/hw_docs/backend_af/results.tex (gerado por collect_results.py); dados/tcc_label_audit.csv.
+% doc/hw_docs/backend_af/results.tex (gerado por collect_results.py; v17, histórico); hw/af/backend{,_v18}/reports;
+% evidencias/backend_v17/, evidencias/backend_v18/; scripts/backend_energia.py; dados/tcc_label_audit.csv.
 % Rastreabilidade: "Capítulo 7".
 % =============================================================================
 \chapter{Matriz de Variantes, Casos e Métricas, e Trabalhos Pendentes}\label{ml:chap:matriz}
@@ -56,11 +57,11 @@ A Tabela~\ref{ml:tab:mat_qualidade} traz as métricas de teste. As métricas de 
 
 \subsection{Matriz de custo}\label{ml:sec:mat_custo}
 
-A Tabela~\ref{ml:tab:mat_custo} reúne tamanho do modelo, custo computacional e custo de implementação. O \textit{back-end} de FA fica em linha própria, separado do v18: foi executado com parâmetros do v17, que foi descartado. Os números dessa linha serão substituídos quando o fluxo for reexecutado com o v18.
+A Tabela~\ref{ml:tab:mat_custo} reúne tamanho do modelo, custo computacional e custo de implementação. O \textit{back-end} de FA tem tabela própria (Tabela~\ref{ml:tab:mat_backend}): a execução em v18 (item~4, 2026-11-21) ao lado da execução histórica em v17, que foi descartada.
 
 \begin{table}[htpb]
     \centering
-    \caption{Custo por variante e caso. O \textit{back-end} (Nangate45, 10~MHz, \textit{corner} típico) vem de \nolinkurl{doc/hw_docs/backend_af/results.tex}, gerado por \texttt{collect\_results.py} para a execução de 2026-11-18.}
+    \caption{Custo por variante e caso. O \textit{back-end} está na Tabela~\ref{ml:tab:mat_backend}.}
     \label{ml:tab:mat_custo}
     \footnotesize
     \setlength{\tabcolsep}{3pt}
@@ -74,16 +75,63 @@ A Tabela~\ref{ml:tab:mat_custo} reúne tamanho do modelo, custo computacional e 
         \texttt{optim\_sw} & FV & Não implementada & --- \\
         \midrule
         \texttt{target\_hw} (v18) & FA & 921 parâmetros (FP32 $\approx$ 3,6~KiB). Pacote INT8: 836 pesos e 29 \textit{biases}, 7297~bits ($\approx$ 912~B). MACs: 216\,256 por janela (tensores completos, o que o RTL executa com \textit{flush} 2/2/2; o \textit{schedule} mínimo 2/0/1 executaria 215\,296) & Cap.~\ref{ml:chap:fa_int8}, Tab.~\ref{ml:tab:fa_int8_params}; \nolinkurl{divergencias_tcc.md}, D7 \\
-        \texttt{target\_hw} (v18) & FA & Ciclos por janela: 240\,920 (especificação rev.~1.4 e núcleo do RTL, \textit{flush} 2/2/2) $\times$ 240\,922 (GLS do \textit{back-end}; os 2 ciclos são convenção de contagem do GLS, não verificada). Divergência D5 resolvida: especificação alinhada ao RTL. O 2/0/1 (239\,925 ciclos, $-$995, 0,41\%) fica como otimização futura & \nolinkurl{sw/af_v18/reports/divergencia_latencia.md}; D5 em \nolinkurl{divergencias_tcc.md} \\
+        \texttt{target\_hw} (v18) & FA & Ciclos por janela: 240\,920 (especificação rev.~1.4 e núcleo do RTL, \textit{flush} 2/2/2) $\times$ 240\,922 (GLS do \textit{back-end}, v17 e v18: o \textit{host} do \texttt{tb\_gls.sv} deixa 1 ciclo ocioso depois de cada uma das amostras 1 e 2, que não disparam convolução; a especificação supõe \textit{host} sem intervalo. Medido por sonda passiva, Seção~\ref{ml:sec:mat_backend}). Divergência D5 resolvida: especificação alinhada ao RTL. O 2/0/1 (239\,925 ciclos, $-$995, 0,41\%) fica como otimização futura & \nolinkurl{sw/af_v18/reports/divergencia_latencia.md}; D5 em \nolinkurl{divergencias_tcc.md} \\
         \texttt{target\_hw} & FV & Poda 16/32/48 $\rightarrow$ 6/12/19 canais; parâmetros e MACs não registrados. Estimativa HLS do repositório (entrada de 1000 amostras, RF 11/42/60/57): BRAM 170 (60\%), DSP 57 (25\%), FF 85\,855 (80\%), LUT 42\,073 (79\%), \textit{timing} estimado 7,966~ns para meta de 5~ns, latência 0,274~ms & \nolinkurl{ml/vf/target_hw/hls/myproject_prj/solution1/syn/report/myproject_csynth.rpt}. Sem csim, sem cosim e sem potência. Diverge do modelo do TCC (entrada de 1250; RF 176) \\
-        \midrule
-        \multicolumn{4}{l}{\textit{Back-end de FA: v17 (descartado) --- fluxo demonstrado}} \\
-        \midrule
-        \textit{Back-end} \texttt{afib\_target\_top} & FA & \textbf{Pesos v17, hash \texttt{772D2AC1}, G-Mean de teste 69,43 (FP32) / 69,37 (INT8).} Área de células 8641,81~$\mu$m$^2$ (síntese 8573,98); núcleo 15\,553,8~$\mu$m$^2$; 942 registradores. Potência: janela 198~$\mu$W, vazamento 167~$\mu$W; energia por inferência 4,77~$\mu$J. Setup $+39{,}378$~ns; \textit{hold} $+0{,}001438$~ns; GLS 48/48 janelas & \nolinkurl{doc/hw_docs/backend_af/results.tex}; Tab.~\ref{ml:tab:fa_int8_metricas} para o G-Mean. \textbf{Reexecução em v18 pendente}; o \textit{hold} fechou com $+0{,}001$~ns e pode violar no novo P\&R \\
         \bottomrule
     \end{tabular}%
     }
 \end{table}
+
+\subsection{\textit{Back-end} de FA: v18 $\times$ v17}\label{ml:sec:mat_backend}
+
+O \textit{back-end} (\textit{Fusion Compiler}, \textit{Formality}, \textit{PrimeTime} e VCS X-2025.06-SP2; Nangate45; 10~MHz) foi reexecutado com os parâmetros do v18 em \nolinkurl{hw/af/backend_v18}. Os \textit{scripts}, o SDC e a biblioteca são cópias byte a byte do v17. A única diferença no fluxo é o alvo \texttt{gls\_zd} (GLS sem atraso), que o v17 não tem (\nolinkurl{hw/af/backend_v18/DIFF_v17.md}). O v17 (\nolinkurl{hw/af/backend}) fica como histórico. A Tabela~\ref{ml:tab:mat_backend} compara as duas execuções.
+
+\begin{table}[htpb]
+    \centering
+    \caption{\textit{Back-end} de FA, v17 (\texttt{772D2AC1}, descartado) $\times$ v18 (\texttt{4EBF3FF6}). \textit{Corner} único \texttt{typ} (1,10~V, 25~$^\circ$C): a biblioteca só tem o \textit{typical}. Fontes: R = \nolinkurl{reports/} de \nolinkurl{hw/af/backend} (v17) ou \nolinkurl{hw/af/backend_v18} (v18); E = \nolinkurl{doc/ml_spec/evidencias/backend_v17/} ou \nolinkurl{backend_v18/}. A linha vale para as duas versões, salvo indicação.}
+    \label{ml:tab:mat_backend}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{3.9cm}>{\raggedleft\arraybackslash}p{2.0cm}>{\raggedleft\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{5.9cm}}
+        \toprule
+        \textbf{Métrica} & \textbf{v17} & \textbf{v18} & \textbf{Fonte (arquivo:linha)} \\
+        \midrule
+        Área de células, síntese ($\mu$m$^2$) & 8573,98 & 8473,96 & R \nolinkurl{syn/qor.rpt:47} \\
+        Área de células, pós-rota ($\mu$m$^2$) & 8641,80 & 8580,91 & R \nolinkurl{sta/qor.rpt:65} \\
+        Células (folha) & 3975 & 3907 & R \nolinkurl{sta/qor.rpt:75} \\
+        Núcleo ($\mu$m$^2$) & 15\,553,82 & 15\,285,42 & R \nolinkurl{finish/utilization.rpt:11} \\
+        Utilização & 0,5556 & 0,5614 & R \nolinkurl{finish/utilization.rpt:7} \\
+        \midrule
+        Setup WNS (ns) & $+39{,}378$ & $+39{,}339$ & E \nolinkurl{pt_signoff.log:143} (v17), \nolinkurl{:142} (v18) \\
+        Setup TNS (ns) & 0 & 0 & R \nolinkurl{sta/qor.rpt:13,22,31} \\
+        \textit{Hold} WNS (ns) & $+0{,}001438$ & $+0{,}000383$ & E \nolinkurl{pt_signoff.log:143} (v17), \nolinkurl{:142} (v18) \\
+        \textit{Hold} TNS (ns) & 0 & 0 & R \nolinkurl{sta/qor.rpt:40,49,58} \\
+        ECO de \textit{hold} & --- & 0 iterações & limite aprovado: 3 \\
+        \midrule
+        Potência da janela, SAIF ($\mu$W) & 197,9 & 191,3 & R \nolinkurl{power/power.window.rpt:30} \\
+        \quad dos quais vazamento ($\mu$W) & 166,5 & 161,9 & R \nolinkurl{power/power.window.rpt:28} \\
+        Potência sem vetores ($\mu$W) & 150,0 & 148,2 & R \nolinkurl{sta/power.summary.rpt:30}; não comparável (nota) \\
+        Ciclos por janela (GLS) & 240\,922 & 240\,922 & E \nolinkurl{gls_sim.log}, todas as 48 janelas \\
+        Energia por inferência ($\mu$J) & 4,77 & 4,61 & \nolinkurl{scripts/backend_energia.py} \\
+        \midrule
+        \textit{Formality} RTL $\times$ síntese / pós-rota & 945/945 & 945/945 & E \nolinkurl{fm_syn.log:307}, \nolinkurl{fm_pnr.log:307} (v17); \nolinkurl{:302}, \nolinkurl{:301} (v18) \\
+        GLS sem atraso & --- & 48/48 & E \nolinkurl{gls_zd_sim.log:341} \\
+        GLS com SDF \texttt{max} & 48/48 & 48/48 & E \nolinkurl{gls_sim.log:342} \\
+        GLS com SDF \texttt{min} & 4/4 & 4/4 & E \nolinkurl{gls_min_sim.log:34} \\
+        Controle negativo: \textit{netlist} v17 $\times$ vetores v18 & \multicolumn{2}{c}{35/48 (13 falhas)} & E (v18) \nolinkurl{ctrl_netlist_v17_vetores_v18_zd_sim.log:341} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\noindent\textbf{Leitura.}
+\begin{itemize}
+    \item \textbf{\textit{Hold}.} Fechou sem margem nas duas versões, no único \textit{corner} analisado, sem ECO. As folgas da tabela não são comparadas entre versões.
+    \item \textbf{Potência.} A potência da janela usa a atividade gravada pelo GLS em uma janela completa (SAIF; 99,74\% das redes anotadas no v17 e 99,72\% no v18, R \nolinkurl{power/saif_annotation.rpt:15}), e é o número principal. A potência sem vetores atribui atividade só às entradas (\textit{toggle} 0,1, probabilidade 0,5; \nolinkurl{scripts/sta/pt_signoff.tcl:65}) e propaga. Seu vazamento (149,7~$\mu$W no v17) é menor que o da janela (166,5~$\mu$W) porque o vazamento das células Nangate45 depende do estado das entradas (\texttt{leakage\_power} com \texttt{when}, p.~ex. \nolinkurl{NangateOpenCellLibrary_typical.lib:323-337}), e as probabilidades de estado diferem nos dois casos. Os dois relatórios não são comparáveis entre si.
+    \item \textbf{Energia.} $E = P_{\text{janela}} \times 240\,922 \times 100~\text{ns}$, a fórmula do v17 (\nolinkurl{hw/af/backend/scripts/common/collect_results.py:136-138}), aplicada às duas versões pelo mesmo \textit{script}. Com os 240\,920 ciclos da especificação, o resultado arredondado não muda.
+    \item \textbf{Ciclos.} 240\,922 $=$ 240\,920 $+$ 2. Depois de cada byte, o \textit{host} do \texttt{tb\_gls.sv} espera ao menos uma borda de descida antes do próximo (\texttt{tb\_gls.sv:57}, depois do laço das l.~58--62). Nas amostras 1 e 2 não há convolução (a primeira posição exige 3 amostras; \nolinkurl{fsm.sv:38}), e a FSM fica 1 ciclo em IDLE sem pedido. A sonda passiva \nolinkurl{scripts/gls_probe_ciclos.sv} mede exatamente 2 ciclos ociosos, nos ciclos relativos 8 e 17, e 240\,922 ciclos do primeiro bit ao TX\_OUT (E \nolinkurl{gls_probe_ciclos_sim.log:5,6,14}). O \textit{flush} 2/2/2 do item~1 não mudou a contagem porque o item~1 alterou só a especificação. O RTL sempre fez 2/2/2 (\texttt{FLUSH\_CYCLES = PAD}, \nolinkurl{afib_pkg.sv:85}; FSM sem alteração desde \texttt{53afa85}, anterior ao \textit{back-end} v17).
+    \item \textbf{Limite do GLS.} O \texttt{tb\_gls.sv} compara só \texttt{pred\_out} (1 bit por janela) com \texttt{cp9\_pred.hex} (l.~92), além do pulso de \texttt{valid\_out} e dos valores de \textit{reset}. Não compara \textit{logits} nem pontos internos. O aceite é ``mesma decisão nas 48 janelas''. O controle negativo discrimina as \textit{netlists} só em parte (13 de 48 janelas), nas janelas em que a decisão do v17 difere da do v18. A igualdade bit a bit fica com o \textit{Formality} (RTL $\times$ \textit{netlist}) e com a regressão 57/57 (RTL $\times$ modelo).
+    \item \textbf{Janelas.} As 48 janelas do GLS são as do \textit{manifest} dos vetores UVM (\nolinkurl{ml/af/target_hw/src/tb_vectors/manifest.json}): 32 balanceadas e 16 de fronteira, as de menor $|$\textit{logit}$|$, selecionadas em \nolinkurl{export_weights.py}, l.~419--441. Estão entre as 77 janelas distintas da regressão.
+\end{itemize}
 
 \subsection{Matriz de equivalência com o RTL}\label{ml:sec:mat_equiv}
 
@@ -101,7 +149,7 @@ A Tabela~\ref{ml:tab:mat_equiv} resume a cobertura da verificação. O detalhe, 
         \midrule
         \texttt{target\_hw} (v18) & FA & \textbf{Cópia de FPGA} (\nolinkurl{hw/af_soc_v18}) e RTL de \textit{tape-out} (\nolinkurl{hw/af/frontend}, repetida em 2026-11-21; evidência em \nolinkurl{doc/ml_spec/evidencias/regress_v18/}): regressão UVM 57/57 em cada, das quais 9 com ECG real (as outras 48 usam 19 janelas sintéticas). Cobertura funcional do \textit{tape-out}: \textbf{95,25\%} bruta; 95,97\% só com os \textit{waivers} AFIB-COV-W* do Conv2 (ACC\_TOP5 $+43\,672$, ACC\_LOW5 $-71\,500$), que \textbf{não estão provados no v18} (o cone ch~4, pos.~497, tem limite LP $-77\,898$, além da aresta). Janelas reais: 48 + 32 = \textbf{77 distintas} (3 índices em comum) das 6638. Igualdade nas 6638 janelas: só PyTorch bit-true $\times$ NumPy. \\
          &  & Limites: o extremo de 21~bits da FC só está demonstrado analiticamente (pior caso $[-66\,301;\,108\,099]$, 18~bits); o M2 (C/DPI-C) só é conferido por \textit{hash}; os 78/78 da especificação não foram repetidos com o v18. \\
-        \texttt{target\_hw} (v18) & FA & \textit{Back-end}: ainda no v17 (Tab.~\ref{ml:tab:fa_int8_artefatos}); o GLS (\textit{netlist} v17) falha contra os vetores v18 até o item 4. \\
+        \texttt{target\_hw} (v18) & FA & \textit{Back-end} em v18 (Tab.~\ref{ml:tab:mat_backend}): \textit{Formality} RTL $\times$ \textit{netlist} de síntese e pós-rota, 945/945 pontos; GLS da \textit{netlist} pós-rota, 48/48 sem atraso e com SDF \texttt{max}, 4/4 com SDF \texttt{min}. O GLS compara só \texttt{pred\_out}. \\
         \texttt{target\_hw} & FV & Sem csim nem cosim do IP HLS; sem medida de concordância ponto-fixo $\times$ PyTorch. Entrada do IP, do TorchScript e do RTL: 1000 amostras. \\
         Demais variantes & FA, FV & Não se aplica (sem implementação em \textit{hardware}). \\
         \bottomrule
@@ -129,7 +177,7 @@ A classificação foi aprovada pelo autor em 2026-11-21. O escopo do TCC2 inclui
 
 \subsection{Fibrilação atrial}
 
-A Tabela~\ref{ml:tab:mat_pend_fa} lista as 13 pendências da FA. Os itens 1 a 4 formam a convergência ao v18; o item 1 está resolvido e os demais seguem a ordem de execução acima.
+A Tabela~\ref{ml:tab:mat_pend_fa} lista as 13 pendências da FA. Os itens 1 a 4 formam a convergência ao v18; os itens 1, 3 e 4 estão resolvidos.
 
 {\footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -149,7 +197,7 @@ A Tabela~\ref{ml:tab:mat_pend_fa} lista as 13 pendências da FA. Os itens 1 a 4 
         1 & Decidir o \textit{flush}: \textbf{resolvido} (2026-11-21), especificação $\rightarrow$ 2/2/2 (rev.~1.4), RTL inalterado; 2/0/1 é otimização futura & D5 resolvido; libera os itens 3 e 4 & Resolvido (era bloqueante) \\
         2 & Especificação: trocar as métricas v17b pelas do v18 & Cap.~\ref{ml:chap:fa_int8} & Bloqueia o TCC \\
         3 & RTL de \textit{tape-out} e regressão UVM com os parâmetros do v18 (\texttt{4EBF3FF6}) & \textbf{Resolvido} (2026-11-21): \textit{commits} \texttt{6a873be}, \texttt{211f08f}, \texttt{17030b5}, \texttt{6a1de59}, \texttt{063dba4}; pendências de cobertura em \nolinkurl{lacunas.md} & Resolvido (era bloqueante) \\
-        4 & \textit{Back-end} em v18 (síntese, P\&R, STA, GLS, potência); risco de \textit{hold} & Itens 1 e 3; o TCC reporta custo e energia do \textit{hardware} e não pode usar o v17 & Bloqueia o TCC \\
+        4 & \textit{Back-end} em v18 (síntese, P\&R, STA, GLS, potência) & \textbf{Resolvido} (2026-11-21): \nolinkurl{hw/af/backend_v18}, Tab.~\ref{ml:tab:mat_backend}; \textit{hold} fechado sem margem, sem ECO & Resolvido (era bloqueante) \\
         5 & Teste externo do v18 congelado (LTAFDB principal; NSRDB para Sp; FP32 e INT8) & Avaliação única, só com o v18 congelado, depois dos itens 1 a 3; pré-registro datado; \nolinkurl{lacunas.md} & Bloqueia o TCC \\
         6 & Repetir os 78/78 da especificação com os parâmetros congelados do v18 & Item 3 & Desejável antes da defesa \\
         7 & Simular o extremo da FC (limite de 21~bits) & Gerador de estímulo que alcance o extremo & Desejável antes da defesa \\
@@ -206,7 +254,7 @@ A matriz mostra o estado dos arquivos em 2026-11-21. Ela não substitui os capí
     \item \textbf{FV sem valor de desempenho.} Rótulo inválido e seleção no teste tornam os números de FV registros históricos. Uma conclusão de desempenho de FV só virá do \texttt{target\_hw\_v2}.
     \item \textbf{Treino do v18 não reproduzido.} Não há reexecução comparada. A cadeia \textit{checkpoint} $\rightarrow$ INT8 $\rightarrow$ RTL é verificável, mas a obtenção do \textit{checkpoint} não foi repetida (harness $\times$ \texttt{train.py} com a mesma semente: 91,14 $\times$ 90,32).
     \item \textbf{Cobertura do RTL parcial.} Foram 77 janelas reais de 6638, e o extremo da FC só foi demonstrado analiticamente (Tabela~\ref{ml:tab:mat_equiv}).
-    \item \textbf{Custos de \textit{hardware} de outra versão.} Os números do \textit{back-end} são do v17 e não se transferem ao v18. O acelerador executa a mesma rede, mas área, potência e folga de \textit{hold} dependem dos valores dos parâmetros e devem ser medidos de novo.
+    \item \textbf{Custos de \textit{hardware} em um \textit{corner}.} Os números do \textit{back-end} são do v18, mas só no \textit{corner} típico do Nangate45, que substitui o TSMC 65~nm LP da especificação. O \textit{hold} fechou sem margem, e a potência é a de uma janela (SAIF).
     \item \textbf{Sem associação causal da frequência cardíaca.} Há associação medida nos dados (\nolinkurl{dados/af_fc_por_paciente.csv}), mas nenhuma ablação mostra que o modelo a usa.
 \end{itemize}
 O registro completo das lacunas, com as evidências, está em \nolinkurl{doc/ml_spec/lacunas.md}.
