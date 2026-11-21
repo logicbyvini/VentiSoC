@@ -2,7 +2,7 @@
 % Capítulo ML-7 — Matriz de variantes, casos e métricas; trabalhos pendentes
 % Fontes: capítulos 1--6 (remissões); lacunas.md; divergencias_tcc.md; handoff_cap7.md;
 % ml/vf/{baseline,baseline_leakage,target_hw}/results/; ml/vf/target_hw/hls/;
-% doc/hw_docs/backend_af/results.tex (gerado por collect_results.py; v17, histórico); hw/af/backend{,_v18}/reports;
+% doc/hw_docs/backend_af/results{,_v17}.tex (collect_results.py; v18 e v17, histórico); hw/af/backend{,_v18}/reports;
 % evidencias/backend_v17/, evidencias/backend_v18/; scripts/backend_energia.py; dados/tcc_label_audit.csv.
 % Rastreabilidade: "Capítulo 7".
 % =============================================================================
@@ -97,15 +97,17 @@ O \textit{back-end} (\textit{Fusion Compiler}, \textit{Formality}, \textit{Prime
         \textbf{Métrica} & \textbf{v17} & \textbf{v18} & \textbf{Fonte (arquivo:linha)} \\
         \midrule
         Área de células, síntese ($\mu$m$^2$) & 8573,98 & 8473,96 & R \nolinkurl{syn/qor.rpt:47} \\
-        Área de células, pós-rota ($\mu$m$^2$) & 8641,80 & 8580,91 & R \nolinkurl{sta/qor.rpt:65} \\
+        Área de células, pós-rota, PrimeTime ($\mu$m$^2$) & 8641,80 & 8580,91 & R \nolinkurl{sta/qor.rpt:65} \\
         Células (folha) & 3975 & 3907 & R \nolinkurl{sta/qor.rpt:75} \\
         Núcleo ($\mu$m$^2$) & 15\,553,82 & 15\,285,42 & R \nolinkurl{finish/utilization.rpt:11} \\
-        Utilização & 0,5556 & 0,5614 & R \nolinkurl{finish/utilization.rpt:7} \\
+        Utilização (área de células do FC / núcleo) & 0,5556 & 0,5614 & R \nolinkurl{finish/utilization.rpt:7}; FC 8641,808 / 8580,894 (l.~13) \\
+        DRC de rota, \textit{hard} / \textit{soft} & 0 / 0 & 0 / 1 & R \nolinkurl{finish/check_routes.rpt:60,63} (v17), \nolinkurl{:62,65} (v18); \textit{soft}: \textit{Diff net var rule spacing} (l.~66) \\
         \midrule
         Setup WNS (ns) & $+39{,}378$ & $+39{,}339$ & E \nolinkurl{pt_signoff.log:143} (v17), \nolinkurl{:142} (v18) \\
         Setup TNS (ns) & 0 & 0 & R \nolinkurl{sta/qor.rpt:13,22,31} \\
         \textit{Hold} WNS (ns) & $+0{,}001438$ & $+0{,}000383$ & E \nolinkurl{pt_signoff.log:143} (v17), \nolinkurl{:142} (v18) \\
         \textit{Hold} TNS (ns) & 0 & 0 & R \nolinkurl{sta/qor.rpt:40,49,58} \\
+        \textit{Removal} (ns) & $+0{,}002$ & $+0{,}001$ & R \nolinkurl{sta/timing.removal.rpt:50} (v17), \nolinkurl{:51} (v18) \\
         ECO de \textit{hold} & --- & 0 iterações & limite aprovado: 3 \\
         \midrule
         Potência da janela, SAIF ($\mu$W) & 197,9 & 191,3 & R \nolinkurl{power/power.window.rpt:30} \\
@@ -127,7 +129,9 @@ O \textit{back-end} (\textit{Fusion Compiler}, \textit{Formality}, \textit{Prime
 \begin{itemize}
     \item \textbf{Área, potência e energia: equivalentes.} As diferenças entre v17 e v18 (área de células $-0{,}7\%$, potência da janela e energia $-3{,}3\%$; \nolinkurl{scripts/backend_energia.py}) vêm de pesos diferentes e da variação do próprio fluxo de síntese e P\&R. Não são um ganho do v18, e as duas implementações são tratadas como equivalentes em custo.
     \item \textbf{Núcleo e utilização.} O núcleo é dimensionado pela área de células da síntese, com utilização inicial 0,55 (\nolinkurl{scripts/pnr/01_floorplan.tcl:9-12}; \nolinkurl{scripts/common/setup.tcl:74}). Por isso ele muda entre as versões: 15\,285,42~$\mu$m$^2$ no v18 contra 15\,553,82~$\mu$m$^2$ no v17 (R \nolinkurl{finish/utilization.rpt:11}). A utilização é a área de células (R \nolinkurl{finish/utilization.rpt:13}) dividida pela área das linhas de \textit{sites} do núcleo (l.~11), sem objetos excluídos. No v18, $8580{,}89/15\,285{,}42 = 0{,}5614$; no v17, $8641{,}81/15\,553{,}82 = 0{,}5556$.
-    \item \textbf{\textit{Hold}.} Fechou sem margem nas duas versões, no único \textit{corner} analisado, sem ECO. As folgas da tabela não são comparadas entre versões.
+    \item \textbf{Área: duas fontes.} A linha de área pós-rota usa o PrimeTime (8580,91~$\mu$m$^2$ no v18), a mesma ferramenta, \textit{netlist} e SPEF do \textit{timing} e da potência. A utilização é a razão do próprio \textit{Fusion Compiler}, com a área de células do FC (8580,894~$\mu$m$^2$). A diferença, 0,02~$\mu$m$^2$, é arredondamento entre as ferramentas.
+    \item \textbf{DRC \textit{soft}.} O v18 tem 1 violação \textit{soft} da regra não-default de espaçamento do clock (\texttt{clk\_ndr}) e nenhum DRC \textit{hard}. Não foi corrigida: rerotear o clock arriscaria o \textit{hold}, fechado com +0,4~ps, e a biblioteca não é de \textit{foundry}. A variação de 0 para 1 entre as execuções é tratada como variação do fluxo, que não é bit-reprodutível.
+    \item \textbf{\textit{Hold} e \textit{removal}.} Fecharam sem margem nas duas versões, no único \textit{corner} analisado, sem ECO. As folgas da tabela não são comparadas entre versões.
     \item \textbf{Potência.} A potência da janela usa a atividade gravada pelo GLS em uma janela completa (SAIF; 99,74\% das redes anotadas no v17 e 99,72\% no v18, R \nolinkurl{power/saif_annotation.rpt:15}), e é o número principal. A potência sem vetores atribui atividade só às entradas (\textit{toggle} 0,1, probabilidade 0,5; \nolinkurl{scripts/sta/pt_signoff.tcl:65}) e propaga. Seu vazamento (149,7~$\mu$W no v17) é menor que o da janela (166,5~$\mu$W) porque o vazamento das células Nangate45 depende do estado das entradas (\texttt{leakage\_power} com \texttt{when}, p.~ex. \nolinkurl{NangateOpenCellLibrary_typical.lib:323-337}), e as probabilidades de estado diferem nos dois casos. Os dois relatórios não são comparáveis entre si.
     \item \textbf{Energia.} $E = P_{\text{janela}} \times 240\,922 \times 100~\text{ns}$, a fórmula do v17 (\nolinkurl{hw/af/backend/scripts/common/collect_results.py:136-138}), aplicada às duas versões pelo mesmo \textit{script}. Com os 240\,920 ciclos da especificação, o resultado arredondado não muda.
     \item \textbf{Ciclos.} 240\,922 $=$ 240\,920 $+$ 2. Depois de cada byte, o \textit{host} do \texttt{tb\_gls.sv} espera ao menos uma borda de descida antes do próximo (\texttt{tb\_gls.sv:57}, depois do laço das l.~58--62). Nas amostras 1 e 2 não há convolução (a primeira posição exige 3 amostras; \nolinkurl{fsm.sv:38}), e a FSM fica 1 ciclo em IDLE sem pedido. A sonda passiva \nolinkurl{scripts/gls_probe_ciclos.sv} mede exatamente 2 ciclos ociosos, nos ciclos relativos 8 e 17, e 240\,922 ciclos do primeiro bit ao TX\_OUT (E \nolinkurl{gls_probe_ciclos_sim.log:5,6,14}). O \textit{flush} 2/2/2 do item~1 não mudou a contagem porque o item~1 alterou só a especificação. O RTL sempre fez 2/2/2 (\texttt{FLUSH\_CYCLES = PAD}, \nolinkurl{afib_pkg.sv:85}; FSM sem alteração desde \texttt{53afa85}, anterior ao \textit{back-end} v17).

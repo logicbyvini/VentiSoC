@@ -301,13 +301,13 @@ A decisão do projeto é usar o v18 como alvo do FPGA e do \textit{tape-out}. Os
         \nolinkurl{ml/af/target_hw/src/} (\texttt{.svh}, \texttt{.h}, \texttt{tb\_vectors/}), \nolinkurl{ml/af/target_hw/weights/quantized_weights/afib_params.svh} e \nolinkurl{hw/af/frontend/rtl/afib_params.svh} (RTL de \textit{tape-out}) & \texttt{4EBF3FF6} (v18) & Byte-idênticos a \texttt{staging/v18} (\texttt{tb\_vectors}: 580 arquivos). \textit{Commit} \texttt{211f08f}, 2026-11-21. Antes: \texttt{942D22C3} (v17b, sem \textit{commit}, preservado em \texttt{analises/v17b\_reexport}) \\
         Os três anteriores no HEAD antes de \texttt{211f08f} & \texttt{772D2AC1} (v17, \textit{checkpoint} \texttt{f000f513\ldots}) & G-Mean de teste 69,37\% em INT8 (Tabela~\ref{ml:tab:fa_int8_metricas}) \\
         \textit{Back-end} \nolinkurl{hw/af/backend_v18} & \texttt{4EBF3FF6} (v18) & \textit{Formality} 945/945; GLS 48/48 (Tab.~\ref{ml:tab:mat_backend}) \\
-        \textit{Back-end} \nolinkurl{hw/af/backend} e \nolinkurl{doc/hw_docs/backend_af} & \texttt{772D2AC1} & Histórico (v17), não editado \\
-        Especificação (\nolinkurl{af_spec.tex}): identificação e métricas & \texttt{4EBF3FF6} (v18) & Rev.~1.5; a \S11 (\textit{back-end}) segue no v17 \\
+        \textit{Back-end} \nolinkurl{hw/af/backend}; cópias congeladas \nolinkurl{af_backend_v17.tex} e \nolinkurl{af_spec_s11_v17.tex} & \texttt{772D2AC1} & Histórico (v17), não editado \\
+        Especificação (\nolinkurl{af_spec.tex}), incluindo a \S11 (\textit{back-end}), e relatório \nolinkurl{af_backend.tex} & \texttt{4EBF3FF6} (v18) & Spec rev.~1.6; relatório rev.~2.0 \\
         \bottomrule
     \end{tabular}
 \end{table}
 
-Ou seja, o RTL de \textit{tape-out} (regressão UVM 57/57) e o \textit{back-end} (\textit{Formality} e GLS) usam os parâmetros do v18 desde 2026-11-21. Só a \S11 da especificação e o documento \nolinkurl{doc/hw_docs/backend_af} seguem no v17 e têm aviso no topo. A cadeia \textit{bit-exata} deste capítulo foi demonstrada na cópia de FPGA (\nolinkurl{hw/af_soc_v18}) e a regressão UVM foi repetida no RTL de \textit{tape-out}.
+Ou seja, o RTL de \textit{tape-out} (regressão UVM 57/57) e o \textit{back-end} (\textit{Formality} e GLS) usam os parâmetros do v18 desde 2026-11-21. A especificação (rev.~1.6) e o relatório de \textit{back-end} (rev.~2.0) também descrevem o v18; o texto do v17 ficou em cópias congeladas. A cadeia \textit{bit-exata} deste capítulo foi demonstrada na cópia de FPGA (\nolinkurl{hw/af_soc_v18}) e a regressão UVM foi repetida no RTL de \textit{tape-out}.
 
 \subsection{Limitações}
 

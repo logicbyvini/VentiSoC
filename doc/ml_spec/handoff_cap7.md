@@ -121,7 +121,16 @@ Também registrado no cap. 6:
 - **Feito.** `hw/af/backend_v18/` (cópia do fluxo v17; única diferença: alvo `gls_zd`; `DIFF_v17.md`). `tech` é symlink para `../backend/tech` (`make ndm` só escreve em `work/ndm`). v17 (`hw/af/backend`) intocado; `doc/hw_docs/backend_af` e a §11 do spec só ganharam aviso.
 - **Resultados (corner único `typ`):** Formality 945/945 (syn e pnr); setup +39,339 ns; *hold* +0,000383 ns, fechado sem margem, sem ECO; GLS zd 48/48, SDF max 48/48, min 4/4; 240 922 ciclos; janela 191,3 µW; 4,61 µJ. Tabela `ml:tab:mat_backend` no cap. 7.
 - **Controle negativo:** netlist v17 × vetores v18 = 35/48 (13 FAIL): discriminação parcial, porque o TB compara só `pred_out`.
-- **Ciclos:** 240 922 − 240 920 = 2 ciclos ociosos do host do `tb_gls` depois das amostras 1 e 2 (medido por sonda). **Pendente, decisão do autor:** corrigir a nota do spec §11.3 (atribui +997 ao *polling*).
+- **Ciclos:** 240 922 − 240 920 = 2 ciclos ociosos do host do `tb_gls` depois das amostras 1 e 2 (medido por sonda). Corrigido na documentação de back-end (spec rev. 1.6 §11, `af_backend.tex` rev. 2.0).
 - Pendência "GLS netlist v17 × vetores v18" removida de `lacunas.md`.
 - Commits: ver tabela na mensagem final da sessão (conferida com `git log --oneline`).
 - Fora de escopo e não iniciado: item 6. Não tocado: `ml/vf/target_hw_v2/`.
+- **Rev. v18 da documentação de back-end (mesma sessão, decisão do autor):** `af_backend.tex` rev. 2.0 e `af_spec.tex` rev. 1.6 (§11) descrevem o v18; números do `af_backend` gerados por `hw/af/backend_v18/scripts/common/collect_results.py` (diferenças do v17 no `DIFF_v17.md`, linha 5); os da §11 são escritos à mão com a fonte em comentário. `doc/ml_spec/scripts/confere_backend_docs.py` confere os dois documentos e a Tab. 7.3 contra os relatórios. v17 congelado em `af_backend_v17.tex` (+ `results_v17.tex`, `img_v17/`, PDF em `build_v17/`) e `af_spec_s11_v17.tex`.
+- **Achados desta rodada:** DRC de rota v18 = 0 *hard* / 1 *soft* (`clk_ndr`), v17 = 0/0; registrado, não corrigido (melhoria opcional em `lacunas.md`). Área pós-rota pelo PrimeTime nas três tabelas; utilização pela área do FC. *Removal* +0,001 ns descrito como "fechado sem margem", como o *hold*. DEF/GDS/LEF/SPEF/SDF em `~/arquivos/ventisoc_backend_v18_2026-11-21.tar.zst` (sha256 em `OUTPUTS_SHA256.txt`); o fluxo não é bit-reprodutível.
+
+### Para a próxima sessão (pendências do item 3, ainda abertas)
+1. **Bug de cache do VCS e regressões antigas:** o Makefile reaproveitava `build/csrc`, `simv`, `simv.daidir` quando `afib_params` mudava (corrigido em `6a1de59`). Falta verificar quais regressões anteriores à correção podem ter rodado com o modelo DPI antigo.
+2. **Origem do golden dos 48 testes não clínicos** (19 janelas sintéticas da regressão 57/57): documentar de onde vem o esperado.
+3. **`make prove-acc` sai com código 0 com bins não provados** (conv2 ACC_TOP5/ACC_LOW5 NOT proven; cone ch 4 pos 497 OPEN); deveria falhar.
+4. **3a/3b na Tab. 7.2:** separar o item 3 em 3a/3b para as pendências acima (decisão de 2026-11-21 foi não renumerar os 21 itens; revisar).
+- Item 6 não iniciado. Push: o autor faz.
