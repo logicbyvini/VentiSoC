@@ -29,7 +29,7 @@ COV      ?= 1
 DUMP     ?= 0
 PLUSARGS ?=
 PYTHON   ?= python3
-CLIN_VEC_DIR ?= ../../../ml/af/target_hw/src/tb_vectors
+CLIN_VEC_DIR ?= ../../ml/af/target_hw/src/tb_vectors
 CLIN_TESTS   := afib_smoke_ecg_window afib_golden_ecg afib_logit_boundary
 
 V1_TESTS := static_param_check param_consistency afib_smoke_byte afib_deser_patterns \
