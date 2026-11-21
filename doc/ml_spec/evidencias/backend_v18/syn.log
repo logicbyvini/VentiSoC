@@ -1,0 +1,935 @@
+
+
+
+                              Fusion Compiler (TM)
+
+                Version X-2025.06-SP2 for linux64 - Oct 15, 2025
+                           Base build date 9/22/2025
+
+                    Copyright (c) 1988 - 2025 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+ 
+Loading user preference file /home/physicsofsemiconductors/.synopsys_fc_gui/preferences.tcl
+Information: Term was not able to be set up using xterm-256color . Using "xterm" by default instead. (CLE-10)
+# =============================================================================
+# syn.tcl - Stage 1: RTL synthesis with Fusion Compiler (fc_shell)
+#   RTL read/elaborate -> constraints -> compile_fusion (to logic_opto)
+#   Outputs: mapped netlist, SVF (for Formality), DDC-equivalent block "syn".
+# =============================================================================
+source [file dirname [info script]]/../common/setup.tcl
+set STAGE syn
+syn
+file mkdir $OUT_DIR/$STAGE
+set_host_options -max_cores 8
+1
+# ---- Design library ---------------------------------------------------------
+file delete -force $FC_LIB
+file mkdir [file dirname $FC_LIB]
+create_lib -technology $TECH_TF -ref_libs [list $CELL_NDM] $FC_LIB
+Warning: Layer 'metal1' is missing the attribute 'minArea'. (NangateOpenCellLibrary.tf line 79) (TECH-026)
+Warning: Layer 'metal2' is missing the attribute 'minArea'. (NangateOpenCellLibrary.tf line 128) (TECH-026)
+Warning: Layer 'metal3' is missing the attribute 'minArea'. (NangateOpenCellLibrary.tf line 187) (TECH-026)
+Warning: Layer 'metal4' is missing the attribute 'minArea'. (NangateOpenCellLibrary.tf line 246) (TECH-026)
+Warning: Layer 'metal5' is missing the attribute 'minArea'. (NangateOpenCellLibrary.tf line 304) (TECH-026)
+Warning: Layer 'metal6' is missing the attribute 'minArea'. (NangateOpenCellLibrary.tf line 362) (TECH-026)
+Warning: Layer 'metal7' is missing the attribute 'minArea'. (NangateOpenCellLibrary.tf line 420) (TECH-026)
+Warning: Layer 'metal8' is missing the attribute 'minArea'. (NangateOpenCellLibrary.tf line 477) (TECH-026)
+Warning: Layer 'metal9' is missing the attribute 'minArea'. (NangateOpenCellLibrary.tf line 534) (TECH-026)
+Warning: Layer 'metal10' is missing the attribute 'minArea'. (NangateOpenCellLibrary.tf line 590) (TECH-026)
+Warning: NangateOpenCellLibrary.tf line 1012, ContactCode 'via4_0' has undefined or zero-enclosures. (TECH-250)
+Warning: NangateOpenCellLibrary.tf line 1030, ContactCode 'via5_0' has undefined or zero-enclosures. (TECH-250)
+Warning: NangateOpenCellLibrary.tf line 1066, ContactCode 'via7_0' has undefined or zero-enclosures. (TECH-250)
+Warning: NangateOpenCellLibrary.tf line 1102, ContactCode 'via9_0' has undefined or zero-enclosures. (TECH-250)
+Warning: NangateOpenCellLibrary.tf line 1520, ContactCode 'Via4Array-0' has undefined or zero-enclosures. (TECH-250)
+Warning: NangateOpenCellLibrary.tf line 1539, ContactCode 'Via5Array-0' has undefined or zero-enclosures. (TECH-250)
+Warning: NangateOpenCellLibrary.tf line 1577, ContactCode 'Via7Array-0' has undefined or zero-enclosures. (TECH-250)
+Warning: NangateOpenCellLibrary.tf line 1615, ContactCode 'Via9Array-0' has undefined or zero-enclosures. (TECH-250)
+Warning: Layer 'via1/via2' is missing the attribute 'maxStackLevel'. (NangateOpenCellLibrary.tf line 1625) (TECH-026)
+Warning: Layer 'via2/via3' is missing the attribute 'maxStackLevel'. (NangateOpenCellLibrary.tf line 1634) (TECH-026)
+Warning: Layer 'via3/via4' is missing the attribute 'maxStackLevel'. (NangateOpenCellLibrary.tf line 1643) (TECH-026)
+Warning: Layer 'via4/via5' is missing the attribute 'maxStackLevel'. (NangateOpenCellLibrary.tf line 1652) (TECH-026)
+Warning: Layer 'via5/via6' is missing the attribute 'maxStackLevel'. (NangateOpenCellLibrary.tf line 1661) (TECH-026)
+Warning: Layer 'via6/via7' is missing the attribute 'maxStackLevel'. (NangateOpenCellLibrary.tf line 1670) (TECH-026)
+Warning: Layer 'via7/via8' is missing the attribute 'maxStackLevel'. (NangateOpenCellLibrary.tf line 1679) (TECH-026)
+Warning: Layer 'via8/via9' is missing the attribute 'maxStackLevel'. (NangateOpenCellLibrary.tf line 1688) (TECH-026)
+Warning: Layer 'metal1' is missing the attribute 'minArea'. ( line 105) (TECH-026)
+Warning: Layer 'metal2' is missing the attribute 'minArea'. ( line 164) (TECH-026)
+Warning: Layer 'metal3' is missing the attribute 'minArea'. ( line 223) (TECH-026)
+Warning: Layer 'metal4' is missing the attribute 'minArea'. ( line 281) (TECH-026)
+Warning: Layer 'metal5' is missing the attribute 'minArea'. ( line 339) (TECH-026)
+Warning: Layer 'metal6' is missing the attribute 'minArea'. ( line 397) (TECH-026)
+Warning: Layer 'metal7' is missing the attribute 'minArea'. ( line 454) (TECH-026)
+Warning: Layer 'metal8' is missing the attribute 'minArea'. ( line 511) (TECH-026)
+Warning: Layer 'metal9' is missing the attribute 'minArea'. ( line 567) (TECH-026)
+Warning: Layer 'metal10' is missing the attribute 'minArea'. ( line 623) (TECH-026)
+Warning: Cut layer 'via1' has a non-cross primary default ContactCode 'via1_4'. (line 628) (TECH-083w)
+Warning: Cut layer 'via2' has a non-cross primary default ContactCode 'via2_8'. (line 790) (TECH-083w)
+Information: ContactCode 'via2_4' has a minimum cut spacing 0.08 that is less than the cut layer minimum spacing 0.09. (line 808) (TECH-084)
+Information: ContactCode 'via2_7' has a minimum cut spacing 0.08 that is less than the cut layer minimum spacing 0.09. (line 844) (TECH-084)
+Information: ContactCode 'via2_2' has a minimum cut spacing 0.08 that is less than the cut layer minimum spacing 0.09. (line 916) (TECH-084)
+Information: ContactCode 'via2_3' has a minimum cut spacing 0.08 that is less than the cut layer minimum spacing 0.09. (line 934) (TECH-084)
+Information: ContactCode 'via3_1' has a minimum cut spacing 0.08 that is less than the cut layer minimum spacing 0.09. (line 988) (TECH-084)
+Information: Loading technology file '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/tech/nangate45/tf/NangateOpenCellLibrary.tf' (FILE-007)
+{afib_target_top.nlib}
+# Formality guidance (constant-register removal, merging, retiming info).
+set_svf $OUT_DIR/$STAGE/$DESIGN.svf
+1
+# ---- RTL -----------------------------------------------------------------------
+set_app_options -name hdlin.elaborate.ff_infer_async_set_reset -value true
+hdlin.elaborate.ff_infer_async_set_reset true
+set search_path [concat . $RTL_INC $search_path]
+. /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl . /opt/synopsys/fusioncompiler/X-2025.06-SP2/dw/syn_ver /opt/synopsys/fusioncompiler/X-2025.06-SP2/dw/sim_ver /opt/synopsys/fusioncompiler/X-2025.06-SP2/libraries/syn
+analyze -format sverilog -define SYNTHESIS $RTL_FILES
+Information: By default, the HDL template library is 'WORK' (LBR-??).
+Running PRESTO HDLC
+Compiling source file /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv
+Opening include file /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_params.svh
+Warning:  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv:121: signed to unsigned conversion occurs. (VER-318)
+Warning:  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv:332: signed to unsigned part selection occurs. (VER-318)
+Warning:  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv:333: signed to unsigned part selection occurs. (VER-318)
+Warning:  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv:334: signed to unsigned part selection occurs. (VER-318)
+Warning:  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv:335: unsigned to signed assignment occurs. (VER-318)
+Warning:  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv:336: unsigned to signed assignment occurs. (VER-318)
+Warning:  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv:346: signed to unsigned conversion occurs. (VER-318)
+Warning:  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv:378: signed to unsigned conversion occurs. (VER-318)
+Warning:  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv:376: signed to unsigned conversion occurs. (VER-318)
+Warning:  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv:385: signed to unsigned conversion occurs. (VER-318)
+Warning:  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv:384: signed to unsigned conversion occurs. (VER-318)
+Warning:  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv:382: signed to unsigned conversion occurs. (VER-318)
+Warning:  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv:392: signed to unsigned conversion occurs. (VER-318)
+Warning:  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv:391: signed to unsigned conversion occurs. (VER-318)
+Warning:  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv:389: signed to unsigned conversion occurs. (VER-318)
+Warning:  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv:398: signed to unsigned conversion occurs. (VER-318)
+Warning:  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv:397: signed to unsigned conversion occurs. (VER-318)
+Compiling source file /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/rtl/afib_clock_gate_ng45.sv
+Compiling source file /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/shift_reg.sv
+Compiling source file /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/fsm.sv
+Compiling source file /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/folded_mac.sv
+Compiling source file /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/out_reg.sv
+Compiling source file /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_target_top.sv
+Presto compilation completed successfully.
+Elapsed = 00:00:00.17, CPU = 00:00:00.16
+1
+elaborate $DESIGN
+Warning:  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv:398: unsigned to signed assignment occurs. (VER-318)
+
+Inferred memory devices in process in routine 'afib_target_top' in file
+	 /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_target_top.sv'.
+==================================================================================
+|    Register Name    |   Type    | Width | Bus | MB |  Set  | Reset | ST | Line |
+==================================================================================
+|   rst_sync_q_reg    | Flip-flop |   2   |  Y  | Y  | None  | Async | N  | 107  |
+==================================================================================
+Presto compilation completed successfully. (afib_target_top)
+Module: afib_target_top, Ports: 8, Input: 5, Output: 3, Inout: 0
+Module: afib_target_top, Registers: 2, Async set/reset: 2, Sync set/reset: 0
+Information:  Module afib_target_top report end. (ELAB-965)
+Information: Elaborating HDL template WORK:fsm instantiated from 'afib_target_top'. (ELAB-193)
+
+Statistics for case statements in always block in file
+	'/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/fsm.sv'
+============================================================
+|    Line    |  full/ parallel  |      block location      |
+============================================================
+|    233     |    user/user     | always block at line 226 |
+|    255     |    user/user     | always block at line 235 |
+|    246     |    user/user     | always block at line 235 |
+============================================================
+  state register: state_q
+
+Inferred memory devices in process in routine 'fsm' in file
+	 /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/fsm.sv'.
+==================================================================================
+|    Register Name    |   Type    | Width | Bus | MB |  Set  | Reset | ST | Line |
+==================================================================================
+|    fl_cnt_q_reg     | Flip-flop |   1   |  N  | N  | None  | Async | N  | 189  |
+|     state_q_reg     | Flip-flop |   3   |  Y  | Y  | None  | Async | N  | 189  |
+|    bit_cnt_q_reg    | Flip-flop |   3   |  Y  | Y  | None  | Async | N  | 189  |
+|      idx_q_reg      | Flip-flop |  13   |  Y  | Y  | None  | Async | N  | 189  |
+|     phase_q_reg     | Flip-flop |   6   |  Y  | Y  | None  | Async | N  | 189  |
+|     warm_q_reg      | Flip-flop |   6   |  Y  | Y  | None  | Async | N  | 189  |
+|    smp_cnt_q_reg    | Flip-flop |  11   |  Y  | Y  | None  | Async | N  | 189  |
+|   fl_layer_q_reg    | Flip-flop |   2   |  Y  | Y  | None  | Async | N  | 189  |
+==================================================================================
+Presto compilation completed successfully. (fsm)
+Module: fsm, Ports: 49, Input: 4, Output: 45, Inout: 0
+Module: fsm, Registers: 45, Async set/reset: 45, Sync set/reset: 0
+Information:  Module fsm report end. (ELAB-965)
+Information: Elaborating HDL template WORK:afib_clock_gate instantiated from 'afib_target_top'. (ELAB-193)
+Presto compilation completed successfully. (afib_clock_gate)
+Module: afib_clock_gate, Ports: 4, Input: 3, Output: 1, Inout: 0
+Module: afib_clock_gate, Registers: 0, Async set/reset: 0, Sync set/reset: 0
+Information:  Module afib_clock_gate report end. (ELAB-965)
+Information: Elaborating HDL template WORK:shift_reg instantiated from 'afib_target_top'. (ELAB-193)
+
+Statistics for case statements in always block in file
+	'/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/shift_reg.sv'
+============================================================
+|    Line    |  full/ parallel  |      block location      |
+============================================================
+|    161     |    user/user     | always block at line 160 |
+============================================================
+
+Inferred memory devices in process in routine 'shift_reg' in file
+	 /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/shift_reg.sv'.
+==================================================================================
+|    Register Name    |   Type    | Width | Bus | MB |  Set  | Reset | ST | Line |
+==================================================================================
+|     deser_q_reg     | Flip-flop |   8   |  Y  | Y  | None  | Async | N  |  91  |
+|      lb1_q_reg      | Flip-flop |  40   |  Y  | Y  | None  | Async | N  | 123  |
+|      lb2_q_reg      | Flip-flop |  140  |  Y  | Y  | None  | Async | N  | 133  |
+|      lb3_q_reg      | Flip-flop |  280  |  Y  | Y  | None  | Async | N  | 145  |
+==================================================================================
+Presto compilation completed successfully. (shift_reg)
+Module: shift_reg, Ports: 123, Input: 107, Output: 16, Inout: 0
+Module: shift_reg, Registers: 468, Async set/reset: 468, Sync set/reset: 0
+Information:  Module shift_reg report end. (ELAB-965)
+Information: Elaborating HDL template WORK:folded_mac instantiated from 'afib_target_top'. (ELAB-193)
+Warning:  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/folded_mac.sv:155: signed to unsigned part selection occurs. (VER-318)
+Warning:  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv:346: unsigned to signed assignment occurs. (VER-318)
+Warning:  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv:332: signed to unsigned part selection occurs. (VER-318)
+Warning:  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv:333: signed to unsigned part selection occurs. (VER-318)
+Warning:  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv:334: signed to unsigned part selection occurs. (VER-318)
+Warning:  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/afib_pkg.sv:335: unsigned to signed assignment occurs. (VER-318)
+
+Statistics for case statements in always block in file
+	'/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/folded_mac.sv'
+============================================================
+|    Line    |  full/ parallel  |      block location      |
+============================================================
+|    276     |    user/user     | always block at line 126 |
+|    290     |    user/user     | always block at line 127 |
+|    317     |    user/user     | always block at line 152 |
+|    171     |    user/user     | always block at line 170 |
+|    186     |    user/user     | always block at line 181 |
+============================================================
+
+Inferred memory devices in process in routine 'folded_mac' in file
+	 /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/folded_mac.sv'.
+==================================================================================
+|    Register Name    |   Type    | Width | Bus | MB |  Set  | Reset | ST | Line |
+==================================================================================
+|      acc_q_reg      | Flip-flop |  21   |  Y  | Y  | None  | Async | N  | 136  |
+|     trk3_q_reg      | Flip-flop |  112  |  Y  | Y  | None  | Async | N  | 195  |
+|     trk1_q_reg      | Flip-flop |  28   |  Y  | Y  | None  | Async | N  | 195  |
+|     trk2_q_reg      | Flip-flop |  56   |  Y  | Y  | None  | Async | N  | 195  |
+|      gap_q_reg      | Flip-flop |  208  |  Y  | Y  | None  | Async | N  | 226  |
+==================================================================================
+Presto compilation completed successfully. (folded_mac)
+Module: folded_mac, Ports: 390, Input: 30, Output: 360, Inout: 0
+Module: folded_mac, Registers: 425, Async set/reset: 425, Sync set/reset: 0
+Information:  Module folded_mac report end. (ELAB-965)
+Information: Elaborating HDL template WORK:out_reg instantiated from 'afib_target_top'. (ELAB-193)
+
+Inferred memory devices in process in routine 'out_reg' in file
+	 /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/rtl/out_reg.sv'.
+==================================================================================
+|    Register Name    |   Type    | Width | Bus | MB |  Set  | Reset | ST | Line |
+==================================================================================
+|     busy_q_reg      | Flip-flop |   1   |  N  | N  | None  | Async | N  |  63  |
+|     pred_q_reg      | Flip-flop |   1   |  N  | N  | None  | Async | N  |  63  |
+|     valid_q_reg     | Flip-flop |   1   |  N  | N  | None  | Async | N  |  63  |
+==================================================================================
+Presto compilation completed successfully. (out_reg)
+Module: out_reg, Ports: 29, Input: 26, Output: 3, Inout: 0
+Module: out_reg, Registers: 3, Async set/reset: 3, Sync set/reset: 0
+Information:  Module out_reg report end. (ELAB-965)
+Information: Design afib_target_top elaboration summary: (FLW-8550)
+Number of modules read: 6
+Top level ports:        8
+Total in all modules
+  Ports:                603
+  Nets:                 8883
+  Instances:            6683
+Information: Design summary end. (FLW-8551)
+Elapsed = 00:00:01.27, CPU = 00:00:01.23
+1
+set_top_module $DESIGN
+Information: User units loaded from library 'NangateOpenCellLibrary' (LNK-040)
+Information: Non-default hdlin app options: (FLW-8560)
+****************************************
+Name                                                    Type       Value      User-value   User-default System-default Scope      Status     Source
+------------------------------------------------------- ---------- ---------- ------------ ------------ -------------- ---------- ---------- ----------
+SNPSee_ac5f1c26be820a73c7644f673fce36a44aaa696f07f8f279 bool       true       true         true         false          global     unlisted   --
+------------------------------------------------------- ---------- ---------- ------------ ------------ -------------- ---------- ---------- ----------
+Information: Added key list 'DesignWare' to design 'afib_target_top'. (DWS-0216)
+Elapsed = 00:00:00.83, CPU = 00:00:00.74
+1
+# ---- Technology / MCMM / SDC -------------------------------------------------
+source $BE_ROOT/scripts/common/fc_tech_setup.tcl
+Information: The design specific attribute override for layer 'metal1' is set in the current block 'afib_target_top', because the actual library setting may not be overwritten. (ATTR-12)
+Information: The design specific attribute override for layer 'metal2' is set in the current block 'afib_target_top', because the actual library setting may not be overwritten. (ATTR-12)
+Information: The design specific attribute override for layer 'metal3' is set in the current block 'afib_target_top', because the actual library setting may not be overwritten. (ATTR-12)
+Information: The design specific attribute override for layer 'metal4' is set in the current block 'afib_target_top', because the actual library setting may not be overwritten. (ATTR-12)
+Information: The design specific attribute override for layer 'metal5' is set in the current block 'afib_target_top', because the actual library setting may not be overwritten. (ATTR-12)
+Information: The design specific attribute override for layer 'metal6' is set in the current block 'afib_target_top', because the actual library setting may not be overwritten. (ATTR-12)
+Information: The design specific attribute override for layer 'metal7' is set in the current block 'afib_target_top', because the actual library setting may not be overwritten. (ATTR-12)
+Information: The design specific attribute override for layer 'metal8' is set in the current block 'afib_target_top', because the actual library setting may not be overwritten. (ATTR-12)
+Information: The design specific attribute override for layer 'metal9' is set in the current block 'afib_target_top', because the actual library setting may not be overwritten. (ATTR-12)
+Information: The design specific attribute override for layer 'metal10' is set in the current block 'afib_target_top', because the actual library setting may not be overwritten. (ATTR-12)
+Information: The command 'set_ignored_layers' cleared the undo history. (UNDO-016)
+Created scenario func_typ for mode func and corner typ
+All analysis types are activated.
+Information: Power and ground nets will be connected to mapped cells only. Unmapped instances and switch placeholder cells in the design are skipped. (MV-341)
+Information: Connecting to PG pins in automatic mode. (MV-396)
+****************************************
+Report : Power/Ground Connection Summary
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Sat Nov 21 14:51:27 2026
+****************************************
+P/G net name                  P/G pin count(previous/current)
+--------------------------------------------------------------------------------
+Power net VDD                 0/1
+Ground net VSS                0/1
+--------------------------------------------------------------------------------
+Information: connections of 2 power/ground pin(s) are created or changed. (MV-382)
+
+Information: The command 'set_voltage' cleared the undo history. (UNDO-016)
+Information: Loading SDC version 2.2 file '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/constraints/afib_target_top.sdc' (FILE-007)
+Information: Timer using 8 threads
+Timing Update Started(Full_timing_update) : updateCount: 1 / Mem-peak : 465 MB / Date: Sat Nov 21 14:51:27 2026
+
+Timing Update Completed: Mem-peak: 467 MB / Date: Sat Nov 21 14:51:27 2026
+
+Warning: The 'set_max_fanout' command is not supported in this program.  The command will be ignored. (CSTR-011)
+Scenario func_typ (mode func corner typ) is active for setup/hold/leakage_power/dynamic_power/max_transition/max_capacitance analysis.
+Information: The design specific attribute override for lib_cell 'NangateOpenCellLibrary:ANTENNA_X1.timing' is set in the current block 'afib_target_top', because the actual library setting may not be overwritten. (ATTR-12)
+Information: The design specific attribute override for lib_cell 'NangateOpenCellLibrary:FILLCELL_X1.timing' is set in the current block 'afib_target_top', because the actual library setting may not be overwritten. (ATTR-12)
+Information: The design specific attribute override for lib_cell 'NangateOpenCellLibrary:FILLCELL_X2.timing' is set in the current block 'afib_target_top', because the actual library setting may not be overwritten. (ATTR-12)
+Information: The design specific attribute override for lib_cell 'NangateOpenCellLibrary:FILLCELL_X4.timing' is set in the current block 'afib_target_top', because the actual library setting may not be overwritten. (ATTR-12)
+Information: The design specific attribute override for lib_cell 'NangateOpenCellLibrary:FILLCELL_X8.timing' is set in the current block 'afib_target_top', because the actual library setting may not be overwritten. (ATTR-12)
+Information: The design specific attribute override for lib_cell 'NangateOpenCellLibrary:FILLCELL_X16.timing' is set in the current block 'afib_target_top', because the actual library setting may not be overwritten. (ATTR-12)
+Information: The design specific attribute override for lib_cell 'NangateOpenCellLibrary:FILLCELL_X32.timing' is set in the current block 'afib_target_top', because the actual library setting may not be overwritten. (ATTR-12)
+Information: The design specific attribute override for lib_cell 'NangateOpenCellLibrary:ANTENNA_X1.timing' is set in the current block 'afib_target_top', because the actual library setting may not be overwritten. (ATTR-12)
+cts.common.max_fanout 24
+# Technology ICG wrapper: keep the CLKGATETST_X1 instance (BE-06).
+set_dont_touch [get_cells -hierarchical -filter "ref_name==CLKGATETST_X1"] true
+1
+# ---- Pre-compile checks -------------------------------------------------------
+redirect -file [be_rpt $STAGE check_design.pre.rpt] {check_design -checks {netlist timing unbound}}
+redirect -file [be_rpt $STAGE check_timing.pre.rpt] {check_timing}
+redirect -file [be_rpt $STAGE app_options.clockgate.rpt] {report_app_options *clock_gat*}
+# ---- Initial floorplan (BE-08) ------------------------------------------------
+# compile_fusion is physically aware and refuses to map without site rows
+# ("No site rows found in floorplan (LGL-397)" -> "cannot find minimum
+# required gates (OPT-1006)"). A provisional square core sized from the RTL
+# estimate (~12 000 um^2 of cells at 55 %) is created here; the floorplan stage
+# re-initialises it from the mapped cell area.
+# (core_utilization would use the unmapped GTECH area, 1 905 um^2: too small.)
+initialize_floorplan -shape R -side_length {150 150} \
+  -core_offset $CORE_OFFSET -site_def $TF_SITE -use_site_row
+Removing existing floorplan objects
+Creating core...
+Core utilization ratio = 4.74%
+Unplacing all cells...
+Creating site rows...
+Creating routing tracks...
+Initializing floorplan completed.
+redirect -file [be_rpt $STAGE floorplan.initial.rpt] {report_design -floorplan}
+# ---- Synthesis -----------------------------------------------------------------
+compile_fusion -to logic_opto
+Information: The command 'compile_fusion' cleared the undo history. (UNDO-016)
+Information: Enabling runtime flow for U-2022 (FLW-3600)
+INFO: compile_fusion is running in balanced flow mode.
+INFO: EIO v6.2 - EPO v4.1 <off> - Cost Function Configuration 0.5/0.5/0.5/0.5
+INFO: ARE <disabled>
+Information: Starting 'compile_fusion -to logic_opto' (FLW-8000)
+Information: Time: 2026-11-21 14:51:28 / Session:  00:00:21 / Command:  00:00:00 / CPU:  00:00:00 / Memory: 520 MB (FLW-8100)
+Information: CPU Load: 8%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+CPU Load: 8%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB
+****************************************
+Report : report_tbcs
+Version: X-2025.06-SP2
+Date   : Sat Nov 21 14:51:28 2026
+****************************************
+INFO: EOO V3 is enabled
+INFO: Start environment monitoring: recipes
+Information: Enabling runtime flow for U-2022 (FLW-3600)
+INFO: compile_fusion is running in balanced flow mode.
+INFO: EIO v6.2 - EPO v4.1 <off> - Cost Function Configuration 0.5/0.5/0.5/0.5
+INFO: ARE <disabled>
+Information: The automatic clock gate timing flow is activated. Clock latencies set on clock gate cells will be automatically adjusted by an estimate for latency. (CGT-4005)
+----------------------------------------------------------------------------------------------------------
+Information: Starting compile_fusion / initial_map (FLW-8000)
+Information: Time: 2026-11-21 14:51:32 / Session:  00:00:25 / Command:  00:00:03 / CPU:  00:00:03 / Memory: 572 MB (FLW-8100)
+Information: CPU Load: 8%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+----------------------------------------------------------------------------------------------------------
+Information: Starting compile_fusion / initial_map / Load Design (FLW-8000)
+Information: Time: 2026-11-21 14:51:32 / Session:  00:00:25 / Command:  00:00:03 / CPU:  00:00:03 / Memory: 572 MB (FLW-8100)
+Information: CPU Load: 8%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Compile-fusion optimization summary            SETUP-COST    R2R-COST HOLD-COST LDRC-COST          AREA     LEAKAGE     INSTCNT            ELAPSE       MEM
+Compile-fusion                                          -           -         -         -          3.99           -        5579              0.01       582
+Information: Ending   compile_fusion / initial_map / Load Design (FLW-8001)
+Information: Time: 2026-11-21 14:51:33 / Session:  00:00:25 / Command:  00:00:04 / CPU:  00:00:04 / Memory: 582 MB (FLW-8100)
+Information: CPU Load: 8%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Starting compile_fusion / initial_map / MV Cell Insertion (FLW-8000)
+Information: Time: 2026-11-21 14:51:33 / Session:  00:00:25 / Command:  00:00:04 / CPU:  00:00:04 / Memory: 582 MB (FLW-8100)
+Information: CPU Load: 8%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+MV related app options set by user:
+  mv.pg.default_ground_supply_net_name = VSS
+  mv.pg.default_ground_supply_port_name = VSS
+  mv.pg.default_power_supply_net_name = VDD
+  mv.pg.default_power_supply_port_name = VDD
+Compile-fusion optimization summary            SETUP-COST    R2R-COST HOLD-COST LDRC-COST          AREA     LEAKAGE     INSTCNT            ELAPSE       MEM
+Compile-fusion                                          -           -         -         -          3.99           -        5579              0.01       582
+Information: Ending   compile_fusion / initial_map / MV Cell Insertion (FLW-8001)
+Information: Time: 2026-11-21 14:51:33 / Session:  00:00:25 / Command:  00:00:04 / CPU:  00:00:04 / Memory: 582 MB (FLW-8100)
+Information: CPU Load: 8%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Starting compile_fusion / initial_map / Logic Simplification (1) (FLW-8000)
+Information: Time: 2026-11-21 14:51:33 / Session:  00:00:25 / Command:  00:00:04 / CPU:  00:00:04 / Memory: 582 MB (FLW-8100)
+Information: CPU Load: 8%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: The hierarchy u_dp_cg is ungrouped due to auto_ungrouping. (UNG-1001)
+Information: The hierarchy u_out_reg is ungrouped due to auto_ungrouping. (UNG-1001)
+Information: The hierarchy u_fsm is ungrouped due to auto_ungrouping. (UNG-1001)
+Information: The hierarchy u_shift_reg is ungrouped due to auto_ungrouping. (UNG-1001)
+Information: The hierarchy u_folded_mac is ungrouped due to auto_ungrouping. (UNG-1001)
+Information: 5 of 5 hierarchies are ungrouped. Use report_ungroup for a list. (UNG-1003)
+Information: Result of compile_fusion / initial_map / Auto Ungroup (FLW-8500)
+Information: Ungroup Summary Report (UNG-1007)
+-------------------------------------------------------------------
+Hierarchy                                                 Count
+-------------------------------------------------------------------
+Auto ungrouped hierarchies                                  5
+-------------------------------------------------------------------
+Information: Starting compile_fusion / initial_map / Logic Simplification (1) / Constant and Equal Register Detection (FLW-8000)
+Information: Time: 2026-11-21 14:51:33 / Session:  00:00:26 / Command:  00:00:04 / CPU:  00:00:04 / Memory: 582 MB (FLW-8100)
+Information: CPU Load: 8%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Register Bits Before Sharing = 943, After Sharing = 943, Savings = 0 (SQM-2000)
+Compile-fusion optimization summary            SETUP-COST    R2R-COST HOLD-COST LDRC-COST          AREA     LEAKAGE     INSTCNT            ELAPSE       MEM
+Compile-fusion                                          -           -         -         -          3.99           -        5536              0.01       620
+Information: Ending   compile_fusion / initial_map / Logic Simplification (1) / Constant and Equal Register Detection (FLW-8001)
+Information: Time: 2026-11-21 14:51:34 / Session:  00:00:27 / Command:  00:00:06 / CPU:  00:00:06 / Memory: 620 MB (FLW-8100)
+Information: CPU Load: 8%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Starting compile_fusion / initial_map / Logic Simplification (1) / Register Merging (FLW-8000)
+Information: Time: 2026-11-21 14:51:34 / Session:  00:00:27 / Command:  00:00:06 / CPU:  00:00:06 / Memory: 620 MB (FLW-8100)
+Information: CPU Load: 8%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Compile-fusion optimization summary            SETUP-COST    R2R-COST HOLD-COST LDRC-COST          AREA     LEAKAGE     INSTCNT            ELAPSE       MEM
+Compile-fusion                                          -           -         -         -          3.99           -        5536              0.01       620
+Information: Ending   compile_fusion / initial_map / Logic Simplification (1) / Register Merging (FLW-8001)
+Information: Time: 2026-11-21 14:51:34 / Session:  00:00:27 / Command:  00:00:06 / CPU:  00:00:06 / Memory: 620 MB (FLW-8100)
+Information: CPU Load: 8%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Starting compile_fusion / initial_map / Logic Simplification (1) / Constant Propagation and Register Optimization (FLW-8000)
+Information: Time: 2026-11-21 14:51:34 / Session:  00:00:27 / Command:  00:00:06 / CPU:  00:00:06 / Memory: 620 MB (FLW-8100)
+Information: CPU Load: 8%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Compile-fusion optimization summary            SETUP-COST    R2R-COST HOLD-COST LDRC-COST          AREA     LEAKAGE     INSTCNT            ELAPSE       MEM
+Compile-fusion                                          -           -         -         -          3.99           -        5511              0.01       620
+Information: Ending   compile_fusion / initial_map / Logic Simplification (1) / Constant Propagation and Register Optimization (FLW-8001)
+Information: Time: 2026-11-21 14:51:35 / Session:  00:00:27 / Command:  00:00:06 / CPU:  00:00:06 / Memory: 620 MB (FLW-8100)
+Information: CPU Load: 8%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Compile-fusion optimization summary            SETUP-COST    R2R-COST HOLD-COST LDRC-COST          AREA     LEAKAGE     INSTCNT            ELAPSE       MEM
+Compile-fusion                                          -           -         -         -          3.99           -        5511              0.01       620
+Information: Ending   compile_fusion / initial_map / Logic Simplification (1) (FLW-8001)
+Information: Time: 2026-11-21 14:51:35 / Session:  00:00:27 / Command:  00:00:06 / CPU:  00:00:06 / Memory: 620 MB (FLW-8100)
+Information: CPU Load: 8%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Timer using 8 threads
+Timing Update Started(Full_timing_update) : updateCount: 1 / Mem-peak : 666 MB / Date: Sat Nov 21 14:51:35 2026
+
+Timing Update Completed: Mem-peak: 666 MB / Date: Sat Nov 21 14:51:35 2026
+
+Information: Starting compile_fusion / initial_map / High-Level Optimization and Technology Mapping (FLW-8000)
+Information: Time: 2026-11-21 14:51:36 / Session:  00:00:28 / Command:  00:00:07 / CPU:  00:00:07 / Memory: 666 MB (FLW-8100)
+Information: CPU Load: 8%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Added key list 'DesignWare' to design 'afib_target_top'. (DWS-0216)
+Warning: No cell bus will be mapped to multibit because there is no multibit cells in the cell libraries. (SQM-1040)
+Information: Shift register Inferencing is enabled so only head flop will be replaced with scan cell and not all registers in shift register chains are scan replaced. (SQM-1074)
+Warning: Sequential element 'rst_sync_q_reg[0]' of module 'afib_target_top' is mapped to library cell 'DFFR_X1' or its equivalents, which don't have nextstate:data defined on input port. This may result in synchronous input nets swapped. (SQM-1046)
+Information: 323 register's output was inverted. Use report_transformed_registers for a list. (SQM-2014)
+Information: 1 out of 2 SQM-2014 messages were not printed due to limit 1 (after 'compile_fusion' at syn.tcl:50) (MSG-3913)
+Compile-fusion optimization summary            SETUP-COST    R2R-COST HOLD-COST LDRC-COST          AREA     LEAKAGE     INSTCNT            ELAPSE       MEM
+Compile-fusion                                          -           -         -         -       8416.51           -        3796              0.03       666
+Information: Ending   compile_fusion / initial_map / High-Level Optimization and Technology Mapping (FLW-8001)
+Information: Time: 2026-11-21 14:53:12 / Session:  00:02:05 / Command:  00:01:43 / CPU:  00:01:44 / Memory: 666 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Warning: No valid clocks available in design 'afib_target_top'. Setting clock frequency to 1 GHz. (POW-034)
+Information: Starting compile_fusion / initial_map / DFT Core Wrapper Analysis (FLW-8000)
+Information: Time: 2026-11-21 14:53:12 / Session:  00:02:05 / Command:  00:01:43 / CPU:  00:01:44 / Memory: 666 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Compile-fusion optimization summary            SETUP-COST    R2R-COST HOLD-COST LDRC-COST          AREA     LEAKAGE     INSTCNT            ELAPSE       MEM
+Compile-fusion                                          -           -         -         -       8416.51           -        3796              0.03       666
+Information: Ending   compile_fusion / initial_map / DFT Core Wrapper Analysis (FLW-8001)
+Information: Time: 2026-11-21 14:53:12 / Session:  00:02:05 / Command:  00:01:43 / CPU:  00:01:44 / Memory: 666 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Starting compile_fusion / initial_map / Logic Simplification (2) (FLW-8000)
+Information: Time: 2026-11-21 14:53:12 / Session:  00:02:05 / Command:  00:01:43 / CPU:  00:01:44 / Memory: 727 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Register Bits Before Sharing = 943, After Sharing = 943, Savings = 0 (SQM-2000)
+Information: Starting compile_fusion / initial_map / Logic Simplification (2) / Constant Propagation and Register Optimization (FLW-8000)
+Information: Time: 2026-11-21 14:53:13 / Session:  00:02:05 / Command:  00:01:44 / CPU:  00:01:45 / Memory: 727 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: The register u_shift_reg/deser_q_reg[7] is removed because it is unloaded. (SQM-4101)
+Information: 1 registers are removed as unloaded. Use report_transformed_registers for a list. (SQM-3101)
+Compile-fusion optimization summary            SETUP-COST    R2R-COST HOLD-COST LDRC-COST          AREA     LEAKAGE     INSTCNT            ELAPSE       MEM
+Compile-fusion                                          -           -         -         -       8379.80           -        3736              0.04       727
+Information: Ending   compile_fusion / initial_map / Logic Simplification (2) / Constant Propagation and Register Optimization (FLW-8001)
+Information: Time: 2026-11-21 14:53:13 / Session:  00:02:06 / Command:  00:01:44 / CPU:  00:01:45 / Memory: 727 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Compile-fusion optimization summary            SETUP-COST    R2R-COST HOLD-COST LDRC-COST          AREA     LEAKAGE     INSTCNT            ELAPSE       MEM
+Compile-fusion                                          -           -         -         -       8379.80           -        3736              0.04       727
+Information: Ending   compile_fusion / initial_map / Logic Simplification (2) (FLW-8001)
+Information: Time: 2026-11-21 14:53:13 / Session:  00:02:06 / Command:  00:01:44 / CPU:  00:01:45 / Memory: 727 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Result of compile_fusion / initial_map / Clock Gate Insertion (FLW-8500)
+--------------------------------------------------------------------------------
+|                             Clock Gating Options                             |
+--------------------------------------------------------------------------------
+|         Objects         |    Minimum Bitwidth     |      Maximum Fanout      |
+--------------------------+-------------------------+---------------------------
+|   top-level (design)    |          3 (d)          |      Unlimited (d)       |
+--------------------------------------------------------------------------------
+
+Number of Pre-Existing Clock Gates with dont touch attribute: 1
+Number of ICG library cells with CTS purpose: 4
+---------------------------------------------------------------------------------------------
+                          Tool Gated Register Summary                                        
+---------------------------------------------------------------------------------------------
+Clock Gating Type                   | Number of   | Register Count | Equivalent | % of Gated 
+                                    | Clock Gates |                | Bitwidth   | Bits       
+---------------------------------------------------------------------------------------------
+Regular Clock Gating                |          56 |            932 |        932 |    98.94%
+---------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+                 Regular Clock Gating Ungated Register Summary                  
+--------------------------------------------------------------------------------
+ Ungated Reason                                            | Count | Bitwidth   
+--------------------------------------------------------------------------------
+ Enable is Constant One.                                   |     6 |        6
+ Minimum Bitwidth Not Met.                                 |     4 |        4
+--------------------------------------------------------------------------------
+Compile-fusion optimization summary            SETUP-COST    R2R-COST HOLD-COST LDRC-COST          AREA     LEAKAGE     INSTCNT            ELAPSE       MEM
+Compile-fusion                                          -           -         -         -       8379.80           -        3736              0.04       727
+
+Information: Runtime Summary (compile_fusion / initial_map)  (FLW-9001)
+----------------------------------------------------------------------------
+     Elapse(Hr:Min:Sec)     Elapse(%)     Category
+----------------------------------------------------------------------------
+       00:00:00              0.6%         Load Design 
+       00:00:00              0.0%         MV Cell Insertion 
+       00:00:00              0.3%         Logic Simplification (1) 
+       00:00:01              1.5%         Logic Simplification (1)/Constant and Equal Register Detection 
+       00:00:00              0.0%         Logic Simplification (1)/Register Merging 
+       00:00:00              0.4%         Logic Simplification (1)/Constant Propagation and Register Optimization 
+       00:01:36             95.4%         High-Level Optimization and Technology Mapping 
+       00:00:00              0.0%         DFT Core Wrapper Analysis 
+       00:00:00              0.4%         Logic Simplification (2) 
+       00:00:00              0.1%         Logic Simplification (2)/Constant Propagation and Register Optimization 
+       00:00:01              1.3%         Other 
+----------------------------------------------------------------------------
+       00:01:41            100.0%         Total 
+----------------------------------------------------------------------------
+
+Host Options:
+-------------
+Max cores: 8
+
+Machine Spec:
+-------------
+Intel(R) Core(TM) i9-9880H CPU @ 2.30GHz / 16 CPUs  
+Sockets: 1, Cores: 8, HT/SMT, not-VM
+----------------------------------------------------------------------------
+
+Information: Ending   compile_fusion / initial_map (FLW-8001)
+Information: Time: 2026-11-21 14:53:13 / Session:  00:02:06 / Command:  00:01:44 / CPU:  00:01:45 / Memory: 727 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+
+Information: >>>>>>> 3 unique error and warning message tags while observing compile_fusion / initial_map: (MSG-3100)
+Information: #prnt #trgr #lmt    Tag  Level     Format (or last printed message)                                (MSG-3036)
+Information:     1     1 10 SQM-1046  WARNING   Warning: Sequential element 'rst_sync_q_reg[0]' of module 'a... (MSG-3032)
+Information:     1     1  1 SQM-1040  WARNING   Warning: No cell bus will be mapped to multibit because ther... (MSG-3032)
+Information:     1     1 10 POW-034   WARNING   Warning: No valid clocks available in design 'afib_target_to... (MSG-3032)
+Information:     3     3  3        3  <------   Total sum of messages (MSG-3038)
+Information: >>>>>>> Summary: 3 error&warning MSGs observed during compile_fusion / initial_map (MSG-3103)
+
+----------------------------------------------------------------------------------------------------------
+Information: Starting compile_fusion / logic_opto (FLW-8000)
+Information: Time: 2026-11-21 14:53:13 / Session:  00:02:06 / Command:  00:01:44 / CPU:  00:01:45 / Memory: 727 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+----------------------------------------------------------------------------------------------------------
+Information: Starting compile_fusion / logic_opto / Load Design (FLW-8000)
+Information: Time: 2026-11-21 14:53:13 / Session:  00:02:06 / Command:  00:01:44 / CPU:  00:01:45 / Memory: 727 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Change threshold for extractor is reset. (FLW-1300)
+Information: The stitching and editing of coupling caps is turned OFF for design 'afib_target_top.nlib:afib_target_top.design'. (TIM-125)
+Compile-fusion optimization summary            SETUP-COST    R2R-COST HOLD-COST LDRC-COST          AREA     LEAKAGE     INSTCNT            ELAPSE       MEM
+Compile-fusion                                          -           -         -         -       8379.80           -        3736              0.04       727
+Information: Ending   compile_fusion / logic_opto / Load Design (FLW-8001)
+Information: Time: 2026-11-21 14:53:14 / Session:  00:02:07 / Command:  00:01:45 / CPU:  00:01:47 / Memory: 727 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Starting compile_fusion / logic_opto / Clock Gate Re-structuring (FLW-8000)
+Information: Time: 2026-11-21 14:53:14 / Session:  00:02:07 / Command:  00:01:45 / CPU:  00:01:47 / Memory: 727 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Result of compile_fusion / logic_opto / Clock Gate Re-structuring (FLW-8500)
+Number of Pre-Existing Clock Gates with dont touch attribute: 1
+Number of ICG library cells with CTS purpose: 4
+---------------------------------------------------------------------------------------------
+                          Tool Gated Register Summary                                        
+---------------------------------------------------------------------------------------------
+Clock Gating Type                   | Number of   | Register Count | Equivalent | % of Gated 
+                                    | Clock Gates |                | Bitwidth   | Bits       
+---------------------------------------------------------------------------------------------
+Regular Clock Gating                |          56 |            932 |        932 |    98.94%
+---------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+                 Regular Clock Gating Ungated Register Summary                  
+--------------------------------------------------------------------------------
+ Ungated Reason                                            | Count | Bitwidth   
+--------------------------------------------------------------------------------
+ Enable is Constant One.                                   |     6 |        6
+ Minimum Bitwidth Not Met.                                 |     4 |        4
+--------------------------------------------------------------------------------
+Compile-fusion optimization summary            SETUP-COST    R2R-COST HOLD-COST LDRC-COST          AREA     LEAKAGE     INSTCNT            ELAPSE       MEM
+Compile-fusion                                       0.00        0.00         -        12       8379.80           -        3736              0.04       727
+Information: Ending   compile_fusion / logic_opto / Clock Gate Re-structuring (FLW-8001)
+Information: Time: 2026-11-21 14:53:14 / Session:  00:02:07 / Command:  00:01:45 / CPU:  00:01:47 / Memory: 727 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Starting compile_fusion / logic_opto / Optimization (1) (FLW-8000)
+Information: Time: 2026-11-21 14:53:14 / Session:  00:02:07 / Command:  00:01:45 / CPU:  00:01:47 / Memory: 727 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Starting compile_fusion / logic_opto / Optimization (1) / Logic Simplification and Register Optimization (FLW-8000)
+Information: Time: 2026-11-21 14:53:14 / Session:  00:02:07 / Command:  00:01:45 / CPU:  00:01:47 / Memory: 727 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Ending   compile_fusion / logic_opto / Optimization (1) / Logic Simplification and Register Optimization (FLW-8001)
+Information: Time: 2026-11-21 14:53:17 / Session:  00:02:10 / Command:  00:01:48 / CPU:  00:01:50 / Memory: 727 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Warning: No clock routing rules were specified. Use set_clock_routing_rules to specify routing rules for accurate clock latency estimation. (OPT-902)
+Warning: No clock routing rules were specified. Use set_clock_routing_rules to specify routing rules for accurate clock latency estimation. (OPT-902)
+Information: Estimating clock gate latencies for scenario 'func_typ'. (OPT-909)
+Information: The stitching and editing of coupling caps is turned OFF for design 'afib_target_top.nlib:afib_target_top.design'. (TIM-125)
+Information: Starting compile_fusion / logic_opto / Optimization (1) / Timing Optimization and DesignWare Reselection (FLW-8000)
+Information: Time: 2026-11-21 14:53:19 / Session:  00:02:11 / Command:  00:01:50 / CPU:  00:01:55 / Memory: 727 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Ending   compile_fusion / logic_opto / Optimization (1) / Timing Optimization and DesignWare Reselection (FLW-8001)
+Information: Time: 2026-11-21 14:53:23 / Session:  00:02:16 / Command:  00:01:54 / CPU:  00:01:59 / Memory: 866 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Ending   compile_fusion / logic_opto / Optimization (1) (FLW-8001)
+Information: Time: 2026-11-21 14:53:23 / Session:  00:02:16 / Command:  00:01:54 / CPU:  00:01:59 / Memory: 866 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Starting compile_fusion / logic_opto / Register Retiming (FLW-8000)
+Information: Time: 2026-11-21 14:53:23 / Session:  00:02:16 / Command:  00:01:54 / CPU:  00:01:59 / Memory: 866 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Result of compile_fusion / logic_opto / Register Retiming (FLW-8500)
+Information: No instance marked for retiming. (RTM-1031)
+Information: Ending   compile_fusion / logic_opto / Register Retiming (FLW-8001)
+Information: Time: 2026-11-21 14:53:31 / Session:  00:02:24 / Command:  00:02:03 / CPU:  00:02:07 / Memory: 866 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Register Bits Before Sharing = 942, After Sharing = 942, Savings = 0 (SQM-2000)
+Information: Starting compile_fusion / logic_opto / Optimization (2) (FLW-8000)
+Information: Time: 2026-11-21 14:53:35 / Session:  00:02:28 / Command:  00:02:06 / CPU:  00:02:11 / Memory: 866 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Warning: No clock routing rules were specified. Use set_clock_routing_rules to specify routing rules for accurate clock latency estimation. (OPT-902)
+Warning: No clock routing rules were specified. Use set_clock_routing_rules to specify routing rules for accurate clock latency estimation. (OPT-902)
+Information: Estimating clock gate latencies for scenario 'func_typ'. (OPT-909)
+Information: Ending   compile_fusion / logic_opto / Optimization (2) (FLW-8001)
+Information: Time: 2026-11-21 14:53:40 / Session:  00:02:33 / Command:  00:02:12 / CPU:  00:02:17 / Memory: 866 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Starting compile_fusion / logic_opto / Auto-Floorplan (1) (FLW-8000)
+Information: Time: 2026-11-21 14:53:40 / Session:  00:02:33 / Command:  00:02:12 / CPU:  00:02:17 / Memory: 866 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Shaping unshaped voltage areas (AFP-1011)
+Information: Placing unplaced pins (AFP-1007)
+Information: Result of compile_fusion / logic_opto / Auto-Floorplan (1) (FLW-8500)
+Information: Auto-Floorplan Summary (AFP-2023)
+-------------------------------------------------------------------------------
+              origin           area     boundary
+core            user        22456.5   { {6 6} {6 155.8} {155.91 155.8} {155.91 6} }
+die             user          26197   { {0 0} {0 161.8} {161.91 161.8} {161.91 0} }
+-------------------------------------------------------------------------------
+
+-------------------------------------------------------------------------------
+objects             total        candidates          modified         preserved                 
+voltage areas           0                 0                 0                 0
+ios                     0                 0                 0                 0
+macros                  0                 0                 0                 0
+pins                    8                 8                 8                 0
+-------------------------------------------------------------------------------
+Information: Ending   compile_fusion / logic_opto / Auto-Floorplan (1) (FLW-8001)
+Information: Time: 2026-11-21 14:53:40 / Session:  00:02:33 / Command:  00:02:12 / CPU:  00:02:17 / Memory: 866 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Starting compile_fusion / logic_opto / Early Placement (FLW-8000)
+Information: Time: 2026-11-21 14:53:41 / Session:  00:02:33 / Command:  00:02:12 / CPU:  00:02:17 / Memory: 866 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+----------------------------------------------------------------
+running create_placement
+Corner Scaling is off, multiplier is 1.000000
+Information: timingScenario func_typ timingCorner typ.  Using corner typ for worst leakage corner. (OPT-078)
+nplLib: default vr hor dist = 757
+nplLib: default vr ver dist = 757
+nplLib: default vr buf size = 2
+nplLib: default vr buf size = 1
+Placer using max_unbuffered_distance = 756.67
+
+Placement Options:
+Effort:                        medium_effort       
+Timing Driven:                 false               
+Buffering Aware Timing Driven: false               
+Seed locs:                     false               
+Incremental:                   false               
+Congestion:                    false               
+Fix Macros:                    true                
+Place Macros:                  false               
+Channel Size Macros:           false               
+
+
+Start transferring placement data.
+****** Net weight manager: report ******
+Weights included: Timing  
+Number of nets with non-default weights: 3830
+Timing factor = 1
+Non-default weight range: (0.948197, 2.84459)
+                             Min         Max         Avg       Stdev        Skew
+     Timing Weights     0.948197     2.84459           1     0.30792     5.79039
+      Final Weights     0.948197     2.84459           1     0.30792     5.79039
+Information: Automatic repeater spreading is enabled.
+Completed transferring placement data.
+Running placement using 8 thread(s)
+Information: Enhanced Auto Density Control is used. (PLACE-098)
+Information: Enhanced auto density configuration is 13179.
+Information: Automatic density control has selected the following settings: max_density 0.55, congestion_driven_max_util 0.87. (PLACE-027)
+Information: HFW control 'off' invoked.
+Creating placement from scratch.
+coarse place 0% done.
+coarse place 25% done.
+coarse place 50% done.
+coarse place 75% done.
+coarse place 100% done.
+Information: Coarse placer wire length estimate = 69322.1
+Information: Coarse placer active wire length estimate = 0
+Information: Coarse placer weighted wire length estimate = 67136.5
+Information: Extraction observers are detached as design net change threshold is reached.
+Warning: No clock routing rules were specified. Use set_clock_routing_rules to specify routing rules for accurate clock latency estimation. (OPT-902)
+Warning: No clock routing rules were specified. Use set_clock_routing_rules to specify routing rules for accurate clock latency estimation. (OPT-902)
+Information: Estimating clock gate latencies for scenario 'func_typ'. (OPT-909)
+----------------------------------------------------------------
+Information: Ending   compile_fusion / logic_opto / Early Placement (FLW-8001)
+Information: Time: 2026-11-21 14:53:42 / Session:  00:02:35 / Command:  00:02:14 / CPU:  00:02:20 / Memory: 866 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: The stitching and editing of coupling caps is turned OFF for design 'afib_target_top.nlib:afib_target_top.design'. (TIM-125)
+Information: Starting compile_fusion / logic_opto / Optimization (3) (FLW-8000)
+Information: Time: 2026-11-21 14:53:43 / Session:  00:02:35 / Command:  00:02:14 / CPU:  00:02:22 / Memory: 866 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Starting compile_fusion / logic_opto / Optimization (3) / Timing Optimization (FLW-8000)
+Information: Time: 2026-11-21 14:53:43 / Session:  00:02:35 / Command:  00:02:14 / CPU:  00:02:22 / Memory: 866 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Ending   compile_fusion / logic_opto / Optimization (3) / Timing Optimization (FLW-8001)
+Information: Time: 2026-11-21 14:53:44 / Session:  00:02:37 / Command:  00:02:15 / CPU:  00:02:23 / Memory: 880 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Ending   compile_fusion / logic_opto / Optimization (3) (FLW-8001)
+Information: Time: 2026-11-21 14:53:44 / Session:  00:02:37 / Command:  00:02:15 / CPU:  00:02:24 / Memory: 880 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Starting compile_fusion / logic_opto / Optimization (4) (FLW-8000)
+Information: Time: 2026-11-21 14:53:44 / Session:  00:02:37 / Command:  00:02:15 / CPU:  00:02:24 / Memory: 880 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Starting compile_fusion / logic_opto / Optimization (4) / Logic Simplification and Register Optimization (FLW-8000)
+Information: Time: 2026-11-21 14:53:44 / Session:  00:02:37 / Command:  00:02:15 / CPU:  00:02:24 / Memory: 880 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Ending   compile_fusion / logic_opto / Optimization (4) / Logic Simplification and Register Optimization (FLW-8001)
+Information: Time: 2026-11-21 14:53:49 / Session:  00:02:42 / Command:  00:02:20 / CPU:  00:02:29 / Memory: 880 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Ending   compile_fusion / logic_opto / Optimization (4) (FLW-8001)
+Information: Time: 2026-11-21 14:53:50 / Session:  00:02:42 / Command:  00:02:21 / CPU:  00:02:32 / Memory: 880 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Starting compile_fusion / logic_opto / Optimization (5) (FLW-8000)
+Information: Time: 2026-11-21 14:53:50 / Session:  00:02:43 / Command:  00:02:21 / CPU:  00:02:32 / Memory: 880 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Starting compile_fusion / logic_opto / Optimization (5) / Logic Simplification and Register Optimization (FLW-8000)
+Information: Time: 2026-11-21 14:53:50 / Session:  00:02:43 / Command:  00:02:21 / CPU:  00:02:32 / Memory: 880 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Compile-fusion optimization summary            SETUP-COST    R2R-COST HOLD-COST LDRC-COST          AREA     LEAKAGE     INSTCNT            ELAPSE       MEM
+Compile-fusion                                          -           -         -         -       8473.96           -        3736              0.05       879
+Information: Ending   compile_fusion / logic_opto / Optimization (5) / Logic Simplification and Register Optimization (FLW-8001)
+Information: Time: 2026-11-21 14:53:50 / Session:  00:02:43 / Command:  00:02:21 / CPU:  00:02:33 / Memory: 880 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Compile-fusion optimization summary            SETUP-COST    R2R-COST HOLD-COST LDRC-COST          AREA     LEAKAGE     INSTCNT            ELAPSE       MEM
+Compile-fusion                                          -           -         -         -       8473.96           -        3736              0.05       879
+Information: Ending   compile_fusion / logic_opto / Optimization (5) (FLW-8001)
+Information: Time: 2026-11-21 14:53:50 / Session:  00:02:43 / Command:  00:02:21 / CPU:  00:02:33 / Memory: 880 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Starting compile_fusion / logic_opto / Auto-Floorplan (2) (FLW-8000)
+Information: Time: 2026-11-21 14:53:50 / Session:  00:02:43 / Command:  00:02:21 / CPU:  00:02:33 / Memory: 880 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Shaping unshaped voltage areas (AFP-1011)
+Information: Placing unplaced pins (AFP-1007)
+Information: Result of compile_fusion / logic_opto / Auto-Floorplan (2) (FLW-8500)
+Information: Auto-Floorplan Summary (AFP-2023)
+-------------------------------------------------------------------------------
+              origin           area     boundary
+core            user        22456.5   { {6 6} {6 155.8} {155.91 155.8} {155.91 6} }
+die             user          26197   { {0 0} {0 161.8} {161.91 161.8} {161.91 0} }
+-------------------------------------------------------------------------------
+
+-------------------------------------------------------------------------------
+objects             total        candidates          modified         preserved                 
+voltage areas           0                 0                 0                 0
+ios                     0                 0                 0                 0
+macros                  0                 0                 0                 0
+pins                    8                 0                 0                 0
+-------------------------------------------------------------------------------
+Compile-fusion optimization summary            SETUP-COST    R2R-COST HOLD-COST LDRC-COST          AREA     LEAKAGE     INSTCNT            ELAPSE       MEM
+Compile-fusion                                          -           -         -         -       8473.96           -        3736              0.05       879
+Information: Ending   compile_fusion / logic_opto / Auto-Floorplan (2) (FLW-8001)
+Information: Time: 2026-11-21 14:53:50 / Session:  00:02:43 / Command:  00:02:21 / CPU:  00:02:33 / Memory: 880 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Starting compile_fusion / logic_opto / Secondary PG connections (FLW-8000)
+Information: Time: 2026-11-21 14:53:50 / Session:  00:02:43 / Command:  00:02:21 / CPU:  00:02:33 / Memory: 880 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Information: Secondary PG:  Secondary PG connections skipped because it is not a UPF design (FLW-1247)
+Compile-fusion optimization summary            SETUP-COST    R2R-COST HOLD-COST LDRC-COST          AREA     LEAKAGE     INSTCNT            ELAPSE       MEM
+Compile-fusion                                          -           -         -         -       8473.96           -        3736              0.05       879
+Information: Ending   compile_fusion / logic_opto / Secondary PG connections (FLW-8001)
+Information: Time: 2026-11-21 14:53:50 / Session:  00:02:43 / Command:  00:02:21 / CPU:  00:02:33 / Memory: 880 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+Compile-fusion optimization summary            SETUP-COST    R2R-COST HOLD-COST LDRC-COST          AREA     LEAKAGE     INSTCNT            ELAPSE       MEM
+Compile-fusion                                          -           -         -         -       8473.96           -        3736              0.05       879
+
+Information: Runtime Summary (compile_fusion / logic_opto)  (FLW-9001)
+----------------------------------------------------------------------------
+     Elapse(Hr:Min:Sec)     Elapse(%)     Category
+----------------------------------------------------------------------------
+       00:00:00              1.7%         Load Design 
+       00:00:00              0.4%         Clock Gate Re-structuring 
+       00:00:01              5.2%         Optimization (1) 
+       00:00:02              7.6%         Optimization (1)/Logic Simplification and Register Optimization 
+       00:00:04             12.5%         Optimization (1)/Timing Optimization and DesignWare Reselection 
+       00:00:08             21.7%         Register Retiming 
+       00:00:05             15.4%         Optimization (2) 
+       00:00:00              0.1%         Auto-Floorplan (1) 
+       00:00:01              5.1%         Early Placement 
+       00:00:00              0.9%         Optimization (3) 
+       00:00:01              3.3%         Optimization (3)/Timing Optimization 
+       00:00:00              1.5%         Optimization (4) 
+       00:00:04             13.4%         Optimization (4)/Logic Simplification and Register Optimization 
+       00:00:00              0.0%         Optimization (5) 
+       00:00:00              0.5%         Optimization (5)/Logic Simplification and Register Optimization 
+       00:00:00              0.0%         Auto-Floorplan (2) 
+       00:00:00              0.0%         Secondary PG connections 
+       00:00:03             10.8%         Other 
+----------------------------------------------------------------------------
+       00:00:36            100.0%         Total 
+----------------------------------------------------------------------------
+
+Host Options:
+-------------
+Max cores: 8
+
+Machine Spec:
+-------------
+Intel(R) Core(TM) i9-9880H CPU @ 2.30GHz / 16 CPUs  
+Sockets: 1, Cores: 8, HT/SMT, not-VM
+----------------------------------------------------------------------------
+
+Information: Ending   compile_fusion / logic_opto (FLW-8001)
+Information: Time: 2026-11-21 14:53:50 / Session:  00:02:43 / Command:  00:02:21 / CPU:  00:02:33 / Memory: 880 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+
+Information: >>>>>>> 1 unique error and warning message tags while observing compile_fusion / logic_opto: (MSG-3100)
+Information: #prnt #trgr #lmt    Tag  Level     Format (or last printed message)                                (MSG-3036)
+Information:     6     6  0 OPT-902   WARNING   Warning: No clock routing rules were specified. Use set_cloc... (MSG-3032)
+Information:     6     6  0        1  <------   Total sum of messages (MSG-3038)
+Information: >>>>>>> Summary: 6 error&warning MSGs observed during compile_fusion / logic_opto (MSG-3103)
+
+Information: Summary of UPF Cells (UPF-532)
+*******************************************************************************
+                            Summary of UPF Cells                               
+*******************************************************************************
+This is NOT a UPF design.
+UPF is NOT loaded.
+UPF is NOT committed.
+-------------------------------------------------------------------------------
+*******************************************************************************
+                        End of Summary of UPF Cells                            
+*******************************************************************************
+Information: DesignWare Summary. (DWS-3518)
+-----------------
+ Content Summary 
+-----------------
+
+DesignWare Building Block Library version:            X-2025.06-DWBB_202506.3
+Number of synthetic cells:                            18
+Number of singleton:                                  17
+Number of datapath:                                   1
+Number of "area" opt:                                 18
+
+ Singleton                Count  Min Width  Max Width       Ave. 
+-----------------------------------------------------------------
+ DW01_add                    12          2         13        4.2 
+ DW01_cmp2                    1          7          7        7.0 
+ DW01_cmp6                    4          3          4        3.5 
+
+
+ Extracted                Count  Min Width  Max Width       Ave. 
+-----------------------------------------------------------------
+ *                            1         16         16       16.0 
+ + -                          1         21         21       21.0 
+
+
+Information: Timer using 8 threads
+INFO: End environment monitoring: recipes
+INFO: Restored 0 timer status, 13 app options, 0 tcl gvars, 0 env vars
+Information: >>>>>>> 4 unique error and warning message tags while observing fusion: (MSG-3100)
+Information: #prnt #trgr #lmt    Tag  Level     Format (or last printed message)                                (MSG-3036)
+Information:     1     1 10 SQM-1046  WARNING   Warning: Sequential element 'rst_sync_q_reg[0]' of module 'a... (MSG-3032)
+Information:     1     1  1 SQM-1040  WARNING   Warning: No cell bus will be mapped to multibit because ther... (MSG-3032)
+Information:     1     1 10 POW-034   WARNING   Warning: No valid clocks available in design 'afib_target_to... (MSG-3032)
+Information:     6     6  0 OPT-902   WARNING   Warning: No clock routing rules were specified. Use set_cloc... (MSG-3032)
+Information:     9     9  3        4  <------   Total sum of messages (MSG-3038)
+Information: >>>>>>> Summary: 9 error&warning MSGs observed during fusion (MSG-3103)
+
+  Block: afib_target_top.nlib:afib_target_top.design
+  Current State: is mapped; is placed; 
+  Events:
+	- initial_map             	11/21/26 14:51 -->     0.028 hours
+	- logic_opto              	11/21/26 14:53 -->     0.010 hours
+
+1
+Information: Ending   'compile_fusion -to logic_opto' (FLW-8001)
+Information: Time: 2026-11-21 14:53:51 / Session:  00:02:44 / Command:  00:02:22 / CPU:  00:02:33 / Memory: 880 MB (FLW-8100)
+Information: CPU Load: 13%, Ram Free: 0 GB, Swap Free: 7 GB, Work Disk Free: 742 GB, Tmp Disk Free: 7 GB (MSG-3995)
+1
+save_block -as ${DESIGN}/syn
+Information: Saving 'afib_target_top.nlib:afib_target_top.design' to 'afib_target_top.nlib:afib_target_top/syn.design'. (DES-028)
+1
+save_lib
+Saving library 'afib_target_top.nlib'
+1
+# ---- Reports ------------------------------------------------------------------
+redirect -file [be_rpt $STAGE qor.rpt]            {report_qor -summary}
+redirect -file [be_rpt $STAGE area.rpt]           {report_area -hierarchy}
+redirect -file [be_rpt $STAGE reference.rpt]      {report_reference -hierarchical}
+redirect -file [be_rpt $STAGE timing.setup.rpt]   {report_timing -delay_type max -max_paths 10 -transition_time -input_pins -nets}
+redirect -file [be_rpt $STAGE timing.hold.rpt]    {report_timing -delay_type min -max_paths 10}
+redirect -file [be_rpt $STAGE constraints.rpt]    {report_constraints -all_violators}
+redirect -file [be_rpt $STAGE clock_gating.rpt]   {report_clock_gating}
+redirect -file [be_rpt $STAGE power.rpt]          {report_power}
+redirect -file [be_rpt $STAGE registers.rpt]      {foreach_in_collection c [get_flat_cells -filter "is_sequential==true"] {puts "[get_object_name $c] [get_attribute $c ref_name]"}}
+redirect -file [be_rpt $STAGE check_design.post.rpt] {check_design -checks {netlist timing}}
+# ---- Outputs --------------------------------------------------------------------
+write_verilog -exclude {pg_objects physical_only_cells} $OUT_DIR/$STAGE/$DESIGN.syn.v
+1
+write_sdc -output $OUT_DIR/$STAGE/$DESIGN.syn.sdc
+Information: The command 'write_sdc' cleared the undo history. (UNDO-016)
+
+Warning: Multiply cell derates are skipped!
+
+Warning: Multiply net derates are skipped!
+1
+set_svf -off
+1
+exit
+Maximum memory usage for this session: 879.88 MB
+Maximum memory usage for this session including child processes: 879.88 MB
+CPU usage for this session:    184 seconds (  0.05 hours)
+Elapsed time for this session:    166 seconds (  0.05 hours)
+Thank you for using Fusion Compiler.

@@ -1,0 +1,20 @@
+Command: /tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/ba4a687c-de45-4c71-971b-66ece559673a/scratchpad/probe/./simv +VEC_DIR=/home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/src/tb_vectors +NWIN=1 -l sim.log
+Chronologic VCS simulator copyright 1991-2025
+Contains Synopsys proprietary information.
+Compiler version X-2025.06-SP2_Full64; Runtime version X-2025.06-SP2_Full64;  Nov 21 16:28 2026
+PROBE gap #1 at cycle 22 (rel 8), bytes started=1
+PROBE gap #2 at cycle 31 (rel 17), bytes started=2
+GLS INFO  win_000: 250 samples sent, t=3712800000
+GLS INFO  win_000: 500 samples sent, t=7744000000
+GLS INFO  win_000: 750 samples sent, t=11792000000
+GLS INFO  win_000: 1000 samples sent, t=15823200000
+GLS INFO  win_000: 1250 samples sent, t=19788800000
+GLS INFO  win_000: 1500 samples sent, t=23836800000
+GLS PASS win_000: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+PROBE window0: first-bit7..TX_OUT inclusive = 240922 cycles, idle gaps = 2, bytes = 1500
+$finish called from file "probe.sv", line 14.
+$finish at simulation time          24093550000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 24093550000 ps
+CPU Time:      8.290 seconds;       Data structure size:   0.4Mb
+Sat Nov 21 16:28:41 2026

@@ -5,3 +5,6 @@
 
 # Evidencias de log: back-end v17 (hw/af/backend, hash 772D2AC1), historico.
 !evidencias/backend_v17/*.log
+
+# Evidencias de log: back-end v18 (hw/af/backend_v18, hash 4EBF3FF6).
+!evidencias/backend_v18/*.log

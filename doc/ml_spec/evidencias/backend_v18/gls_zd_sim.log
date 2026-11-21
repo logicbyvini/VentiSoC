@@ -1,0 +1,348 @@
+Command: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/work/run_gls_zd/./simv_gls +VEC_DIR=/home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/src/tb_vectors +NWIN=48 -l /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/work/logs/gls_zd_sim.log
+Chronologic VCS simulator copyright 1991-2025
+Contains Synopsys proprietary information.
+Compiler version X-2025.06-SP2_Full64; Runtime version X-2025.06-SP2_Full64;  Nov 21 15:25 2026
+GLS INFO  win_000: 250 samples sent, t=3712800000
+GLS INFO  win_000: 500 samples sent, t=7744000000
+GLS INFO  win_000: 750 samples sent, t=11792000000
+GLS INFO  win_000: 1000 samples sent, t=15823200000
+GLS INFO  win_000: 1250 samples sent, t=19788800000
+GLS INFO  win_000: 1500 samples sent, t=23836800000
+GLS PASS win_000: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_001: 250 samples sent, t=27805100000
+GLS INFO  win_001: 500 samples sent, t=31836300000
+GLS INFO  win_001: 750 samples sent, t=35884300000
+GLS INFO  win_001: 1000 samples sent, t=39915500000
+GLS INFO  win_001: 1250 samples sent, t=43881100000
+GLS INFO  win_001: 1500 samples sent, t=47929100000
+GLS PASS win_001: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_002: 250 samples sent, t=51897400000
+GLS INFO  win_002: 500 samples sent, t=55928600000
+GLS INFO  win_002: 750 samples sent, t=59976600000
+GLS INFO  win_002: 1000 samples sent, t=64007800000
+GLS INFO  win_002: 1250 samples sent, t=67973400000
+GLS INFO  win_002: 1500 samples sent, t=72021400000
+GLS PASS win_002: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_003: 250 samples sent, t=75989700000
+GLS INFO  win_003: 500 samples sent, t=80020900000
+GLS INFO  win_003: 750 samples sent, t=84068900000
+GLS INFO  win_003: 1000 samples sent, t=88100100000
+GLS INFO  win_003: 1250 samples sent, t=92065700000
+GLS INFO  win_003: 1500 samples sent, t=96113700000
+GLS PASS win_003: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_004: 250 samples sent, t=100082000000
+GLS INFO  win_004: 500 samples sent, t=104113200000
+GLS INFO  win_004: 750 samples sent, t=108161200000
+GLS INFO  win_004: 1000 samples sent, t=112192400000
+GLS INFO  win_004: 1250 samples sent, t=116158000000
+GLS INFO  win_004: 1500 samples sent, t=120206000000
+GLS PASS win_004: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_005: 250 samples sent, t=124174300000
+GLS INFO  win_005: 500 samples sent, t=128205500000
+GLS INFO  win_005: 750 samples sent, t=132253500000
+GLS INFO  win_005: 1000 samples sent, t=136284700000
+GLS INFO  win_005: 1250 samples sent, t=140250300000
+GLS INFO  win_005: 1500 samples sent, t=144298300000
+GLS PASS win_005: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_006: 250 samples sent, t=148266600000
+GLS INFO  win_006: 500 samples sent, t=152297800000
+GLS INFO  win_006: 750 samples sent, t=156345800000
+GLS INFO  win_006: 1000 samples sent, t=160377000000
+GLS INFO  win_006: 1250 samples sent, t=164342600000
+GLS INFO  win_006: 1500 samples sent, t=168390600000
+GLS PASS win_006: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_007: 250 samples sent, t=172358900000
+GLS INFO  win_007: 500 samples sent, t=176390100000
+GLS INFO  win_007: 750 samples sent, t=180438100000
+GLS INFO  win_007: 1000 samples sent, t=184469300000
+GLS INFO  win_007: 1250 samples sent, t=188434900000
+GLS INFO  win_007: 1500 samples sent, t=192482900000
+GLS PASS win_007: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_008: 250 samples sent, t=196451200000
+GLS INFO  win_008: 500 samples sent, t=200482400000
+GLS INFO  win_008: 750 samples sent, t=204530400000
+GLS INFO  win_008: 1000 samples sent, t=208561600000
+GLS INFO  win_008: 1250 samples sent, t=212527200000
+GLS INFO  win_008: 1500 samples sent, t=216575200000
+GLS PASS win_008: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_009: 250 samples sent, t=220543500000
+GLS INFO  win_009: 500 samples sent, t=224574700000
+GLS INFO  win_009: 750 samples sent, t=228622700000
+GLS INFO  win_009: 1000 samples sent, t=232653900000
+GLS INFO  win_009: 1250 samples sent, t=236619500000
+GLS INFO  win_009: 1500 samples sent, t=240667500000
+GLS PASS win_009: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_010: 250 samples sent, t=244635800000
+GLS INFO  win_010: 500 samples sent, t=248667000000
+GLS INFO  win_010: 750 samples sent, t=252715000000
+GLS INFO  win_010: 1000 samples sent, t=256746200000
+GLS INFO  win_010: 1250 samples sent, t=260711800000
+GLS INFO  win_010: 1500 samples sent, t=264759800000
+GLS PASS win_010: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_011: 250 samples sent, t=268728100000
+GLS INFO  win_011: 500 samples sent, t=272759300000
+GLS INFO  win_011: 750 samples sent, t=276807300000
+GLS INFO  win_011: 1000 samples sent, t=280838500000
+GLS INFO  win_011: 1250 samples sent, t=284804100000
+GLS INFO  win_011: 1500 samples sent, t=288852100000
+GLS PASS win_011: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_012: 250 samples sent, t=292820400000
+GLS INFO  win_012: 500 samples sent, t=296851600000
+GLS INFO  win_012: 750 samples sent, t=300899600000
+GLS INFO  win_012: 1000 samples sent, t=304930800000
+GLS INFO  win_012: 1250 samples sent, t=308896400000
+GLS INFO  win_012: 1500 samples sent, t=312944400000
+GLS PASS win_012: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_013: 250 samples sent, t=316912700000
+GLS INFO  win_013: 500 samples sent, t=320943900000
+GLS INFO  win_013: 750 samples sent, t=324991900000
+GLS INFO  win_013: 1000 samples sent, t=329023100000
+GLS INFO  win_013: 1250 samples sent, t=332988700000
+GLS INFO  win_013: 1500 samples sent, t=337036700000
+GLS PASS win_013: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_014: 250 samples sent, t=341005000000
+GLS INFO  win_014: 500 samples sent, t=345036200000
+GLS INFO  win_014: 750 samples sent, t=349084200000
+GLS INFO  win_014: 1000 samples sent, t=353115400000
+GLS INFO  win_014: 1250 samples sent, t=357081000000
+GLS INFO  win_014: 1500 samples sent, t=361129000000
+GLS PASS win_014: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_015: 250 samples sent, t=365097300000
+GLS INFO  win_015: 500 samples sent, t=369128500000
+GLS INFO  win_015: 750 samples sent, t=373176500000
+GLS INFO  win_015: 1000 samples sent, t=377207700000
+GLS INFO  win_015: 1250 samples sent, t=381173300000
+GLS INFO  win_015: 1500 samples sent, t=385221300000
+GLS PASS win_015: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_016: 250 samples sent, t=389189600000
+GLS INFO  win_016: 500 samples sent, t=393220800000
+GLS INFO  win_016: 750 samples sent, t=397268800000
+GLS INFO  win_016: 1000 samples sent, t=401300000000
+GLS INFO  win_016: 1250 samples sent, t=405265600000
+GLS INFO  win_016: 1500 samples sent, t=409313600000
+GLS PASS win_016: pred_out=0  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_017: 250 samples sent, t=413281900000
+GLS INFO  win_017: 500 samples sent, t=417313100000
+GLS INFO  win_017: 750 samples sent, t=421361100000
+GLS INFO  win_017: 1000 samples sent, t=425392300000
+GLS INFO  win_017: 1250 samples sent, t=429357900000
+GLS INFO  win_017: 1500 samples sent, t=433405900000
+GLS PASS win_017: pred_out=0  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_018: 250 samples sent, t=437374200000
+GLS INFO  win_018: 500 samples sent, t=441405400000
+GLS INFO  win_018: 750 samples sent, t=445453400000
+GLS INFO  win_018: 1000 samples sent, t=449484600000
+GLS INFO  win_018: 1250 samples sent, t=453450200000
+GLS INFO  win_018: 1500 samples sent, t=457498200000
+GLS PASS win_018: pred_out=0  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_019: 250 samples sent, t=461466500000
+GLS INFO  win_019: 500 samples sent, t=465497700000
+GLS INFO  win_019: 750 samples sent, t=469545700000
+GLS INFO  win_019: 1000 samples sent, t=473576900000
+GLS INFO  win_019: 1250 samples sent, t=477542500000
+GLS INFO  win_019: 1500 samples sent, t=481590500000
+GLS PASS win_019: pred_out=0  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_020: 250 samples sent, t=485558800000
+GLS INFO  win_020: 500 samples sent, t=489590000000
+GLS INFO  win_020: 750 samples sent, t=493638000000
+GLS INFO  win_020: 1000 samples sent, t=497669200000
+GLS INFO  win_020: 1250 samples sent, t=501634800000
+GLS INFO  win_020: 1500 samples sent, t=505682800000
+GLS PASS win_020: pred_out=0  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_021: 250 samples sent, t=509651100000
+GLS INFO  win_021: 500 samples sent, t=513682300000
+GLS INFO  win_021: 750 samples sent, t=517730300000
+GLS INFO  win_021: 1000 samples sent, t=521761500000
+GLS INFO  win_021: 1250 samples sent, t=525727100000
+GLS INFO  win_021: 1500 samples sent, t=529775100000
+GLS PASS win_021: pred_out=0  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_022: 250 samples sent, t=533743400000
+GLS INFO  win_022: 500 samples sent, t=537774600000
+GLS INFO  win_022: 750 samples sent, t=541822600000
+GLS INFO  win_022: 1000 samples sent, t=545853800000
+GLS INFO  win_022: 1250 samples sent, t=549819400000
+GLS INFO  win_022: 1500 samples sent, t=553867400000
+GLS PASS win_022: pred_out=0  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_023: 250 samples sent, t=557835700000
+GLS INFO  win_023: 500 samples sent, t=561866900000
+GLS INFO  win_023: 750 samples sent, t=565914900000
+GLS INFO  win_023: 1000 samples sent, t=569946100000
+GLS INFO  win_023: 1250 samples sent, t=573911700000
+GLS INFO  win_023: 1500 samples sent, t=577959700000
+GLS PASS win_023: pred_out=0  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_024: 250 samples sent, t=581928000000
+GLS INFO  win_024: 500 samples sent, t=585959200000
+GLS INFO  win_024: 750 samples sent, t=590007200000
+GLS INFO  win_024: 1000 samples sent, t=594038400000
+GLS INFO  win_024: 1250 samples sent, t=598004000000
+GLS INFO  win_024: 1500 samples sent, t=602052000000
+GLS PASS win_024: pred_out=0  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_025: 250 samples sent, t=606020300000
+GLS INFO  win_025: 500 samples sent, t=610051500000
+GLS INFO  win_025: 750 samples sent, t=614099500000
+GLS INFO  win_025: 1000 samples sent, t=618130700000
+GLS INFO  win_025: 1250 samples sent, t=622096300000
+GLS INFO  win_025: 1500 samples sent, t=626144300000
+GLS PASS win_025: pred_out=0  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_026: 250 samples sent, t=630112600000
+GLS INFO  win_026: 500 samples sent, t=634143800000
+GLS INFO  win_026: 750 samples sent, t=638191800000
+GLS INFO  win_026: 1000 samples sent, t=642223000000
+GLS INFO  win_026: 1250 samples sent, t=646188600000
+GLS INFO  win_026: 1500 samples sent, t=650236600000
+GLS PASS win_026: pred_out=0  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_027: 250 samples sent, t=654204900000
+GLS INFO  win_027: 500 samples sent, t=658236100000
+GLS INFO  win_027: 750 samples sent, t=662284100000
+GLS INFO  win_027: 1000 samples sent, t=666315300000
+GLS INFO  win_027: 1250 samples sent, t=670280900000
+GLS INFO  win_027: 1500 samples sent, t=674328900000
+GLS PASS win_027: pred_out=0  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_028: 250 samples sent, t=678297200000
+GLS INFO  win_028: 500 samples sent, t=682328400000
+GLS INFO  win_028: 750 samples sent, t=686376400000
+GLS INFO  win_028: 1000 samples sent, t=690407600000
+GLS INFO  win_028: 1250 samples sent, t=694373200000
+GLS INFO  win_028: 1500 samples sent, t=698421200000
+GLS PASS win_028: pred_out=0  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_029: 250 samples sent, t=702389500000
+GLS INFO  win_029: 500 samples sent, t=706420700000
+GLS INFO  win_029: 750 samples sent, t=710468700000
+GLS INFO  win_029: 1000 samples sent, t=714499900000
+GLS INFO  win_029: 1250 samples sent, t=718465500000
+GLS INFO  win_029: 1500 samples sent, t=722513500000
+GLS PASS win_029: pred_out=0  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_030: 250 samples sent, t=726481800000
+GLS INFO  win_030: 500 samples sent, t=730513000000
+GLS INFO  win_030: 750 samples sent, t=734561000000
+GLS INFO  win_030: 1000 samples sent, t=738592200000
+GLS INFO  win_030: 1250 samples sent, t=742557800000
+GLS INFO  win_030: 1500 samples sent, t=746605800000
+GLS PASS win_030: pred_out=0  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_031: 250 samples sent, t=750574100000
+GLS INFO  win_031: 500 samples sent, t=754605300000
+GLS INFO  win_031: 750 samples sent, t=758653300000
+GLS INFO  win_031: 1000 samples sent, t=762684500000
+GLS INFO  win_031: 1250 samples sent, t=766650100000
+GLS INFO  win_031: 1500 samples sent, t=770698100000
+GLS PASS win_031: pred_out=0  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_032: 250 samples sent, t=774666400000
+GLS INFO  win_032: 500 samples sent, t=778697600000
+GLS INFO  win_032: 750 samples sent, t=782745600000
+GLS INFO  win_032: 1000 samples sent, t=786776800000
+GLS INFO  win_032: 1250 samples sent, t=790742400000
+GLS INFO  win_032: 1500 samples sent, t=794790400000
+GLS PASS win_032: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_033: 250 samples sent, t=798758700000
+GLS INFO  win_033: 500 samples sent, t=802789900000
+GLS INFO  win_033: 750 samples sent, t=806837900000
+GLS INFO  win_033: 1000 samples sent, t=810869100000
+GLS INFO  win_033: 1250 samples sent, t=814834700000
+GLS INFO  win_033: 1500 samples sent, t=818882700000
+GLS PASS win_033: pred_out=0  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_034: 250 samples sent, t=822851000000
+GLS INFO  win_034: 500 samples sent, t=826882200000
+GLS INFO  win_034: 750 samples sent, t=830930200000
+GLS INFO  win_034: 1000 samples sent, t=834961400000
+GLS INFO  win_034: 1250 samples sent, t=838927000000
+GLS INFO  win_034: 1500 samples sent, t=842975000000
+GLS PASS win_034: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_035: 250 samples sent, t=846943300000
+GLS INFO  win_035: 500 samples sent, t=850974500000
+GLS INFO  win_035: 750 samples sent, t=855022500000
+GLS INFO  win_035: 1000 samples sent, t=859053700000
+GLS INFO  win_035: 1250 samples sent, t=863019300000
+GLS INFO  win_035: 1500 samples sent, t=867067300000
+GLS PASS win_035: pred_out=0  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_036: 250 samples sent, t=871035600000
+GLS INFO  win_036: 500 samples sent, t=875066800000
+GLS INFO  win_036: 750 samples sent, t=879114800000
+GLS INFO  win_036: 1000 samples sent, t=883146000000
+GLS INFO  win_036: 1250 samples sent, t=887111600000
+GLS INFO  win_036: 1500 samples sent, t=891159600000
+GLS PASS win_036: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_037: 250 samples sent, t=895127900000
+GLS INFO  win_037: 500 samples sent, t=899159100000
+GLS INFO  win_037: 750 samples sent, t=903207100000
+GLS INFO  win_037: 1000 samples sent, t=907238300000
+GLS INFO  win_037: 1250 samples sent, t=911203900000
+GLS INFO  win_037: 1500 samples sent, t=915251900000
+GLS PASS win_037: pred_out=0  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_038: 250 samples sent, t=919220200000
+GLS INFO  win_038: 500 samples sent, t=923251400000
+GLS INFO  win_038: 750 samples sent, t=927299400000
+GLS INFO  win_038: 1000 samples sent, t=931330600000
+GLS INFO  win_038: 1250 samples sent, t=935296200000
+GLS INFO  win_038: 1500 samples sent, t=939344200000
+GLS PASS win_038: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_039: 250 samples sent, t=943312500000
+GLS INFO  win_039: 500 samples sent, t=947343700000
+GLS INFO  win_039: 750 samples sent, t=951391700000
+GLS INFO  win_039: 1000 samples sent, t=955422900000
+GLS INFO  win_039: 1250 samples sent, t=959388500000
+GLS INFO  win_039: 1500 samples sent, t=963436500000
+GLS PASS win_039: pred_out=0  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_040: 250 samples sent, t=967404800000
+GLS INFO  win_040: 500 samples sent, t=971436000000
+GLS INFO  win_040: 750 samples sent, t=975484000000
+GLS INFO  win_040: 1000 samples sent, t=979515200000
+GLS INFO  win_040: 1250 samples sent, t=983480800000
+GLS INFO  win_040: 1500 samples sent, t=987528800000
+GLS PASS win_040: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_041: 250 samples sent, t=991497100000
+GLS INFO  win_041: 500 samples sent, t=995528300000
+GLS INFO  win_041: 750 samples sent, t=999576300000
+GLS INFO  win_041: 1000 samples sent, t=1003607500000
+GLS INFO  win_041: 1250 samples sent, t=1007573100000
+GLS INFO  win_041: 1500 samples sent, t=1011621100000
+GLS PASS win_041: pred_out=0  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_042: 250 samples sent, t=1015589400000
+GLS INFO  win_042: 500 samples sent, t=1019620600000
+GLS INFO  win_042: 750 samples sent, t=1023668600000
+GLS INFO  win_042: 1000 samples sent, t=1027699800000
+GLS INFO  win_042: 1250 samples sent, t=1031665400000
+GLS INFO  win_042: 1500 samples sent, t=1035713400000
+GLS PASS win_042: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_043: 250 samples sent, t=1039681700000
+GLS INFO  win_043: 500 samples sent, t=1043712900000
+GLS INFO  win_043: 750 samples sent, t=1047760900000
+GLS INFO  win_043: 1000 samples sent, t=1051792100000
+GLS INFO  win_043: 1250 samples sent, t=1055757700000
+GLS INFO  win_043: 1500 samples sent, t=1059805700000
+GLS PASS win_043: pred_out=0  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_044: 250 samples sent, t=1063774000000
+GLS INFO  win_044: 500 samples sent, t=1067805200000
+GLS INFO  win_044: 750 samples sent, t=1071853200000
+GLS INFO  win_044: 1000 samples sent, t=1075884400000
+GLS INFO  win_044: 1250 samples sent, t=1079850000000
+GLS INFO  win_044: 1500 samples sent, t=1083898000000
+GLS PASS win_044: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_045: 250 samples sent, t=1087866300000
+GLS INFO  win_045: 500 samples sent, t=1091897500000
+GLS INFO  win_045: 750 samples sent, t=1095945500000
+GLS INFO  win_045: 1000 samples sent, t=1099976700000
+GLS INFO  win_045: 1250 samples sent, t=1103942300000
+GLS INFO  win_045: 1500 samples sent, t=1107990300000
+GLS PASS win_045: pred_out=0  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_046: 250 samples sent, t=1111958600000
+GLS INFO  win_046: 500 samples sent, t=1115989800000
+GLS INFO  win_046: 750 samples sent, t=1120037800000
+GLS INFO  win_046: 1000 samples sent, t=1124069000000
+GLS INFO  win_046: 1250 samples sent, t=1128034600000
+GLS INFO  win_046: 1500 samples sent, t=1132082600000
+GLS PASS win_046: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_047: 250 samples sent, t=1136050900000
+GLS INFO  win_047: 500 samples sent, t=1140082100000
+GLS INFO  win_047: 750 samples sent, t=1144130100000
+GLS INFO  win_047: 1000 samples sent, t=1148161300000
+GLS INFO  win_047: 1250 samples sent, t=1152126900000
+GLS INFO  win_047: 1500 samples sent, t=1156174900000
+GLS PASS win_047: pred_out=0  window=240922 cycles  end-of-window latency=2567 cycles
+GLS SUMMARY: 48 windows, 48 PASS, 0 FAIL
+GLS RESULT: PASSED
+$finish called from file "/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/scripts/gls/tb_gls.sv", line 125.
+$finish at simulation time        1156431700000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 1156431700000 ps
+CPU Time:    354.040 seconds;       Data structure size:   0.4Mb
+Sat Nov 21 15:31:07 2026
