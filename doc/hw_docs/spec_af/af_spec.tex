@@ -22,8 +22,8 @@
 % ==========================================
 % Variaveis do documento
 % ==========================================
-\newcommand{\specrevision}{1.3}
-\newcommand{\specdate}{November 18, 2026}
+\newcommand{\specrevision}{1.4}
+\newcommand{\specdate}{November 21, 2026}
 \newcommand{\specstatus}{Release Candidate (RTL freeze, backend flow closed)}
 \newcommand{\specname}{AFIB\_ASIC\_MICRO\_SPEC}
 \newcommand{\versiontag}{\texttt{v17\_TapeOutCandidate\_SAM\_CleanDSP\_60HzASIC}}
@@ -101,11 +101,12 @@
     Resolved verification issues SPEC-01 to SPEC-18 (Section~\ref{sec:resolution}): serial protocol and timing diagram,
     complete FSM with FLUSH state and FC phase, bias preload with overflow proof, single-clamp requantization,
     rounding via half-LSB in biases, decision threshold in \texttt{B\_FC}, pooling trackers with natural remainder
-    discard, minimal trailing flush (2/0/1), storage map, cycle budget, reset and clocking scheme, features F10--F17.
+    discard, trailing flush (minimal 2/0/1 schedule in this revision; see Rev.~1.4), storage map, cycle budget, reset and clocking scheme, features F10--F17.
     Schedule proven bit-exact against \texttt{simulate\_asic\_bit\_true} (Appendix~\ref{app:proof}). \\
-    1.3 & \specdate & Physical implementation: complete RTL-to-GDSII flow with the Synopsys tool chain at 10\,MHz
+    1.3 & Nov 18, 2026 & Physical implementation: complete RTL-to-GDSII flow with the Synopsys tool chain at 10\,MHz
     (Section~\ref{sec:backend}), closed on the Nangate45 generic library as stand-in for TSMC 65LP. Signoff results,
     deliverables, implementation issues BE-01 to BE-19 and tape-out checklist. RTL unchanged. Backend executed on the v17 parameters (hash \texttt{772D2AC1}); that model is discarded, and the re-run on v18 is pending. \\
+    1.4 & \specdate & Trailing flush aligned with the implemented RTL (2/2/2, uniform, $=$ \texttt{PAD}); the 2/0/1 schedule was an optimization of 995 cycles (0.41\,\%) that was not implemented, and is recorded as a future optimization. Sections~\ref{sec:flush} and~\ref{sec:budget}, Tables~\ref{tab:workload}, \ref{tab:counters} and~\ref{tab:budget}, F9, F17, SPEC-18, the FSM arcs and the gate-level note are updated; no RTL change. \\
     \bottomrule
 \end{tabularx}
  
@@ -172,8 +173,8 @@ The CNN is a regular, MAC-dominated kernel with fixed parameters, ideal for a fo
     \toprule
     \textbf{Stage} & \textbf{Operations} & \textbf{Source} \\
     \midrule
-    CNN (as executed by the ASIC) & 215\,296 MAC & Conv1 $1500\times20$, Conv2 $498\times160$, Conv3 $165\times640$, FC 16 (Section~\ref{sec:budget}) \\
-    CNN (PyTorch full tensors) & 216\,256 MAC & Includes 960 MACs for positions discarded by pooling \\
+    CNN (as executed by the ASIC) & 216\,256 MAC & Conv1 $1500\times20$, Conv2 $500\times160$, Conv3 $166\times640$, FC 16 (Section~\ref{sec:budget}); includes 960 MACs for positions discarded by pooling \\
+    CNN (PyTorch full tensors) & 216\,256 MAC & Same count: the 2/2/2 flush computes the full tensors (the minimal 2/0/1 schedule would execute 215\,296) \\
     Comparisons / requant & 6\,268 / 6\,268 & One requantization and pool update per conv output \\
     Host DSP & $\approx 25 f_0 (c_{hp}+c_{lp}) + 1500\,(c_{rs}+c_{z})$ & $f_0$: source sampling rate; $c$: operations per sample of each stage; doubled for zero-phase filtering \\
     \bottomrule
@@ -443,7 +444,7 @@ Each line buffer $\mathrm{LB}_l$ holds $C_{in,l}$ rows of $K=5$ entries. A push 
 \begin{itemize}
     \item All line buffers are zero at window start (reset or TX\_OUT). Together with the warm-up rule this realizes the two leading padding elements of \texttt{padding=2}.
     \item \textbf{Warm-up rule:} after a push, conv position $p = n_l - 3$ is computed if $n_l \ge 3$. The buffer then holds $h_{l-1}[p-2], \dots, h_{l-1}[p+2]$.
-    \item \textbf{Trailing flush:} at end of window the FSM pushes zero columns only where pooling consumes the result (Section~\ref{sec:flush}).
+    \item \textbf{Trailing flush:} at end of window the FSM pushes two zero columns ($=$ PAD) into each conv layer, in the order Conv1, Conv2, Conv3 (Section~\ref{sec:flush}).
 \end{itemize}
  
 \subsection{Folded MAC and Operand Selection}
@@ -534,7 +535,7 @@ Incomplete trailing groups never reach $\phi_l=2$ and are therefore discarded na
     \sig{ph\_q[3]} & $3\times2$ & Pool phase per layer \\
     \sig{layer\_q} & 2 & 0--2: Conv1--3, 3: FC \\
     \sig{oc\_q}, \sig{ic\_q}, \sig{k\_q} & 4, 3, 3 & Output channel, input channel, kernel index (\sig{k\_q} reused as FC index with \sig{ic\_q}) \\
-    \sig{fl\_step\_q} & 2 & Trailing flush step, 0--3 \\
+    \sig{fl\_step\_q} & 3 & Trailing flush step, 0--6 (layer $=\lfloor\text{step}/2\rfloor$; 6 $=$ done) \\
     \sig{pred\_q} & 1 & Registered decision \\
     \bottomrule
 \end{tabularx}
@@ -560,7 +561,7 @@ Incomplete trailing groups never reach $\phi_l=2$ and are therefore discarded na
     SHIFT\_IN & 1 & 0 & Captures a bit on each edge with \sig{valid\_in}=1 (stalls otherwise). On \sig{byte\_done}: push LB1, $n_1$\texttt{++}. \\
     MAC\_CALC & 1 & 0 & One MAC per cycle; bias preload on the first; advances (\sig{ic}, \sig{k}). \\
     INTER\_PROC & 1 & 0 & One cycle: requant/clamp, tracker update, GAP update (Layer~3), phase advance and column push at last channel; FC: latch \sig{pred\_q}. Selects the next job. \\
-    FLUSH & 1 & 0 & Pushes a zero column into the flush layer, \sig{fl\_step}\texttt{++}. \\
+    FLUSH & 1 & 0 & Pushes a zero column into the flush layer (step/2), \sig{fl\_step}\texttt{++}. \\
     TX\_OUT & 1 & 1 & \sig{pred\_out} $=$ \sig{pred\_q}. Clears all window state (line buffers, trackers, phases, GAP, counters). \\
     \bottomrule
 \end{tabularx}
@@ -587,9 +588,9 @@ Incomplete trailing groups never reach $\phi_l=2$ and are therefore discarded na
     INTER\_PROC & \sig{next\_oc} & MAC\_CALC & oc\texttt{++}, ic,k$\leftarrow$0 \\
     INTER\_PROC & \sig{cascade} & MAC\_CALC & push column into LB$_{l+1}$; layer\texttt{++}, oc,ic,k$\leftarrow$0 \\
     INTER\_PROC & $\lnot$\sig{in\_done} & IDLE & (column push if $\phi_l=2$, $l<2$) \\
-    INTER\_PROC & \sig{fl\_step} $<3$ & FLUSH & (column push if $\phi_l=2$, $l<2$) \\
+    INTER\_PROC & \sig{fl\_step} $<6$ & FLUSH & (column push if $\phi_l=2$, $l<2$) \\
     INTER\_PROC & otherwise & MAC\_CALC & layer$\leftarrow$FC, index$\leftarrow$0 \\
-    FLUSH & always & MAC\_CALC & push zero into LB1 (steps 0,1) or LB3 (step 2); layer$\leftarrow$flush layer \\
+    FLUSH & always & MAC\_CALC & push zero into LB1 (steps 0,1), LB2 (steps 2,3) or LB3 (steps 4,5); layer$\leftarrow$flush layer \\
     TX\_OUT & always & IDLE & clear window state \\
     \bottomrule
 \end{xltabular}
@@ -613,7 +614,7 @@ Incomplete trailing groups never reach $\phi_l=2$ and are therefore discarded na
               (mac) edge[bend left=12] node {last\_mac} (ip)
               (ip) edge[bend left=12] node[align=center] {next\_oc $\vee$ cascade\\$\vee$ start FC} (mac)
               (ip) edge node[align=left] {$\lnot$in\_done} (idle)
-              (ip) edge[bend right=15, left] node {fl\_step$<$3} (fl)
+              (ip) edge[bend right=15, left] node {fl\_step$<$6} (fl)
               (fl) edge[bend right=15, right] node {push zero} (mac)
               (ip) edge[left] node[align=right] {layer=FC} (tx)
               (tx) edge node {1 cycle} (idle);
@@ -626,13 +627,15 @@ Incomplete trailing groups never reach $\phi_l=2$ and are therefore discarded na
 Work is event-driven. A push into $\mathrm{LB}_l$ triggers conv position $n_l-3$ of layer $l$ (when warm). A position computes all $C_{out}$ channels (MAC\_CALC, INTER\_PROC per channel). If it completes a pooling group, the pooled column is pushed into $\mathrm{LB}_{l+1}$, which may trigger the next layer. When the chain ends, control returns to IDLE (or continues the flush).
 No layer keeps pending work, so a single \sig{layer\_q} register suffices.
  
-\noindent\textbf{Minimal flush (2/0/1).} Only conv outputs consumed by pooling are computed:
+\noindent\textbf{Uniform flush (2/2/2).} Each conv layer receives $\mathrm{PAD}=2$ trailing zero pushes (\texttt{FLUSH\_CYCLES} $=$ \texttt{PAD} in the RTL), so the schedule computes the full PyTorch tensors:
 \begin{itemize}
     \item Conv1: positions 0--1499 are all consumed ($1500 = 3\times500$). Positions 1498 and 1499 need $h_0[1500], h_0[1501] = 0$: \textbf{2 flush pushes into LB1}.
-    \item Conv2: Pool2 consumes positions 0--497. Position 497 needs $h_1[495..499]$, all real: \textbf{no flush}. Positions 498--499 are not computed.
-    \item Conv3: Pool3 consumes positions 0--164. Position 164 needs $h_2[166] = 0$: \textbf{1 flush push into LB3}. Position 165 is not computed.
+    \item Conv2: 2 flush pushes into LB2 compute positions 498 and 499. Pool2 consumes positions 0--497 (position 497 needs $h_1[495..499]$, all real), so 498--499 fall in phases 0 and 1 of an incomplete group and are discarded ($2\times168 = 336$ cycles).
+    \item Conv3: 2 flush pushes into LB3 compute positions 164 and 165. Pool3 consumes positions 0--164 (position 164 needs $h_2[166] = 0$); position 165 is discarded (656 cycles).
 \end{itemize}
-This is functionally identical to PyTorch's full tensors followed by \texttt{ceil\_mode=False} pooling, and saves 960 MAC cycles. (\texttt{model.py} describes the equivalent ``2 flush cycles per layer''.)
+This is functionally identical to PyTorch's full tensors followed by \texttt{ceil\_mode=False} pooling (\texttt{model.py} describes it as ``2 flush cycles per layer''). The discarded positions never complete a pooling group and never reach the next layer, the GAP or the logit.
+
+\noindent\textbf{Future optimization (not implemented): minimal flush 2/0/1.} Pushing only where pooling consumes the result (2 into LB1, none into LB2, 1 into LB3) skips Conv2 positions 498--499 and Conv3 position 165. It saves 995 cycles per window (0.41\,\%: 3 FLUSH states plus $2\times168 + 656 = 992$ compute cycles, 960 of them MAC cycles) and reduces the full window to 239\,925 cycles and the end-of-window latency to 1\,549 (\texttt{sched\_model.py --flush 2,0,1}). It requires a per-layer flush count in the FSM, a new regression and a new backend run.
  
 \subsection{Cycle Budget}\label{sec:budget}
 Values from \texttt{sched\_model.py} (host sending back-to-back, \sig{valid\_in} continuous):
@@ -648,8 +651,8 @@ Values from \texttt{sched\_model.py} (host sending back-to-back, \sig{valid\_in}
     Conv3 position & 656 & 65.6\,$\mu$s & $16\times(40+1)$ \\
     FC & 17 & 1.7\,$\mu$s & $16 + 1$ \\
     Worst busy per sample & 855 & 85.5\,$\mu$s & $7 + 24 + 168 + 656$ \\
-    End-of-window latency & 1\,549 & 154.9\,$\mu$s & Last sample processed $\rightarrow$ TX\_OUT inclusive \\
-    Full window & 239\,925 & 23.99\,ms & $1500\times8$ + 227\,904 compute + 3 FLUSH + 17 FC + 1 TX\_OUT \\
+    End-of-window latency & 2\,544 & 254.4\,$\mu$s & Last sample processed $\rightarrow$ TX\_OUT inclusive \\
+    Full window & 240\,920 & 24.09\,ms & $1500\times8$ + 228\,896 compute + 6 FLUSH + 17 FC + 1 TX\_OUT \\
     \bottomrule
 \end{tabularx}
  
@@ -672,11 +675,11 @@ Values from \texttt{sched\_model.py} (host sending back-to-back, \sig{valid\_in}
     GAP sums ($16\times$UINT13) & 208 & Reset, TX\_OUT \\
     Accumulator (INT21) & 21 & Loaded by bias preload \\
     Deserializer & 8 & -- \\
-    Counters, phases, indices, flush step & 51 & Reset, TX\_OUT \\
+    Counters, phases, indices, flush step & 52 & Reset, TX\_OUT \\
     FSM (one-hot), \sig{pred\_q}, output regs & 10 & Reset \\
     Reset synchronizer & 2 & -- \\
     \midrule
-    Total & $\approx 956$ & \\
+    Total & $\approx 957$ & \\
     \bottomrule
 \end{tabularx}
  
@@ -729,7 +732,7 @@ The bit-true oracle for all datapath features is \texttt{simulate\_asic\_bit\_tr
     F6 & Pooling & Max of 3; incomplete trailing groups discarded. & Scoreboard \\
     F7 & Classifier & \sig{pred\_out} $= \lnot z[20]$. & Scoreboard \\
     F8 & Top level & Logit and decision bit-exact with \texttt{simulate\_asic\_bit\_true}. & Random + golden \\
-    F9 & Line buffers & Zero at window start; warm-up rule; flush 2/0/1. & Directed + SB \\
+    F9 & Line buffers & Zero at window start; warm-up rule; flush 2/2/2 (PAD per layer). & Directed + SB \\
     F10 & Requant & Arithmetic shift and clamp $[0,127]$; half-LSB in bias. & Unit exhaustive + SVA \\
     F11 & GAP & Sum of 55 Pool3 values, then $\gg6$. & Scoreboard \\
     F12 & Output & \sig{valid\_out} one-cycle pulse per window; \sig{pred\_out}=0 otherwise. & SVA \\
@@ -737,7 +740,7 @@ The bit-true oracle for all datapath features is \texttt{simulate\_asic\_bit\_tr
     F14 & Window & One result per 1500 samples; full clear in TX\_OUT. & SVA + SB \\
     F15 & Interface & \sig{en} as start gate; \sig{valid\_in} ignored outside IDLE/SHIFT\_IN. & SVA + directed \\
     F16 & Power & Enables on datapath registers; FSM on free-running clock. & Lint / SVA \\
-    F17 & Performance & Busy per sample $\le 855$; end-of-window $\le 1549$ cycles. & SVA \\
+    F17 & Performance & Busy per sample $\le 855$; end-of-window $\le 2544$ cycles. & SVA \\
     \bottomrule
 \end{xltabular}
  
@@ -772,7 +775,7 @@ The bit-true oracle for all datapath features is \texttt{simulate\_asic\_bit\_tr
     SPEC-15 & Block diagram redrawn with all storage and feedback paths. & 4 \\
     SPEC-16 & F10--F17 adopted. & \ref{sec:features} \\
     SPEC-17 & Methods updated. & \ref{sec:features} \\
-    SPEC-18 & Discarded positions not computed; flush 2/0/1. & \ref{sec:flush} \\
+    SPEC-18 & Discarded positions (Conv2 498--499, Conv3 165) are computed by the uniform flush and never reach pooling; flush 2/2/2. & \ref{sec:flush} \\
     \bottomrule
 \end{xltabular}
  
@@ -830,7 +833,7 @@ falling edge (5\,ns setup); \texttt{rst\_n} false-path into the 2-flop synchroni
     \midrule
     Die / core & $136.83\times136.60\,\mu$m / 15\,554\,$\mu$m$^2$ & Core offset 6\,$\mu$m (PG ring) \\
     Standard-cell area & 8\,642\,$\mu$m$^2$ & Final utilisation 55.6\,\% \\
-    Registers & 942 & Table~\ref{tab:storage} estimate $\approx 956$ \\
+    Registers & 942 & Table~\ref{tab:storage} estimate $\approx 957$ \\
     Clock gates & 57 & 1 RTL ICG + 56 inferred; 932 of 942 registers gated (Spec 8.3) \\
     Clock tree & 5 levels, 31 repeaters & Max latency 0.23\,ns, global skew 0.11\,ns \\
     Nets & 4\,077 & \\
@@ -858,8 +861,7 @@ falling edge (5\,ns setup); \texttt{rst\_n} false-path into the 2-flop synchroni
 
 \smallskip
 \noindent The results confirm Section~8.1: at 10\,MHz the folded datapath closes with an internal setup margin of 96.7\,ns (the MAC path takes about 3.2\,ns) and hold is the only closure item. The gate-level test host measured 240\,922 cycles per window (first byte to
-\texttt{valid\_out}), 997 cycles (0.4\,\%) above the budget of Table~\ref{tab:budget} because of its \texttt{busy}
-polling; this figure is informative and is not the F17 check. Leakage dominates the window power of this generic library; with the clock stopped in IDLE
+\texttt{valid\_out}), 2 cycles above the budget of Table~\ref{tab:budget} (240\,920), a counting-convention difference of the test host; the end-of-window latency it measured, 2\,567 cycles, equals 2\,544 + 31 $-$ 8 (the 31 cycles are the processing of the 1500th sample, which the budget does not count; the 8 are the last byte transfer, which the host has already counted). These figures are informative and are not the F17 check. Leakage dominates the window power of this generic library; with the clock stopped in IDLE
 (Section~8.3) the application power is the leakage plus 4.77\,$\mu$J per 25\,s window.
 
 \subsection{Deliverables}
@@ -893,7 +895,7 @@ resolution in the backend report and in \texttt{hw/af/backend/doc/ISSUE\_LOG.md}
 % ==========================================
 \appendix
 \section{Equivalence Evidence}\label{app:proof}
-\texttt{sched\_model.py} implements this specification at cycle level (bias preload, ic-major MAC order, single clamp, pool trackers, flush 2/0/1, GAP, FC) and compares every Conv, Pool and GAP value, the logit and the decision with a NumPy port of \texttt{simulate\_asic\_bit\_true}.
+\texttt{sched\_model.py} implements this specification at cycle level (bias preload, ic-major MAC order, single clamp, pool trackers, flush 2/2/2 by default, GAP, FC) and compares every Conv, Pool and GAP value, the logit and the decision with a NumPy port of \texttt{simulate\_asic\_bit\_true}.
  
 \spectabletitle{Equivalence Run}{tab:proof}
 \begin{tabularx}{\textwidth}{l Y}
