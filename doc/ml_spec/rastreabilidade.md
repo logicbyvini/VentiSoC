@@ -346,3 +346,8 @@ Fonte de todos os números do artigo: ref/ml_models/af/AFibri-Net_A_Lightweight_
 | TB compara só pred_out | hw/af/backend_v18/scripts/gls/tb_gls.sv:92 | — |
 | 48 janelas do GLS = manifest (32 balanceadas + 16 fronteira) | ml/af/target_hw/src/tb_vectors/manifest.json; export_weights.py:419-441 | — |
 | Vazamento dependente de estado | hw/af/backend/tech/nangate45/lib/NangateOpenCellLibrary_typical.lib:323-337 | — |
+| DRC de rota v17 0 hard / 0 soft; v18 0 hard / 1 soft (*Diff net var rule spacing*, `clk_ndr`) | hw/af/backend/reports/finish/check_routes.rpt:60,63; hw/af/backend_v18/reports/finish/check_routes.rpt:62,65-66 | registrado, não corrigido (decisão do autor) |
+| Removal +0,002 (v17) / +0,001 ns (v18), "fechado sem margem" | reports/sta/timing.removal.rpt:50 (v17), :51 (v18) | — |
+| Área pós-rota pelo PrimeTime (8580,91) nas três tabelas; utilização pela área do FC (8580,894) | hw/af/backend_v18/reports/sta/qor.rpt:65; finish/utilization.rpt:7,11,13 | Tab. 7.3, af_backend rev. 2.0, spec §11 |
+| Tempos por etapa (elapsed LM/FC/FM/PT; CPU VCS) | evidencias/backend_v18/{build_ndm,syn,fm_syn,01..05,fm_pnr,pt_signoff,pt_power,gls_*_sim}.log (linhas na Tab. "Run Time per Stage" do af_backend) | — |
+| Documentação de back-end em v18 conferida contra os relatórios (results.tex, §11 à mão, Tab. 7.3) | scripts/confere_backend_docs.py (0 divergências; controle negativo com 3 valores adulterados: 3 falhas) | v17 congelado: doc/hw_docs/backend_af/af_backend_v17.tex, spec_af/af_spec_s11_v17.tex |
