@@ -103,3 +103,15 @@ Também registrado no cap. 6:
 - **Execução incidental:** `sched_model.py` rodou com parâmetros aleatórios (semente 2026) em 2/2/2 e 2/0/1: 78/78 nos dois. Não é o item 6 (parâmetros congelados do v18).
 - **Diagramação da 7.2:** as tabelas das pendências viraram `longtable` (preâmbulo: `\usepackage{longtable}`), cada uma logo após a frase introdutória da sua subseção; `\FloatBarrier` antes de 7.2.2 e de 7.3; legenda da Tab. 7.4 encurtada. Conferido em PNG (págs. 59–61). Resta uma folga no pé da pág. 60 (a Tab. 7.5 começa na pág. 61).
 - `rastreabilidade.md`: linhas de MAC e de flush atualizadas. Não tocados: `handoff_cap5.md` e `handoff_cap6.md` (históricos), `sumario.md` l. 34 e `inventario_fase0.md` l. 28 (ainda dizem 215 296 MAC executados).
+
+## 7. Atualização — item 3 (RTL de tape-out e regressão v18) concluído (2026-11-21, sessão "fa-item3")
+
+- **Feito.** Verificação prévia por `cmp`/`diff -rq`: as cópias v17b da árvore (frontend/rtl, `src/`, `weights/`, `src/tb_vectors`) eram idênticas a `analises/v17b_reexport/`; só então foram sobrescritas pelo `staging/v18`. Commits: `6a873be` (sched_model 2/2/2 em `hw/`), `211f08f` (convergência v18), `17030b5` (`CLIN_VEC_DIR` do `af_soc_v18/Makefile`), `6a1de59` (Makefile limpa cache VCS), `063dba4` (logs em `evidencias/regress_v18/` + `doc/ml_spec/.gitignore`). A documentação (cap. 6 Tab. de artefatos, cap. 7, lacunas, rastreabilidade) está no commit seguinte.
+- **Resultados:** regressão 57/57 PASS (9 ECG v18); cobertura 95,25 % bruto (principal) / 95,97 % waived; `prove-acc`: conv2 ACC_TOP5 (+43672) e ACC_LOW5 (−71500) NOT proven; cone ch 4 pos 497 OPEN, LP −77898.
+- **Pendências novas (em `lacunas.md`; não viraram linhas da Tab. 7.2 para não renumerar os 21 itens; decisão do autor):**
+  1. (desejável antes da defesa) investigar `prove_acc_reach.py` no v18;
+  2. `make prove-acc` sai com 0 mesmo com bins não provados (deveria falhar);
+  3. o GLS do back-end (netlist v17) falha contra `src/tb_vectors` v18 até o item 4.
+- **Armadilha:** antes do commit `6a1de59`, trocar `afib_params` sem apagar `build/csrc`, `build/simv`, `build/simv.daidir` reaproveitava o modelo DPI antigo (0/57 por hash 942D22C3 × 4EBF3FF6; depois 57 INFRA).
+- **Próximo da ordem:** item 4 (back-end em v18). O item 6 (78/78 com params congelados) depende do item 3 e está liberado.
+- Não commitado e fora de escopo: `ml/vf/target_hw_v2/`.

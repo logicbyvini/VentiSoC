@@ -99,9 +99,9 @@ A Tabela~\ref{ml:tab:mat_equiv} resume a cobertura da verificação. O detalhe, 
         \toprule
         \textbf{Variante} & \textbf{Caso} & \textbf{Cobertura} \\
         \midrule
-        \texttt{target\_hw} (v18) & FA & \textbf{Cópia de FPGA} (\nolinkurl{hw/af_soc_v18}, não o RTL de \textit{tape-out}): regressão UVM 57/57, das quais 9 com ECG real (as outras 48 usam 19 janelas sintéticas). Janelas reais: 48 + 32 = \textbf{77 distintas} (3 índices em comum) das 6638. Igualdade nas 6638 janelas: só PyTorch bit-true $\times$ NumPy. \\
+        \texttt{target\_hw} (v18) & FA & \textbf{Cópia de FPGA} (\nolinkurl{hw/af_soc_v18}) e RTL de \textit{tape-out} (\nolinkurl{hw/af/frontend}, repetida em 2026-11-21; evidência em \nolinkurl{doc/ml_spec/evidencias/regress_v18/}): regressão UVM 57/57 em cada, das quais 9 com ECG real (as outras 48 usam 19 janelas sintéticas). Cobertura funcional do \textit{tape-out}: \textbf{95,25\%} bruta; 95,97\% só com os \textit{waivers} AFIB-COV-W* do Conv2 (ACC\_TOP5 $+43\,672$, ACC\_LOW5 $-71\,500$), que \textbf{não estão provados no v18} (o cone ch~4, pos.~497, tem limite LP $-77\,898$, além da aresta). Janelas reais: 48 + 32 = \textbf{77 distintas} (3 índices em comum) das 6638. Igualdade nas 6638 janelas: só PyTorch bit-true $\times$ NumPy. \\
          &  & Limites: o extremo de 21~bits da FC só está demonstrado analiticamente (pior caso $[-66\,301;\,108\,099]$, 18~bits); o M2 (C/DPI-C) só é conferido por \textit{hash}; os 78/78 da especificação não foram repetidos com o v18. \\
-        \texttt{target\_hw} (v18) & FA & \textit{Tape-out} e \textit{back-end}: nenhum usa o v18 hoje (Tab.~\ref{ml:tab:fa_int8_artefatos}). \\
+        \texttt{target\_hw} (v18) & FA & \textit{Back-end}: ainda no v17 (Tab.~\ref{ml:tab:fa_int8_artefatos}); o GLS (\textit{netlist} v17) falha contra os vetores v18 até o item 4. \\
         \texttt{target\_hw} & FV & Sem csim nem cosim do IP HLS; sem medida de concordância ponto-fixo $\times$ PyTorch. Entrada do IP, do TorchScript e do RTL: 1000 amostras. \\
         Demais variantes & FA, FV & Não se aplica (sem implementação em \textit{hardware}). \\
         \bottomrule
@@ -148,7 +148,7 @@ A Tabela~\ref{ml:tab:mat_pend_fa} lista as 13 pendências da FA. Os itens 1 a 4 
 \endfoot
         1 & Decidir o \textit{flush}: \textbf{resolvido} (2026-11-21), especificação $\rightarrow$ 2/2/2 (rev.~1.4), RTL inalterado; 2/0/1 é otimização futura & D5 resolvido; libera os itens 3 e 4 & Resolvido (era bloqueante) \\
         2 & Especificação: trocar as métricas v17b pelas do v18 & Cap.~\ref{ml:chap:fa_int8} & Bloqueia o TCC \\
-        3 & RTL de \textit{tape-out} e regressão UVM com os parâmetros do v18 (\texttt{4EBF3FF6}) & Item 1; Tab.~\ref{ml:tab:fa_int8_artefatos} & Bloqueia o TCC \\
+        3 & RTL de \textit{tape-out} e regressão UVM com os parâmetros do v18 (\texttt{4EBF3FF6}) & \textbf{Resolvido} (2026-11-21): \textit{commits} \texttt{6a873be}, \texttt{211f08f}, \texttt{17030b5}, \texttt{6a1de59}, \texttt{063dba4}; pendências de cobertura em \nolinkurl{lacunas.md} & Resolvido (era bloqueante) \\
         4 & \textit{Back-end} em v18 (síntese, P\&R, STA, GLS, potência); risco de \textit{hold} & Itens 1 e 3; o TCC reporta custo e energia do \textit{hardware} e não pode usar o v17 & Bloqueia o TCC \\
         5 & Teste externo do v18 congelado (LTAFDB principal; NSRDB para Sp; FP32 e INT8) & Avaliação única, só com o v18 congelado, depois dos itens 1 a 3; pré-registro datado; \nolinkurl{lacunas.md} & Bloqueia o TCC \\
         6 & Repetir os 78/78 da especificação com os parâmetros congelados do v18 & Item 3 & Desejável antes da defesa \\

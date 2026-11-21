@@ -286,7 +286,7 @@ A comparação com a LTAF, a base não vista do artigo, depende do teste externo
 
 \subsection{Qual parâmetro está em cada artefato (2026-11-21)}
 
-A decisão do projeto é usar o v18 como alvo do FPGA e do \textit{tape-out}. A convergência dos artefatos de \textit{hardware} será feita em outra frente de trabalho. Este documento só registra o estado atual (Tabela~\ref{ml:tab:fa_int8_artefatos}).
+A decisão do projeto é usar o v18 como alvo do FPGA e do \textit{tape-out}. Os parâmetros e os vetores do RTL de \textit{tape-out} e de \texttt{ml/af/target\_hw/src} convergiram para o v18 em 2026-11-21 (\textit{commit} \texttt{211f08f}); o \textit{back-end} ainda não. Este documento registra o estado atual (Tabela~\ref{ml:tab:fa_int8_artefatos}).
 
 \begin{table}[htpb]
     \centering
@@ -298,16 +298,15 @@ A decisão do projeto é usar o v18 como alvo do FPGA e do \textit{tape-out}. A 
         \textbf{Artefato} & \textbf{Hash} & \textbf{Observação} \\
         \midrule
         \nolinkurl{ml/af/target_hw/staging/v18/} e \nolinkurl{hw/af_soc_v18/rtl/afib_params.svh} & \texttt{4EBF3FF6} (v18) & Usado em toda a verificação deste capítulo \\
-        \nolinkurl{ml/af/target_hw/src/} (\texttt{.svh}, \texttt{.h}, \texttt{tb\_vectors/}), árvore & \texttt{942D22C3} (v17b) & Saída do \textit{export} sem argumentos, que ainda aponta para o v17b. Sem \textit{commit} \\
-        \nolinkurl{hw/af/frontend/rtl/afib_params.svh} (RTL de \textit{tape-out}), árvore & \texttt{942D22C3} (v17b) & Desde 2026-11-18 07:54 $-$03. Sem \textit{commit} \\
-        Os dois anteriores no HEAD & \texttt{772D2AC1} (v17, \textit{checkpoint} \texttt{f000f513\ldots}) & G-Mean de teste 69,37\% em INT8 (Tabela~\ref{ml:tab:fa_int8_metricas}) \\
+        \nolinkurl{ml/af/target_hw/src/} (\texttt{.svh}, \texttt{.h}, \texttt{tb\_vectors/}), \nolinkurl{ml/af/target_hw/weights/quantized_weights/afib_params.svh} e \nolinkurl{hw/af/frontend/rtl/afib_params.svh} (RTL de \textit{tape-out}) & \texttt{4EBF3FF6} (v18) & Byte-idênticos a \texttt{staging/v18} (\texttt{tb\_vectors}: 580 arquivos). \textit{Commit} \texttt{211f08f}, 2026-11-21. Antes: \texttt{942D22C3} (v17b, sem \textit{commit}, preservado em \texttt{analises/v17b\_reexport}) \\
+        Os três anteriores no HEAD antes de \texttt{211f08f} & \texttt{772D2AC1} (v17, \textit{checkpoint} \texttt{f000f513\ldots}) & G-Mean de teste 69,37\% em INT8 (Tabela~\ref{ml:tab:fa_int8_metricas}) \\
         \textit{Back-end} (\nolinkurl{doc/hw_docs/backend_af}) & \texttt{772D2AC1} & Fechado com os parâmetros do v17 \\
         Especificação (\nolinkurl{af_spec.tex}): identificação e métricas & \texttt{4EBF3FF6} (v18) & Rev.~1.5; a \S11 (\textit{back-end}) segue no v17 \\
         \bottomrule
     \end{tabular}
 \end{table}
 
-Ou seja, \textbf{nenhum artefato de \textit{tape-out} usa hoje os parâmetros do v18}. A cadeia \textit{bit-exata} deste capítulo foi demonstrada na cópia de FPGA (\nolinkurl{hw/af_soc_v18}).
+Ou seja, o RTL de \textit{tape-out} usa os parâmetros do v18 (regressão UVM 57/57 em 2026-11-21), mas \textbf{o \textit{back-end} ainda usa os do v17}. A cadeia \textit{bit-exata} deste capítulo foi demonstrada na cópia de FPGA (\nolinkurl{hw/af_soc_v18}) e a regressão UVM foi repetida no RTL de \textit{tape-out}.
 
 \subsection{Limitações}
 
@@ -317,6 +316,6 @@ Ou seja, \textbf{nenhum artefato de \textit{tape-out} usa hoje os parâmetros do
     \item \textbf{Pior caso da FC.} O limite de 21~bits da FC está demonstrado analiticamente, mas não foi exercitado em simulação.
     \item \textbf{Saídas fora do modelo.} ``\textit{Bit-exato}'' exclui as 32 saídas por janela produzidas pelo \textit{flush} 2/2/2 (Seção~\ref{ml:sec:fa_int8_bitexato}).
     \item \textbf{Execução de equivalência da especificação.} Os 78/78 da especificação usam parâmetros aleatórios e o \textit{flush} 2/0/1 da rev.~1.3. Não foram repetidos com o v18 (item 6 da matriz de pendências).
-    \item \textbf{RTL de \textit{tape-out} e \textit{back-end}.} Ambos ainda não estão no v18 (Tabela~\ref{ml:tab:fa_int8_artefatos}).
+    \item \textbf{\textit{Back-end}.} Ainda no v18 pendente (Tabela~\ref{ml:tab:fa_int8_artefatos}); o GLS do \textit{back-end} (\textit{netlist} v17) falha contra os vetores v18 até o item 4.
     \item \textbf{Teste externo.} A avaliação do modelo congelado (\texttt{3e9f58c3\ldots} / \texttt{4EBF3FF6}, $\tau$ fixo) na LTAFDB e na NSRDB, em FP32 e INT8, está \textbf{pendente}.
 \end{itemize}

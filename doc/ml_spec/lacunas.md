@@ -103,7 +103,16 @@
   1. **Rebaselinar o vPlan** (`af_vplan.tex` Rev. 2.0) contra o spec Rev. 1.4: *busy* de pior caso 828 + overhead (vPlan l. 179) × 855 (spec). O orçamento de 216 256 MAC do vPlan (l. 178) agora coincide com o spec. Ver D11 em `divergencias_tcc.md`.
   2. **Criar no vPlan um item de latência por janela contra o spec**: total de ciclos por janela (**240 920**) e latência de fim de janela (**2544**, definição do spec: após a última amostra processada; 2575 se medida desde o último byte), com ponto de medição definido. Ver D5 em `divergencias_tcc.md`.
   3. ~~Explicar os ~987 ciclos~~ **resolvido: spec → 2/2/2** (flush 2/2/2 × 2/0/1 = 995 ciclos; decisão de 2026-11-21).
-  4. Refazer spec (tabela de métricas), RTL de tape-out, regressão e back-end com os pesos do v18 (hash 4EBF3FF6).
+  4. Refazer spec (tabela de métricas), ~~RTL de tape-out, regressão~~ e back-end com os pesos do v18 (hash 4EBF3FF6). **RTL de tape-out e regressão: feitos em 2026-11-21 (item 3)**; spec e back-end seguem pendentes.
+- **Item 3 (RTL de tape-out e regressão em v18) — CONCLUÍDO em 2026-11-21.** `afib_params.svh` (tape-out, `ml/.../src`, `weights/quantized_weights`), `afib_params.h` e `src/tb_vectors/` byte-idênticos a `staging/v18` (4EBF3FF6; `tb_vectors` 580 arquivos). Commits `6a873be` (sched_model), `211f08f` (convergência), `17030b5` (`CLIN_VEC_DIR` do `af_soc_v18/Makefile`), `6a1de59` (Makefile limpa o cache do VCS), `063dba4` (logs). Evidência: `evidencias/regress_v18/`.
+  - **Regressão `hw/af/frontend`: 57/57 PASS** (19 testes × 3 sementes; 9 ECG sobre `src/tb_vectors` v18).
+  - **Cobertura v18: 95,25 % bruto é o número principal.** 95,97 % só com a ressalva: waivers AFIB-COV-W* de conv2 (ACC_TOP5 +43672, ACC_LOW5 −71500) **sem prova no v18**; o cone ch 4 pos 497 tem limite LP −77898, além da aresta, então a inalcançabilidade não está demonstrada.
+  - **Pendência (desejável antes da defesa): investigar `tb/scripts/prove_acc_reach.py` no v18** (bins conv2 NOT proven; 1 cone OPEN).
+  - **Pendência: `make prove-acc` sai com código 0 com bins não provados; deveria falhar.**
+  - **Corrigido:** o Makefile não recompilava o modelo DPI quando `afib_params` mudava (primeira tentativa: 0/57, hash 942D22C3 × 4EBF3FF6; segunda: 57 INFRA, `simv.daidir` reaproveitado). Agora a regra de `afib_params.h` apaga `build/csrc`, `build/simv.daidir` e `build/simv` (nos dois Makefiles).
+  - **GLS do back-end (netlist v17) passa a falhar contra `src/tb_vectors` v18 até o item 4** (`hw/af/backend/Makefile`: `GLS_VEC` aponta para `src/tb_vectors`).
+  - **Corrigido:** `hw/af_soc_v18/Makefile` apontava `CLIN_VEC_DIR` para fora do repositório (`../../../ml`).
+  - `doc/ml_spec/.gitignore` abre exceção de `*.log` restrita a `evidencias/regress_v18/` (sem `add -f`).
 - **Lacuna de cobertura do vPlan** (`doc/hw_docs/vplan_af/af_vplan.tex`, Rev. 2.0):
   - nenhum item verifica o total de ciclos por janela (240 920) nem a latência de fim de janela (2544) contra o spec;
   - F17 só exige latência "bounded"; TP16 (`afib_latency_budget`) "measure[s] busy duration"; `SVA_SAMPLE_LAT` limita o *busy* por amostra a `MAX_SAMPLE_CYC` (≈ 1000), com "a separate bound for end-of-window" sem valor definido (l. 406, 443, 497);
