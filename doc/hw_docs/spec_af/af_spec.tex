@@ -22,9 +22,9 @@
 % ==========================================
 % Variaveis do documento
 % ==========================================
-\newcommand{\specrevision}{1.2}
-\newcommand{\specdate}{November 16, 2026}
-\newcommand{\specstatus}{Release Candidate (RTL freeze)}
+\newcommand{\specrevision}{1.3}
+\newcommand{\specdate}{November 18, 2026}
+\newcommand{\specstatus}{Release Candidate (RTL freeze, backend flow closed)}
 \newcommand{\specname}{AFIB\_ASIC\_MICRO\_SPEC}
 \newcommand{\versiontag}{\texttt{v17\_TapeOutCandidate\_SAM\_CleanDSP\_60HzASIC}}
  
@@ -97,12 +97,15 @@
     \midrule
     1.0 & -- & Initial microarchitecture. \\
     1.1 & Nov 16, 2026 & Host--ASIC partitioning, F9 (padding/flush), GAP fusion, FSM table. \\
-    1.2 & \specdate & Closed against the software golden sources (\texttt{model.py}, \texttt{export\_weights.py}).
+    1.2 & Nov 16, 2026 & Closed against the software golden sources (\texttt{model.py}, \texttt{export\_weights.py}).
     Resolved verification issues SPEC-01 to SPEC-18 (Section~\ref{sec:resolution}): serial protocol and timing diagram,
     complete FSM with FLUSH state and FC phase, bias preload with overflow proof, single-clamp requantization,
     rounding via half-LSB in biases, decision threshold in \texttt{B\_FC}, pooling trackers with natural remainder
     discard, minimal trailing flush (2/0/1), storage map, cycle budget, reset and clocking scheme, features F10--F17.
     Schedule proven bit-exact against \texttt{simulate\_asic\_bit\_true} (Appendix~\ref{app:proof}). \\
+    1.3 & \specdate & Physical implementation: complete RTL-to-GDSII flow with the Synopsys tool chain at 10\,MHz
+    (Section~\ref{sec:backend}), closed on the Nangate45 generic library as stand-in for TSMC 65LP. Signoff results,
+    deliverables, implementation issues BE-01 to BE-19 and tape-out checklist. RTL unchanged. Backend executed on the v17 parameters (hash \texttt{772D2AC1}); that model is discarded, and the re-run on v18 is pending. \\
     \bottomrule
 \end{tabularx}
  
@@ -687,6 +690,7 @@ Values from \texttt{sched\_model.py} (host sending back-to-back, \sig{valid\_in}
  
 \subsection{Clocking and Timing Margins}
 Target frequency 10\,MHz ($T_{clk} = 100$\,ns), single clock domain. The critical path is multiplier $\rightarrow$ 21-bit adder $\rightarrow$ accumulator, a few nanoseconds in 65nm LP; the setup slack is large. Hold and I/O constraints shall still be closed in STA, including the half-cycle input timing of Section~3.1.
+Both are closed in the implementation of Section~\ref{sec:backend} (Table~\ref{tab:be_signoff}).
  
 \subsection{Reset}\label{sec:reset}
 \sig{rst\_n} is asserted asynchronously and deasserted synchronously through a 2-flip-flop synchronizer. All state listed in Table~\ref{tab:storage} with ``Reset'' is cleared. The host shall wait at least 4 clock cycles after deasserting \sig{rst\_n} before the first byte.
@@ -772,6 +776,118 @@ The bit-true oracle for all datapath features is \texttt{simulate\_asic\_bit\_tr
     \bottomrule
 \end{xltabular}
  
+% ==========================================
+% 11. PHYSICAL IMPLEMENTATION
+% ==========================================
+\section{Physical Implementation (Backend Flow)}\label{sec:backend}
+This section is the normative reference of the physical implementation of \texttt{afib\_target\_top}. The complete
+description (scripts, all reports, issue analysis) is the backend report \texttt{AFIB\_ASIC\_BACKEND}
+(\texttt{doc/hw\_docs/backend\_af/af\_backend.tex}); the flow lives in \texttt{hw/af/backend} and is reproduced with
+\texttt{make clean all}.
+
+\subsection{Technology and Scope}
+\begin{itemize}
+    \item \textbf{Library.} The flow is closed on the open \textbf{Nangate45 Open Cell Library} (FreePDK45, typical corner,
+    1.10\,V, 25\,\textdegree C) as a generic stand-in for the TSMC 65\,nm LP target: no foundry PDK, SAED kit or Library
+    Compiler is available on the implementation host. Area, power and delay figures below are therefore 45\,nm-generic and
+    indicative only; flow, constraints, checks and closure method are retargeted by replacing the library views (Section~\ref{sec:be_tapeout}).
+    \item \textbf{Block.} Core-only hard macro with the 8 signal pins of Table~\ref{tab:pins} on metal3. The pad ring of the
+    MPW is outside this implementation (no I/O library in Nangate45).
+    \item \textbf{RTL.} \texttt{hw/af/}\allowbreak\texttt{frontend/}\allowbreak\texttt{rtl} is implemented unchanged. It carries the v17 parameters (hash \texttt{772D2AC1}), a discarded model; the re-run on v18 is pending. Only the clock gate is replaced, in the
+    implementation file list, by a technology view with the same module and ports instantiating the library ICG
+    (\texttt{CLKGATETST\_X1}); the behavioural model remains the equivalence reference.
+\end{itemize}
+
+\subsection{Flow}
+\spectabletitle{Backend Flow (Synopsys X-2025.06-SP2)}{tab:be_flow}
+\begin{tabularx}{\textwidth}{l l Y}
+    \toprule
+    \textbf{Step} & \textbf{Tool} & \textbf{Content} \\
+    \midrule
+    Library & Library Manager & NDM from technology file, compiled Liberty (\texttt{.db}) and cell LEF \\
+    Synthesis & Fusion Compiler & \texttt{compile\_fusion} (physically aware), inferred clock gating (Spec 8.3), SVF \\
+    Equivalence & Formality & Golden RTL vs synthesised netlist and vs post-route netlist \\
+    Floorplan / PG & Fusion Compiler & Square core at 55\,\% utilisation; metal7/metal8 ring, metal8 straps (20\,$\mu$m), metal1 rails \\
+    Place / CTS / route & Fusion Compiler & \texttt{compile\_fusion} physical stages, \texttt{clock\_opt} (NDR 2W2S), \texttt{route\_auto}, \texttt{route\_opt}, DRV ECO \\
+    Finishing & Fusion Compiler & Fillers; route DRC, connectivity LVS, legality, PG checks; GDSII, DEF, LEF, SPEF, netlists \\
+    Signoff STA & PrimeTime & Post-route netlist + SPEF, propagated clocks, setup/hold/recovery/removal/clock-gating, SDF \\
+    Gate-level simulation & VCS & Post-route netlist + SDF (max and min), 48 clinical ECG windows checked against the golden model \\
+    Power & PrimeTime & SAIF of a complete simulated inference window \\
+    \bottomrule
+\end{tabularx}
+
+\smallskip
+\noindent The constraints are those of Section~3.1 and 8: \texttt{clk} 100\,ns; \texttt{en}, \texttt{valid\_in},
+\texttt{data\_in} referenced to the falling edge (host launch, 10\,ns max / 1\,ns min); outputs sampled by the host on its
+falling edge (5\,ns setup); \texttt{rst\_n} false-path into the 2-flop synchroniser only, the synchronised reset fully timed
+(recovery/removal); maximum fanout 24, maximum transition 0.5\,ns (0.3\,ns on the clock).
+
+\subsection{Implementation Results}
+\spectabletitle{Implementation Results (Nangate45, 10\,MHz, typical corner)}{tab:be_results}
+\begin{tabularx}{\textwidth}{P{3.2cm} P{5.0cm} Y}
+    \toprule
+    \textbf{Item} & \textbf{Value} & \textbf{Note} \\
+    \midrule
+    Die / core & $136.83\times136.60\,\mu$m / 15\,554\,$\mu$m$^2$ & Core offset 6\,$\mu$m (PG ring) \\
+    Standard-cell area & 8\,642\,$\mu$m$^2$ & Final utilisation 55.6\,\% \\
+    Registers & 942 & Table~\ref{tab:storage} estimate $\approx 956$ \\
+    Clock gates & 57 & 1 RTL ICG + 56 inferred; 932 of 942 registers gated (Spec 8.3) \\
+    Clock tree & 5 levels, 31 repeaters & Max latency 0.23\,ns, global skew 0.11\,ns \\
+    Nets & 4\,077 & \\
+    \bottomrule
+\end{tabularx}
+
+\spectabletitle{Signoff Summary}{tab:be_signoff}
+\begin{tabularx}{\textwidth}{P{3.6cm} P{4.2cm} Y}
+    \toprule
+    \textbf{Check} & \textbf{Result} & \textbf{Remark} \\
+    \midrule
+    Setup WNS & +39.378\,ns & Worst path is the half-cycle input interface (Section~3.1); worst internal path (FSM index $\rightarrow$ ROM $\rightarrow$ MAC $\rightarrow$ accumulator) +96.736\,ns \\
+    Hold WNS & +0.001\,ns & After 50\,ps hold uncertainty \\
+    Recovery / removal & +98.721 / +0.002\,ns & Synchronised reset release (Section~\ref{sec:reset}) \\
+    Output interface & +44.483\,ns & Host falling-edge sampling \\
+    Clock gating, DRV (tran/cap/fanout) & met & No violation \\
+    Logic equivalence & SUCCEEDED (RTL$\equiv$synth, RTL$\equiv$P\&R) & 945 compare points (942 registers, 3 outputs), 0 failing, 0 aborted \\
+    Routing DRC / opens & 0 / 0 & Technology-file rules (\texttt{check\_routes}) \\
+    Connectivity LVS & 0 shorts, 0 opens & \texttt{check\_lvs} \\
+    Post-layout GLS (SDF max) & 48/48 windows PASS & \texttt{pred\_out} equal to \texttt{simulate\_asic\_bit\_true}, 0 timing-check violations \\
+    Post-layout GLS (SDF min) & 4/4 windows PASS & Hold corner, 0 timing-check violations \\
+    Power, inference window & 198\,$\mu$W (leakage 167\,$\mu$W) & SAIF of one window; 4.77\,$\mu$J per inference \\
+    \bottomrule
+\end{tabularx}
+
+\smallskip
+\noindent The results confirm Section~8.1: at 10\,MHz the folded datapath closes with an internal setup margin of 96.7\,ns (the MAC path takes about 3.2\,ns) and hold is the only closure item. The gate-level test host measured 240\,922 cycles per window (first byte to
+\texttt{valid\_out}), 997 cycles (0.4\,\%) above the budget of Table~\ref{tab:budget} because of its \texttt{busy}
+polling; this figure is informative and is not the F17 check. Leakage dominates the window power of this generic library; with the clock stopped in IDLE
+(Section~8.3) the application power is the leakage plus 4.77\,$\mu$J per 25\,s window.
+
+\subsection{Deliverables}
+\texttt{hw/af/backend/outputs}: \texttt{afib\_target\_top.gds} (merged with the cell GDS), \texttt{.def}, \texttt{.lef}
+(abstract), \texttt{.pnr.v} (logical netlist), \texttt{.pnr.pg.v} (PG netlist), \texttt{.sdc}, \texttt{.nominal\_25.spef},
+\texttt{afib\_target\_top.sdf}, and the synthesis netlist and SVF.
+
+\subsection{Implementation Issues}
+Nineteen issues (BE-01 to BE-19) were resolved while bringing the flow up; they are documented with symptom, root cause and
+resolution in the backend report and in \texttt{hw/af/backend/doc/ISSUE\_LOG.md}. Those relevant to this specification:
+\begin{itemize}
+    \item \textbf{BE-06} -- The \texttt{AFIB\_ICG\_CELL} hook of \texttt{afib\_clock\_gate} assumes TSMC pin names
+    (\texttt{CP/E/TE/Q}); a library with other pin names needs the technology view used here.
+    \item \textbf{BE-15} -- The maximum-fanout design rule must be set in the implementation tool itself; the SDC command is
+    ignored by Fusion Compiler. ICG outputs reached a fanout of 140 before the fix.
+    \item \textbf{BE-16/BE-18} -- Gate-level simulation requires an explicit reset edge, the library models without the
+    X-pessimism buffers, and the \texttt{min}/\texttt{max} SDF fields (the typical field of the PrimeTime SDF is empty).
+\end{itemize}
+
+\subsection{Tape-out Checklist (TSMC 65LP)}\label{sec:be_tapeout}
+\begin{enumerate}
+    \item Replace the library views by the TSMC 65LP standard-cell kit (NDM, \texttt{.db} per corner, technology file,
+    TLU+/nxtgrd) and the ICG view by \texttt{CKLNQD*} (the frontend \texttt{AFIB\_ICG\_CELL} hook).
+    \item Multi-corner signoff: setup at SS, hold at FF, with temperature corners.
+    \item Chip top with the foundry I/O library: 8 signal pads, supplies, ESD, bond pads; this block as hard macro.
+    \item StarRC extraction, IC Validator/Calibre DRC, LVS and antenna with the foundry decks, metal fill, IR/EM analysis.
+\end{enumerate}
+
 % ==========================================
 % APPENDIX
 % ==========================================
