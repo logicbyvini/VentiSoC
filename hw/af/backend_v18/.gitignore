@@ -1,0 +1,7 @@
+work/
+*.svf
+fc_output.txt
+fc_command.log
+lm_output.txt
+lm_command.log
+FM_INFO/
