@@ -1,0 +1,32 @@
+****************************************
+Report : qor
+        -summary
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Sat Nov 21 15:02:12 2026
+****************************************
+Information: The stitching and editing of coupling caps is turned OFF for design 'afib_target_top.nlib:afib_target_top/place.design'. (TIM-125)
+Information: Design Average RC for design afib_target_top  (NEX-011)
+Information: r = 2.832301 ohm/um, via_r = 4.280659 ohm/cut, c = 0.091522 ff/um, cc = 0.000000 ff/um (X dir) (NEX-017)
+Information: r = 2.160853 ohm/um, via_r = 4.058928 ohm/cut, c = 0.094552 ff/um, cc = 0.000000 ff/um (Y dir) (NEX-017)
+Information: The RC mode used is VR for design 'afib_target_top'. (NEX-022)
+Information: Update timing completed net estimation for all the timing graph nets (TIM-111)
+Information: Net estimation statistics: timing graph nets = 3906, routed nets = 0, across physical hierarchy nets = 0, parasitics cached nets = 3906, delay annotated nets = 0, parasitics annotated nets = 0, multi-voltage nets = 0. (TIM-112)
+
+Timing
+---------------------------------------------------------------------------
+Context                                 WNS            TNS            NVE
+---------------------------------------------------------------------------
+func_typ           (Setup)            38.86           0.00              0
+Design             (Setup)            38.86           0.00              0
+
+func_typ           (Hold)             -0.11          -1.38             45
+Design             (Hold)             -0.11          -1.38             45
+---------------------------------------------------------------------------
+
+Miscellaneous
+---------------------------------------------------------------------------
+Cell Area (netlist):                           8494.44
+Cell Area (netlist and physical only):         8494.44
+Nets with DRC Violations:        0
+1

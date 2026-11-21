@@ -1,0 +1,40 @@
+**************************************************
+Report         : guidance
+                 -summary 
+
+Reference      : r:/WORK/afib_target_top
+Implementation : i:/WORK/afib_target_top
+Version        : X-2025.06-SP2
+Date           : Sat Nov 21 14:59:53 2026
+**************************************************
+
+***************************** Guidance Summary *****************************
+                                         Status
+Command                 Accepted   Rejected    Pending Unprocessed     Total
+----------------------------------------------------------------------------
+architecture_netlist:          1          0          0          0          1
+boundary            :          1          0          0          0          1
+boundary_netlist    :          1          0          0          0          1
+breakpoint          :          0          0          0          3          3
+change_names        :          2          4          0          0          6
+datapath            :          0          1          0          0          1
+environment         :         10          0          0          0         10
+file_info           :          9          0          0          0          9
+hier_map            :          5          0          0          0          5
+inv_push            :        330          0          0          0        330
+mark                :         13          0          0          0         13
+merge               :          0          1          0          0          1
+replace             :          1          4          0          0          5
+ungroup             :         22          1          0          0         23
+----------------------------------------------------------------------------
+Total               :        395         11          0          3        409
+
+Note: If verification succeeds you can safely ignore unaccepted guidance commands.
+
+SVF files read:
+      /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/outputs/syn/afib_target_top.svf
+
+SVF files produced:
+  /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/work/run_fm_syn/formality_svf/
+    svf.txt
+1

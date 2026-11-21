@@ -1,0 +1,479 @@
+****************************************
+Report : design
+        -library
+        -netlist
+        -floorplan
+        -routing
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Sat Nov 21 15:07:02 2026
+****************************************
+--------------------------------------------------------------------------------
+                              LIBRARY INFORMATION
+--------------------------------------------------------------------------------
+
+Search path : . /opt/synopsys/fusioncompiler/X-2025.06-SP2/dw/syn_ver /opt/synopsys/fusioncompiler/X-2025.06-SP2/dw/sim_ver /opt/synopsys/fusioncompiler/X-2025.06-SP2/libraries/syn
+
+Units : 
+    time                : 1.00ns
+    resistance          : 1.00MOhm
+    capacitance         : 1.00fF
+    voltage             : 1.00V
+    current             : 1.00mA
+    power               : 1.00nW
+
+Tech file : /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/tech/nangate45/tf/NangateOpenCellLibrary.tf
+
+Total number of standard cells 	= 128
+
+Total number of dont_use lib cells 	= 1
+Total number of dont_touch lib cells 	= 3
+
+Total number of buffers 	= 9
+Total number of inverters 	= 6
+Total number of flip-flops 	= 16
+Total number of latches 	= 5
+Total number of ICGs 		= 8
+
+
+Library : NangateOpenCellLibrary
+  File path : /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/work/ndm/NangateOpenCellLibrary.ndm
+  Source .db libs :
+    NangateOpenCellLibrary : /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/tech/nangate45/db/NangateOpenCellLibrary_typical.db
+
+--------------------------------------------------------------------------------
+                              NETLIST INFORMATION
+--------------------------------------------------------------------------------
+
+CELL INSTANCE INFORMATION
+-----------------------------------------------------------------------------
+Cell Instance Type          Count % of         Area  % of siteAreaPerSite
+                                  total             total
+-----------------------------------------------------------------------------
+TOTAL LEAF CELLS            11817  100    15285.424   100 unit:57464  
+
+  Standard cells             3907   33     8580.894    56 unit:32259  
+  Filler cells               7910   66     6704.530    43 unit:25205  
+  Diode cells                   0    0        0.000     0 
+  Hard macro cells              0    0        0.000     0 
+  Soft macro cells              0    0        0.000     0 
+    Black box cells             0    0        0.000     0 
+  Analog block cells            0    0        0.000     0 
+  Pad cells                     0    0        0.000     0 
+    Flip-chip pad cells         0    0        0.000     0 
+  Cover cells                   0    0        0.000     0 
+  Flip-chip driver cells        0    0        0.000     0 
+  Corner pad cells              0    0        0.000     0 
+  Pad spacer cells              0    0        0.000     0 
+  Others                        0    0        0.000     0 
+
+Special cells                   0    0        0.000     0 
+  Level shifter                 0    0        0.000     0 
+  Isolation                     0    0        0.000     0 
+  Switch                        0    0        0.000     0 
+  Always on                     0    0        0.000     0 
+  Retention                     0    0        0.000     0 
+  Tie off                       0    0        0.000     0 
+
+LVT                             0    0        0.000     0 
+HVT                             0    0        0.000     0 
+Normal VT                       0    0        0.000     0 
+Others                      11817  100    15285.424   100 unit:57464  
+
+Netlist cells                3907   33     8580.894    56 unit:32259  
+Physical only                7910   66     6704.530    43 unit:25205  
+
+Fixed cells                     0    0        0.000     0 
+Moveable cells              11817  100    15285.424   100 unit:57464  
+
+Placed cells                 3816   32     8312.766    54 unit:31251  
+Combinational               10818   91    10041.234    65 unit:37749  
+Sequential                    999    8     5244.190    34 unit:19715  
+Others                          0    0        0.000     0 
+
+Buffer                        155    1      134.596     0 unit:506  
+Inverter                      299    2      161.196     1 unit:606  
+Buffer/inverter               454    3      295.792     1 unit:1112  
+
+Spare cells                     0    0        0.000     0 
+ICG cells                      57    0      232.750     1 unit:875  
+Flip-flop cells               942    7     5011.440    32 unit:18840  
+Latch cells                     0    0        0.000     0 
+Antenna cells                   0    0        0.000     0 
+
+Mux logic                       3    0        5.586     0 unit:21  
+Double height                   0    0        0.000     0 
+Triple height                   0    0        0.000     0 
+More than triple height         0    0        0.000     0 
+
+Logic Hierarchies          0
+
+REFERENCE DESIGN INFORMATION
+----------------------------------------------------------------------------------------------
+Number of reference designs used:49   
+----------------------------------------------------------------------------------------------
+Name           Type          Count     Width    Height        Area   PinDens SiteName siteArea
+----------------------------------------------------------------------------------------------
+FILLCELL_X2    filler         6049      0.19      1.40       0.266     7.519 unit            1
+FILLCELL_X4    filler         1025      0.76      1.40       1.064     1.880 unit            4
+DFFR_X1        lib_cell        612      3.80      1.40       5.320     1.316 unit           20
+AND2_X1        lib_cell        593      0.76      1.40       1.064     4.699 unit            4
+AOI22_X1       lib_cell        494      0.95      1.40       1.330     5.263 unit            5
+FILLCELL_X8    filler          366      1.52      1.40       2.128     0.940 unit            8
+DFFS_X1        lib_cell        330      3.80      1.40       5.320     1.316 unit           20
+NAND2_X1       lib_cell        329      0.57      1.40       0.798     6.266 unit            3
+INV_X1         lib_cell        291      0.38      1.40       0.532     7.519 unit            2
+FILLCELL_X32   filler          288      6.08      1.40       8.512     0.235 unit           32
+NAND4_X1       lib_cell        227      0.95      1.40       1.330     5.263 unit            5
+FILLCELL_X16   filler          182      3.04      1.40       4.256     0.470 unit           16
+CLKBUF_X1      lib_cell        140      0.57      1.40       0.798     5.013 unit            3
+NOR2_X1        lib_cell        101      0.57      1.40       0.798     6.266 unit            3
+NAND3_X1       lib_cell         90      0.76      1.40       1.064     5.639 unit            4
+OAI22_X1       lib_cell         89      0.95      1.40       1.330     5.263 unit            5
+OAI221_X1      lib_cell         74      1.14      1.40       1.596     5.013 unit            6
+AOI221_X1      lib_cell         64      1.14      1.40       1.596     5.013 unit            6
+OAI21_X1       lib_cell         61      0.76      1.40       1.064     5.639 unit            4
+CLKGATETST_X1  lib_cell         54      2.85      1.40       3.990     1.754 unit           15
+FA_X1          lib_cell         52      3.04      1.40       4.256     1.645 unit           16
+AOI21_X1       lib_cell         40      0.76      1.40       1.064     5.639 unit            4
+OAI211_X1      lib_cell         37      0.95      1.40       1.330     5.263 unit            5
+OR2_X1         lib_cell         28      0.76      1.40       1.064     4.699 unit            4
+AND4_X1        lib_cell         22      1.14      1.40       1.596     4.386 unit            6
+AOI211_X1      lib_cell         22      0.95      1.40       1.330     5.263 unit            5
+XNOR2_X1       lib_cell         22      1.14      1.40       1.596     3.133 unit            6
+NOR2_X2        lib_cell         21      0.95      1.40       1.330     3.759 unit            5
+AND3_X1        lib_cell         17      0.95      1.40       1.330     4.511 unit            5
+OR4_X1         lib_cell         13      1.14      1.40       1.596     4.386 unit            6
+OR3_X1         lib_cell         10      0.95      1.40       1.330     4.511 unit            5
+NOR3_X1        lib_cell          9      0.76      1.40       1.064     5.639 unit            4
+INV_X2         lib_cell          8      0.57      1.40       0.798     5.013 unit            3
+XOR2_X1        lib_cell          8      1.14      1.40       1.596     3.133 unit            6
+BUF_X4         lib_cell          8      1.33      1.40       1.862     2.148 unit            7
+OAI222_X1      lib_cell          7      1.52      1.40       2.128     4.229 unit            8
+OAI33_X1       lib_cell          7      1.33      1.40       1.862     4.834 unit            7
+CLKBUF_X2      lib_cell          5      0.76      1.40       1.064     3.759 unit            4
+AND2_X2        lib_cell          4      0.95      1.40       1.330     3.759 unit            5
+OAI22_X2       lib_cell          3      1.71      1.40       2.394     2.924 unit            9
+MUX2_X1        lib_cell          3      1.33      1.40       1.862     3.222 unit            7
+OAI21_X2       lib_cell          2      1.33      1.40       1.862     3.222 unit            7
+AOI22_X2       lib_cell          2      1.71      1.40       2.394     2.924 unit            9
+CLKBUF_X3      lib_cell          2      0.95      1.40       1.330     3.008 unit            5
+NOR4_X1        lib_cell          2      0.95      1.40       1.330     5.263 unit            5
+AOI222_X1      lib_cell          1      1.52      1.40       2.128     4.229 unit            8
+CLKGATETST_X2  lib_cell          1      3.04      1.40       4.256     1.645 unit           16
+CLKGATETST_X8  lib_cell          1      5.51      1.40       7.714     0.907 unit           29
+CLKGATETST_X4  lib_cell          1      3.80      1.40       5.320     1.316 unit           20
+
+NET INFORMATION
+------------------------------------------------------------------
+NetType                 Count FloatingNets         Vias Nets/Cells
+------------------------------------------------------------------
+Total                    4002            0        39751      0.339
+Signal                   3908            0        32011      0.331
+Power                       1            0         1906      0.000
+Ground                      1            0         1866      0.000
+Analog Signal               0            0            0      0.000
+Analog Ground               0            0            0      0.000
+Analog Power                0            0            0      0.000
+Clock                      92            0         3968      0.008
+Tie Low                     0            0            0      0.000
+Tie High                    0            0            0      0.000
+Others                      0            0            0      0.000
+
+NET FANOUT AND PIN COUNT INFORMATION
+---------------------------------------------------
+Fanout        Netcount     netPinCount     NetCount
+---------------------------------------------------
+<2                2335     <2                     0
+2                  928     2                   2335
+3                  179     3                    928
+4                   60     4                    179
+5                   36     5                     60
+6-10               194     6-10                 204
+11-20              233     11-20                249
+21-30               35     21-30                 45
+31-50                0     31-50                  0
+51-100               0     51-100                 0
+101-500              0     101-500                0
+501-1000             0     501-1000               0
+>1000                2     >1000                  2
+
+PORT AND PIN INFORMATION
+------------------------------------------------------------------------------
+Type         Total     Input    Output     Inout      3-st     Power    Ground
+------------------------------------------------------------------------------
+Total        39531     34573      4901         0         0     11817     11817
+Macro            0         0         0         0         0         0         0
+Ports           10         7         3         0         0         1         1
+------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+                              FLOORPLAN INFORMATION
+--------------------------------------------------------------------------------
+
+CORE AND CHIP AREA INFORMATION
+---------------------------
+Core Area is :    15285.424
+Chip Area is :    18396.664
+---------------------------
+
+SITE ROW INFORMATION
+-----------------------------------------------------------------------
+Site Name    Width    Height   Total Rows     Total Tiles          Area
+-----------------------------------------------------------------------
+unit          0.19      1.40           88           57464     15285.424
+-----------------------------------------------------------------------
+
+BLOCKAGE INFORMATION
+------------------------------------------------
+Blockage Type                Count          Area
+------------------------------------------------
+Hard placement                   0         0.000
+Soft placement                   0         0.000
+Hard macro                       0         0.000
+Partial placement                0         0.000
+Register                         0         0.000
+Placement allow Buffer Only      0         0.000
+Placement allow RP Group Only
+                                 0         0.000
+RP Group                         0         0.000
+Category                         0         0.000
+Routing                          0         0.000
+Routing for Top                  0         0.000
+Routing For Design Rule          0         0.000
+Shaping                          0         0.000
+------------------------------------------------
+
+POWER DOMAIN INFORMATION
+--------------------------------------------------------------------
+Power Domain Name    VA Name         Primary Power Net Primary Ground Net
+--------------------------------------------------------------------
+DEFAULT_POWER_DOMAIN DEFAULT_VA      VDD               VSS
+--------------------------------------------------------------------
+
+VOLTAGE AREA INFORMATION
+-------------------------------------------------------------------------------------
+VA Name          Number             Area       Target    bbox    bbox    bbox    bbox
+              of shapes                   Utilization     llx     lly     urx     ury
+-------------------------------------------------------------------------------------
+DEFAULT_VA            1        15285.424         1.00    6.00    6.00  130.07  129.20
+-------------------------------------------------------------------------------------
+
+GROUP BOUND INFORMATION
+----------------------------------------
+No Group Bound exists
+
+EXCLUSIVE MOVEBOUND INFORMATION
+----------------------------------------
+No Exclusive MoveBound exists.
+
+HARD AND SOFT MOVEBOUND INFORMATION
+----------------------------------------
+No Hard Or Soft MoveBound exists.
+
+ROUTE GUIDE INFORMATION
+------------------------------------------------
+Route Guide Type             Count          Area
+------------------------------------------------
+Extra Detour Region              0         0.000
+Over icovl CellLayers            0         0.000
+River Routing                    0         0.000
+Area Double Via                  0         0.000
+Access Preference                0         0.000
+Default                          0         0.000
+Switched Direction Only          0         0.000
+Max Patterns                     0         0.000
+Others                           0         0.000
+------------------------------------------------
+
+MULTIBIT REGISTER INFORMATION
+-----------------------------------------------
+No Multibit cells exist
+
+MULTIBIT LS/ISO CELLS INFORMATION
+-----------------------------------------------
+No Multibit cells exist
+
+RP GROUP INFORMATION
+----------------------------------------
+No RP Group exists
+
+LAYER INFORMATION
+--------------------------------------------------------------------------
+Layer Name Direction Ignored Pitch  default minWidth minSpacing    sameNet
+                                      Width                     MinSpacing
+--------------------------------------------------------------------------
+metal1     Hor       NO       0.14     0.07     0.07       0.07       0.07
+metal2     Ver       NO       0.19     0.07     0.07       0.07       0.07
+metal3     Hor       NO       0.14     0.07     0.07       0.07       0.07
+metal4     Ver       NO       0.28     0.14     0.14       0.14       0.14
+metal5     Hor       NO       0.28     0.14     0.14       0.14       0.14
+metal6     Ver       NO       0.28     0.14     0.14       0.14       0.14
+metal7     Hor       NO       0.80     0.40     0.40       0.40       0.40
+metal8     Ver       NO       0.80     0.40     0.40       0.40       0.40
+metal9     Hor       YES      1.60     0.80     0.80       0.80       0.80
+metal10    Ver       YES      1.60     0.80     0.80       0.80       0.80
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+                              ROUTING INFORMATION
+--------------------------------------------------------------------------------
+
+Total wire length = 64144.48 micron
+Total number of wires = 37657
+Total number of contacts = 39751
+
+FINAL WIRING STATISTICS
+
+Signal Wiring Statistics
+
+Metal layer     Num wires  % of total#  Wire length % of total length
+metal1               3929       11.27%      1152.69             1.96%
+metal2              17596       50.48%     15699.06            26.63%
+metal3               9800       28.12%     24036.08            40.77%
+metal4               2286        6.56%      8593.76            14.58%
+metal5                812        2.33%      4946.32             8.39%
+metal6                419        1.20%      4459.10             7.56%
+metal7                  8        0.02%        21.08             0.04%
+metal8                  4        0.01%        47.20             0.08%
+metal9                  0        0.00%         0.00             0.00%
+metal10                 0        0.00%         0.00             0.00%
+
+Clock Wiring Statistics
+
+Metal layer     Num wires  % of total#  Wire length % of total length
+metal1                 14        0.50%         3.20             0.06%
+metal2                 75        2.68%        13.38             0.26%
+metal3               1339       47.77%      1889.31            36.41%
+metal4               1129       40.28%      2354.17            45.37%
+metal5                178        6.35%       496.83             9.57%
+metal6                 68        2.43%       432.32             8.33%
+metal7                  0        0.00%         0.00             0.00%
+metal8                  0        0.00%         0.00             0.00%
+metal9                  0        0.00%         0.00             0.00%
+metal10                 0        0.00%         0.00             0.00%
+
+P/G Wiring Statistics
+
+Metal layer     Num wires  % of total#  Wire length % of total length
+metal1                150       87.72%     11063.26            80.89%
+metal2                  1        0.58%         0.64             0.00%
+metal3                  0        0.00%         0.00             0.00%
+metal4                  0        0.00%         0.00             0.00%
+metal5                  0        0.00%         0.00             0.00%
+metal6                  0        0.00%         0.00             0.00%
+metal7                  4        2.34%       525.48             3.84%
+metal8                 16        9.36%      2088.00            15.27%
+metal9                  0        0.00%         0.00             0.00%
+metal10                 0        0.00%         0.00             0.00%
+
+Shape Pattern Wiring Statistics
+
+Metal layer     Num shapePatterns
+                           % of total#  Wire length % of total length
+metal1                  0        0.00%         0.00             0.00%
+metal2                  0        0.00%         0.00             0.00%
+metal3                  0        0.00%         0.00             0.00%
+metal4                  0        0.00%         0.00             0.00%
+metal5                  0        0.00%         0.00             0.00%
+metal6                  0        0.00%         0.00             0.00%
+metal7                  0        0.00%         0.00             0.00%
+metal8                  0        0.00%         0.00             0.00%
+metal9                  0        0.00%         0.00             0.00%
+metal10                 0        0.00%         0.00             0.00%
+
+All the PG shape patterns stand for 0 shapes.
+
+Horizontal/Vertical Wire Distribution
+
+Metal layer  Hor. length  % of hor.    Ver. length  % of ver.
+metal1             918.68        2.97%       234.00        0.84%
+metal2            1151.36        3.72%     14547.70       51.91%
+metal3           23866.06       77.16%       170.01        0.61%
+metal4              32.76        0.11%      8561.00       30.55%
+metal5            4937.08       15.96%         9.24        0.03%
+metal6               3.92        0.01%      4455.18       15.90%
+metal7              21.08        0.07%         0.00        0.00%
+metal8               0.00        0.00%        47.20        0.17%
+metal9               0.00        0.00%         0.00        0.00%
+metal10              0.00        0.00%         0.00        0.00%
+
+FINAL VIA STATISTICS
+
+Via layer    Via def name                Count        % of layer vias
+via1         via1_7                              1567       10.22%
+via1         via1_6                              9013       58.79%
+via1         via1_4                              2766       18.04%
+via1         via1_5                               444        2.90%
+via1         via1_3                                 1        0.01%
+via1         via1_8(rot)                          973        6.35%
+via1         via1_6(rot)                            7        0.05%
+via1         via1_8                                23        0.15%
+via1         via1_1                                 2        0.01%
+via1         via1_2                                 1        0.01%
+via1         via1_4(1X8)                          534        3.48%
+  Double via conversion rate for layer via1 = 3.48% (534 / 15331 vias)
+    Among them, double via conversion rate of detail route vias for layer via1 = 0.00% (0 / 14797 vias)
+
+via2         via2_8                             13507       92.38%
+via2         via2_0                                13        0.09%
+via2         via2_5                               566        3.87%
+via2         via2_4                                 1        0.01%
+via2         via2_8(1X7)                          534        3.65%
+  Double via conversion rate for layer via2 = 3.65% (534 / 14621 vias)
+    Among them, double via conversion rate of detail route vias for layer via2 = 0.00% (0 / 14087 vias)
+
+via3         via3_2                              4423       80.16%
+via3         via3_0                               560       10.15%
+via3         via3_1                                 1        0.02%
+via3         via3_2(1X7)                          534        9.68%
+  Double via conversion rate for layer via3 = 9.68% (534 / 5518 vias)
+    Among them, double via conversion rate of detail route vias for layer via3 = 0.00% (0 / 4984 vias)
+
+via4         via4_0                              1256       70.17%
+via4         via4_0(1X4)                          534       29.83%
+  Double via conversion rate for layer via4 = 29.83% (534 / 1790 vias)
+    Among them, double via conversion rate of detail route vias for layer via4 = 0.00% (0 / 1256 vias)
+
+via5         via5_0                               833       60.94%
+via5         via5_0(1X4)                          534       39.06%
+  Double via conversion rate for layer via5 = 39.06% (534 / 1367 vias)
+    Among them, double via conversion rate of detail route vias for layer via5 = 0.00% (0 / 833 vias)
+
+via6         via6_0                                16        2.91%
+via6         via6_0(1X3)                          534       97.09%
+  Double via conversion rate for layer via6 = 97.09% (534 / 550 vias)
+    Among them, double via conversion rate of detail route vias for layer via6 = 0.00% (0 / 16 vias)
+
+via7         via7_0                               542       94.43%
+via7         via7_0(2X2)                            8        1.39%
+via7         via7_0(2X1)                           24        4.18%
+  Double via conversion rate for layer via7 = 5.57% (32 / 574 vias)
+    Among them, double via conversion rate of detail route vias for layer via7 = 0.00% (0 / 8 vias)
+
+
+Custom Via Statistics
+
+No custom vias found in the design.
+Overall double via conversion rate = 8.14%
+  Among them, overall double via conversion rate of detail route vias = 0.00% (0 / 35981 vias)
+  *Detail route vias are vias whose shape_use is detail_route.
+
+Via Matrix Statistics
+
+No via matrices found in the design.
+
+FINAL DRC STATISTICS
+
+DRC-SUMMARY:
+	@@@@@@@ TOTAL VIOLATIONS =	0
+Total number of nets = 4002, of which 0 are not extracted
+Total number of open nets = 0, of which 0 are frozen
+Total number of excluded ports = 0 ports of 0 unplaced cells connected to 0 nets
+                                 0 ports without pins of 0 cells connected to 0 nets
+                                 0 ports of 0 cover cells connected to 0 non-pg nets
+	Diff net var rule spacing : 1
+Total number of DRCs = 1
+Total number of antenna violations = no antenna rules defined
+Total number of tie to rail violations = not checked
+Total number of DRCs on metal3 and below = 0
+1

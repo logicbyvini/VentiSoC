@@ -1,0 +1,107 @@
+****************************************
+Report : reference
+        -hierarchical_info
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Sat Nov 21 14:53:51 2026
+****************************************
+
+Attributes
+    b - black-box (unknown)
+    h - hierarchical
+    n - noncombinational
+    u - contains unmapped logic
+    E - extracted timing model
+    Q - Quick timing model (QTM)
+    s - synthetic operator
+
+
+Reference          Library       Unit Area   Count    Total Area   Attributes
+--------------------------------------------------------------------------------
+AND2_X1            NangateOpenCellLibrary
+                                      1.06     571        607.54   
+AND2_X2            NangateOpenCellLibrary
+                                      1.33      30         39.90   
+AND3_X1            NangateOpenCellLibrary
+                                      1.33      16         21.28   
+AND3_X2            NangateOpenCellLibrary
+                                      1.60       1          1.60   
+AND4_X1            NangateOpenCellLibrary
+                                      1.60      22         35.11   
+AOI211_X1          NangateOpenCellLibrary
+                                      1.33      23         30.59   
+AOI21_X1           NangateOpenCellLibrary
+                                      1.06      42         44.69   
+AOI221_X1          NangateOpenCellLibrary
+                                      1.60      61         97.36   
+AOI222_X1          NangateOpenCellLibrary
+                                      2.13       1          2.13   
+AOI22_X1           NangateOpenCellLibrary
+                                      1.33     496        659.68   
+AOI22_X2           NangateOpenCellLibrary
+                                      2.39       2          4.79   
+CLKGATETST_X1      NangateOpenCellLibrary
+                                      3.99      57        227.43   n
+DFFR_X1            NangateOpenCellLibrary
+                                      5.32     609       3239.88   n
+DFFR_X2            NangateOpenCellLibrary
+                                      5.85       3         17.56   n
+DFFS_X1            NangateOpenCellLibrary
+                                      5.32     329       1750.28   n
+DFFS_X2            NangateOpenCellLibrary
+                                      5.59       1          5.59   n
+FA_X1              NangateOpenCellLibrary
+                                      4.26      52        221.31   
+INV_X1             NangateOpenCellLibrary
+                                      0.53     214        113.85   
+INV_X2             NangateOpenCellLibrary
+                                      0.80      71         56.66   
+MUX2_X1            NangateOpenCellLibrary
+                                      1.86       3          5.59   
+NAND2_X1           NangateOpenCellLibrary
+                                      0.80     308        245.78   
+NAND2_X2           NangateOpenCellLibrary
+                                      1.33      16         21.28   
+NAND2_X4           NangateOpenCellLibrary
+                                      2.39       1          2.39   
+NAND3_X1           NangateOpenCellLibrary
+                                      1.06      90         95.76   
+NAND4_X1           NangateOpenCellLibrary
+                                      1.33     227        301.91   
+NOR2_X1            NangateOpenCellLibrary
+                                      0.80      87         69.43   
+NOR2_X2            NangateOpenCellLibrary
+                                      1.33      27         35.91   
+NOR3_X1            NangateOpenCellLibrary
+                                      1.06       7          7.45   
+OAI211_X1          NangateOpenCellLibrary
+                                      1.33      36         47.88   
+OAI21_X1           NangateOpenCellLibrary
+                                      1.06      64         68.10   
+OAI21_X2           NangateOpenCellLibrary
+                                      1.86       1          1.86   
+OAI221_X1          NangateOpenCellLibrary
+                                      1.60      75        119.70   
+OAI222_X1          NangateOpenCellLibrary
+                                      2.13       6         12.77   
+OAI22_X1           NangateOpenCellLibrary
+                                      1.33      89        118.37   
+OAI22_X2           NangateOpenCellLibrary
+                                      2.39       4          9.58   
+OAI33_X1           NangateOpenCellLibrary
+                                      1.86       7         13.03   
+OR2_X1             NangateOpenCellLibrary
+                                      1.06      31         32.98   
+OR3_X1             NangateOpenCellLibrary
+                                      1.33      11         14.63   
+OR4_X1             NangateOpenCellLibrary
+                                      1.60      13         20.75   
+OR4_X2             NangateOpenCellLibrary
+                                      1.86       2          3.72   
+XNOR2_X1           NangateOpenCellLibrary
+                                      1.60      22         35.11   
+XOR2_X1            NangateOpenCellLibrary
+                                      1.60       8         12.77   
+--------------------------------------------------------------------------------
+Total 42 references                                      8473.96
+1

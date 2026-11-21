@@ -1,0 +1,29 @@
+****************************************
+ Report : check_design 
+ Options: { netlist timing }
+ Design : afib_target_top
+ Version: X-2025.06-SP2
+ Date   : Sat Nov 21 14:53:53 2026
+****************************************
+
+Running atomic-check 'netlist'
+Running atomic-check 'timing'
+
+  *** EMS Message summary ***
+  ----------------------------------------------------------------------------------------------------
+  Rule         Type   Count      Message
+  ----------------------------------------------------------------------------------------------------
+  TCK-001      Warn   2          The reported endpoint '%endpoint' is unconstrained. Reason: '%re...
+  ----------------------------------------------------------------------------------------------------
+  Total 2 EMS messages : 0 errors, 2 warnings, 0 info.
+  ----------------------------------------------------------------------------------------------------
+
+  *** Non-EMS message summary ***
+  ----------------------------------------------------------------------------------------------------
+  Total 0 non-EMS messages : 0 errors, 0 warnings, 0 info.
+  ----------------------------------------------------------------------------------------------------
+
+Warning: EMS database "check_design.ems" already exists, over-writing it. (EMS-040)
+
+Information: EMS database is saved to file 'check_design.ems'.
+1

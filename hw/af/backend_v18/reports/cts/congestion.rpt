@@ -1,0 +1,15 @@
+****************************************
+Report : congestion
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Sat Nov 21 15:04:19 2026
+****************************************
+
+Layer     |    overflow     |              # GRCs has
+Name      |  total  |  max  | overflow (%)      | max overflow
+---------------------------------------------------------------
+Both Dirs |      95 |     3 |      78  ( 0.42%) |       2
+H routing |      18 |     1 |      18  ( 0.19%) |      18
+V routing |      77 |     3 |      60  ( 0.64%) |       2
+
+1

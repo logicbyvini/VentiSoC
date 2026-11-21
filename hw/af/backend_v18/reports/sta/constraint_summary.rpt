@@ -1,0 +1,38 @@
+****************************************
+Report : constraint
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Sat Nov 21 15:13:31 2026
+****************************************
+
+                                                   Weighted
+    Group (max_delay/setup)      Cost     Weight     Cost
+    -----------------------------------------------------
+    clock_gating_default        0.000     1.000     0.000
+    clk                         0.000     1.000     0.000
+    -----------------------------------------------------
+    max_delay/setup                                 0.000
+
+                                                   Weighted
+    Group (min_delay/hold)       Cost     Weight     Cost
+    -----------------------------------------------------
+    clock_gating_default        0.000     1.000     0.000
+    clk                         0.000     1.000     0.000
+    -----------------------------------------------------
+    min_delay/hold                                  0.000
+
+    Constraint                                       Cost
+    -----------------------------------------------------
+    max_delay/setup                                 0.000  (MET)
+    min_delay/hold                                  0.000  (MET)
+    recovery                                        0.000  (MET)
+    removal                                         0.000  (MET)
+    clock_gating_setup                              0.000  (MET)
+    clock_gating_hold                               0.000  (MET)
+    sequential_clock_pulse_width                    0.000  (MET)
+    clock_tree_pulse_width                          0.000  (MET)
+    max_capacitance                                 0.000  (MET)
+    max_transition                                  0.000  (MET)
+    max_fanout                                      0.000  (MET)
+
+1

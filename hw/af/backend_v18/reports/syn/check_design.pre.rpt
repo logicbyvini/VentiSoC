@@ -1,0 +1,40 @@
+****************************************
+ Report : check_design 
+ Options: { netlist timing unbound }
+ Design : afib_target_top
+ Version: X-2025.06-SP2
+ Date   : Sat Nov 21 14:51:27 2026
+****************************************
+
+Running atomic-check 'netlist'
+Running atomic-check 'timing'
+Running atomic-check 'unbound'
+
+  *** EMS Message summary ***
+  ----------------------------------------------------------------------------------------------------
+  Rule         Type   Count      Message
+  ----------------------------------------------------------------------------------------------------
+  DCHK-005     Warn   1          In design '%design', a pin '%object' on submodule '%parentObject...
+  DCHK-008     Warn   10         In design '%design', cell '%object' does not drive any nets.
+  DCHK-009     Warn   289        In design '%design', '%object' net '%parentObject' driven by %ex...
+  DCHK-010     Warn   26         In design '%design', '%object' net '%parentObject' has no drivers.
+  DCHK-016     Warn   25         In design '%design', port '%object' is not connected to any nets.
+  DCHK-023     Warn   7          In design '%design', output port '%object' is connected directly...
+  DCHK-026     Warn   11         In design '%design', port '%object' is connected to net '%parent...
+  DCHK-039     Warn   6658       In design '%design', cell '%object' is unmapped.
+  ----------------------------------------------------------------------------------------------------
+  Total 7027 EMS messages : 0 errors, 7027 warnings, 0 info.
+  ----------------------------------------------------------------------------------------------------
+
+  *** Non-EMS message summary ***
+  ----------------------------------------------------------------------------------------------------
+  Rule         Type   Count      Message
+  ----------------------------------------------------------------------------------------------------
+  PVT-032      Info   1          Corner %s: no PVT mismatches.
+  ----------------------------------------------------------------------------------------------------
+  Total 1 non-EMS messages : 0 errors, 0 warnings, 1 info.
+  ----------------------------------------------------------------------------------------------------
+
+Information: EMS database is saved to file 'check_design.ems'.
+Information: Non-EMS messages are saved into file 'check_design2026Nov21145127.log'.
+1

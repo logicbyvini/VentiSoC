@@ -1,0 +1,32 @@
+
+****************************************
+Report : clock_gating
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Sat Nov 21 14:53:52 2026
+****************************************
+
+
+                             Clock Gating Summary
+          ------------------------------------------------------------------
+          |  Number of Clock gating elements         |            57       |
+          |                                          |                     |
+          |  Number of Tool-Inserted Clock gates     |        56  (98.25%) |
+          |                                          |                     |
+          |  Number of Pre-Existing Clock gates      |         1   (1.75%) |
+          |                                          |                     |
+          |  Number of Gated registers               |       932  (98.94%) |
+          |                                          |                     |
+          |  Number of Tool-Inserted Gated registers |       932  (98.94%) |
+          |                                          |                     |
+          |  Number of Pre-Existing Gated registers  |       885  (93.95%) |
+          |                                          |                     |
+          |  Number of Ungated registers             |        10   (1.06%) |
+          |                                          |                     |
+          |  Total number of registers               |           942       |
+          |                                          |                     |
+          |  Max number of Clock Gate Levels         |             2       |
+          ------------------------------------------------------------------
+
+
+1

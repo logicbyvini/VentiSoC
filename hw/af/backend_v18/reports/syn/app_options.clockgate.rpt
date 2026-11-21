@@ -1,0 +1,28 @@
+****************************************
+Report : app_option
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Sat Nov 21 14:51:28 2026
+****************************************
+Name                                                         Type       Value           User-value   User-default System-default  Scope      Status     Source
+------------------------------------------------------------ ---------- --------------- ------------ ------------ --------------- ---------- ---------- ----------
+compile.clockgate.clock_gate_name_prefix                     string     snps_clock_gate --           --           snps_clock_gate block      normal     --
+compile.clockgate.use_enhanced_clock_gate_naming_style       bool       false           --           --           false           block      normal     --
+compile.flow.merge_clock_gates                               bool       false           --           --           false           block      normal     --
+dft.scan.connect_clock_gate_test_enables                     bool       --              --           --           false           block      normal     --
+dft.tp_enable_clock_gating                                   string     false           --           --           false           block      normal     --
+dft.tp_treat_usage_clock_gating_as_controllable_for_analysis bool       true            --           --           true            block      normal     --
+opt.common.estimate_clock_gate_latency                       bool       true            --           --           true            block      normal     --
+opt.common.estimate_clock_gate_latency_with_skew_groups      bool       false           --           --           false           block      normal     --
+place_opt.flow.enable_timing_driven_clock_gate_split         bool       false           --           --           false           block      normal     --
+place_opt.flow.estimate_clock_gate_latency                   bool       true            --           --           true            block      deprecated --
+place_opt.flow.merge_clock_gates                             bool       true            --           --           true            block      normal     --
+power.clock_network_include_clock_gating_network             bool       false           --           --           false           block      normal     --
+refine_opt.flow.estimate_clock_gate_latency                  bool       true            --           --           true            block      deprecated --
+time.clock_gating_propagate_enable                           bool       true            --           --           true            block      normal     --
+time.clock_gating_user_setting_only                          bool       false           --           --           false           global     normal     --
+time.disable_clock_gating_checks                             bool       false           --           --           false           block      normal     --
+------------------------------------------------------------ ---------- --------------- ------------ ------------ --------------- ---------- ---------- ----------
+
+There are additional internal differences.
+1

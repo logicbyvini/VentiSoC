@@ -1,0 +1,80 @@
+****************************************
+Report : power
+        -significant_digits 2
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Sat Nov 21 14:53:52 2026
+****************************************
+Information: Activity propagation will be performed for scenario func_typ.
+Information: Doing activity propagation for mode 'func' and corner 'typ' with effort level 'medium'. (POW-024)
+Information: Timer-derived activity data is cached on scenario func_typ (POW-052)
+Infomation: Fast mode activity propagation power.rtl_activity_annotation setup is ignored. Always use accurate mode.
+Information: Running switching activity propagation with 8 threads!
+
+ **** Information : No. of simulation cycles = 7 ****
+Mode: func
+Corner: typ
+Scenario: func_typ
+Voltage: 1.10
+Temperature: 25.00
+
+Voltage Unit         : 1V
+Capacitance Unit     : 1fF
+Time Unit            : 1ns
+Temperature Unit     : 1C
+Dynamic Power Unit   : 1nW
+Leakage Power Unit   : 1nW
+
+Switched supply net power scaling:
+scaling for leakage power
+
+Supply nets:
+VDD (power) probability 1.00 (default)
+VSS (ground) probability 1.00 (default)
+Warning: Power table extrapolation (extrapolation mode) for port CK on cell rst_sync_q_reg[0] for parameter Tinp. Lowest table value = 0.001174, highest table value = 0.198535, value = 0.200000 (POW-046)
+Warning: Power table extrapolation (extrapolation mode) for port Q on cell rst_sync_q_reg[0] for parameter Tinp. Lowest table value = 0.001174, highest table value = 0.198535, value = 0.200000 (POW-046)
+Warning: Power table extrapolation (extrapolation mode) for port QN on cell rst_sync_q_reg[0] for parameter Cout. Lowest table value = 0.000366, highest table value = 0.060272, value = 0.000000 (POW-046)
+Warning: Power table extrapolation (extrapolation mode) for port QN on cell rst_sync_q_reg[0] for parameter Tinp. Lowest table value = 0.001174, highest table value = 0.198535, value = 0.200000 (POW-046)
+Warning: Power table extrapolation (extrapolation mode) for port CK on cell u_fsm/idx_q_reg[k][1] for parameter Tinp. Lowest table value = 0.001174, highest table value = 0.198535, value = 0.200000 (POW-046)
+Warning: Power table extrapolation (extrapolation mode) for port RN on cell u_fsm/idx_q_reg[k][1] for parameter Tinp. Lowest table value = 0.001174, highest table value = 0.198535, value = 2.314777 (POW-046)
+Warning: Power table extrapolation (extrapolation mode) for port Q on cell u_fsm/idx_q_reg[k][1] for parameter Tinp. Lowest table value = 0.001174, highest table value = 0.198535, value = 0.200000 (POW-046)
+Warning: Power table extrapolation (extrapolation mode) for port QN on cell u_fsm/idx_q_reg[k][1] for parameter Tinp. Lowest table value = 0.001174, highest table value = 0.198535, value = 1.157990 (POW-046)
+Warning: Power table extrapolation (extrapolation mode) for port QN on cell u_fsm/idx_q_reg[k][1] for parameter Cout. Lowest table value = 0.000366, highest table value = 0.060272, value = 0.000000 (POW-046)
+Warning: Power table extrapolation (extrapolation mode) for port CK on cell u_shift_reg/deser_q_reg[6] for parameter Tinp. Lowest table value = 0.001174, highest table value = 0.198535, value = 0.200000 (POW-046)
+Note - message 'POW-046' limit (10) exceeded. Remainder will be suppressed.
+Warning: Rise-Fall toggles on pin phfnr_buf_1460/ZN are impossible given input states; converted to zero toggles. (POW-069)
+Warning: Rise-Fall toggles on pin ctmi_17784/ZN are impossible given input states; converted to zero toggles. (POW-069)
+Warning: Rise-Fall toggles on pin ctmi_19952/ZN are impossible given input states; converted to zero toggles. (POW-069)
+Warning: Rise-Fall toggles on pin ctmi_17755/ZN are impossible given input states; converted to zero toggles. (POW-069)
+Warning: Rise-Fall toggles on pin ctmi_20323/ZN are impossible given input states; converted to zero toggles. (POW-069)
+Warning: Rise-Fall toggles on pin ctmi_17798/ZN are impossible given input states; converted to zero toggles. (POW-069)
+Warning: Rise-Fall toggles on pin ctmi_17803/ZN are impossible given input states; converted to zero toggles. (POW-069)
+Warning: Rise-Fall toggles on pin ctmi_17807/ZN are impossible given input states; converted to zero toggles. (POW-069)
+Warning: Rise-Fall toggles on pin ctmi_17822/ZN are impossible given input states; converted to zero toggles. (POW-069)
+Warning: Rise-Fall toggles on pin ctmi_17833/ZN are impossible given input states; converted to zero toggles. (POW-069)
+Note - message 'POW-069' limit (10) exceeded. Remainder will be suppressed.
+
+  Cell Internal Power    = 3.40e+03 nW ( 70.5%)
+  Net Switching Power    = 1.42e+03 nW ( 29.5%)
+Total Dynamic Power      = 4.82e+03 nW (100.0%)
+
+Cell Leakage Power       = 1.52e+05 nW
+
+
+  Attributes
+  ----------
+      u  -  User defined power group
+      i  -  Includes clock pin internal power
+
+Power Group         Internal Power        Switching Power          Leakage Power            Total Power    (   %  )    Attrs
+-----------------------------------------------------------------------------------------------------------------------------
+io_pad                    0.00e+00               0.00e+00               0.00e+00               0.00e+00    (  0.0%)         
+memory                    0.00e+00               0.00e+00               0.00e+00               0.00e+00    (  0.0%)         
+black_box                 0.00e+00               0.00e+00               0.00e+00               0.00e+00    (  0.0%)         
+clock_network             3.19e+03               3.18e+02               3.62e+03               7.14e+03    (  4.5%)        i
+register                  1.49e+02               1.03e+03               7.50e+04               7.62e+04    ( 48.5%)         
+sequential                0.00e+00               0.00e+00               0.00e+00               0.00e+00    (  0.0%)         
+combinational             5.59e+01               7.39e+01               7.35e+04               7.37e+04    ( 46.9%)         
+-----------------------------------------------------------------------------------------------------------------------------
+Total                     3.40e+03 nW            1.42e+03 nW            1.52e+05 nW            1.57e+05 nW
+1
