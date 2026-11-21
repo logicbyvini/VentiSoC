@@ -7,7 +7,7 @@
 % =============================================================================
 \chapter{Fibrilação Atrial \texttt{target\_hw}: Quantização INT8 e Equivalência \textit{Bit-Exata}}\label{ml:chap:fa_int8}
 
-Este capítulo descreve como o \textit{checkpoint} FP32 do v18 (Capítulo~\ref{ml:chap:fa_iteracoes}) se torna o pacote de parâmetros inteiros do acelerador. Também mostra o que foi verificado em cada elo da cadeia FP32 $\rightarrow$ INT8 $\rightarrow$ RTL e o que ainda não foi. Os valores do v18 vêm da execução do \textit{export} gravada em \nolinkurl{doc/ml_spec/evidencias/export_v18.log}. Essa execução é idêntica, salvo o prefixo de caminho, a \nolinkurl{sw/af_v18/reports/local_logs/phase1_export_weights_v18.log}. O código citado é \nolinkurl{ml/af/target_hw/src/export_weights.py} (Seção~\ref{ml:sec:fa_src_arquivos}). A especificação de hardware \nolinkurl{doc/hw_docs/spec_af/af_spec.tex} é citada aqui apenas para o esquema numérico e o \textit{datapath}. Os números de métricas dessa especificação são do v17b (Seção~\ref{ml:sec:fa_int8_estado}).
+Este capítulo descreve como o \textit{checkpoint} FP32 do v18 (Capítulo~\ref{ml:chap:fa_iteracoes}) se torna o pacote de parâmetros inteiros do acelerador. Também mostra o que foi verificado em cada elo da cadeia FP32 $\rightarrow$ INT8 $\rightarrow$ RTL e o que ainda não foi. Os valores do v18 vêm da execução do \textit{export} gravada em \nolinkurl{doc/ml_spec/evidencias/export_v18.log}. Essa execução é idêntica, salvo o prefixo de caminho, a \nolinkurl{sw/af_v18/reports/local_logs/phase1_export_weights_v18.log}. O código citado é \nolinkurl{ml/af/target_hw/src/export_weights.py} (Seção~\ref{ml:sec:fa_src_arquivos}). A especificação de hardware \nolinkurl{doc/hw_docs/spec_af/af_spec.tex} é citada aqui apenas para o esquema numérico e o \textit{datapath}. Desde a rev.~1.5, os números de métricas e a identificação dessa especificação são do v18 (\texttt{4EBF3FF6}); a \S11 (\textit{back-end}) permanece no v17 (Seção~\ref{ml:sec:fa_int8_estado}).
 
 \section{Esquema de quantização}\label{ml:sec:fa_int8_esquema}
 
@@ -302,7 +302,7 @@ A decisão do projeto é usar o v18 como alvo do FPGA e do \textit{tape-out}. A 
         \nolinkurl{hw/af/frontend/rtl/afib_params.svh} (RTL de \textit{tape-out}), árvore & \texttt{942D22C3} (v17b) & Desde 2026-11-18 07:54 $-$03. Sem \textit{commit} \\
         Os dois anteriores no HEAD & \texttt{772D2AC1} (v17, \textit{checkpoint} \texttt{f000f513\ldots}) & G-Mean de teste 69,37\% em INT8 (Tabela~\ref{ml:tab:fa_int8_metricas}) \\
         \textit{Back-end} (\nolinkurl{doc/hw_docs/backend_af}) & \texttt{772D2AC1} & Fechado com os parâmetros do v17 \\
-        Especificação (\nolinkurl{af_spec.tex}): métricas & v17b & Números do v17b sob a tag do v17 \\
+        Especificação (\nolinkurl{af_spec.tex}): identificação e métricas & \texttt{4EBF3FF6} (v18) & Rev.~1.5; a \S11 (\textit{back-end}) segue no v17 \\
         \bottomrule
     \end{tabular}
 \end{table}
