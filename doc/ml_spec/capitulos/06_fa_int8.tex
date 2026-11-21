@@ -30,7 +30,7 @@ A quantização é pós-treinamento (PTQ): o \textit{checkpoint} não é retrein
     em que $z_{INT} = \sum_c W_{FC}[c]\,g[c]$ é a parte inteira do logit, sem \textit{bias}. É a correção empírica de \textit{bias} de Nagel et al., citada no código, com $-\tau$ incorporado. A decisão do \textit{hardware} é $\texttt{pred\_out} = 1 \Leftrightarrow z \ge 0$, sem registrador de limiar.
 \end{enumerate}
 
-A Tabela~\ref{ml:tab:fa_int8_params} resume os valores do v18. A Tabela~\ref{ml:tab:fa_int8_spec_codigo} lista os pontos em que o código e a especificação de hardware não dizem a mesma coisa. Nenhum deles altera o resultado do v18, mas o texto da especificação não descreve exatamente o que o \textit{export} faz.
+A Tabela~\ref{ml:tab:fa_int8_params} resume os valores do v18. A Tabela~\ref{ml:tab:fa_int8_spec_codigo} lista os pontos em que o código e a especificação de hardware diferiam. Nenhum deles altera o resultado do v18. A especificação foi atualizada para descrever o código em 21/11/2026; a coluna ``Especificação'' mostra o texto anterior e a última coluna, o estado atual.
 
 \begin{table}[htpb]
     \centering
@@ -57,16 +57,16 @@ A Tabela~\ref{ml:tab:fa_int8_params} resume os valores do v18. A Tabela~\ref{ml:
 
 \begin{table}[htpb]
     \centering
-    \caption{Código do \textit{export} $\times$ texto da especificação de hardware. Linhas da especificação: \nolinkurl{doc/hw_docs/spec_af/af_spec.tex}; linhas do código: \nolinkurl{ml/af/target_hw/src/export_weights.py}.}
+    \caption{Código do \textit{export} $\times$ texto da especificação de hardware. Linhas da especificação (antes da atualização): \nolinkurl{doc/hw_docs/spec_af/af_spec.tex}; linhas do código: \nolinkurl{ml/af/target_hw/src/export_weights.py}.}
     \label{ml:tab:fa_int8_spec_codigo}
     \footnotesize
-    \begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{5.2cm}}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{2.6cm}}
         \toprule
-        \textbf{Item} & \textbf{Código} & \textbf{Especificação} \\
+        \textbf{Item} & \textbf{Código} & \textbf{Especificação (antes)} & \textbf{Estado} \\
         \midrule
-        Faixa da busca de $\mathit{SHIFT}_l$ & $[c-2,\; c+3] \cap [0, 15]$, em torno do centro $c$ (\texttt{range(max(0, c-2), min(16, c+4))}) & ``$\mathit{SHIFT}_l \in [0,15]$ minimizing post-ReLU MSE'' (l.~248); ``Exporter search range'' $[0,15]$ (l.~434) \\
-        Ampliação de $\mathit{scale}_w$ & Até 10 tentativas $\times 1{,}15$, com margem de 4096 abaixo de $2^{20}$ & Não descrita; só $\mathit{scale}_w$ e o \textit{clip} $\pm127$ (l.~247) \\
-        \textit{Clamp} de $g$ & \texttt{clamp(gap\_sum >> 6, 0, 127)} (\texttt{simulate\_\allowbreak{}asic\_\allowbreak{}bit\_\allowbreak{}true}) & ``no clamp required'' (l.~436). Equivalentes: o máximo é $6985 \gg 6 = 109 < 127$ \\
+        Faixa da busca de $\mathit{SHIFT}_l$ & $[c-2,\; c+3] \cap [0, 15]$, em torno do centro $c$ (\texttt{range(max(0, c-2), min(16, c+4))}) & ``$\mathit{SHIFT}_l \in [0,15]$ minimizing post-ReLU MSE'' (l.~248); ``Exporter search range'' $[0,15]$ (l.~434) & Spec descreve $[c-2,c+3]\cap[0,15]$ \\
+        Ampliação de $\mathit{scale}_w$ & Até 10 tentativas $\times 1{,}15$, com margem de 4096 abaixo de $2^{20}$ & Não descrita; só $\mathit{scale}_w$ e o \textit{clip} $\pm127$ (l.~247) & Spec descreve o laço \\
+        \textit{Clamp} de $g$ & \texttt{clamp(gap\_sum >> 6, 0, 127)} (\texttt{simulate\_\allowbreak{}asic\_\allowbreak{}bit\_\allowbreak{}true}) & ``no clamp required'' (l.~436). Equivalentes: o máximo é $6985 \gg 6 = 109 < 127$ & \textit{Clamp} mantido no código; spec diz que existe e nunca atua \\
         \bottomrule
     \end{tabular}
 \end{table}

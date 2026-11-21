@@ -241,8 +241,8 @@ The decision-agreement figure printed by the exporter (FP32 decision vs.\ \sig{p
 \subsection{Quantization Scheme}\label{sec:quant}
 For each convolutional layer $l \in \{1,2,3\}$, \texttt{quantize\_conv\_layer\_bit\_true} produces:
 \begin{itemize}
-    \item INT8 weights $W_l = \mathrm{clip}(\mathrm{round}(W_{fold}/\mathit{scale}_w), -127, 127)$ (symmetric; $-128$ never used).
-    \item A shift $\mathit{SHIFT}_l \in [0, 15]$ minimizing post-ReLU MSE on calibration data.
+    \item INT8 weights $W_l = \mathrm{clip}(\mathrm{round}(W_{fold}/\mathit{scale}_w), -127, 127)$ (symmetric; $-128$ never used). Starting from $\mathit{scale}_w = \max|W_{fold}|/127$, the exporter evaluates the adversarial accumulator bounds (Section~\ref{sec:ovf}) and, while they leave a margin of 4096 below $2^{20}$ unmet (or $|\mathrm{round}(b_{fold}/\mathit{scale}_{acc})|$ exceeds $2^{20}-1-4096$), multiplies $\mathit{scale}_w$ by 1.15, for at most 10 attempts.
+    \item A shift $\mathit{SHIFT}_l$ minimizing post-ReLU MSE on calibration data, searched in $[c-2,\,c+3] \cap [0,15]$ around $c = \max(0, \mathrm{round}(\log_2(\mathit{scale}_{out,ideal}/\mathit{scale}_{acc})))$, with $\mathit{scale}_{out,ideal}$ the 99.95th percentile of the FP32 post-ReLU output divided by 127.
     \item INT21 biases with embedded half-LSB rounding: $B_l = \mathrm{round}(b_{fold}/\mathit{scale}_{acc}) + 2^{\mathit{SHIFT}_l - 1}$ (no half-LSB when $\mathit{SHIFT}_l = 0$).
 \end{itemize}
 The integer datapath computes, per output channel $c$ and position $p$:
@@ -428,9 +428,9 @@ Figure~\ref{fig:block} shows every storage element and data path. Pooled columns
     Product & INT16 & $[-16256, 16256]$ & $128\times127$ (Layer 1); $\le 16129$ otherwise \\
     Bias $B_l$, $B_{FC}$ & INT21 & $[-2^{20}, 2^{20}-1]$ & Exporter clip, half-LSB and $-\tau$ included \\
     Accumulator & INT21 & $[-2^{20}, 2^{20}-1]$ & Overflow-free by Section~\ref{sec:ovf} \\
-    $\mathit{SHIFT}_l$ & constant & $[0, 15]$ & Exporter search range \\
+    $\mathit{SHIFT}_l$ & constant & $[0, 15]$ & Exporter search range $[c-2,\,c+3] \cap [0,15]$ \\
     GAP sum & UINT13 & $[0, 6985]$ & $55\times127$ \\
-    GAP operand $g$ & UINT7 & $[0, 109]$ & $6985 \gg 6$; no clamp required \\
+    GAP operand $g$ & UINT7 & $[0, 109]$ & $6985 \gg 6$; the exporter clamps $g$ to $[0,127]$ (\texttt{clamp(gap\_sum >> 6, 0, 127)}), which never acts (maximum 109) \\
     Logit $z$ & INT21 & $[-2^{20}, 2^{20}-1]$ & Exporter assertion on FC worst case \\
     \bottomrule
 \end{tabularx}
