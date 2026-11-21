@@ -61,6 +61,15 @@ VALID_AFDB_RECORDS = [
     '07910', '08215', '08219', '08378', '08405', '08434', '08455'
 ]
 
+"""
+Constants: TEST_RECORDS, VAL_RECORDS, TRAIN_RECORDS
+    Frozen inter-patient split (unchanged since v09). Exposed at module level
+    so auxiliary loaders reuse exactly the same patient partition.
+"""
+TEST_RECORDS = ('04048', '04746', '05121', '06995', '08219')
+VAL_RECORDS = ('04015', '04043', '04126')
+TRAIN_RECORDS = tuple(r for r in VALID_AFDB_RECORDS if r not in TEST_RECORDS and r not in VAL_RECORDS)
+
 
 def ensure_afdb_downloaded(base_data_dir, records):
     """
@@ -211,7 +220,8 @@ def preprocess_ecg_segment(segment, orig_fs, target_fs=60):
     return normalized
 
 
-def extract_windows_from_records(records, base_data_dir, target_fs, window_sec, max_per_patient_class=800):
+def extract_windows_from_records(records, base_data_dir, target_fs, window_sec, max_per_patient_class=800,
+                                 channel=0, return_ids=False):
     """
     Function: extract_windows_from_records
 
@@ -242,18 +252,24 @@ def extract_windows_from_records(records, base_data_dir, target_fs, window_sec, 
         window_sec (int): Window duration in seconds (e.g., `25`).
         max_per_patient_class (int, optional): Maximum windows per class per
             patient to prevent single-subject dominance. Defaults to `800`.
+        channel (int, optional): AFDB lead index (`0` = ECG1, the lead streamed
+            to the ASIC; `1` = ECG2). Both leads share the same rhythm
+            annotations, so ECG2 windows are used only as extra *training*
+            morphologies. Defaults to `0` (original behaviour).
+        return_ids (bool, optional): Also return the record id of every window.
+            Defaults to `False`.
 
     Returns:
         tuple[np.ndarray, np.ndarray]: `(X_all, y_all)` cast to `np.float32`,
             with shapes `[N, target_fs * window_sec]` and `[N]`.
     """
-    X_all, y_all = [], []
+    X_all, y_all, id_all = [], [], []
     window_samples = target_fs * window_sec
 
     for rec in records:
         local_rec_path = os.path.join(base_data_dir, rec)
         try:
-            record = wfdb.rdrecord(local_rec_path, channels=[0])
+            record = wfdb.rdrecord(local_rec_path, channels=[channel])
             ann = wfdb.rdann(local_rec_path, 'atr')
             sig = record.p_signal.flatten()
             fs = record.fs
@@ -298,6 +314,7 @@ def extract_windows_from_records(records, base_data_dir, target_fs, window_sec, 
                         if len(clean_seg) == window_samples:
                             X_all.append(clean_seg)
                             y_all.append(label_val)
+                            id_all.append(rec)
 
             print(f"   Paciente {rec}: {min(len(afib_starts), max_per_patient_class):4d} AFib | "
                   f"{min(len(norm_starts), max_per_patient_class):4d} Normal")
@@ -305,10 +322,12 @@ def extract_windows_from_records(records, base_data_dir, target_fs, window_sec, 
         except Exception as e:
             print(f"Arquivo não encontrado ou erro no disco: {local_rec_path} - {e}")
 
+    if return_ids:
+        return np.array(X_all, dtype=np.float32), np.array(y_all, dtype=np.float32), np.array(id_all)
     return np.array(X_all, dtype=np.float32), np.array(y_all, dtype=np.float32)
 
 
-def fetch_inter_patient_data(target_fs=60, window_sec=25):
+def fetch_inter_patient_data(target_fs=60, window_sec=25, return_patient_ids=False):
     """
     Function: fetch_inter_patient_data
 
@@ -326,10 +345,13 @@ def fetch_inter_patient_data(target_fs=60, window_sec=25):
     Parameters:
         target_fs (int, optional): Target sampling rate in Hz. Defaults to `60`.
         window_sec (int, optional): Window duration in seconds. Defaults to `25`.
+        return_patient_ids (bool, optional): If `True`, appends a 7th element
+            `(id_train, id_val, id_test)` with the record id of every window.
+            Defaults to `False` (original 6-tuple, used by `export_weights.py`).
 
     Returns:
         tuple[np.ndarray, ...]: `(X_train, y_train, X_val, y_val, X_test, y_test)`
-            as `np.float32` arrays.
+            as `np.float32` arrays (plus the id tuple if requested).
     """
     print("Iniciando extração DSP inter-paciente (Apenas AFDB)")
 
@@ -338,26 +360,65 @@ def fetch_inter_patient_data(target_fs=60, window_sec=25):
 
     ensure_afdb_downloaded(base_data_dir, VALID_AFDB_RECORDS)
 
-    test_records = ['04048', '04746', '05121', '06995', '08219']
-    val_records = ['04015', '04043', '04126']
-    train_records = [r for r in VALID_AFDB_RECORDS if r not in test_records and r not in val_records]
+    test_records = list(TEST_RECORDS)
+    val_records = list(VAL_RECORDS)
+    train_records = list(TRAIN_RECORDS)
 
     print(f"Extraindo treino ({len(train_records)} pacientes):")
-    X_train, y_train = extract_windows_from_records(
-        train_records, base_data_dir, target_fs, window_sec, max_per_patient_class=800
+    X_train, y_train, id_train = extract_windows_from_records(
+        train_records, base_data_dir, target_fs, window_sec, max_per_patient_class=800, return_ids=True
     )
 
     print(f"\nExtraindo validação ({len(val_records)} pacientes para guiar o Early Stopping):")
-    X_val, y_val = extract_windows_from_records(
-        val_records, base_data_dir, target_fs, window_sec, max_per_patient_class=800
+    X_val, y_val, id_val = extract_windows_from_records(
+        val_records, base_data_dir, target_fs, window_sec, max_per_patient_class=800, return_ids=True
     )
 
     print(f"\nExtraindo teste ({len(test_records)} pacientes inéditos trancados no cofre):")
-    X_test, y_test = extract_windows_from_records(
-        test_records, base_data_dir, target_fs, window_sec, max_per_patient_class=1000
+    X_test, y_test, id_test = extract_windows_from_records(
+        test_records, base_data_dir, target_fs, window_sec, max_per_patient_class=1000, return_ids=True
     )
 
+    if return_patient_ids:
+        return X_train, y_train, X_val, y_val, X_test, y_test, (id_train, id_val, id_test)
     return X_train, y_train, X_val, y_val, X_test, y_test
+
+
+def fetch_auxiliary_lead_train_data(target_fs=60, window_sec=25, channel=1, return_ids=False):
+    """
+    Function: fetch_auxiliary_lead_train_data
+
+    Extracts the secondary AFDB lead (ECG2 by default) for the *training*
+    patients only, with the same DSP chain and per-patient caps used by
+    `fetch_inter_patient_data`. Validation and test patients are never read,
+    so the inter-patient isolation is preserved.
+
+    Rationale:
+        The ASIC receptive field spans only ~1-2 heartbeats, so the network
+        easily memorizes patient-specific QRS/T morphology instead of rhythm
+        irregularity. Feeding a second lead of the *same* rhythm (same labels)
+        doubles morphological diversity at no labelling cost and pushes the
+        network toward lead-invariant AFib cues.
+
+    Parameters:
+        target_fs (int, optional): Target sampling rate in Hz. Defaults to `60`.
+        window_sec (int, optional): Window duration in seconds. Defaults to `25`.
+        channel (int, optional): AFDB lead index. Defaults to `1` (ECG2).
+        return_ids (bool, optional): Also return the record id per window.
+
+    Returns:
+        tuple[np.ndarray, np.ndarray]: `(X_train_aux, y_train_aux)` as `np.float32`
+            (plus the record-id array if `return_ids`).
+    """
+    current_dir = os.path.dirname(os.path.abspath(__file__))
+    base_data_dir = os.path.abspath(os.path.join(current_dir, "..", "data", "afdb-1.0.0"))
+    ensure_afdb_downloaded(base_data_dir, VALID_AFDB_RECORDS)
+
+    print(f"\nExtraindo derivação auxiliar ECG{channel + 1} do treino ({len(TRAIN_RECORDS)} pacientes):")
+    return extract_windows_from_records(
+        TRAIN_RECORDS, base_data_dir, target_fs, window_sec, max_per_patient_class=800, channel=channel,
+        return_ids=return_ids,
+    )
 
 
 def auditar_dataset(X, y, nome_split="Train"):

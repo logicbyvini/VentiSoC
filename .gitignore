@@ -181,3 +181,26 @@ ref/**/*.pdf
 .#*
 .vscode/
 .idea/
+
+# FPGA prototype af_v18: build artefacts of the RTL copy
+hw/af_soc_v18/build/
+hw/af_soc_v18/fpga/sim_vcs/
+hw/af_soc_v18/regress_v18.out
+hw/af_soc_v18/archive/
+hw/af_soc_v18/verdiLog/
+hw/af_soc_v18/*.vpd
+# ...but keep the bundle reports and the staging export log
+!sw/af_v18/reports/
+!sw/af_v18/reports/**
+!ml/af/target_hw/staging/v18/export_ecg_vectors.log
+# AFib v18 / v18b training evidence (other versions stay ignored)
+!ml/af/target_hw/metrics/
+ml/af/target_hw/metrics/*
+!ml/af/target_hw/metrics/v18_DualLead_ApplesToApples/
+!ml/af/target_hw/metrics/v18b_DualLead_FlipBalance/
+!ml/af/target_hw/images/
+ml/af/target_hw/images/*
+!ml/af/target_hw/images/v18_DualLead_ApplesToApples/
+!ml/af/target_hw/images/v18b_DualLead_FlipBalance/
+!ml/af/target_hw/train_v18.log
+!ml/af/target_hw/train_v18b.log

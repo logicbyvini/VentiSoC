@@ -1,0 +1,252 @@
+ 1 - Signal Extraction and Strict Inter-Patient Split (Zero Leakage)
+Iniciando extração DSP inter-paciente (Apenas AFDB)
+[PhysioNet] Todos os 23 registros do AFDB já estão íntegros no disco.
+Extraindo treino (15 pacientes):
+   Paciente 04908:  117 AFib |  800 Normal
+   Paciente 04936:  800 AFib |  240 Normal
+   Paciente 05091:    0 AFib |  800 Normal
+   Paciente 05261:   14 AFib |  800 Normal
+   Paciente 06426:  800 AFib |   36 Normal
+   Paciente 06453:   10 AFib |  800 Normal
+   Paciente 07162:  800 AFib |    0 Normal
+   Paciente 07859:  800 AFib |    0 Normal
+   Paciente 07879:  800 AFib |  582 Normal
+   Paciente 07910:  230 AFib |  800 Normal
+   Paciente 08215:  800 AFib |  282 Normal
+   Paciente 08378:  304 AFib |  800 Normal
+   Paciente 08405:  800 AFib |  408 Normal
+   Paciente 08434:   55 AFib |  800 Normal
+   Paciente 08455:  800 AFib |  452 Normal
+
+Extraindo validação (3 pacientes para guiar o Early Stopping):
+   Paciente 04015:    6 AFib |  800 Normal
+   Paciente 04043:  243 AFib |  800 Normal
+   Paciente 04126:   49 AFib |  800 Normal
+
+Extraindo teste (5 pacientes inéditos trancados no cofre):
+   Paciente 04048:    7 AFib | 1000 Normal
+   Paciente 04746:  779 AFib |  684 Normal
+   Paciente 05121:  908 AFib |  520 Normal
+   Paciente 06995:  689 AFib |  775 Normal
+   Paciente 08219:  276 AFib | 1000 Normal
+
+Train: 14730 windows | Validation: 2698 | Test: 6638
+=== Auditoria [Train] ===
+Total: 14730 janelas | AFib: 7130 (48.4%) | Normal: 7600 (51.6%)
+  - Janelas 100% zeradas:           0 (0.00%)
+  - Janelas com trecho plano:       1 (0.01%)
+  - Janelas com pico/ringing>15:    5 (0.03%)
+
+=== Auditoria [Val] ===
+Total: 2698 janelas | AFib: 298 (11.0%) | Normal: 2400 (89.0%)
+  - Janelas 100% zeradas:           0 (0.00%)
+  - Janelas com trecho plano:       1 (0.04%)
+  - Janelas com pico/ringing>15:    1 (0.04%)
+
+=== Auditoria [Test] ===
+Total: 6638 janelas | AFib: 2659 (40.1%) | Normal: 3979 (59.9%)
+  - Janelas 100% zeradas:           0 (0.00%)
+  - Janelas com trecho plano:       0 (0.00%)
+  - Janelas com pico/ringing>15:    1 (0.02%)
+
+KL Loss Weights -> AFib: 1.007 | Normal: 0.994
+[PhysioNet] Todos os 23 registros do AFDB já estão íntegros no disco.
+
+Extraindo derivação auxiliar ECG2 do treino (15 pacientes):
+   Paciente 04908:  117 AFib |  800 Normal
+   Paciente 04936:  800 AFib |  240 Normal
+   Paciente 05091:    0 AFib |  800 Normal
+   Paciente 05261:   14 AFib |  800 Normal
+   Paciente 06426:  800 AFib |   36 Normal
+   Paciente 06453:   10 AFib |  800 Normal
+   Paciente 07162:  800 AFib |    0 Normal
+   Paciente 07859:  800 AFib |    0 Normal
+   Paciente 07879:  800 AFib |  582 Normal
+   Paciente 07910:  230 AFib |  800 Normal
+   Paciente 08215:  800 AFib |  282 Normal
+   Paciente 08378:  304 AFib |  800 Normal
+   Paciente 08405:  800 AFib |  408 Normal
+   Paciente 08434:   55 AFib |  800 Normal
+   Paciente 08455:  800 AFib |  452 Normal
+=== Auditoria [Train ECG2 (aux)] ===
+Total: 14730 janelas | AFib: 7130 (48.4%) | Normal: 7600 (51.6%)
+  - Janelas 100% zeradas:           0 (0.00%)
+  - Janelas com trecho plano:       0 (0.00%)
+  - Janelas com pico/ringing>15:    3 (0.02%)
+
+
+ 2 - ASIC Initialization (921 parameters) and SAM + AdamW Optimizer
+   [EMA] Decaimento calibrado para 0.99759 (Meia-vida: 1.25 épocas)
+
+ 3 - Starting training loop for 65 epochs (Friendly-SAM rho=0.035)
+Epoch [01/65] | LR: 0.000070 | Loss tr/val: 0.5836/0.7773 | Acc tr/val: 48.4/11.0% | BalAcc tr/val: 50.0/50.0% | AUC tr/val: 74.62/82.85% | Score: 63.23 (tau +0.36)
+ Modelo de referência atualizado na época 01 (Score clínico Val: 63.23%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [02/65] | LR: 0.000140 | Loss tr/val: 0.5251/0.6810 | Acc tr/val: 70.5/32.7% | BalAcc tr/val: 71.0/62.2% | AUC tr/val: 83.41/86.39% | Score: 68.30 (tau +0.31)
+ Modelo de referência atualizado na época 02 (Score clínico Val: 68.30%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [03/65] | LR: 0.000210 | Loss tr/val: 0.4816/0.6285 | Acc tr/val: 77.0/43.9% | BalAcc tr/val: 76.8/68.5% | AUC tr/val: 86.45/84.69% | Score: 70.10 (tau +0.23)
+ Modelo de referência atualizado na época 03 (Score clínico Val: 70.10%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [04/65] | LR: 0.000280 | Loss tr/val: 0.4416/0.6583 | Acc tr/val: 76.4/59.9% | BalAcc tr/val: 76.0/77.3% | AUC tr/val: 87.95/75.91% | Score: 69.64 (tau +0.20)
+   [Early Stopping] Contador: 01/20 (Melhor Época: 03 -> Score: 70.10%)
+Epoch [05/65] | LR: 0.000350 | Loss tr/val: 0.4040/0.7328 | Acc tr/val: 78.7/66.7% | BalAcc tr/val: 78.3/81.1% | AUC tr/val: 90.24/71.95% | Score: 70.96 (tau +0.20)
+ Modelo de referência atualizado na época 05 (Score clínico Val: 70.96%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [06/65] | LR: 0.000350 | Loss tr/val: 0.3687/0.8053 | Acc tr/val: 81.1/67.2% | BalAcc tr/val: 80.7/81.6% | AUC tr/val: 92.28/70.49% | Score: 72.37 (tau +0.21)
+ Modelo de referência atualizado na época 06 (Score clínico Val: 72.37%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [07/65] | LR: 0.000350 | Loss tr/val: 0.3355/0.8881 | Acc tr/val: 82.7/67.0% | BalAcc tr/val: 82.5/81.5% | AUC tr/val: 93.87/69.72% | Score: 72.81 (tau +0.23)
+ Modelo de referência atualizado na época 07 (Score clínico Val: 72.81%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [08/65] | LR: 0.000349 | Loss tr/val: 0.3053/0.9322 | Acc tr/val: 84.6/67.0% | BalAcc tr/val: 84.3/81.5% | AUC tr/val: 95.03/69.98% | Score: 73.40 (tau +0.22)
+ Modelo de referência atualizado na época 08 (Score clínico Val: 73.40%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [09/65] | LR: 0.000348 | Loss tr/val: 0.2758/0.9724 | Acc tr/val: 86.5/66.8% | BalAcc tr/val: 86.3/81.3% | AUC tr/val: 96.07/70.61% | Score: 73.88 (tau +0.22)
+ Modelo de referência atualizado na época 09 (Score clínico Val: 73.88%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [10/65] | LR: 0.000346 | Loss tr/val: 0.2517/1.0248 | Acc tr/val: 87.5/67.1% | BalAcc tr/val: 87.3/81.5% | AUC tr/val: 96.92/71.09% | Score: 74.38 (tau +0.23)
+ Modelo de referência atualizado na época 10 (Score clínico Val: 74.38%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [11/65] | LR: 0.000344 | Loss tr/val: 0.2324/1.0551 | Acc tr/val: 89.0/66.8% | BalAcc tr/val: 88.7/81.4% | AUC tr/val: 97.56/71.49% | Score: 74.51 (tau +0.23)
+ Modelo de referência atualizado na época 11 (Score clínico Val: 74.51%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [12/65] | LR: 0.000342 | Loss tr/val: 0.2150/1.0564 | Acc tr/val: 90.4/65.9% | BalAcc tr/val: 90.2/80.9% | AUC tr/val: 97.98/72.37% | Score: 74.64 (tau +0.24)
+ Modelo de referência atualizado na época 12 (Score clínico Val: 74.64%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [13/65] | LR: 0.000339 | Loss tr/val: 0.2039/1.0493 | Acc tr/val: 90.9/66.0% | BalAcc tr/val: 90.7/80.9% | AUC tr/val: 98.29/73.29% | Score: 75.13 (tau +0.24)
+ Modelo de referência atualizado na época 13 (Score clínico Val: 75.13%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [14/65] | LR: 0.000335 | Loss tr/val: 0.1952/1.0118 | Acc tr/val: 91.4/66.3% | BalAcc tr/val: 91.3/81.0% | AUC tr/val: 98.45/74.62% | Score: 75.64 (tau +0.23)
+ Modelo de referência atualizado na época 14 (Score clínico Val: 75.64%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [15/65] | LR: 0.000331 | Loss tr/val: 0.1877/0.9777 | Acc tr/val: 91.9/65.8% | BalAcc tr/val: 91.7/80.8% | AUC tr/val: 98.56/76.16% | Score: 75.99 (tau +0.24)
+ Modelo de referência atualizado na época 15 (Score clínico Val: 75.99%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [16/65] | LR: 0.000327 | Loss tr/val: 0.1796/0.9371 | Acc tr/val: 92.6/65.9% | BalAcc tr/val: 92.4/80.8% | AUC tr/val: 98.69/77.94% | Score: 76.63 (tau +0.24)
+ Modelo de referência atualizado na época 16 (Score clínico Val: 76.63%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [17/65] | LR: 0.000322 | Loss tr/val: 0.1718/0.9073 | Acc tr/val: 93.2/65.4% | BalAcc tr/val: 93.0/80.5% | AUC tr/val: 98.79/79.89% | Score: 77.14 (tau +0.25)
+ Modelo de referência atualizado na época 17 (Score clínico Val: 77.14%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [18/65] | LR: 0.000317 | Loss tr/val: 0.1646/0.8626 | Acc tr/val: 93.9/65.2% | BalAcc tr/val: 93.8/80.4% | AUC tr/val: 98.88/81.93% | Score: 77.77 (tau +0.26)
+ Modelo de referência atualizado na época 18 (Score clínico Val: 77.77%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [19/65] | LR: 0.000312 | Loss tr/val: 0.1599/0.8160 | Acc tr/val: 94.3/64.7% | BalAcc tr/val: 94.2/80.1% | AUC tr/val: 98.99/84.16% | Score: 78.58 (tau +0.28)
+ Modelo de referência atualizado na época 19 (Score clínico Val: 78.58%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [20/65] | LR: 0.000306 | Loss tr/val: 0.1559/0.7792 | Acc tr/val: 94.6/64.5% | BalAcc tr/val: 94.5/80.0% | AUC tr/val: 99.07/86.11% | Score: 79.39 (tau +0.29)
+ Modelo de referência atualizado na época 20 (Score clínico Val: 79.39%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [21/65] | LR: 0.000299 | Loss tr/val: 0.1506/0.7474 | Acc tr/val: 95.0/64.4% | BalAcc tr/val: 94.9/80.0% | AUC tr/val: 99.16/87.50% | Score: 80.07 (tau +0.30)
+ Modelo de referência atualizado na época 21 (Score clínico Val: 80.07%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [22/65] | LR: 0.000293 | Loss tr/val: 0.1468/0.7103 | Acc tr/val: 95.3/65.0% | BalAcc tr/val: 95.2/80.4% | AUC tr/val: 99.21/89.09% | Score: 81.01 (tau +0.30)
+ Modelo de referência atualizado na época 22 (Score clínico Val: 81.01%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [23/65] | LR: 0.000286 | Loss tr/val: 0.1428/0.6773 | Acc tr/val: 95.6/65.1% | BalAcc tr/val: 95.5/80.4% | AUC tr/val: 99.25/90.43% | Score: 81.77 (tau +0.31)
+ Modelo de referência atualizado na época 23 (Score clínico Val: 81.77%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [24/65] | LR: 0.000279 | Loss tr/val: 0.1402/0.6542 | Acc tr/val: 95.7/65.9% | BalAcc tr/val: 95.6/80.8% | AUC tr/val: 99.30/91.18% | Score: 82.36 (tau +0.31)
+ Modelo de referência atualizado na época 24 (Score clínico Val: 82.36%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [25/65] | LR: 0.000271 | Loss tr/val: 0.1370/0.6413 | Acc tr/val: 96.0/66.1% | BalAcc tr/val: 95.9/81.0% | AUC tr/val: 99.32/92.03% | Score: 82.91 (tau +0.31)
+ Modelo de referência atualizado na época 25 (Score clínico Val: 82.91%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [26/65] | LR: 0.000264 | Loss tr/val: 0.1343/0.6392 | Acc tr/val: 96.1/66.9% | BalAcc tr/val: 96.0/81.4% | AUC tr/val: 99.35/92.27% | Score: 83.13 (tau +0.30)
+ Modelo de referência atualizado na época 26 (Score clínico Val: 83.13%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [27/65] | LR: 0.000256 | Loss tr/val: 0.1323/0.6281 | Acc tr/val: 96.1/66.8% | BalAcc tr/val: 96.1/81.4% | AUC tr/val: 99.39/92.38% | Score: 83.24 (tau +0.30)
+ Modelo de referência atualizado na época 27 (Score clínico Val: 83.24%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [28/65] | LR: 0.000248 | Loss tr/val: 0.1288/0.6299 | Acc tr/val: 96.3/66.8% | BalAcc tr/val: 96.3/81.4% | AUC tr/val: 99.43/92.51% | Score: 83.26 (tau +0.30)
+   [Early Stopping] Contador: 01/20 (Melhor Época: 27 -> Score: 83.24%)
+Epoch [29/65] | LR: 0.000239 | Loss tr/val: 0.1269/0.6226 | Acc tr/val: 96.5/66.9% | BalAcc tr/val: 96.4/81.4% | AUC tr/val: 99.46/92.61% | Score: 83.31 (tau +0.30)
+ Modelo de referência atualizado na época 29 (Score clínico Val: 83.31%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [30/65] | LR: 0.000231 | Loss tr/val: 0.1252/0.6038 | Acc tr/val: 96.6/67.2% | BalAcc tr/val: 96.6/81.6% | AUC tr/val: 99.48/92.91% | Score: 83.58 (tau +0.30)
+ Modelo de referência atualizado na época 30 (Score clínico Val: 83.58%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [31/65] | LR: 0.000222 | Loss tr/val: 0.1244/0.5896 | Acc tr/val: 96.8/67.5% | BalAcc tr/val: 96.7/81.6% | AUC tr/val: 99.49/93.01% | Score: 83.70 (tau +0.30)
+ Modelo de referência atualizado na época 31 (Score clínico Val: 83.70%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [32/65] | LR: 0.000213 | Loss tr/val: 0.1233/0.5944 | Acc tr/val: 97.0/67.3% | BalAcc tr/val: 96.9/81.5% | AUC tr/val: 99.49/93.17% | Score: 83.69 (tau +0.30)
+   [Early Stopping] Contador: 01/20 (Melhor Época: 31 -> Score: 83.70%)
+Epoch [33/65] | LR: 0.000204 | Loss tr/val: 0.1214/0.5983 | Acc tr/val: 97.0/67.3% | BalAcc tr/val: 96.9/81.5% | AUC tr/val: 99.50/93.14% | Score: 83.62 (tau +0.29)
+   [Early Stopping] Contador: 02/20 (Melhor Época: 31 -> Score: 83.70%)
+Epoch [34/65] | LR: 0.000196 | Loss tr/val: 0.1193/0.5996 | Acc tr/val: 97.1/67.0% | BalAcc tr/val: 97.1/81.3% | AUC tr/val: 99.50/93.43% | Score: 83.66 (tau +0.30)
+   [Early Stopping] Contador: 03/20 (Melhor Época: 31 -> Score: 83.70%)
+Epoch [35/65] | LR: 0.000187 | Loss tr/val: 0.1175/0.5898 | Acc tr/val: 97.2/67.3% | BalAcc tr/val: 97.1/81.5% | AUC tr/val: 99.51/93.56% | Score: 83.82 (tau +0.30)
+ Modelo de referência atualizado na época 35 (Score clínico Val: 83.82%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [36/65] | LR: 0.000177 | Loss tr/val: 0.1171/0.5717 | Acc tr/val: 97.1/67.6% | BalAcc tr/val: 97.1/81.6% | AUC tr/val: 99.53/93.83% | Score: 84.12 (tau +0.30)
+ Modelo de referência atualizado na época 36 (Score clínico Val: 84.12%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [37/65] | LR: 0.000168 | Loss tr/val: 0.1177/0.5577 | Acc tr/val: 97.1/67.9% | BalAcc tr/val: 97.0/81.8% | AUC tr/val: 99.54/94.36% | Score: 84.53 (tau +0.30)
+ Modelo de referência atualizado na época 37 (Score clínico Val: 84.53%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [38/65] | LR: 0.000159 | Loss tr/val: 0.1172/0.5495 | Acc tr/val: 97.2/68.4% | BalAcc tr/val: 97.2/82.1% | AUC tr/val: 99.54/94.58% | Score: 84.77 (tau +0.30)
+ Modelo de referência atualizado na época 38 (Score clínico Val: 84.77%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [39/65] | LR: 0.000151 | Loss tr/val: 0.1165/0.5367 | Acc tr/val: 97.2/68.7% | BalAcc tr/val: 97.2/82.2% | AUC tr/val: 99.55/94.79% | Score: 85.02 (tau +0.29)
+ Modelo de referência atualizado na época 39 (Score clínico Val: 85.02%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [40/65] | LR: 0.000142 | Loss tr/val: 0.1151/0.5291 | Acc tr/val: 97.3/68.8% | BalAcc tr/val: 97.3/82.3% | AUC tr/val: 99.56/95.02% | Score: 85.21 (tau +0.29)
+ Modelo de referência atualizado na época 40 (Score clínico Val: 85.21%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [41/65] | LR: 0.000133 | Loss tr/val: 0.1142/0.5262 | Acc tr/val: 97.3/68.8% | BalAcc tr/val: 97.3/82.3% | AUC tr/val: 99.56/95.25% | Score: 85.32 (tau +0.30)
+ Modelo de referência atualizado na época 41 (Score clínico Val: 85.32%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [42/65] | LR: 0.000124 | Loss tr/val: 0.1135/0.5214 | Acc tr/val: 97.4/68.9% | BalAcc tr/val: 97.3/82.4% | AUC tr/val: 99.57/95.34% | Score: 85.38 (tau +0.30)
+ Modelo de referência atualizado na época 42 (Score clínico Val: 85.38%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [43/65] | LR: 0.000116 | Loss tr/val: 0.1133/0.5206 | Acc tr/val: 97.3/69.1% | BalAcc tr/val: 97.3/82.5% | AUC tr/val: 99.58/95.30% | Score: 85.37 (tau +0.29)
+   [Early Stopping] Contador: 01/20 (Melhor Época: 42 -> Score: 85.38%)
+Epoch [44/65] | LR: 0.000107 | Loss tr/val: 0.1126/0.5281 | Acc tr/val: 97.4/68.8% | BalAcc tr/val: 97.3/82.3% | AUC tr/val: 99.58/95.31% | Score: 85.28 (tau +0.29)
+   [Early Stopping] Contador: 02/20 (Melhor Época: 42 -> Score: 85.38%)
+Epoch [45/65] | LR: 0.000099 | Loss tr/val: 0.1129/0.5237 | Acc tr/val: 97.3/69.0% | BalAcc tr/val: 97.2/82.4% | AUC tr/val: 99.58/95.39% | Score: 85.41 (tau +0.29)
+   [Early Stopping] Contador: 03/20 (Melhor Época: 42 -> Score: 85.38%)
+Epoch [46/65] | LR: 0.000091 | Loss tr/val: 0.1125/0.5215 | Acc tr/val: 97.3/69.1% | BalAcc tr/val: 97.3/82.5% | AUC tr/val: 99.59/95.43% | Score: 85.47 (tau +0.28)
+ Modelo de referência atualizado na época 46 (Score clínico Val: 85.47%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [47/65] | LR: 0.000084 | Loss tr/val: 0.1119/0.5148 | Acc tr/val: 97.3/69.2% | BalAcc tr/val: 97.3/82.5% | AUC tr/val: 99.59/95.49% | Score: 85.55 (tau +0.28)
+ Modelo de referência atualizado na época 47 (Score clínico Val: 85.55%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [48/65] | LR: 0.000076 | Loss tr/val: 0.1117/0.5056 | Acc tr/val: 97.4/69.4% | BalAcc tr/val: 97.3/82.7% | AUC tr/val: 99.59/95.46% | Score: 85.64 (tau +0.28)
+ Modelo de referência atualizado na época 48 (Score clínico Val: 85.64%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [49/65] | LR: 0.000069 | Loss tr/val: 0.1120/0.5020 | Acc tr/val: 97.4/69.5% | BalAcc tr/val: 97.3/82.7% | AUC tr/val: 99.58/95.51% | Score: 85.64 (tau +0.28)
+   [Early Stopping] Contador: 01/20 (Melhor Época: 48 -> Score: 85.64%)
+Epoch [50/65] | LR: 0.000062 | Loss tr/val: 0.1115/0.5019 | Acc tr/val: 97.4/69.3% | BalAcc tr/val: 97.3/82.6% | AUC tr/val: 99.59/95.57% | Score: 85.62 (tau +0.29)
+   [Early Stopping] Contador: 02/20 (Melhor Época: 48 -> Score: 85.64%)
+Epoch [51/65] | LR: 0.000056 | Loss tr/val: 0.1112/0.4938 | Acc tr/val: 97.5/69.4% | BalAcc tr/val: 97.4/82.5% | AUC tr/val: 99.59/95.62% | Score: 85.75 (tau +0.29)
+ Modelo de referência atualizado na época 51 (Score clínico Val: 85.75%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [52/65] | LR: 0.000049 | Loss tr/val: 0.1114/0.4920 | Acc tr/val: 97.4/69.6% | BalAcc tr/val: 97.4/82.7% | AUC tr/val: 99.60/95.72% | Score: 85.85 (tau +0.29)
+ Modelo de referência atualizado na época 52 (Score clínico Val: 85.85%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [53/65] | LR: 0.000043 | Loss tr/val: 0.1123/0.4876 | Acc tr/val: 97.4/69.8% | BalAcc tr/val: 97.3/82.9% | AUC tr/val: 99.61/95.80% | Score: 85.95 (tau +0.29)
+ Modelo de referência atualizado na época 53 (Score clínico Val: 85.95%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [54/65] | LR: 0.000038 | Loss tr/val: 0.1121/0.4868 | Acc tr/val: 97.4/69.7% | BalAcc tr/val: 97.3/82.8% | AUC tr/val: 99.60/95.89% | Score: 85.99 (tau +0.29)
+ Modelo de referência atualizado na época 54 (Score clínico Val: 85.99%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [55/65] | LR: 0.000033 | Loss tr/val: 0.1123/0.4870 | Acc tr/val: 97.4/69.7% | BalAcc tr/val: 97.3/82.8% | AUC tr/val: 99.60/95.94% | Score: 86.02 (tau +0.29)
+   [Early Stopping] Contador: 01/20 (Melhor Época: 54 -> Score: 85.99%)
+Epoch [56/65] | LR: 0.000028 | Loss tr/val: 0.1122/0.4834 | Acc tr/val: 97.4/69.8% | BalAcc tr/val: 97.3/82.9% | AUC tr/val: 99.60/96.01% | Score: 86.11 (tau +0.29)
+ Modelo de referência atualizado na época 56 (Score clínico Val: 86.11%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [57/65] | LR: 0.000024 | Loss tr/val: 0.1121/0.4796 | Acc tr/val: 97.4/69.9% | BalAcc tr/val: 97.3/82.9% | AUC tr/val: 99.60/96.08% | Score: 86.19 (tau +0.29)
+ Modelo de referência atualizado na época 57 (Score clínico Val: 86.19%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [58/65] | LR: 0.000020 | Loss tr/val: 0.1116/0.4756 | Acc tr/val: 97.4/70.0% | BalAcc tr/val: 97.3/82.8% | AUC tr/val: 99.60/96.11% | Score: 86.26 (tau +0.29)
+ Modelo de referência atualizado na época 58 (Score clínico Val: 86.26%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+Epoch [59/65] | LR: 0.000016 | Loss tr/val: 0.1116/0.4814 | Acc tr/val: 97.4/69.8% | BalAcc tr/val: 97.3/82.7% | AUC tr/val: 99.60/96.11% | Score: 86.16 (tau +0.29)
+   [Early Stopping] Contador: 01/20 (Melhor Época: 58 -> Score: 86.26%)
+Epoch [60/65] | LR: 0.000013 | Loss tr/val: 0.1115/0.4833 | Acc tr/val: 97.4/69.8% | BalAcc tr/val: 97.3/82.9% | AUC tr/val: 99.61/96.14% | Score: 86.15 (tau +0.29)
+   [Early Stopping] Contador: 02/20 (Melhor Época: 58 -> Score: 86.26%)
+Epoch [61/65] | LR: 0.000011 | Loss tr/val: 0.1114/0.4820 | Acc tr/val: 97.4/69.8% | BalAcc tr/val: 97.3/82.9% | AUC tr/val: 99.61/96.18% | Score: 86.17 (tau +0.29)
+   [Early Stopping] Contador: 03/20 (Melhor Época: 58 -> Score: 86.26%)
+Epoch [62/65] | LR: 0.000009 | Loss tr/val: 0.1113/0.4805 | Acc tr/val: 97.4/69.8% | BalAcc tr/val: 97.3/82.9% | AUC tr/val: 99.61/96.21% | Score: 86.21 (tau +0.29)
+   [Early Stopping] Contador: 04/20 (Melhor Época: 58 -> Score: 86.26%)
+Epoch [63/65] | LR: 0.000007 | Loss tr/val: 0.1114/0.4793 | Acc tr/val: 97.4/69.8% | BalAcc tr/val: 97.4/82.9% | AUC tr/val: 99.61/96.25% | Score: 86.26 (tau +0.30)
+   [Early Stopping] Contador: 05/20 (Melhor Época: 58 -> Score: 86.26%)
+Epoch [64/65] | LR: 0.000006 | Loss tr/val: 0.1114/0.4772 | Acc tr/val: 97.4/69.9% | BalAcc tr/val: 97.3/82.9% | AUC tr/val: 99.61/96.26% | Score: 86.29 (tau +0.29)
+   [Early Stopping] Contador: 06/20 (Melhor Época: 58 -> Score: 86.26%)
+Epoch [65/65] | LR: 0.000005 | Loss tr/val: 0.1112/0.4738 | Acc tr/val: 97.4/70.0% | BalAcc tr/val: 97.4/82.8% | AUC tr/val: 99.62/96.26% | Score: 86.36 (tau +0.29)
+ Modelo de referência atualizado na época 65 (Score clínico Val: 86.36%). Salvando em /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18b_DualLead_FlipBalance/afib_golden_model.pth...
+
+Training completed. Generating convergence curves...
+
+ 4 - Final ASIC Offset Calibration and Blind Test Inference
+
+ Optimal Final Threshold (Val Shrinkage): 0.573 | Logit Threshold (tau): +0.2925 | ASIC Bias Offset (-tau): -0.2925
+
+ 4 - Performance Evaluation and Artifact Extraction for Tape-Out 
+  Performance Metrics Report (v18b_DualLead_FlipBalance) 
+Tape-Out Status: APPROVED (GO FOR INT8 PTQ / TSMC 65nm RTL)
+Calibrated Threshold (Val Shrinkage): 0.573 (ASIC Bias Offset: -0.2925)
+Global Accuracy:  85.42%
+Global ROC-AUC:   93.47%
+Medical G-Mean:   86.21%  [Without offset @0.50: 86.77% (Sens 93.8% | Spec 80.3%)]
+F1-Score (AFib):  83.32%
+Sensitivity:      90.94% (Prevents False Negatives)
+Specificity:      81.73% (Prevents False Positives)
+Logit Z Range:    [Min: -7.00 | P01: -6.40 | P99: +5.43 | Max: +9.54]
+Confusion Matrix: [TP: 2418 | FP: 727 | TN: 3252 | FN: 241]
+
+
+Golden epoch 65: same protocol on every split (EMA, eval, clean ECG1, z >= 0)
+ Split     Loss     Acc  BalAcc     AUC
+ Train   0.1112   97.43   97.36   99.62
+   Val   0.4738   69.98   82.83   96.26
+  Test   0.2943   85.69   87.03   93.47
+
+Per-patient VALIDATION (threshold z >= +0.293)
+  Record  nAFib  nNorm     AUC    Sens    Spec     Acc
+   04015      6    800   99.98  100.00   95.50   95.53
+   04043    243    800   87.51   98.35   14.38   33.94
+   04126     49    800  100.00  100.00   99.25   99.29
+
+Per-patient TEST (threshold z >= +0.293)
+  Record  nAFib  nNorm     AUC    Sens    Spec     Acc
+   04048      7   1000   99.34  100.00   95.30   95.33
+   04746    779    684  100.00   99.10  100.00   99.52
+   05121    908    520   97.74   75.88   97.31   83.68
+   06995    689    775   96.94  100.00   14.97   54.99
+   08219    276   1000   99.55   94.57   99.30   98.28
+

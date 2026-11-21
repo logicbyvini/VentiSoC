@@ -1,0 +1,83 @@
+Command: <VentiSoC>/hw/af_soc_v18/fpga/sim_vcs/./simv +VEC_DIR=<VentiSoC>/ml/af/target_hw/staging/v18/tb_vectors +SEED=3 +GAP_PCT=0 +BP_PCT=0 -l sim_seed3_gap0_bp0.log
+Chronologic VCS simulator copyright 1991-2025
+Contains Synopsys proprietary information.
+Compiler version X-2025.06-SP2_Full64; Runtime version X-2025.06-SP2_Full64;  Nov 21 01:24 2026
+TB_AXIS: 48 windows from <VentiSoC>/ml/af/target_hw/staging/v18/tb_vectors, seed 3, gap 0%, backpressure 0%
+OK    win 0 pred=1 logit=9591 err=0 cycles=242419
+OK    win 1 pred=1 logit=13481 err=0 cycles=242419
+OK    win 2 pred=1 logit=7640 err=0 cycles=242419
+OK    win 3 pred=1 logit=5081 err=0 cycles=242419
+OK    win 4 pred=1 logit=11436 err=0 cycles=242419
+OK    win 5 pred=1 logit=10396 err=0 cycles=242419
+OK    win 6 pred=1 logit=14915 err=0 cycles=242419
+OK    win 7 pred=1 logit=6801 err=0 cycles=242419
+OK    win 8 pred=1 logit=9257 err=0 cycles=242419
+OK    win 9 pred=1 logit=8733 err=0 cycles=242419
+OK    win 10 pred=1 logit=11476 err=0 cycles=242419
+OK    win 11 pred=1 logit=6752 err=0 cycles=242419
+OK    win 12 pred=1 logit=5561 err=0 cycles=242419
+OK    win 13 pred=1 logit=5567 err=0 cycles=242419
+OK    win 14 pred=1 logit=8308 err=0 cycles=242419
+OK    win 15 pred=1 logit=6181 err=0 cycles=242419
+OK    win 16 pred=0 logit=-8582 err=0 cycles=242419
+OK    win 17 pred=0 logit=-10096 err=0 cycles=242419
+OK    win 18 pred=0 logit=-3283 err=0 cycles=242419
+OK    win 19 pred=0 logit=-7997 err=0 cycles=242419
+OK    win 20 pred=0 logit=-11283 err=0 cycles=242419
+OK    win 21 pred=0 logit=-4975 err=0 cycles=242419
+OK    win 22 pred=0 logit=-6982 err=0 cycles=242419
+OK    win 23 pred=0 logit=-7405 err=0 cycles=242419
+OK    win 24 pred=0 logit=-7947 err=0 cycles=242419
+OK    win 25 pred=0 logit=-8158 err=0 cycles=242419
+OK    win 26 pred=0 logit=-9723 err=0 cycles=242419
+OK    win 27 pred=0 logit=-7249 err=0 cycles=242419
+OK    win 28 pred=0 logit=-9220 err=0 cycles=242419
+OK    win 29 pred=0 logit=-8583 err=0 cycles=242419
+OK    win 30 pred=0 logit=-9163 err=0 cycles=242419
+OK    win 31 pred=0 logit=-11678 err=0 cycles=242419
+OK    win 32 pred=1 logit=2 err=0 cycles=242419
+OK    win 33 pred=0 logit=-15 err=0 cycles=242419
+OK    win 34 pred=1 logit=13 err=0 cycles=242419
+OK    win 35 pred=0 logit=-31 err=0 cycles=242419
+OK    win 36 pred=1 logit=25 err=0 cycles=242419
+OK    win 37 pred=0 logit=-34 err=0 cycles=242419
+OK    win 38 pred=1 logit=27 err=0 cycles=242419
+OK    win 39 pred=0 logit=-43 err=0 cycles=242419
+OK    win 40 pred=1 logit=32 err=0 cycles=242419
+OK    win 41 pred=0 logit=-48 err=0 cycles=242419
+OK    win 42 pred=1 logit=64 err=0 cycles=242419
+OK    win 43 pred=0 logit=-49 err=0 cycles=242419
+OK    win 44 pred=1 logit=68 err=0 cycles=242419
+OK    win 45 pred=0 logit=-55 err=0 cycles=242419
+OK    win 46 pred=1 logit=70 err=0 cycles=242419
+OK    win 47 pred=0 logit=-55 err=0 cycles=242419
+OK    early-tlast -> error result 00f07c02
+OK    win 0 pred=1 logit=9591 err=0 cycles=242419
+OK    win 1 pred=1 logit=13481 err=1 cycles=242419
+OK    win 2 pred=1 logit=7640 err=0 cycles=242419
+TB_AXIS: 51 results checked, 0 errors, core cycles/window min 242419 max 242419
+TB_AXIS PASS
+$finish called from file "../tb/tb_afib_axis.sv", line 152.
+$finish at simulation time         124251245000
+"../../rtl/fsm.sv", 469: tb_afib_axis.dut.u_wrapper.u_core.u_fsm.FSM_SHIFT_STALL_C, 12425124 attempts, 0 match
+"../../rtl/fsm.sv", 479: tb_afib_axis.dut.u_wrapper.u_core.u_fsm.FSM_VALID_BUSY_C, 12425124 attempts, 0 match
+"../../rtl/fsm.sv", 466: tb_afib_axis.dut.u_wrapper.u_core.u_fsm.FSM_IDLE_SHIFT_C, 12425124 attempts, 76896 match
+"../../rtl/fsm.sv", 467: tb_afib_axis.dut.u_wrapper.u_core.u_fsm.FSM_SHIFT_MAC_C, 12425124 attempts, 76791 match
+"../../rtl/fsm.sv", 468: tb_afib_axis.dut.u_wrapper.u_core.u_fsm.FSM_SHIFT_IDLE_C, 12425124 attempts, 104 match
+"../../rtl/fsm.sv", 470: tb_afib_axis.dut.u_wrapper.u_core.u_fsm.FSM_MAC_PROC_C, 12425124 attempts, 648767 match
+"../../rtl/fsm.sv", 471: tb_afib_axis.dut.u_wrapper.u_core.u_fsm.FSM_PROC_MAC_C, 12425124 attempts, 571670 match
+"../../rtl/fsm.sv", 472: tb_afib_axis.dut.u_wrapper.u_core.u_fsm.FSM_PROC_IDLE_C, 12425124 attempts, 76740 match
+"../../rtl/fsm.sv", 473: tb_afib_axis.dut.u_wrapper.u_core.u_fsm.FSM_PROC_FLUSH_C, 12425124 attempts, 306 match
+"../../rtl/fsm.sv", 474: tb_afib_axis.dut.u_wrapper.u_core.u_fsm.FSM_FLUSH_MAC_C, 12425124 attempts, 306 match
+"../../rtl/fsm.sv", 475: tb_afib_axis.dut.u_wrapper.u_core.u_fsm.FSM_PROC_TX_C, 12425124 attempts, 51 match
+"../../rtl/fsm.sv", 476: tb_afib_axis.dut.u_wrapper.u_core.u_fsm.FSM_TX_IDLE_C, 12425124 attempts, 51 match
+"../../rtl/fsm.sv", 477: tb_afib_axis.dut.u_wrapper.u_core.u_fsm.FSM_CASCADE_L3_C, 12425124 attempts, 8405 match
+"../../rtl/folded_mac.sv", 294: tb_afib_axis.dut.u_wrapper.u_core.u_folded_mac.FM_SAT_POS_C, 12271193 attempts, 10 match
+"../../rtl/folded_mac.sv", 295: tb_afib_axis.dut.u_wrapper.u_core.u_folded_mac.FM_RELU_NEG_C, 12271193 attempts, 326313 match
+"../../rtl/folded_mac.sv", 296: tb_afib_axis.dut.u_wrapper.u_core.u_folded_mac.FM_POOL3_C, 12271193 attempts, 45088 match
+"../../rtl/out_reg.sv", 93: tb_afib_axis.dut.u_wrapper.u_core.u_out_reg.OR_PRED_AFIB_C, 12425124 attempts, 27 match
+"../../rtl/out_reg.sv", 94: tb_afib_axis.dut.u_wrapper.u_core.u_out_reg.OR_PRED_NORMAL_C, 12425124 attempts, 24 match
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 124251245000 ps
+CPU Time:    165.980 seconds;       Data structure size:   0.0Mb
+Sat Nov 21 01:26:51 2026
