@@ -1,0 +1,158 @@
+% Preâmbulo copiado VERBATIM de TCC_MAIN, linhas 1-156 (sha256 do original registrado em rastreabilidade.md).
+% Não editar: para mudar, recopiar do TCC.
+\documentclass[a4paper, 12pt]{fcte}
+
+% |--- Títulos, autor, banca ---|----------------------{{{
+\title{Avaliação de Arquiteturas de CNN para Análise e Classificação de Sinais Fisiológicos em Hardware Dedicado} 
+\tituloficha{Avaliação de Arquiteturas de CNN para Análise e \\ Classificação de Sinais Fisiológicos em Hardware Dedicado, \\ Brasília, 2026.}
+
+\titulocapaA{Avaliação de Implementações em Hardware Dedicado}
+\titulocapaB{de Redes Neurais Convolucionais para}
+\titulocapaC{\begin{tabular}{@{}c@{}} Classificação de Sinais Fisiológicos \\ com Estudo de Caso em Detecção de Fibrilação Ventricular \end{tabular}}
+
+
+\titulofichadois{Avaliação de Arquiteturas de CNN para Análise e Classificação de Sinais Fisiológicos em Hardware Dedicado}
+\author{Vinícius Lopes}
+\nomeinvertido{Lopes, Vinícius}
+\orientador{Cristiano Jacques Miosso}
+\coorientador{Gilmar Silva Beserra}
+\data{Julho de 2026}
+\ano{2026}
+\areaum{Sistemas Embarcados} 
+\areadois{Processamento de Sinais Digitais}
+\areatres{Redes Neurais Convolucionais (CNN)}
+\areaquatro{Aceleração em Hardware (FPGA)}
+\endereco{viniedulop43@gmail.com}
+\cep{CEP 72444-240} % Coloque o CEP da sua faculdade ou o seu
+
+\membrobancainterno{Prof. Dr. Nome do Professor Interno da UnB}
+\membrobancaexterno{Prof. Dr. Nome do Professor Convidado (se houver)}
+%---}}}
+
+% |--- Bibliotecas utilizadas ---|----------------------{{{
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{multirow}
+\usepackage{booktabs}
+\usepackage{enumerate}
+\usepackage{xfrac}
+\usepackage{color, colortbl}
+\usepackage{placeins}
+\usepackage[graphicx]{realboxes}
+\usepackage{float} 
+\usepackage{subfig}
+\usepackage{amsmath, amssymb}
+\usepackage{rotating}
+\usepackage{indentfirst}
+\usepackage{multicol, blindtext, graphicx}
+\usepackage[margin=0.40in,font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks,
+    citecolor=blue,
+    filecolor=blue,
+    linkcolor=black,
+    urlcolor=blue
+}
+
+\usepackage{listings}
+\renewcommand{\lstlistingname}{Código}
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue}\bfseries,
+    stringstyle=\color{red},
+    commentstyle=\color{green!60!black}\itshape,
+    numbers=left,
+    numberstyle=\tiny,
+    stepnumber=1,
+    frame=single,
+    breaklines=true,
+    captionpos=b,
+    showstringspaces=false
+}
+
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows, positioning}
+%---}}}
+
+% |- Formato de referências -|-{{{
+\newcommand{\formatobibliografia}{numero}
+
+\ifthenelse{\equal{\formatobibliografia}{numero}}{
+\bibliographystyle{unsrt}
+}{}
+
+\ifthenelse{\equal{\formatobibliografia}{autorano}}{
+\usepackage{apalike}
+\bibliographystyle{apalike}
+}{}
+%---}}}
+
+% |--- Espaçamento, configuração de título de seções ---|----------------------{{{
+\onehalfspacing
+
+\makeatletter
+\renewcommand{\section}{\@startsection
+{section}
+{1}
+{0mm}
+{-\baselineskip}
+{0.5\baselineskip}
+{\large\bf}}
+\makeatother
+
+\makeatletter
+\renewcommand{\subsection}{\@startsection
+{subsection}
+{2}
+{0mm}
+{-\baselineskip}
+{0.5\baselineskip}
+{\bf\sffamily}}
+\makeatother
+
+\makeatletter
+\renewcommand{\subsubsection}{\@startsection
+{subsubsection}
+{3}
+{0mm}
+{-\baselineskip}
+{0.5\baselineskip}
+{\bf\sffamily}}
+\makeatother
+
+\setlength{\parindent}{20pt}
+\setlength{\parskip}{12pt}
+\newcommand{\spaceinitialsname}{0.4mm}
+\newcommand{\porcento}{\scalebox{0.5}{~}\scalebox{0.9}{\%}}
+\newcommand{\scanner}{\emph{scanner}}
+\newcommand{\scanners}{\emph{scanners}}
+\newcommand{\cmcubico}{${\textrm{cm}^{\scalebox{0.7}{3} }}$}
+\setcounter{secnumdepth}{3}
+%---}}}
+
+% |--- Comandos especiais ---|----------------------{{{
+\newcommand{\cmquad}{${\textrm{cm}^{\scalebox{0.7}{2}} }$}
+\newcommand{\mmquad}{${\textrm{mm}^{\scalebox{0.7}{2}} }$}
+\newcommand{\gcmquad}{${\textrm{g}}/{\textrm{cm}^{\scalebox{0.7}{2}} }$}
+\newcommand{\subsecref}[1]{Seção~\ref{#1}}
+\newcommand{\figref}[1]{Figura~\ref{#1}}
+\newcommand{\etal}{\emph{et~al.}}
+\newcommand{\software}{\emph{software}}
+\newcommand{\Section}[1]{\section{\textbf{#1} }}
+\newcommand{\Sectionlabel}[2]{\section{\textbf{#1}\label{#2} }}
+\newcommand{\percentagesignscale}{0.9}
+\newcommand{\subsubsubsection}[1]{\vspace{16pt}\noindent\textbf{#1}\\[12pt]}
+\newcommand{\commenttext}[1]{}
+%---}}}
+
+% |--- Diretório(s) com figuras ---|-------------{{{
+\graphicspath{{figuras/}}
+%---}}}
+
+% |--- Lista de palavras que não podem ser separadas em sílabas ---|------------------{{{
+\hyphenation{development results Commissioning possibility Philadelphia Devic Calculations Calculation}
+%---}}}
+
+% |--- Texto principal ---|----------------------{{{

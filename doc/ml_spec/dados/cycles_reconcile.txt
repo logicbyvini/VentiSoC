@@ -1,0 +1,1 @@
+spec_total=239925 spec_eow=1549 busy_ultima_amostra=31 envio_spec=238376 latencia_no_ponto_GLS=1580

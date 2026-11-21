@@ -1,0 +1,2297 @@
+===== jsonl_linha=52 ts=2026-11-20T17:36:38.241Z tipo=SAIDA =====
+1	"""
+2	File: train.py
+3	
+4	Title: Hardware-Aware Training, SAM Optimization, and Calibration Pipeline (AFIB_ASIC_MICRO_)
+5	
+6	Author: Vinícius Eduardo Lopes da Silva
+7	
+8	Topic: Training Methodology & ASIC Sign-Off Alignment
+9	    Orchestrates the end-to-end training, Exponential Moving Average (EMA)
+10	    smoothing, exact BatchNorm population recalibration, and Bayesian threshold
+11	    calibration for the `AFib_ASIC` 1D-CNN (921 trainable parameters, TSMC 65nm LP).
+12	
+13	    - *Flat Minima for INT8 PTQ*: Employs Friendly-SAM (`SAM_RHO = 0.035`) with
+14	      decoupled AdamW (`WEIGHT_DECAY` applied strictly to Conv1d/Linear kernels)
+15	      to minimize accuracy degradation under symmetric INT8 Post-Training
+16	      Quantization (`8x8 -> 21-bit` Folded MAC).
+17	    - *Bounded KL Loss*: `CalibratedMedicalKLLoss` constrains raw output logits
+18	      within `[-4.0, +4.0]` (`MAX_LOGIT_MARGIN = 4.00`) to prevent extreme
+19	      outliers from stretching activation/output quantization scales.
+20	    - *Exact BatchNorm Recalibration*: `recalibrate_bn_exact` recomputes clean
+21	      population statistics (`momentum=None`) over 100% of unaugmented training
+22	      windows for deterministic offline BatchNorm folding (`afib_spec` Sec. 4.4).
+23	    - *Clinical Sign-Off Results (`v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC`)*:
+24	      Validated on 5 unseen test patients (6,638 windows):
+25	      ROC-AUC 97.08%, G-Mean 88.43%, Sensitivity 95.94%, Specificity 81.50%,
+26	      F1-Score 85.81%, calibrated threshold `0.567` (`tau = +0.2697`, absorbed
+27	      as `-0.2697` into `fc.bias` during INT8 export).
+28	
+29	See Also:
+30	    - `dsp_pipeline.py`: 60 Hz DSP conditioning and strict inter-patient split.
+31	    - `model.py`: 3-block 1D-CNN topology (`AFib_ASIC`, 921 parameters).
+32	"""
+33	
+34	import os
+35	import copy
+36	import random
+37	import numpy as np
+38	import torch
+39	import torch.nn.functional as F
+40	import torch.optim as optim
+41	from torch.utils.data import DataLoader
+42	from sklearn.metrics import (
+43	    confusion_matrix,
+44	    f1_score,
+45	    accuracy_score,
+46	    recall_score,
+47	    roc_auc_score,
+48	)
+49	
+50	# Non-interactive backend required before importing pyplot (safe on headless Linux)
+51	import matplotlib
+52	matplotlib.use("Agg")
+53	import matplotlib.pyplot as plt
+54	import seaborn as sns
+55	
+56	from model import AFib_ASIC
+57	from dsp_pipeline import auditar_dataset, fetch_inter_patient_data, ECGDataset
+58	
+59	
+60	class Config:
+61	    """
+62	    Class: Config
+63	
+64	    Centralized hyperparameter and hardware-constraint configuration for
+65	    reproducible `AFib_ASIC` training and Bayesian threshold calibration.
+66	
+67	    Variables:
+68	        VERSION_TAG (str): Experiment tag used for checkpoint, metric, and plot directories.
+69	        SEED (int): Global PRNG seed across Python, NumPy, and PyTorch.
+70	        BATCH_SIZE (int): Mini-batch size for SAM training (`64`).
+71	        BN_BATCH_SIZE (int): Batch size for exact BatchNorm recalibration and inference (`256`).
+72	        EPOCHS (int): Maximum training horizon for Cosine Annealing (`65`).
+73	        WARMUP_EPOCHS (int): Linear learning-rate warmup epochs (`5`).
+74	        LR_INIT (float): Peak learning rate (`3.5e-4`).
+75	        LR_MIN (float): Minimum Cosine Annealing learning rate floor (`5.0e-6`).
+76	        WEIGHT_DECAY (float): Decoupled L2 regularization on Conv1d/Linear kernels (`3.5e-2`).
+77	        DROPOUT_RATE (float): Dropout probability prior to `fc` (`0.22`).
+78	        GRAD_CLIP_NORM (float): Global gradient norm clipping bound (`1.0`).
+79	        SAM_RHO (float): Friendly-SAM adversarial perturbation radius (`0.035`).
+80	        LABEL_SMOOTHING (float): Target smoothing coefficient (`0.05`).
+81	        MAX_LOGIT_MARGIN (float): Quadratic barrier margin (`4.00`) for INT8 scale stability.
+82	        LOGIT_REG_WEIGHT (float): Penalty weight for `|z| > MAX_LOGIT_MARGIN` (`0.05`).
+83	        CLASS_WEIGHT_EXP (float): Exponent scaling inverse class frequency (`0.20`).
+84	        EMA_HALFLIFE_EPOCHS (float): Polyak-Ruppert EMA half-life in epochs (`1.25`).
+85	        EARLY_STOP_PATIENCE (int): Patience window before halting (`20`).
+86	        MIN_DELTA (float): Minimum clinical score improvement to reset patience (`0.04`).
+87	        CALIB_MAX_LOGIT (float): Grid-search bound `[-0.65, +0.65]` for `tau`.
+88	        CALIB_INTER_SIGMA (float): Smoothness width of the Bayesian clinical kernel (`0.45`).
+89	        CALIB_SHRINKAGE (float): James-Stein shrinkage factor toward `z = 0` (`0.65`).
+90	        TARGET_FS (int): Target ECG sampling frequency in Hz (`60`).
+91	        WINDOW_SEC (int): ECG window length in seconds (`25`).
+92	        CLEAN_ANCHOR_PROB (float): Fraction of unaugmented clean anchors per batch (`0.30`).
+93	    """
+94	    VERSION_TAG = "v17b_TapeOutCandidate"
+95	    SEED = 42
+96	
+97	    # Optimization & Flat-Minima Convergence (SAM + AdamW)
+98	    BATCH_SIZE = 64
+99	    BN_BATCH_SIZE = 256
+100	    EPOCHS = 65
+101	    WARMUP_EPOCHS = 5
+102	    LR_INIT = 3.5e-4
+103	    LR_MIN = 5.0e-6
+104	    WEIGHT_DECAY = 3.5e-2
+105	    DROPOUT_RATE = 0.22
+106	    GRAD_CLIP_NORM = 1.0
+107	    SAM_RHO = 0.035
+108	
+109	    # KL Loss Calibration & Hardware Dynamic Range (Symmetric INT8 PTQ)
+110	    LABEL_SMOOTHING = 0.05
+111	    MAX_LOGIT_MARGIN = 4.00
+112	    LOGIT_REG_WEIGHT = 0.05
+113	    CLASS_WEIGHT_EXP = 0.20
+114	
+115	    # Polyak-Ruppert EMA, Early Stopping & Bayesian Shrinkage Calibration
+116	    EMA_HALFLIFE_EPOCHS = 1.25
+117	    EARLY_STOP_PATIENCE = 20
+118	    MIN_DELTA = 0.04
+119	    CALIB_MAX_LOGIT = 0.65
+120	    CALIB_INTER_SIGMA = 0.45
+121	    CALIB_SHRINKAGE = 0.65
+122	
+123	    # Biomedical Signal Physical Constraints (60 Hz)
+124	    TARGET_FS = 60
+125	    WINDOW_SEC = 25
+126	    CLEAN_ANCHOR_PROB = 0.30
+127	
+128	
+129	cfg = Config()
+130	
+131	
+132	def seed_everything(seed=42):
+133	    """
+134	    Function: seed_everything
+135	
+136	    Enforces deterministic execution across Python, NumPy, CPU, and CUDA backends
+137	    for reproducible hardware-software sign-off.
+138	
+139	    Parameters:
+140	        seed (int, optional): Random seed value. Defaults to `42`.
+141	
+142	    Returns:
+143	        None
+144	    """
+145	    random.seed(seed)
+146	    np.random.seed(seed)
+147	    torch.manual_seed(seed)
+148	    if torch.cuda.is_available():
+149	        torch.cuda.manual_seed_all(seed)
+150	        torch.backends.cudnn.deterministic = True
+151	        torch.backends.cudnn.benchmark = False
+152	
+153	
+154	def setup_directories(version_tag):
+155	    """
+156	    Function: setup_directories
+157	
+158	    Creates versioned output directories for model checkpoints, clinical
+159	    metrics reports, and diagnostic plots.
+160	
+161	    Parameters:
+162	        version_tag (str): Experiment identifier tag from `Config.VERSION_TAG`.
+163	
+164	    Returns:
+165	        dict[str, str]: Mapping containing `"weights"`, `"metrics"`, `"images"`,
+166	            and `"best_model"` checkpoint file path.
+167	    """
+168	    current_dir = os.path.dirname(os.path.abspath(__file__))
+169	    base_ml_dir = os.path.abspath(os.path.join(current_dir, ".."))
+170	
+171	    paths = {
+172	        "weights": os.path.join(base_ml_dir, "weights", version_tag),
+173	        "metrics": os.path.join(base_ml_dir, "metrics", version_tag),
+174	        "images": os.path.join(base_ml_dir, "images", version_tag),
+175	    }
+176	    for d in paths.values():
+177	        os.makedirs(d, exist_ok=True)
+178	    paths["best_model"] = os.path.join(paths["weights"], "afib_golden_model.pth")
+179	    return paths
+180	
+181	
+182	class EarlyStopping:
+183	    """
+184	    Class: EarlyStopping
+185	
+186	    Monitors the composite validation clinical score (`0.70 * Smooth G-Mean + 0.30 * ROC-AUC`)
+187	    and saves the EMA Golden Model checkpoint with exact BatchNorm statistics.
+188	
+189	    Variables:
+190	        patience (int): Maximum consecutive epochs without improvement.
+191	        min_delta (float): Minimum score gain required to reset `counter`.
+192	        path (str): Destination `.pth` file path for the best model `state_dict`.
+193	        counter (int): Current number of non-improving epochs.
+194	        best_metric (float | None): Highest observed composite validation score.
+195	        best_epoch (int): 1-based epoch index of `best_metric`.
+196	        early_stop (bool): Flag set to `True` when `counter >= patience`.
+197	    """
+198	
+199	    def __init__(self, patience, min_delta, path):
+200	        """
+201	        Method: __init__
+202	
+203	        Initializes early-stopping state and checkpoint path.
+204	
+205	        Parameters:
+206	            patience (int): Number of epochs to wait after last improvement.
+207	            min_delta (float): Minimum improvement threshold.
+208	            path (str): Output file path for saving the best `state_dict`.
+209	        """
+210	        self.patience = patience
+211	        self.min_delta = min_delta
+212	        self.path = path
+213	        self.counter = 0
+214	        self.best_metric = None
+215	        self.best_epoch = 1
+216	        self.early_stop = False
+217	
+218	    def __call__(self, val_score, epoch_num, model):
+219	        """
+220	        Method: __call__
+221	
+222	        Evaluates whether `val_score` improved and triggers checkpoint saving or
+223	        increments the patience counter.
+224	
+225	        Parameters:
+226	            val_score (float): Composite validation clinical score in `[0, 100]`.
+227	            epoch_num (int): Current 1-based epoch number.
+228	            model (torch.nn.Module): EMA-smoothed model with recalibrated BatchNorm.
+229	        """
+230	        if self.best_metric is None or val_score > self.best_metric + self.min_delta:
+231	            self.best_metric = val_score
+232	            self.best_epoch = epoch_num
+233	            self.counter = 0
+234	            self.save_checkpoint(val_score, epoch_num, model)
+235	        else:
+236	            self.counter += 1
+237	            print(
+238	                f"   [Early Stopping] Contador: {self.counter:02d}/{self.patience:02d} "
+239	                f"(Melhor Época: {self.best_epoch:02d} -> Score: {self.best_metric:.2f}%)"
+240	            )
+241	            if self.counter >= self.patience:
+242	                self.early_stop = True
+243	
+244	    def save_checkpoint(self, val_score, epoch_num, model):
+245	        """
+246	        Method: save_checkpoint
+247	
+248	        Persists `model.state_dict()` to `self.path`.
+249	
+250	        Parameters:
+251	            val_score (float): Composite validation clinical score.
+252	            epoch_num (int): Current epoch index.
+253	            model (torch.nn.Module): Model instance to serialize.
+254	        """
+255	        print(
+256	            f" Modelo de referência atualizado na época {epoch_num:02d} "
+257	            f"(Score clínico Val: {val_score:.2f}%). Salvando em {self.path}..."
+258	        )
+259	        torch.save(model.state_dict(), self.path)
+260	
+261	
+262	class CalibratedMedicalKLLoss(torch.nn.Module):
+263	    """
+264	    Class: CalibratedMedicalKLLoss
+265	
+266	    Hardware-aware loss combining bounded Kullback-Leibler (KL) Divergence with
+267	    a quadratic logit-margin barrier for TSMC 65nm LP INT8 PTQ deployment.
+268	
+269	    Constraining output logits within `[-max_logit, +max_logit]` prevents extreme
+270	    activation outliers from inflating symmetric INT8 quantization scales and
+271	    preserves dynamic range inside the 21-bit Folded MAC accumulator.
+272	
+273	    Variables:
+274	        pos_weight (float): Weight multiplier for positive (AFib) samples.
+275	        neg_weight (float): Weight multiplier for negative (Normal) samples.
+276	        smoothing (float): Label-smoothing factor applied to binary targets.
+277	        max_logit (float): Logit magnitude threshold triggering the quadratic barrier.
+278	        logit_reg_weight (float): Scaling factor for the quadratic logit penalty.
+279	        base_entropy (float): Precomputed label-smoothing entropy `H(y_smooth)`.
+280	    """
+281	
+282	    def __init__(self, pos_weight=1.0, neg_weight=1.0, smoothing=0.05, max_logit=4.0, logit_reg_weight=0.05):
+283	        """
+284	        Method: __init__
+285	
+286	        Initializes class weights, smoothing parameters, and base entropy.
+287	
+288	        Parameters:
+289	            pos_weight (float, optional): Positive class weight. Defaults to `1.0`.
+290	            neg_weight (float, optional): Negative class weight. Defaults to `1.0`.
+291	            smoothing (float, optional): Label-smoothing coefficient. Defaults to `0.05`.
+292	            max_logit (float, optional): Safe logit magnitude bound. Defaults to `4.0`.
+293	            logit_reg_weight (float, optional): Quadratic barrier weight. Defaults to `0.05`.
+294	        """
+295	        super().__init__()
+296	        self.pos_weight = pos_weight
+297	        self.neg_weight = neg_weight
+298	        self.smoothing = smoothing
+299	        self.max_logit = max_logit
+300	        self.logit_reg_weight = logit_reg_weight
+301	
+302	        p_pos = 1.0 - 0.5 * smoothing
+303	        p_neg = 0.5 * smoothing
+304	        self.base_entropy = float(-(p_pos * np.log(p_pos) + p_neg * np.log(p_neg)))
+305	
+306	    def forward(self, inputs, targets):
+307	        """
+308	        Method: forward
+309	
+310	        Computes the class-weighted bounded KL divergence plus the quadratic
+311	        logit-margin barrier penalty.
+312	
+313	        Parameters:
+314	            inputs (torch.Tensor): Raw unnormalized model logits.
+315	            targets (torch.Tensor): Ground-truth binary labels (`0` or `1`).
+316	
+317	        Returns:
+318	            torch.Tensor: Scalar loss tensor.
+319	        """
+320	        inputs_flat = inputs.view(-1)
+321	        targets_flat = targets.view(-1).float()
+322	        smooth_targets = targets_flat * (1.0 - self.smoothing) + 0.5 * self.smoothing
+323	
+324	        bce = F.binary_cross_entropy_with_logits(inputs_flat, smooth_targets, reduction="none")
+325	        kl_div = torch.clamp(bce - self.base_entropy, min=0.0)
+326	
+327	        sample_weights = targets_flat * self.pos_weight + (1.0 - targets_flat) * self.neg_weight
+328	        weighted_kl = (kl_div * sample_weights).mean()
+329	
+330	        excess_logit = F.relu(torch.abs(inputs_flat) - self.max_logit)
+331	        logit_penalty = self.logit_reg_weight * (excess_logit ** 2).mean()
+332	
+333	        return weighted_kl + logit_penalty
+334	
+335	
+336	class ModelEMA:
+337	    """
+338	    Class: ModelEMA
+339	
+340	    Polyak-Ruppert Exponential Moving Average (EMA) shadow-model tracker
+341	    auto-scaled by training steps per epoch.
+342	
+343	    Variables:
+344	        ema (torch.nn.Module): Frozen evaluation copy holding smoothed weights.
+345	        decay (float): Exponential decay factor derived from `halflife_epochs`.
+346	        num_updates (int): Total EMA update steps applied.
+347	    """
+348	
+349	    def __init__(self, model, steps_per_epoch, halflife_epochs=1.25):
+350	        """
+351	        Method: __init__
+352	
+353	        Creates a deep copy of `model` in evaluation mode and computes `decay`.
+354	
+355	        Parameters:
+356	            model (torch.nn.Module): Primary trainable model.
+357	            steps_per_epoch (int): Number of optimizer steps per epoch.
+358	            halflife_epochs (float, optional): EMA half-life in epochs. Defaults to `1.25`.
+359	        """
+360	        self.ema = copy.deepcopy(model).eval()
+361	        halflife_steps = max(1.0, halflife_epochs * steps_per_epoch)
+362	        self.decay = float(np.exp(-np.log(2.0) / halflife_steps))
+363	        self.num_updates = 0
+364	        for p in self.ema.parameters():
+365	            p.requires_grad_(False)
+366	        print(f"   [EMA] Decaimento calibrado para {self.decay:.5f} (Meia-vida: {halflife_epochs} épocas)")
+367	
+368	    @torch.no_grad()
+369	    def update(self, model):
+370	        """
+371	        Method: update
+372	
+373	        Updates EMA parameters toward `model` with warmup ramp-up protection.
+374	
+375	        Parameters:
+376	            model (torch.nn.Module): Current trainable model.
+377	        """
+378	        self.num_updates += 1
+379	        d = min(self.decay, (1.0 + self.num_updates) / (10.0 + self.num_updates))
+380	        for ema_p, model_p in zip(self.ema.parameters(), model.parameters()):
+381	            ema_p.mul_(d).add_(model_p.data, alpha=1.0 - d)
+382	
+383	
+384	@torch.no_grad()
+385	def recalibrate_bn_exact(model, clean_loader, device):
+386	    """
+387	    Function: recalibrate_bn_exact
+388	
+389	    Recomputes exact cumulative population statistics (`running_mean`,
+390	    `running_var` with `momentum=None`) for all BatchNorm layers over 100% of
+391	    unaugmented training data, ensuring deterministic offline BatchNorm folding.
+392	
+393	    Parameters:
+394	        model (torch.nn.Module): Target model (typically `ema_helper.ema`).
+395	        clean_loader (DataLoader): Non-shuffled DataLoader over clean `X_train`.
+396	        device (torch.device): Execution device (`cpu` or `cuda`).
+397	
+398	    Returns:
+399	        None
+400	    """
+401	    bn_layers = [m for m in model.modules() if isinstance(m, torch.nn.modules.batchnorm._BatchNorm)]
+402	    if not bn_layers:
+403	        return
+404	
+405	    was_training = model.training
+406	    model.eval()
+407	    momenta = {}
+408	    for m in bn_layers:
+409	        m.reset_running_stats()
+410	        momenta[m] = m.momentum
+411	        m.momentum = None
+412	        m.train()
+413	
+414	    for inputs, _ in clean_loader:
+415	        model(inputs.to(device))
+416	
+417	    for m in bn_layers:
+418	        m.momentum = momenta[m]
+419	        m.eval()
+420	    model.train(was_training)
+421	
+422	
+423	def build_decoupled_optimizer_and_scheduler(model):
+424	    """
+425	    Function: build_decoupled_optimizer_and_scheduler
+426	
+427	    Builds a decoupled `AdamW` optimizer (applying weight decay strictly to
+428	    Conv1d/Linear kernels while exempting BatchNorm and biases) paired with a
+429	    linear-warmup Cosine Annealing `LambdaLR` scheduler.
+430	
+431	    Parameters:
+432	        model (torch.nn.Module): Target neural network model.
+433	
+434	    Returns:
+435	        tuple[torch.optim.AdamW, torch.optim.lr_scheduler.LambdaLR]: Configured
+436	            `(optimizer, scheduler)` pair.
+437	    """
+438	    decay_params, no_decay_params = [], []
+439	    for name, param in model.named_parameters():
+440	        if not param.requires_grad:
+441	            continue
+442	        if param.ndim >= 2 and "bn" not in name.lower() and "norm" not in name.lower():
+443	            decay_params.append(param)
+444	        else:
+445	            no_decay_params.append(param)
+446	
+447	    optimizer = optim.AdamW(
+448	        [
+449	            {"params": decay_params, "weight_decay": cfg.WEIGHT_DECAY},
+450	            {"params": no_decay_params, "weight_decay": 0.0},
+451	        ],
+452	        lr=cfg.LR_INIT,
+453	        betas=(0.9, 0.99),
+454	    )
+455	
+456	    def lr_lambda(epoch):
+457	        if epoch < cfg.WARMUP_EPOCHS:
+458	            return float(epoch + 1) / float(max(1, cfg.WARMUP_EPOCHS))
+459	        progress = float(epoch - cfg.WARMUP_EPOCHS) / float(max(1, cfg.EPOCHS - cfg.WARMUP_EPOCHS))
+460	        cosine = 0.5 * (1.0 + np.cos(np.pi * min(1.0, progress)))
+461	        min_ratio = cfg.LR_MIN / cfg.LR_INIT
+462	        return min_ratio + (1.0 - min_ratio) * cosine
+463	
+464	    return optimizer, optim.lr_scheduler.LambdaLR(optimizer, lr_lambda=lr_lambda)
+465	
+466	
+467	def apply_data_augmentation(x):
+468	    """
+469	    Function: apply_data_augmentation
+470	
+471	    Vectorized biomedical DSP augmentation pipeline designed to preserve Atrial
+472	    Fibrillation morphology (4-11 Hz fibrillatory waves) while simulating
+473	    inter-patient physiological variability.
+474	
+475	    Stages:
+476	        1. *Clean Anchors (30%)*: Preserves unwarped morphology to anchor BatchNorm.
+477	        2. *C1-Continuous Circular Stitching*: Matches window tail amplitude and
+478	           first derivative with candidate start positions to avoid spectral leakage.
+479	        3. *Crest-Factor Perturbation*: Modulates R/S peak sharpness without
+480	           altering RR-interval irregularity.
+481	        4. *Zero-Phase 3-Band FFT Equalizer*: Adjusts T-wave, P/f-wave, and R-peak
+482	           bands in frequency domain.
+483	        5. *Respiratory Wander & High-Frequency EMG Noise*: Injects >15 Hz muscle
+484	           artifacts and slow baseline drift, followed by AFE gain jitter.
+485	
+486	    Parameters:
+487	        x (torch.Tensor): Input ECG batch tensor of shape `(Batch, 1, 1500)`.
+488	
+489	    Returns:
+490	        torch.Tensor: Augmented ECG batch tensor of shape `(Batch, 1, 1500)`.
+491	    """
+492	    B, C, L = x.shape
+493	    dev, dt = x.device, x.dtype
+494	
+495	    orig_mean = x.mean(dim=-1, keepdim=True)
+496	    orig_std = x.std(dim=-1, keepdim=True).clamp(min=1e-5)
+497	    x_c = (x - orig_mean) / orig_std
+498	
+499	    is_clean = (torch.rand(B, 1, 1, device=dev) < cfg.CLEAN_ANCHOR_PROB).to(dt)
+500	    do_aug = 1.0 - is_clean
+501	
+502	    # 1. C1-Continuous Cardiac-Phase-Locked Stitching
+503	    tpl_len = 12
+504	    search_len = 120
+505	    tail = x_c[:, :, -tpl_len:]
+506	    tail_diff = tail[:, :, 1:] - tail[:, :, :-1]
+507	
+508	    cand = x_c[:, :, :search_len].unfold(2, tpl_len, 1)
+509	    cand_diff = cand[:, :, :, 1:] - cand[:, :, :, :-1]
+510	
+511	    cost = ((cand - tail.unsqueeze(2)) ** 2).mean(dim=-1) + 2.0 * (
+512	        (cand_diff - tail_diff.unsqueeze(2)) ** 2
+513	    ).mean(dim=-1)
+514	    best_idx = cost.argmin(dim=-1)
+515	
+516	    seg_len = L - search_len
+517	    stitch_start = (best_idx + tpl_len).unsqueeze(-1)
+518	    gather_idx = stitch_start + torch.arange(seg_len, device=dev).view(1, 1, seg_len)
+519	    continuation = torch.gather(x_c, 2, gather_idx)
+520	    x_ext = torch.cat([x_c, continuation], dim=2)
+521	    L_ext = x_ext.shape[-1]
+522	
+523	    start_idx = torch.randint(0, 1101, (B, 1), device=dev).to(dt)
+524	    do_warp = do_aug.squeeze(2) * (torch.rand(B, 1, device=dev) < 0.60).to(dt)
+525	    rate = 1.0 + do_warp * torch.empty(B, 1, device=dev, dtype=dt).uniform_(-0.06, 0.06)
+526	
+527	    tau = torch.linspace(0.0, 1.0, L, device=dev, dtype=dt).unsqueeze(0)
+528	    rsa_cycles = torch.empty(B, 1, device=dev, dtype=dt).uniform_(1.5, 3.0)
+529	    rsa_phase = torch.empty(B, 1, device=dev, dtype=dt).uniform_(0.0, 2.0 * np.pi)
+530	    rsa_depth = do_warp * torch.empty(B, 1, device=dev, dtype=dt).uniform_(0.0, 0.025)
+531	    warped_tau = tau + (rsa_depth / (2.0 * np.pi * rsa_cycles)) * (
+532	        torch.sin(2.0 * np.pi * rsa_cycles * tau + rsa_phase) - torch.sin(rsa_phase)
+533	    )
+534	
+535	    pos = start_idx + rate * float(L - 1) * warped_tau
+536	    idx0 = torch.floor(pos).long().clamp(0, L_ext - 2)
+537	    frac = (pos - idx0.to(dt)).clamp(0.0, 1.0).unsqueeze(1)
+538	    s0 = torch.gather(x_ext, 2, idx0.unsqueeze(1))
+539	    s1 = torch.gather(x_ext, 2, (idx0 + 1).unsqueeze(1))
+540	    x_c = s0 + frac * (s1 - s0)
+541	
+542	    # 2. Smooth Crest-Factor Perturbation
+543	    do_gamma = do_aug * (torch.rand(B, 1, 1, device=dev) < 0.65).to(dt)
+544	    gamma = 1.0 + do_gamma * torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(-0.14, 0.16)
+545	    x_c = torch.sign(x_c) * (torch.abs(x_c) + 1e-3).pow(gamma)
+546	
+547	    # 3. 3-Band Zero-Phase Physiological Equalizer (FFT Domain)
+548	    mask_eq = do_aug * (torch.rand(B, 1, 1, device=dev) < 0.75).to(dt)
+549	    if mask_eq.sum() > 0:
+550	        X_fft = torch.fft.rfft(x_c, dim=-1)
+551	        F_bins = X_fft.shape[-1]
+552	        freqs_hz = torch.linspace(0.0, cfg.TARGET_FS / 2.0, F_bins, device=dev, dtype=dt).view(1, 1, F_bins)
+553	
+554	        w_low = torch.sigmoid((3.5 - freqs_hz) / 0.8)
+555	        w_high = torch.sigmoid((freqs_hz - 11.0) / 1.5)
+556	        w_mid = (1.0 - w_low) * (1.0 - w_high)
+557	        w_sum = (w_low + w_mid + w_high).clamp(min=1e-5)
+558	
+559	        g_low = torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(0.80, 1.20)
+560	        g_mid = torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(0.86, 1.14)
+561	        g_high = torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(0.78, 1.22)
+562	
+563	        raw_gain = (g_low * w_low + g_mid * w_mid + g_high * w_high) / w_sum
+564	        spec_gain = 1.0 + mask_eq * (raw_gain - 1.0)
+565	        spec_gain[:, :, 0] = 1.0
+566	        x_c = torch.fft.irfft(X_fft * spec_gain, n=L, dim=-1)
+567	
+568	    # 4. Respiratory Modulation + High-Frequency EMG Noise + Baseline Wander
+569	    t = torch.linspace(0.0, float(cfg.WINDOW_SEC), L, device=dev, dtype=dt).view(1, 1, L)
+570	    edr_env = 1.0 + do_aug * torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(0.0, 0.12) * torch.sin(
+571	        2.0 * np.pi * torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(0.14, 0.34) * t
+572	        + torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(0.0, 2.0 * np.pi)
+573	    )
+574	    x_c = x_c * edr_env
+575	
+576	    raw_noise = torch.randn_like(x_c)
+577	    hf_emg = raw_noise - F.avg_pool1d(raw_noise, kernel_size=5, stride=1, padding=2)
+578	    do_burst = do_aug * (torch.rand(B, 1, 1, device=dev) < 0.40).to(dt)
+579	    burst_c = torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(2.0, float(cfg.WINDOW_SEC) - 2.0)
+580	    burst_w = torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(1.0, 3.5)
+581	    burst_amp = do_burst * torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(0.02, 0.07)
+582	    emg_artifact = burst_amp * hf_emg * torch.exp(-0.5 * ((t - burst_c) / burst_w) ** 2)
+583	
+584	    do_wander = do_aug * (torch.rand(B, 1, 1, device=dev) < 0.35).to(dt)
+585	    wander_c = torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(1.5, float(cfg.WINDOW_SEC) - 1.5)
+586	    wander_w = torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(0.65, 1.80)
+587	    wander_amp = do_wander * torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(-0.22, 0.22)
+588	    baseline_wander = wander_amp * torch.exp(-0.5 * ((t - wander_c) / wander_w) ** 2)
+589	
+590	    bg_noise = do_aug * torch.randn_like(x_c) * torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(0.01, 0.028)
+591	    x_c = x_c + emg_artifact + baseline_wander + bg_noise
+592	
+593	    x_c = (x_c - x_c.mean(dim=-1, keepdim=True)) / x_c.std(dim=-1, keepdim=True).clamp(min=1e-5)
+594	    gain_jitter = 1.0 + do_aug * torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(-0.10, 0.10)
+595	
+596	    return x_c * (orig_std * gain_jitter) + orig_mean
+597	
+598	
+599	def compute_clinical_metrics(y_true, y_probs, threshold=0.50):
+600	    """
+601	    Function: compute_clinical_metrics
+602	
+603	    Computes diagnostic classification metrics prioritizing Sensitivity (Recall),
+604	    Specificity, and Geometric Mean (G-Mean) for Atrial Fibrillation screening.
+605	
+606	    Parameters:
+607	        y_true (np.ndarray | list): Ground-truth binary labels (`0` Normal, `1` AFib).
+608	        y_probs (np.ndarray | list): Predicted Sigmoid probabilities in `[0, 1]`.
+609	        threshold (float, optional): Decision boundary probability. Defaults to `0.50`.
+610	
+611	    Returns:
+612	        dict[str, float | np.ndarray]: Dictionary with `"acc"`, `"f1"`, `"sens"`,
+613	            `"spec"`, `"gmean"`, `"auc"`, `"tp"`, `"fp"`, `"tn"`, `"fn"`, and `"preds"`.
+614	    """
+615	    y_true = np.asarray(y_true).flatten()
+616	    y_probs = np.asarray(y_probs).flatten()
+617	    y_pred = (y_probs > threshold).astype(np.float32)
+618	
+619	    tn, fp, fn, tp = confusion_matrix(y_true, y_pred, labels=[0, 1]).ravel()
+620	    sens = recall_score(y_true, y_pred, pos_label=1, zero_division=0)
+621	    spec = tn / max(1, (tn + fp))
+622	    gmean = float(np.sqrt(sens * spec))
+623	    f1 = f1_score(y_true, y_pred, zero_division=0)
+624	    acc = accuracy_score(y_true, y_pred)
+625	    auc = roc_auc_score(y_true, y_probs) if len(np.unique(y_true)) > 1 else 0.5
+626	
+627	    return {
+628	        "acc": acc, "f1": f1, "sens": sens, "spec": spec,
+629	        "gmean": gmean, "auc": auc, "tp": tp, "fp": fp, "tn": tn, "fn": fn, "preds": y_pred,
+630	    }
+631	
+632	
+633	def train_one_epoch_sam(model, train_loader, criterion, optimizer, ema_helper, device):
+634	    """
+635	    Function: train_one_epoch_sam
+636	
+637	    Executes one training epoch using Sharpness-Aware Minimization (SAM) to
+638	    converge toward flat loss minima resilient to INT8 quantization noise.
+639	
+640	    Freezes BatchNorm momentum during the adversarial ascent pass (`w + eps`)
+641	    to prevent double-updating running statistics, applies global gradient norm
+642	    clipping, and updates the EMA shadow model after each step.
+643	
+644	    Parameters:
+645	        model (torch.nn.Module): Trainable `AFib_ASIC` model.
+646	        train_loader (DataLoader): Shuffled training DataLoader.
+647	        criterion (Callable): Bounded KL loss function.
+648	        optimizer (torch.optim.Optimizer): Decoupled `AdamW` optimizer.
+649	        ema_helper (ModelEMA): EMA tracker instance.
+650	        device (torch.device): Execution device.
+651	
+652	    Returns:
+653	        tuple[float, float]: `(average_loss, training_accuracy_pct)` for the epoch.
+654	    """
+655	    model.train()
+656	    running_loss, correct, total = 0.0, 0, 0
+657	
+658	    bn_layers = [m for m in model.modules() if isinstance(m, torch.nn.modules.batchnorm._BatchNorm)]
+659	    kernel_params = [
+660	        p for n, p in model.named_parameters()
+661	        if p.requires_grad and p.ndim >= 2 and "bn" not in n.lower() and "norm" not in n.lower()
+662	    ]
+663	
+664	    for inputs, labels in train_loader:
+665	        inputs, labels = inputs.to(device), labels.to(device)
+666	        inputs = apply_data_augmentation(inputs)
+667	
+668	        # Step 1: Forward/Backward at current weights w
+669	        optimizer.zero_grad()
+670	        outputs = model(inputs)
+671	        loss = criterion(outputs, labels)
+672	        loss.backward()
+673	
+674	        if cfg.SAM_RHO > 0.0 and len(kernel_params) > 0:
+675	            grad_norm = torch.norm(
+676	                torch.stack([p.grad.detach().norm(2) for p in kernel_params if p.grad is not None]), 2
+677	            )
+678	            scale = cfg.SAM_RHO / (grad_norm + 1e-12)
+679	            saved_eps = []
+680	
+681	            with torch.no_grad():
+682	                for p in kernel_params:
+683	                    if p.grad is None:
+684	                        saved_eps.append(None)
+685	                        continue
+686	                    eps = p.grad.detach() * scale
+687	                    p.add_(eps)
+688	                    saved_eps.append(eps)
+689	
+690	            # Step 2: Adversarial pass at (w + eps) with frozen BN statistics
+691	            saved_momenta = [m.momentum for m in bn_layers]
+692	            for m in bn_layers:
+693	                m.momentum = 0.0
+694	
+695	            optimizer.zero_grad()
+696	            loss_adv = criterion(model(inputs), labels)
+697	            loss_adv.backward()
+698	
+699	            for m, mom in zip(bn_layers, saved_momenta):
+700	                m.momentum = mom
+701	
+702	            with torch.no_grad():
+703	                for p, eps in zip(kernel_params, saved_eps):
+704	                    if eps is not None:
+705	                        p.sub_(eps)
+706	
+707	        torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=cfg.GRAD_CLIP_NORM)
+708	        optimizer.step()
+709	        ema_helper.update(model)
+710	
+711	        running_loss += loss.item()
+712	        preds = (outputs.detach().view(-1) > 0.0).float()
+713	        correct += (preds == labels.view(-1).float()).sum().item()
+714	        total += labels.numel()
+715	
+716	    return running_loss / len(train_loader), (correct / max(1, total)) * 100.0
+717	
+718	
+719	@torch.no_grad()
+720	def collect_inference(model, loader, device, criterion=None):
+721	    """
+722	    Function: collect_inference
+723	
+724	    Runs gradient-free bulk inference over a DataLoader, collecting raw logits,
+725	    clipped Sigmoid probabilities, ground-truth labels, and input waveforms.
+726	
+727	    Parameters:
+728	        model (torch.nn.Module): Model in evaluation mode.
+729	        loader (DataLoader): Evaluation DataLoader.
+730	        device (torch.device): Execution device.
+731	        criterion (Callable, optional): Loss function for validation loss tracking.
+732	
+733	    Returns:
+734	        tuple: `(avg_loss, all_trues, all_logits, all_probs, all_signals)`.
+735	    """
+736	    model.eval()
+737	    total_loss = 0.0
+738	    all_trues, all_logits, all_signals = [], [], []
+739	
+740	    for inputs, labels in loader:
+741	        inputs, labels = inputs.to(device), labels.to(device)
+742	        outputs = model(inputs)
+743	
+744	        if criterion is not None:
+745	            total_loss += criterion(outputs, labels).item()
+746	
+747	        all_trues.extend(labels.view(-1).cpu().numpy())
+748	        all_logits.extend(outputs.view(-1).cpu().numpy())
+749	        all_signals.extend(inputs.cpu().numpy())
+750	
+751	    avg_loss = total_loss / max(1, len(loader)) if criterion is not None else 0.0
+752	    all_logits = np.asarray(all_logits, dtype=np.float64)
+753	    all_probs = 1.0 / (1.0 + np.exp(-np.clip(all_logits, -30.0, 30.0)))
+754	
+755	    return avg_loss, np.asarray(all_trues), all_logits, all_probs, all_signals
+756	
+757	
+758	def find_optimal_threshold_on_val(model, val_loader, device):
+759	    """
+760	    Function: find_optimal_threshold_on_val
+761	
+762	    Performs Bayesian threshold calibration with James-Stein shrinkage on `X_val`
+763	    to determine the optimal decision boundary `shrunk_tau`.
+764	
+765	    Hardware Mapping:
+766	        Because the RTL classifier resolves `pred_out = ~acc_msb` (`logit >= 0`),
+767	        the calibrated threshold `shrunk_tau` is subtracted from `fc.bias`
+768	        (`-shrunk_tau` ASIC Bias Offset) during INT8 weight export.
+769	
+770	    Parameters:
+771	        model (torch.nn.Module): Trained EMA model.
+772	        val_loader (DataLoader): Validation DataLoader.
+773	        device (torch.device): Execution device.
+774	
+775	    Returns:
+776	        tuple[float, float, float, float]: `(best_th, shrunk_tau, shrunk_gmean, val_auc)`.
+777	    """
+778	    _, val_trues, val_logits, val_probs, _ = collect_inference(model, val_loader, device)
+779	
+780	    pos_logits = val_logits[val_trues == 1]
+781	    neg_logits = val_logits[val_trues == 0]
+782	    val_auc = roc_auc_score(val_trues, val_probs) if len(np.unique(val_trues)) > 1 else 0.5
+783	
+784	    best_raw_tau = 0.0
+785	    best_obj = -1e9
+786	    s = cfg.CALIB_INTER_SIGMA
+787	
+788	    for tau in np.linspace(-cfg.CALIB_MAX_LOGIT, cfg.CALIB_MAX_LOGIT, 261):
+789	        smooth_sens = float(np.mean(1.0 / (1.0 + np.exp(-np.clip((pos_logits - tau) / s, -25.0, 25.0)))))
+790	        smooth_spec = float(np.mean(1.0 / (1.0 + np.exp(-np.clip((tau - neg_logits) / s, -25.0, 25.0)))))
+791	        smooth_gmean = float(np.sqrt(smooth_sens * smooth_spec))
+792	
+793	        sens_deficit = max(0.0, smooth_spec - smooth_sens)
+794	        balance_gap = abs(smooth_sens - smooth_spec)
+795	        prior_reg = 0.08 * (tau ** 2)
+796	
+797	        obj = smooth_gmean - 0.025 * balance_gap - 0.06 * sens_deficit - prior_reg
+798	        if obj > best_obj:
+799	            best_obj = obj
+800	            best_raw_tau = float(tau)
+801	
+802	    shrunk_tau = float(cfg.CALIB_SHRINKAGE * best_raw_tau)
+803	    shrunk_sens = float(np.mean(1.0 / (1.0 + np.exp(-np.clip((pos_logits - shrunk_tau) / s, -25.0, 25.0)))))
+804	    shrunk_spec = float(np.mean(1.0 / (1.0 + np.exp(-np.clip((shrunk_tau - neg_logits) / s, -25.0, 25.0)))))
+805	    shrunk_gmean = float(np.sqrt(shrunk_sens * shrunk_spec))
+806	
+807	    best_th = float(1.0 / (1.0 + np.exp(-shrunk_tau)))
+808	    return best_th, shrunk_tau, shrunk_gmean, float(val_auc)
+809	
+810	
+811	def plot_training_curves(train_losses, val_losses, train_accs, val_gmeans, val_aucs, best_epoch, metrics_dir):
+812	    """
+813	    Function: plot_training_curves
+814	
+815	    Saves loss convergence and inter-patient clinical metric curves (`learning_curves.png`),
+816	    marking the Golden Epoch selected by `EarlyStopping`.
+817	
+818	    Parameters:
+819	        train_losses (list[float]): Per-epoch training KL loss.
+820	        val_losses (list[float]): Per-epoch validation KL loss.
+821	        train_accs (list[float]): Per-epoch training accuracy (%).
+822	        val_gmeans (list[float]): Per-epoch validation smooth G-Mean (%).
+823	        val_aucs (list[float]): Per-epoch validation ROC-AUC (%).
+824	        best_epoch (int): Selected Golden Epoch index.
+825	        metrics_dir (str): Output directory for `learning_curves.png`.
+826	
+827	    Returns:
+828	        None
+829	    """
+830	    epochs = range(1, len(train_losses) + 1)
+831	    plt.figure(figsize=(12, 5))
+832	
+833	    plt.subplot(1, 2, 1)
+834	    plt.plot(epochs, train_losses, "b-", label="Train KL Loss")
+835	    plt.plot(epochs, val_losses, "r-", label="Val KL Loss (EMA)")
+836	    plt.axvline(x=best_epoch, color="k", linestyle="--", alpha=0.7, label=f"Golden Epoch ({best_epoch})")
+837	    plt.title("Convergence Curve (SAM + Bounded KL)")
+838	    plt.xlabel("Epochs")
+839	    plt.ylabel("KL Loss")
+840	    plt.legend()
+841	    plt.grid(True)
+842	
+843	    plt.subplot(1, 2, 2)
+844	    plt.plot(epochs, train_accs, "b-", alpha=0.75, label="Train Acc")
+845	    plt.plot(epochs, val_gmeans, "r-", linewidth=2, label="Val Smooth G-Mean")
+846	    plt.plot(epochs, val_aucs, "g--", linewidth=1.8, label="Val ROC-AUC")
+847	    plt.axvline(x=best_epoch, color="k", linestyle="--", alpha=0.7, label=f"Golden Epoch ({best_epoch})")
+848	    plt.title("Inter-Patient Clinical Evolution")
+849	    plt.xlabel("Epochs")
+850	    plt.ylabel("Metric (%)")
+851	    plt.legend()
+852	    plt.grid(True)
+853	
+854	    plt.tight_layout()
+855	    plt.savefig(os.path.join(metrics_dir, "learning_curves.png"), dpi=300)
+856	    plt.close()
+857	
+858	
+859	def plot_logit_histogram(test_logits, test_trues, threshold_tau, paths):
+860	    """
+861	    Function: plot_logit_histogram
+862	
+863	    Generates `logit_calibration_distribution.png` comparing Normal vs. AFib
+864	    output logit densities against `threshold_tau` and the `[-4.0, +4.0]`
+865	    dynamic range bounds for Symmetric INT8 PTQ (21-bit MAC).
+866	
+867	    Parameters:
+868	        test_logits (np.ndarray): Unnormalized test logits.
+869	        test_trues (np.ndarray): Ground-truth test labels.
+870	        threshold_tau (float): Calibrated logit threshold `tau`.
+871	        paths (dict[str, str]): Output directory mapping.
+872	
+873	    Returns:
+874	        None
+875	    """
+876	    plt.figure(figsize=(8, 5))
+877	    sns.histplot(test_logits[test_trues == 0], color="blue", label="Normal", kde=True, stat="density", bins=40, alpha=0.5)
+878	    sns.histplot(test_logits[test_trues == 1], color="red", label="AFib", kde=True, stat="density", bins=40, alpha=0.5)
+879	    plt.axvline(x=threshold_tau, color="black", linestyle="-", linewidth=2, label=f"HW Threshold ({threshold_tau:+.2f})")
+880	
+881	    plt.axvline(x=-4.0, color="gray", linestyle=":", label="INT8 Margin (-4.0)")
+882	    plt.axvline(x=4.0, color="gray", linestyle=":", label="INT8 Margin (+4.0)")
+883	    plt.xlim(-6, 6)
+884	
+885	    plt.title("Test Logit Distribution vs. RTL Calibration (INT8 / 21-bit MAC)")
+886	    plt.xlabel("Z (Output Logit before Sigmoid)")
+887	    plt.ylabel("Density")
+888	    plt.legend()
+889	    plt.tight_layout()
+890	    plt.savefig(os.path.join(paths["metrics"], "logit_calibration_distribution.png"), dpi=300)
+891	    plt.close()
+892	
+893	
+894	def evaluate_and_plot(model, test_loader, device, paths, threshold=0.50, hw_logit_offset=0.0):
+895	    """
+896	    Function: evaluate_and_plot
+897	
+898	    Executes final blind-test sign-off evaluation, writes `medical_metrics.txt`,
+899	    saves `confusion_matrix.png` and `logit_calibration_distribution.png`, and
+900	    exports representative TP, FP, TN, and FN ECG waveforms.
+901	
+902	    Parameters:
+903	        model (torch.nn.Module): Best EMA Golden Model.
+904	        test_loader (DataLoader): Blind test DataLoader (5 unseen patients).
+905	        device (torch.device): Execution device.
+906	        paths (dict[str, str]): Output directory mapping.
+907	        threshold (float, optional): Calibrated probability threshold. Defaults to `0.50`.
+908	        hw_logit_offset (float, optional): Calibrated logit threshold `tau`. Defaults to `0.0`.
+909	
+910	    Returns:
+911	        None
+912	    """
+913	    print("\n 4 - Performance Evaluation and Artifact Extraction for Tape-Out ")
+914	
+915	    _, y_true, test_logits, y_probs, all_signals = collect_inference(model, test_loader, device)
+916	
+917	    m_cal = compute_clinical_metrics(y_true, y_probs, threshold=threshold)
+918	    m_raw = compute_clinical_metrics(y_true, y_probs, threshold=0.50)
+919	
+920	    tapeout_ready = (m_cal["gmean"] >= 0.84) and (m_cal["sens"] >= 0.85) and (m_cal["spec"] >= 0.80)
+921	    status_str = "APPROVED (GO FOR INT8 PTQ / TSMC 65nm RTL)" if tapeout_ready else "REQUIRES FINE TUNING (NO-GO)"
+922	
+923	    report = (
+924	        f"  Performance Metrics Report ({cfg.VERSION_TAG}) \n"
+925	        f"Tape-Out Status: {status_str}\n"
+926	        f"Calibrated Threshold (Val Shrinkage): {threshold:.3f} (ASIC Bias Offset: {-hw_logit_offset:+.4f})\n"
+927	        f"Global Accuracy:  {m_cal['acc']*100:.2f}%\n"
+928	        f"Global ROC-AUC:   {m_cal['auc']*100:.2f}%\n"
+929	        f"Medical G-Mean:   {m_cal['gmean']*100:.2f}%  "
+930	        f"[Without offset @0.50: {m_raw['gmean']*100:.2f}% (Sens {m_raw['sens']*100:.1f}% | Spec {m_raw['spec']*100:.1f}%)]\n"
+931	        f"F1-Score (AFib):  {m_cal['f1']*100:.2f}%\n"
+932	        f"Sensitivity:      {m_cal['sens']*100:.2f}% (Prevents False Negatives)\n"
+933	        f"Specificity:      {m_cal['spec']*100:.2f}% (Prevents False Positives)\n"
+934	        f"Logit Z Range:    [Min: {np.min(test_logits):+.2f} | P01: {np.percentile(test_logits, 1):+.2f} | "
+935	        f"P99: {np.percentile(test_logits, 99):+.2f} | Max: {np.max(test_logits):+.2f}]\n"
+936	        f"Confusion Matrix: [TP: {m_cal['tp']} | FP: {m_cal['fp']} | TN: {m_cal['tn']} | FN: {m_cal['fn']}]\n"
+937	    )
+938	    print(report)
+939	
+940	    with open(os.path.join(paths["metrics"], "medical_metrics.txt"), "w") as f:
+941	        f.write(report)
+942	
+943	    plt.figure(figsize=(6, 5))
+944	    cm = np.array([[m_cal["tn"], m_cal["fp"]], [m_cal["fn"], m_cal["tp"]]])
+945	    sns.heatmap(cm, annot=True, fmt="d", cmap="Blues", xticklabels=["Normal", "AFib"], yticklabels=["Normal", "AFib"])
+946	    plt.ylabel("True Label (Golden)")
+947	    plt.xlabel("Predicted Label (Model)")
+948	    plt.title(f"Inter-Patient Confusion Matrix\n({cfg.VERSION_TAG})", fontsize=10)
+949	    plt.tight_layout()
+950	    plt.savefig(os.path.join(paths["metrics"], "confusion_matrix.png"), dpi=300)
+951	    plt.close()
+952	
+953	    plot_logit_histogram(test_logits, y_true, hw_logit_offset, paths)
+954	
+955	    cases = {"TP": -1, "FP": -1, "TN": -1, "FN": -1}
+956	    for i in range(len(y_true)):
+957	        t, p = y_true[i], m_cal["preds"][i]
+958	        if t == 1 and p == 1 and cases["TP"] == -1:
+959	            cases["TP"] = i
+960	        elif t == 0 and p == 1 and cases["FP"] == -1:
+961	            cases["FP"] = i
+962	        elif t == 0 and p == 0 and cases["TN"] == -1:
+963	            cases["TN"] = i
+964	        elif t == 1 and p == 0 and cases["FN"] == -1:
+965	            cases["FN"] = i
+966	
+967	    for label_name, idx in cases.items():
+968	        if idx != -1:
+969	            signal_array = all_signals[idx][0]
+970	            t_label = "AFib" if y_true[idx] == 1 else "Normal"
+971	            p_label = "AFib" if m_cal["preds"][idx] == 1 else "Normal"
+972	
+973	            plt.figure(figsize=(10, 4))
+974	            plt.plot(signal_array, color="blue" if t_label == p_label else "red")
+975	            plt.title(f"Test Case: {label_name} | True: {t_label} | Pred: {p_label} (Z: {test_logits[idx]:+.2f})")
+976	            plt.xlabel("Samples (60Hz)")
+977	            plt.ylabel("Normalized Amplitude")
+978	            plt.grid(True)
+979	            plt.tight_layout()
+980	            plt.savefig(os.path.join(paths["images"], f"inference_{label_name}.png"))
+981	            plt.close()
+982	
+983	
+984	def main():
+985	    """
+986	    Function: main
+987	
+988	    Primary orchestrator for the `AFib_ASIC` hardware-aware training workflow:
+989	        1. Seeds all RNGs and extracts strictly isolated inter-patient splits.
+990	        2. Instantiates `AFib_ASIC` and enforces the 921-parameter silicon cap.
+991	        3. Trains with Friendly-SAM + EMA + exact BatchNorm recalibration.
+992	        4. Calibrates `tau` via James-Stein shrinkage and runs blind-test sign-off.
+993	
+994	    Raises:
+995	        AssertionError: If trainable parameter count deviates from `921`.
+996	    """
+997	    seed_everything(cfg.SEED)
+998	    paths = setup_directories(cfg.VERSION_TAG)
+999	
+1000	    print(" 1 - Signal Extraction and Strict Inter-Patient Split (Zero Leakage)")
+1001	    X_train, y_train, X_val, y_val, X_test, y_test = fetch_inter_patient_data(cfg.TARGET_FS, cfg.WINDOW_SEC)
+1002	    print(f"\nTrain: {len(X_train)} windows | Validation: {len(X_val)} | Test: {len(X_test)}")
+1003	
+1004	    auditar_dataset(X_train, y_train, "Train")
+1005	    auditar_dataset(X_val, y_val, "Val")
+1006	    auditar_dataset(X_test, y_test, "Test")
+1007	
+1008	    num_afib, num_normal = int(np.sum(y_train == 1)), int(np.sum(y_train == 0))
+1009	    total_train = max(1, num_afib + num_normal)
+1010	    raw_ratio = (num_normal / max(1, num_afib)) ** cfg.CLASS_WEIGHT_EXP
+1011	    norm_factor = total_train / (num_afib * raw_ratio + num_normal * 1.0)
+1012	    pos_w, neg_w = float(raw_ratio * norm_factor), float(norm_factor)
+1013	    print(f"KL Loss Weights -> AFib: {pos_w:.3f} | Normal: {neg_w:.3f}")
+1014	
+1015	    train_dataset = ECGDataset(X_train, y_train)
+1016	    train_loader = DataLoader(train_dataset, batch_size=cfg.BATCH_SIZE, shuffle=True, drop_last=True)
+1017	    clean_bn_loader = DataLoader(train_dataset, batch_size=cfg.BN_BATCH_SIZE, shuffle=False, drop_last=False)
+1018	    val_loader = DataLoader(ECGDataset(X_val, y_val), batch_size=cfg.BN_BATCH_SIZE, shuffle=False)
+1019	    test_loader = DataLoader(ECGDataset(X_test, y_test), batch_size=cfg.BN_BATCH_SIZE, shuffle=False)
+1020	
+1021	    print("\n 2 - ASIC Initialization (921 parameters) and SAM + AdamW Optimizer")
+1022	    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+1023	    model = AFib_ASIC(dropout_rate=cfg.DROPOUT_RATE).to(device)
+1024	
+1025	    total_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
+1026	    assert total_params == 921, f"Silicon Violation! Expected 921 parameters, found {total_params}."
+1027	
+1028	    ema_helper = ModelEMA(model, steps_per_epoch=len(train_loader), halflife_epochs=cfg.EMA_HALFLIFE_EPOCHS)
+1029	    criterion = CalibratedMedicalKLLoss(
+1030	        pos_weight=pos_w,
+1031	        neg_weight=neg_w,
+1032	        smoothing=cfg.LABEL_SMOOTHING,
+1033	        max_logit=cfg.MAX_LOGIT_MARGIN,
+1034	        logit_reg_weight=cfg.LOGIT_REG_WEIGHT,
+1035	    )
+1036	    optimizer, scheduler = build_decoupled_optimizer_and_scheduler(model)
+1037	    early_stopping = EarlyStopping(cfg.EARLY_STOP_PATIENCE, cfg.MIN_DELTA, paths["best_model"])
+1038	
+1039	    print(f"\n 3 - Starting training loop for {cfg.EPOCHS} epochs (Friendly-SAM rho={cfg.SAM_RHO})")
+1040	    train_losses, train_accs, val_losses, val_gmeans, val_aucs = [], [], [], [], []
+1041	
+1042	    for epoch in range(cfg.EPOCHS):
+1043	        current_lr = optimizer.param_groups[0]["lr"]
+1044	        t_loss, t_acc = train_one_epoch_sam(model, train_loader, criterion, optimizer, ema_helper, device)
+1045	
+1046	        eval_model = ema_helper.ema
+1047	        recalibrate_bn_exact(eval_model, clean_bn_loader, device)
+1048	
+1049	        v_loss, _, _, _, _ = collect_inference(eval_model, val_loader, device, criterion=criterion)
+1050	        _, v_tau, v_smooth_gmean, v_auc = find_optimal_threshold_on_val(eval_model, val_loader, device)
+1051	
+1052	        v_gmean_pct = v_smooth_gmean * 100.0
+1053	        v_auc_pct = v_auc * 100.0
+1054	        val_clinical_score = 0.70 * v_gmean_pct + 0.30 * v_auc_pct
+1055	
+1056	        train_losses.append(t_loss)
+1057	        train_accs.append(t_acc)
+1058	        val_losses.append(v_loss)
+1059	        val_gmeans.append(v_gmean_pct)
+1060	        val_aucs.append(v_auc_pct)
+1061	
+1062	        print(
+1063	            f"Epoch [{epoch+1:02d}/{cfg.EPOCHS}] | LR: {current_lr:.6f} | "
+1064	            f"Train KL: {t_loss:.4f} Acc: {t_acc:.1f}% | "
+1065	            f"Val KL: {v_loss:.4f} G-Mean: {v_gmean_pct:.2f}% AUC: {v_auc_pct:.2f}% (tau: {v_tau:+.2f})"
+1066	        )
+1067	
+1068	        scheduler.step()
+1069	
+1070	        early_stopping(val_clinical_score, epoch + 1, eval_model)
+1071	        if early_stopping.early_stop:
+1072	            print("\n [Early Stopping] Optimal flat inter-patient minimum reached.")
+1073	            break
+1074	
+1075	    print("\nTraining completed. Generating convergence curves...")
+1076	    plot_training_curves(
+1077	        train_losses, val_losses, train_accs, val_gmeans, val_aucs, early_stopping.best_epoch, paths["metrics"]
+1078	    )
+1079	
+1080	    print("\n 4 - Final ASIC Offset Calibration and Blind Test Inference")
+1081	    model.load_state_dict(torch.load(paths["best_model"], map_location=device, weights_only=True))
+1082	
+1083	    best_th, hw_logit_offset, _, _ = find_optimal_threshold_on_val(model, val_loader, device)
+1084	    print(
+1085	        f"\n Optimal Final Threshold (Val Shrinkage): {best_th:.3f} | "
+1086	        f"Logit Threshold (tau): {hw_logit_offset:+.4f} | ASIC Bias Offset (-tau): {-hw_logit_offset:+.4f}"
+1087	    )
+1088	
+1089	    evaluate_and_plot(model, test_loader, device, paths, threshold=best_th, hw_logit_offset=hw_logit_offset)
+1090	
+1091	
+1092	if __name__ == "__main__":
+1093	    main()
+1094	
+
+===== jsonl_linha=66 ts= tipo=SAIDA =====
+1	"""
+2	File: train.py
+3	
+4	Title: Hardware-Aware Training, SAM Optimization, and Calibration Pipeline (AFIB_ASIC_MICRO_)
+5	
+6	Author: Vinícius Eduardo Lopes da Silva
+7	
+8	Topic: Training Methodology & ASIC Sign-Off Alignment
+9	    Orchestrates the end-to-end training, Exponential Moving Average (EMA)
+10	    smoothing, exact BatchNorm population recalibration, and Bayesian threshold
+11	    calibration for the `AFib_ASIC` 1D-CNN (921 trainable parameters, TSMC 65nm LP).
+12	
+13	    - *Flat Minima for INT8 PTQ*: Employs Friendly-SAM (`SAM_RHO = 0.035`) with
+14	      decoupled AdamW (`WEIGHT_DECAY` applied strictly to Conv1d/Linear kernels)
+15	      to minimize accuracy degradation under symmetric INT8 Post-Training
+16	      Quantization (`8x8 -> 21-bit` Folded MAC).
+17	    - *Bounded KL Loss*: `CalibratedMedicalKLLoss` constrains raw output logits
+18	      within `[-4.0, +4.0]` (`MAX_LOGIT_MARGIN = 4.00`) to prevent extreme
+19	      outliers from stretching activation/output quantization scales.
+20	    - *Exact BatchNorm Recalibration*: `recalibrate_bn_exact` recomputes clean
+21	      population statistics (`momentum=None`) over 100% of unaugmented training
+22	      windows for deterministic offline BatchNorm folding (`afib_spec` Sec. 4.4).
+23	    - *Clinical Sign-Off Results (`v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC`)*:
+24	      Validated on 5 unseen test patients (6,638 windows):
+25	      ROC-AUC 97.08%, G-Mean 88.43%, Sensitivity 95.94%, Specificity 81.50%,
+26	      F1-Score 85.81%, calibrated threshold `0.567` (`tau = +0.2697`, absorbed
+27	      as `-0.2697` into `fc.bias` during INT8 export).
+28	
+29	See Also:
+30	    - `dsp_pipeline.py`: 60 Hz DSP conditioning and strict inter-patient split.
+31	    - `model.py`: 3-block 1D-CNN topology (`AFib_ASIC`, 921 parameters).
+32	"""
+33	
+34	import os
+35	import copy
+36	import random
+37	import numpy as np
+38	import torch
+39	import torch.nn.functional as F
+40	import torch.optim as optim
+41	from torch.utils.data import DataLoader
+42	from sklearn.metrics import (
+43	    confusion_matrix,
+44	    f1_score,
+45	    accuracy_score,
+46	    recall_score,
+47	    roc_auc_score,
+48	)
+49	
+50	# Non-interactive backend required before importing pyplot (safe on headless Linux)
+51	import matplotlib
+52	matplotlib.use("Agg")
+53	import matplotlib.pyplot as plt
+54	import seaborn as sns
+55	
+56	from model import AFib_ASIC
+57	from dsp_pipeline import auditar_dataset, fetch_inter_patient_data, ECGDataset
+58	
+59	
+60	class Config:
+61	    """
+62	    Class: Config
+63	
+64	    Centralized hyperparameter and hardware-constraint configuration for
+65	    reproducible `AFib_ASIC` training and Bayesian threshold calibration.
+66	
+67	    Variables:
+68	        VERSION_TAG (str): Experiment tag used for checkpoint, metric, and plot directories.
+69	        SEED (int): Global PRNG seed across Python, NumPy, and PyTorch.
+70	        BATCH_SIZE (int): Mini-batch size for SAM training (`64`).
+71	        BN_BATCH_SIZE (int): Batch size for exact BatchNorm recalibration and inference (`256`).
+72	        EPOCHS (int): Maximum training horizon for Cosine Annealing (`65`).
+73	        WARMUP_EPOCHS (int): Linear learning-rate warmup epochs (`5`).
+74	        LR_INIT (float): Peak learning rate (`3.5e-4`).
+75	        LR_MIN (float): Minimum Cosine Annealing learning rate floor (`5.0e-6`).
+76	        WEIGHT_DECAY (float): Decoupled L2 regularization on Conv1d/Linear kernels (`3.5e-2`).
+77	        DROPOUT_RATE (float): Dropout probability prior to `fc` (`0.22`).
+78	        GRAD_CLIP_NORM (float): Global gradient norm clipping bound (`1.0`).
+79	        SAM_RHO (float): Friendly-SAM adversarial perturbation radius (`0.035`).
+80	        LABEL_SMOOTHING (float): Target smoothing coefficient (`0.05`).
+81	        MAX_LOGIT_MARGIN (float): Quadratic barrier margin (`4.00`) for INT8 scale stability.
+82	        LOGIT_REG_WEIGHT (float): Penalty weight for `|z| > MAX_LOGIT_MARGIN` (`0.05`).
+83	        CLASS_WEIGHT_EXP (float): Exponent scaling inverse class frequency (`0.20`).
+84	        EMA_HALFLIFE_EPOCHS (float): Polyak-Ruppert EMA half-life in epochs (`1.25`).
+85	        EARLY_STOP_PATIENCE (int): Patience window before halting (`20`).
+86	        MIN_DELTA (float): Minimum clinical score improvement to reset patience (`0.04`).
+87	        CALIB_MAX_LOGIT (float): Grid-search bound `[-0.65, +0.65]` for `tau`.
+88	        CALIB_INTER_SIGMA (float): Smoothness width of the Bayesian clinical kernel (`0.45`).
+89	        CALIB_SHRINKAGE (float): James-Stein shrinkage factor toward `z = 0` (`0.65`).
+90	        TARGET_FS (int): Target ECG sampling frequency in Hz (`60`).
+91	        WINDOW_SEC (int): ECG window length in seconds (`25`).
+92	        CLEAN_ANCHOR_PROB (float): Fraction of unaugmented clean anchors per batch (`0.30`).
+93	    """
+94	    VERSION_TAG = "v17b_TapeOutCandidate"
+95	    SEED = 42
+96	
+97	    # Optimization & Flat-Minima Convergence (SAM + AdamW)
+98	    BATCH_SIZE = 64
+99	    BN_BATCH_SIZE = 256
+100	    EPOCHS = 65
+101	    WARMUP_EPOCHS = 5
+102	    LR_INIT = 3.5e-4
+103	    LR_MIN = 5.0e-6
+104	    WEIGHT_DECAY = 3.5e-2
+105	    DROPOUT_RATE = 0.22
+106	    GRAD_CLIP_NORM = 1.0
+107	    SAM_RHO = 0.035
+108	
+109	    # KL Loss Calibration & Hardware Dynamic Range (Symmetric INT8 PTQ)
+110	    LABEL_SMOOTHING = 0.05
+111	    MAX_LOGIT_MARGIN = 4.00
+112	    LOGIT_REG_WEIGHT = 0.05
+113	    CLASS_WEIGHT_EXP = 0.20
+114	
+115	    # Polyak-Ruppert EMA, Early Stopping & Bayesian Shrinkage Calibration
+116	    EMA_HALFLIFE_EPOCHS = 1.25
+117	    EARLY_STOP_PATIENCE = 20
+118	    MIN_DELTA = 0.04
+119	    CALIB_MAX_LOGIT = 0.65
+120	    CALIB_INTER_SIGMA = 0.45
+121	    CALIB_SHRINKAGE = 0.65
+122	
+123	    # Biomedical Signal Physical Constraints (60 Hz)
+124	    TARGET_FS = 60
+125	    WINDOW_SEC = 25
+126	    CLEAN_ANCHOR_PROB = 0.30
+127	
+128	
+129	cfg = Config()
+130	
+131	
+132	def seed_everything(seed=42):
+133	    """
+134	    Function: seed_everything
+135	
+136	    Enforces deterministic execution across Python, NumPy, CPU, and CUDA backends
+137	    for reproducible hardware-software sign-off.
+138	
+139	    Parameters:
+140	        seed (int, optional): Random seed value. Defaults to `42`.
+141	
+142	    Returns:
+143	        None
+144	    """
+145	    random.seed(seed)
+146	    np.random.seed(seed)
+147	    torch.manual_seed(seed)
+148	    if torch.cuda.is_available():
+149	        torch.cuda.manual_seed_all(seed)
+150	        torch.backends.cudnn.deterministic = True
+151	        torch.backends.cudnn.benchmark = False
+152	
+153	
+154	def setup_directories(version_tag):
+155	    """
+156	    Function: setup_directories
+157	
+158	    Creates versioned output directories for model checkpoints, clinical
+159	    metrics reports, and diagnostic plots.
+160	
+161	    Parameters:
+162	        version_tag (str): Experiment identifier tag from `Config.VERSION_TAG`.
+163	
+164	    Returns:
+165	        dict[str, str]: Mapping containing `"weights"`, `"metrics"`, `"images"`,
+166	            and `"best_model"` checkpoint file path.
+167	    """
+168	    current_dir = os.path.dirname(os.path.abspath(__file__))
+169	    base_ml_dir = os.path.abspath(os.path.join(current_dir, ".."))
+170	
+171	    paths = {
+172	        "weights": os.path.join(base_ml_dir, "weights", version_tag),
+173	        "metrics": os.path.join(base_ml_dir, "metrics", version_tag),
+174	        "images": os.path.join(base_ml_dir, "images", version_tag),
+175	    }
+176	    for d in paths.values():
+177	        os.makedirs(d, exist_ok=True)
+178	    paths["best_model"] = os.path.join(paths["weights"], "afib_golden_model.pth")
+179	    return paths
+180	
+181	
+182	class EarlyStopping:
+183	    """
+184	    Class: EarlyStopping
+185	
+186	    Monitors the composite validation clinical score (`0.70 * Smooth G-Mean + 0.30 * ROC-AUC`)
+187	    and saves the EMA Golden Model checkpoint with exact BatchNorm statistics.
+188	
+189	    Variables:
+190	        patience (int): Maximum consecutive epochs without improvement.
+191	        min_delta (float): Minimum score gain required to reset `counter`.
+192	        path (str): Destination `.pth` file path for the best model `state_dict`.
+193	        counter (int): Current number of non-improving epochs.
+194	        best_metric (float | None): Highest observed composite validation score.
+195	        best_epoch (int): 1-based epoch index of `best_metric`.
+196	        early_stop (bool): Flag set to `True` when `counter >= patience`.
+197	    """
+198	
+199	    def __init__(self, patience, min_delta, path):
+200	        """
+201	        Method: __init__
+202	
+203	        Initializes early-stopping state and checkpoint path.
+204	
+205	        Parameters:
+206	            patience (int): Number of epochs to wait after last improvement.
+207	            min_delta (float): Minimum improvement threshold.
+208	            path (str): Output file path for saving the best `state_dict`.
+209	        """
+210	        self.patience = patience
+211	        self.min_delta = min_delta
+212	        self.path = path
+213	        self.counter = 0
+214	        self.best_metric = None
+215	        self.best_epoch = 1
+216	        self.early_stop = False
+217	
+218	    def __call__(self, val_score, epoch_num, model):
+219	        """
+220	        Method: __call__
+221	
+222	        Evaluates whether `val_score` improved and triggers checkpoint saving or
+223	        increments the patience counter.
+224	
+225	        Parameters:
+226	            val_score (float): Composite validation clinical score in `[0, 100]`.
+227	            epoch_num (int): Current 1-based epoch number.
+228	            model (torch.nn.Module): EMA-smoothed model with recalibrated BatchNorm.
+229	        """
+230	        if self.best_metric is None or val_score > self.best_metric + self.min_delta:
+231	            self.best_metric = val_score
+232	            self.best_epoch = epoch_num
+233	            self.counter = 0
+234	            self.save_checkpoint(val_score, epoch_num, model)
+235	        else:
+236	            self.counter += 1
+237	            print(
+238	                f"   [Early Stopping] Contador: {self.counter:02d}/{self.patience:02d} "
+239	                f"(Melhor Época: {self.best_epoch:02d} -> Score: {self.best_metric:.2f}%)"
+240	            )
+241	            if self.counter >= self.patience:
+242	                self.early_stop = True
+243	
+244	    def save_checkpoint(self, val_score, epoch_num, model):
+245	        """
+246	        Method: save_checkpoint
+247	
+248	        Persists `model.state_dict()` to `self.path`.
+249	
+250	        Parameters:
+251	            val_score (float): Composite validation clinical score.
+252	            epoch_num (int): Current epoch index.
+253	            model (torch.nn.Module): Model instance to serialize.
+254	        """
+255	        print(
+256	            f" Modelo de referência atualizado na época {epoch_num:02d} "
+257	            f"(Score clínico Val: {val_score:.2f}%). Salvando em {self.path}..."
+258	        )
+259	        torch.save(model.state_dict(), self.path)
+260	
+261	
+262	class CalibratedMedicalKLLoss(torch.nn.Module):
+263	    """
+264	    Class: CalibratedMedicalKLLoss
+265	
+266	    Hardware-aware loss combining bounded Kullback-Leibler (KL) Divergence with
+267	    a quadratic logit-margin barrier for TSMC 65nm LP INT8 PTQ deployment.
+268	
+269	    Constraining output logits within `[-max_logit, +max_logit]` prevents extreme
+270	    activation outliers from inflating symmetric INT8 quantization scales and
+271	    preserves dynamic range inside the 21-bit Folded MAC accumulator.
+272	
+273	    Variables:
+274	        pos_weight (float): Weight multiplier for positive (AFib) samples.
+275	        neg_weight (float): Weight multiplier for negative (Normal) samples.
+276	        smoothing (float): Label-smoothing factor applied to binary targets.
+277	        max_logit (float): Logit magnitude threshold triggering the quadratic barrier.
+278	        logit_reg_weight (float): Scaling factor for the quadratic logit penalty.
+279	        base_entropy (float): Precomputed label-smoothing entropy `H(y_smooth)`.
+280	    """
+281	
+282	    def __init__(self, pos_weight=1.0, neg_weight=1.0, smoothing=0.05, max_logit=4.0, logit_reg_weight=0.05):
+283	        """
+284	        Method: __init__
+285	
+286	        Initializes class weights, smoothing parameters, and base entropy.
+287	
+288	        Parameters:
+289	            pos_weight (float, optional): Positive class weight. Defaults to `1.0`.
+290	            neg_weight (float, optional): Negative class weight. Defaults to `1.0`.
+291	            smoothing (float, optional): Label-smoothing coefficient. Defaults to `0.05`.
+292	            max_logit (float, optional): Safe logit magnitude bound. Defaults to `4.0`.
+293	            logit_reg_weight (float, optional): Quadratic barrier weight. Defaults to `0.05`.
+294	        """
+295	        super().__init__()
+296	        self.pos_weight = pos_weight
+297	        self.neg_weight = neg_weight
+298	        self.smoothing = smoothing
+299	        self.max_logit = max_logit
+300	        self.logit_reg_weight = logit_reg_weight
+301	
+302	        p_pos = 1.0 - 0.5 * smoothing
+303	        p_neg = 0.5 * smoothing
+304	        self.base_entropy = float(-(p_pos * np.log(p_pos) + p_neg * np.log(p_neg)))
+305	
+306	    def forward(self, inputs, targets):
+307	        """
+308	        Method: forward
+309	
+310	        Computes the class-weighted bounded KL divergence plus the quadratic
+311	        logit-margin barrier penalty.
+312	
+313	        Parameters:
+314	            inputs (torch.Tensor): Raw unnormalized model logits.
+315	            targets (torch.Tensor): Ground-truth binary labels (`0` or `1`).
+316	
+317	        Returns:
+318	            torch.Tensor: Scalar loss tensor.
+319	        """
+320	        inputs_flat = inputs.view(-1)
+321	        targets_flat = targets.view(-1).float()
+322	        smooth_targets = targets_flat * (1.0 - self.smoothing) + 0.5 * self.smoothing
+323	
+324	        bce = F.binary_cross_entropy_with_logits(inputs_flat, smooth_targets, reduction="none")
+325	        kl_div = torch.clamp(bce - self.base_entropy, min=0.0)
+326	
+327	        sample_weights = targets_flat * self.pos_weight + (1.0 - targets_flat) * self.neg_weight
+328	        weighted_kl = (kl_div * sample_weights).mean()
+329	
+330	        excess_logit = F.relu(torch.abs(inputs_flat) - self.max_logit)
+331	        logit_penalty = self.logit_reg_weight * (excess_logit ** 2).mean()
+332	
+333	        return weighted_kl + logit_penalty
+334	
+335	
+336	class ModelEMA:
+337	    """
+338	    Class: ModelEMA
+339	
+340	    Polyak-Ruppert Exponential Moving Average (EMA) shadow-model tracker
+341	    auto-scaled by training steps per epoch.
+342	
+343	    Variables:
+344	        ema (torch.nn.Module): Frozen evaluation copy holding smoothed weights.
+345	        decay (float): Exponential decay factor derived from `halflife_epochs`.
+346	        num_updates (int): Total EMA update steps applied.
+347	    """
+348	
+349	    def __init__(self, model, steps_per_epoch, halflife_epochs=1.25):
+350	        """
+351	        Method: __init__
+352	
+353	        Creates a deep copy of `model` in evaluation mode and computes `decay`.
+354	
+355	        Parameters:
+356	            model (torch.nn.Module): Primary trainable model.
+357	            steps_per_epoch (int): Number of optimizer steps per epoch.
+358	            halflife_epochs (float, optional): EMA half-life in epochs. Defaults to `1.25`.
+359	        """
+360	        self.ema = copy.deepcopy(model).eval()
+361	        halflife_steps = max(1.0, halflife_epochs * steps_per_epoch)
+362	        self.decay = float(np.exp(-np.log(2.0) / halflife_steps))
+363	        self.num_updates = 0
+364	        for p in self.ema.parameters():
+365	            p.requires_grad_(False)
+366	        print(f"   [EMA] Decaimento calibrado para {self.decay:.5f} (Meia-vida: {halflife_epochs} épocas)")
+367	
+368	    @torch.no_grad()
+369	    def update(self, model):
+370	        """
+371	        Method: update
+372	
+373	        Updates EMA parameters toward `model` with warmup ramp-up protection.
+374	
+375	        Parameters:
+376	            model (torch.nn.Module): Current trainable model.
+377	        """
+378	        self.num_updates += 1
+379	        d = min(self.decay, (1.0 + self.num_updates) / (10.0 + self.num_updates))
+380	        for ema_p, model_p in zip(self.ema.parameters(), model.parameters()):
+381	            ema_p.mul_(d).add_(model_p.data, alpha=1.0 - d)
+382	
+383	
+384	@torch.no_grad()
+385	def recalibrate_bn_exact(model, clean_loader, device):
+386	    """
+387	    Function: recalibrate_bn_exact
+388	
+389	    Recomputes exact cumulative population statistics (`running_mean`,
+390	    `running_var` with `momentum=None`) for all BatchNorm layers over 100% of
+391	    unaugmented training data, ensuring deterministic offline BatchNorm folding.
+392	
+393	    Parameters:
+394	        model (torch.nn.Module): Target model (typically `ema_helper.ema`).
+395	        clean_loader (DataLoader): Non-shuffled DataLoader over clean `X_train`.
+396	        device (torch.device): Execution device (`cpu` or `cuda`).
+397	
+398	    Returns:
+399	        None
+400	    """
+401	    bn_layers = [m for m in model.modules() if isinstance(m, torch.nn.modules.batchnorm._BatchNorm)]
+402	    if not bn_layers:
+403	        return
+404	
+405	    was_training = model.training
+406	    model.eval()
+407	    momenta = {}
+408	    for m in bn_layers:
+409	        m.reset_running_stats()
+410	        momenta[m] = m.momentum
+411	        m.momentum = None
+412	        m.train()
+413	
+414	    for inputs, _ in clean_loader:
+415	        model(inputs.to(device))
+416	
+417	    for m in bn_layers:
+418	        m.momentum = momenta[m]
+419	        m.eval()
+420	    model.train(was_training)
+421	
+422	
+423	def build_decoupled_optimizer_and_scheduler(model):
+424	    """
+425	    Function: build_decoupled_optimizer_and_scheduler
+426	
+427	    Builds a decoupled `AdamW` optimizer (applying weight decay strictly to
+428	    Conv1d/Linear kernels while exempting BatchNorm and biases) paired with a
+429	    linear-warmup Cosine Annealing `LambdaLR` scheduler.
+430	
+431	    Parameters:
+432	        model (torch.nn.Module): Target neural network model.
+433	
+434	    Returns:
+435	        tuple[torch.optim.AdamW, torch.optim.lr_scheduler.LambdaLR]: Configured
+436	            `(optimizer, scheduler)` pair.
+437	    """
+438	    decay_params, no_decay_params = [], []
+439	    for name, param in model.named_parameters():
+440	        if not param.requires_grad:
+441	            continue
+442	        if param.ndim >= 2 and "bn" not in name.lower() and "norm" not in name.lower():
+443	            decay_params.append(param)
+444	        else:
+445	            no_decay_params.append(param)
+446	
+447	    optimizer = optim.AdamW(
+448	        [
+449	            {"params": decay_params, "weight_decay": cfg.WEIGHT_DECAY},
+450	            {"params": no_decay_params, "weight_decay": 0.0},
+451	        ],
+452	        lr=cfg.LR_INIT,
+453	        betas=(0.9, 0.99),
+454	    )
+455	
+456	    def lr_lambda(epoch):
+457	        if epoch < cfg.WARMUP_EPOCHS:
+458	            return float(epoch + 1) / float(max(1, cfg.WARMUP_EPOCHS))
+459	        progress = float(epoch - cfg.WARMUP_EPOCHS) / float(max(1, cfg.EPOCHS - cfg.WARMUP_EPOCHS))
+460	        cosine = 0.5 * (1.0 + np.cos(np.pi * min(1.0, progress)))
+461	        min_ratio = cfg.LR_MIN / cfg.LR_INIT
+462	        return min_ratio + (1.0 - min_ratio) * cosine
+463	
+464	    return optimizer, optim.lr_scheduler.LambdaLR(optimizer, lr_lambda=lr_lambda)
+465	
+466	
+467	def apply_data_augmentation(x):
+468	    """
+469	    Function: apply_data_augmentation
+470	
+471	    Vectorized biomedical DSP augmentation pipeline designed to preserve Atrial
+472	    Fibrillation morphology (4-11 Hz fibrillatory waves) while simulating
+473	    inter-patient physiological variability.
+474	
+475	    Stages:
+476	        1. *Clean Anchors (30%)*: Preserves unwarped morphology to anchor BatchNorm.
+477	        2. *C1-Continuous Circular Stitching*: Matches window tail amplitude and
+478	           first derivative with candidate start positions to avoid spectral leakage.
+479	        3. *Crest-Factor Perturbation*: Modulates R/S peak sharpness without
+480	           altering RR-interval irregularity.
+481	        4. *Zero-Phase 3-Band FFT Equalizer*: Adjusts T-wave, P/f-wave, and R-peak
+482	           bands in frequency domain.
+483	        5. *Respiratory Wander & High-Frequency EMG Noise*: Injects >15 Hz muscle
+484	           artifacts and slow baseline drift, followed by AFE gain jitter.
+485	
+486	    Parameters:
+487	        x (torch.Tensor): Input ECG batch tensor of shape `(Batch, 1, 1500)`.
+488	
+489	    Returns:
+490	        torch.Tensor: Augmented ECG batch tensor of shape `(Batch, 1, 1500)`.
+491	    """
+492	    B, C, L = x.shape
+493	    dev, dt = x.device, x.dtype
+494	
+495	    orig_mean = x.mean(dim=-1, keepdim=True)
+496	    orig_std = x.std(dim=-1, keepdim=True).clamp(min=1e-5)
+497	    x_c = (x - orig_mean) / orig_std
+498	
+499	    is_clean = (torch.rand(B, 1, 1, device=dev) < cfg.CLEAN_ANCHOR_PROB).to(dt)
+500	    do_aug = 1.0 - is_clean
+501	
+502	    # 1. C1-Continuous Cardiac-Phase-Locked Stitching
+503	    tpl_len = 12
+504	    search_len = 120
+505	    tail = x_c[:, :, -tpl_len:]
+506	    tail_diff = tail[:, :, 1:] - tail[:, :, :-1]
+507	
+508	    cand = x_c[:, :, :search_len].unfold(2, tpl_len, 1)
+509	    cand_diff = cand[:, :, :, 1:] - cand[:, :, :, :-1]
+510	
+511	    cost = ((cand - tail.unsqueeze(2)) ** 2).mean(dim=-1) + 2.0 * (
+512	        (cand_diff - tail_diff.unsqueeze(2)) ** 2
+513	    ).mean(dim=-1)
+514	    best_idx = cost.argmin(dim=-1)
+515	
+516	    seg_len = L - search_len
+517	    stitch_start = (best_idx + tpl_len).unsqueeze(-1)
+518	    gather_idx = stitch_start + torch.arange(seg_len, device=dev).view(1, 1, seg_len)
+519	    continuation = torch.gather(x_c, 2, gather_idx)
+520	    x_ext = torch.cat([x_c, continuation], dim=2)
+521	    L_ext = x_ext.shape[-1]
+522	
+523	    start_idx = torch.randint(0, 1101, (B, 1), device=dev).to(dt)
+524	    do_warp = do_aug.squeeze(2) * (torch.rand(B, 1, device=dev) < 0.60).to(dt)
+525	    rate = 1.0 + do_warp * torch.empty(B, 1, device=dev, dtype=dt).uniform_(-0.06, 0.06)
+526	
+527	    tau = torch.linspace(0.0, 1.0, L, device=dev, dtype=dt).unsqueeze(0)
+528	    rsa_cycles = torch.empty(B, 1, device=dev, dtype=dt).uniform_(1.5, 3.0)
+529	    rsa_phase = torch.empty(B, 1, device=dev, dtype=dt).uniform_(0.0, 2.0 * np.pi)
+530	    rsa_depth = do_warp * torch.empty(B, 1, device=dev, dtype=dt).uniform_(0.0, 0.025)
+531	    warped_tau = tau + (rsa_depth / (2.0 * np.pi * rsa_cycles)) * (
+532	        torch.sin(2.0 * np.pi * rsa_cycles * tau + rsa_phase) - torch.sin(rsa_phase)
+533	    )
+534	
+535	    pos = start_idx + rate * float(L - 1) * warped_tau
+536	    idx0 = torch.floor(pos).long().clamp(0, L_ext - 2)
+537	    frac = (pos - idx0.to(dt)).clamp(0.0, 1.0).unsqueeze(1)
+538	    s0 = torch.gather(x_ext, 2, idx0.unsqueeze(1))
+539	    s1 = torch.gather(x_ext, 2, (idx0 + 1).unsqueeze(1))
+540	    x_c = s0 + frac * (s1 - s0)
+541	
+542	    # 2. Smooth Crest-Factor Perturbation
+543	    do_gamma = do_aug * (torch.rand(B, 1, 1, device=dev) < 0.65).to(dt)
+544	    gamma = 1.0 + do_gamma * torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(-0.14, 0.16)
+545	    x_c = torch.sign(x_c) * (torch.abs(x_c) + 1e-3).pow(gamma)
+546	
+547	    # 3. 3-Band Zero-Phase Physiological Equalizer (FFT Domain)
+548	    mask_eq = do_aug * (torch.rand(B, 1, 1, device=dev) < 0.75).to(dt)
+549	    if mask_eq.sum() > 0:
+550	        X_fft = torch.fft.rfft(x_c, dim=-1)
+551	        F_bins = X_fft.shape[-1]
+552	        freqs_hz = torch.linspace(0.0, cfg.TARGET_FS / 2.0, F_bins, device=dev, dtype=dt).view(1, 1, F_bins)
+553	
+554	        w_low = torch.sigmoid((3.5 - freqs_hz) / 0.8)
+555	        w_high = torch.sigmoid((freqs_hz - 11.0) / 1.5)
+556	        w_mid = (1.0 - w_low) * (1.0 - w_high)
+557	        w_sum = (w_low + w_mid + w_high).clamp(min=1e-5)
+558	
+559	        g_low = torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(0.80, 1.20)
+560	        g_mid = torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(0.86, 1.14)
+561	        g_high = torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(0.78, 1.22)
+562	
+563	        raw_gain = (g_low * w_low + g_mid * w_mid + g_high * w_high) / w_sum
+564	        spec_gain = 1.0 + mask_eq * (raw_gain - 1.0)
+565	        spec_gain[:, :, 0] = 1.0
+566	        x_c = torch.fft.irfft(X_fft * spec_gain, n=L, dim=-1)
+567	
+568	    # 4. Respiratory Modulation + High-Frequency EMG Noise + Baseline Wander
+569	    t = torch.linspace(0.0, float(cfg.WINDOW_SEC), L, device=dev, dtype=dt).view(1, 1, L)
+570	    edr_env = 1.0 + do_aug * torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(0.0, 0.12) * torch.sin(
+571	        2.0 * np.pi * torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(0.14, 0.34) * t
+572	        + torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(0.0, 2.0 * np.pi)
+573	    )
+574	    x_c = x_c * edr_env
+575	
+576	    raw_noise = torch.randn_like(x_c)
+577	    hf_emg = raw_noise - F.avg_pool1d(raw_noise, kernel_size=5, stride=1, padding=2)
+578	    do_burst = do_aug * (torch.rand(B, 1, 1, device=dev) < 0.40).to(dt)
+579	    burst_c = torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(2.0, float(cfg.WINDOW_SEC) - 2.0)
+580	    burst_w = torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(1.0, 3.5)
+581	    burst_amp = do_burst * torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(0.02, 0.07)
+582	    emg_artifact = burst_amp * hf_emg * torch.exp(-0.5 * ((t - burst_c) / burst_w) ** 2)
+583	
+584	    do_wander = do_aug * (torch.rand(B, 1, 1, device=dev) < 0.35).to(dt)
+585	    wander_c = torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(1.5, float(cfg.WINDOW_SEC) - 1.5)
+586	    wander_w = torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(0.65, 1.80)
+587	    wander_amp = do_wander * torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(-0.22, 0.22)
+588	    baseline_wander = wander_amp * torch.exp(-0.5 * ((t - wander_c) / wander_w) ** 2)
+589	
+590	    bg_noise = do_aug * torch.randn_like(x_c) * torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(0.01, 0.028)
+591	    x_c = x_c + emg_artifact + baseline_wander + bg_noise
+592	
+593	    x_c = (x_c - x_c.mean(dim=-1, keepdim=True)) / x_c.std(dim=-1, keepdim=True).clamp(min=1e-5)
+594	    gain_jitter = 1.0 + do_aug * torch.empty(B, 1, 1, device=dev, dtype=dt).uniform_(-0.10, 0.10)
+595	
+596	    return x_c * (orig_std * gain_jitter) + orig_mean
+597	
+598	
+599	def compute_clinical_metrics(y_true, y_probs, threshold=0.50):
+600	    """
+601	    Function: compute_clinical_metrics
+602	
+603	    Computes diagnostic classification metrics prioritizing Sensitivity (Recall),
+604	    Specificity, and Geometric Mean (G-Mean) for Atrial Fibrillation screening.
+605	
+606	    Parameters:
+607	        y_true (np.ndarray | list): Ground-truth binary labels (`0` Normal, `1` AFib).
+608	        y_probs (np.ndarray | list): Predicted Sigmoid probabilities in `[0, 1]`.
+609	        threshold (float, optional): Decision boundary probability. Defaults to `0.50`.
+610	
+611	    Returns:
+612	        dict[str, float | np.ndarray]: Dictionary with `"acc"`, `"f1"`, `"sens"`,
+613	            `"spec"`, `"gmean"`, `"auc"`, `"tp"`, `"fp"`, `"tn"`, `"fn"`, and `"preds"`.
+614	    """
+615	    y_true = np.asarray(y_true).flatten()
+616	    y_probs = np.asarray(y_probs).flatten()
+617	    y_pred = (y_probs > threshold).astype(np.float32)
+618	
+619	    tn, fp, fn, tp = confusion_matrix(y_true, y_pred, labels=[0, 1]).ravel()
+620	    sens = recall_score(y_true, y_pred, pos_label=1, zero_division=0)
+621	    spec = tn / max(1, (tn + fp))
+622	    gmean = float(np.sqrt(sens * spec))
+623	    f1 = f1_score(y_true, y_pred, zero_division=0)
+624	    acc = accuracy_score(y_true, y_pred)
+625	    auc = roc_auc_score(y_true, y_probs) if len(np.unique(y_true)) > 1 else 0.5
+626	
+627	    return {
+628	        "acc": acc, "f1": f1, "sens": sens, "spec": spec,
+629	        "gmean": gmean, "auc": auc, "tp": tp, "fp": fp, "tn": tn, "fn": fn, "preds": y_pred,
+630	    }
+631	
+632	
+633	def train_one_epoch_sam(model, train_loader, criterion, optimizer, ema_helper, device):
+634	    """
+635	    Function: train_one_epoch_sam
+636	
+637	    Executes one training epoch using Sharpness-Aware Minimization (SAM) to
+638	    converge toward flat loss minima resilient to INT8 quantization noise.
+639	
+640	    Freezes BatchNorm momentum during the adversarial ascent pass (`w + eps`)
+641	    to prevent double-updating running statistics, applies global gradient norm
+642	    clipping, and updates the EMA shadow model after each step.
+643	
+644	    Parameters:
+645	        model (torch.nn.Module): Trainable `AFib_ASIC` model.
+646	        train_loader (DataLoader): Shuffled training DataLoader.
+647	        criterion (Callable): Bounded KL loss function.
+648	        optimizer (torch.optim.Optimizer): Decoupled `AdamW` optimizer.
+649	        ema_helper (ModelEMA): EMA tracker instance.
+650	        device (torch.device): Execution device.
+651	
+652	    Returns:
+653	        tuple[float, float]: `(average_loss, training_accuracy_pct)` for the epoch.
+654	    """
+655	    model.train()
+656	    running_loss, correct, total = 0.0, 0, 0
+657	
+658	    bn_layers = [m for m in model.modules() if isinstance(m, torch.nn.modules.batchnorm._BatchNorm)]
+659	    kernel_params = [
+660	        p for n, p in model.named_parameters()
+661	        if p.requires_grad and p.ndim >= 2 and "bn" not in n.lower() and "norm" not in n.lower()
+662	    ]
+663	
+664	    for inputs, labels in train_loader:
+665	        inputs, labels = inputs.to(device), labels.to(device)
+666	        inputs = apply_data_augmentation(inputs)
+667	
+668	        # Step 1: Forward/Backward at current weights w
+669	        optimizer.zero_grad()
+670	        outputs = model(inputs)
+671	        loss = criterion(outputs, labels)
+672	        loss.backward()
+673	
+674	        if cfg.SAM_RHO > 0.0 and len(kernel_params) > 0:
+675	            grad_norm = torch.norm(
+676	                torch.stack([p.grad.detach().norm(2) for p in kernel_params if p.grad is not None]), 2
+677	            )
+678	            scale = cfg.SAM_RHO / (grad_norm + 1e-12)
+679	            saved_eps = []
+680	
+681	            with torch.no_grad():
+682	                for p in kernel_params:
+683	                    if p.grad is None:
+684	                        saved_eps.append(None)
+685	                        continue
+686	                    eps = p.grad.detach() * scale
+687	                    p.add_(eps)
+688	                    saved_eps.append(eps)
+689	
+690	            # Step 2: Adversarial pass at (w + eps) with frozen BN statistics
+691	            saved_momenta = [m.momentum for m in bn_layers]
+692	            for m in bn_layers:
+693	                m.momentum = 0.0
+694	
+695	            optimizer.zero_grad()
+696	            loss_adv = criterion(model(inputs), labels)
+697	            loss_adv.backward()
+698	
+699	            for m, mom in zip(bn_layers, saved_momenta):
+700	                m.momentum = mom
+701	
+702	            with torch.no_grad():
+703	                for p, eps in zip(kernel_params, saved_eps):
+704	                    if eps is not None:
+705	                        p.sub_(eps)
+706	
+707	        torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=cfg.GRAD_CLIP_NORM)
+708	        optimizer.step()
+709	        ema_helper.update(model)
+710	
+711	        running_loss += loss.item()
+712	        preds = (outputs.detach().view(-1) > 0.0).float()
+713	        correct += (preds == labels.view(-1).float()).sum().item()
+714	        total += labels.numel()
+715	
+716	    return running_loss / len(train_loader), (correct / max(1, total)) * 100.0
+717	
+718	
+719	@torch.no_grad()
+720	def collect_inference(model, loader, device, criterion=None):
+721	    """
+722	    Function: collect_inference
+723	
+724	    Runs gradient-free bulk inference over a DataLoader, collecting raw logits,
+725	    clipped Sigmoid probabilities, ground-truth labels, and input waveforms.
+726	
+727	    Parameters:
+728	        model (torch.nn.Module): Model in evaluation mode.
+729	        loader (DataLoader): Evaluation DataLoader.
+730	        device (torch.device): Execution device.
+731	        criterion (Callable, optional): Loss function for validation loss tracking.
+732	
+733	    Returns:
+734	        tuple: `(avg_loss, all_trues, all_logits, all_probs, all_signals)`.
+735	    """
+736	    model.eval()
+737	    total_loss = 0.0
+738	    all_trues, all_logits, all_signals = [], [], []
+739	
+740	    for inputs, labels in loader:
+741	        inputs, labels = inputs.to(device), labels.to(device)
+742	        outputs = model(inputs)
+743	
+744	        if criterion is not None:
+745	            total_loss += criterion(outputs, labels).item()
+746	
+747	        all_trues.extend(labels.view(-1).cpu().numpy())
+748	        all_logits.extend(outputs.view(-1).cpu().numpy())
+749	        all_signals.extend(inputs.cpu().numpy())
+750	
+751	    avg_loss = total_loss / max(1, len(loader)) if criterion is not None else 0.0
+752	    all_logits = np.asarray(all_logits, dtype=np.float64)
+753	    all_probs = 1.0 / (1.0 + np.exp(-np.clip(all_logits, -30.0, 30.0)))
+754	
+755	    return avg_loss, np.asarray(all_trues), all_logits, all_probs, all_signals
+756	
+757	
+758	def find_optimal_threshold_on_val(model, val_loader, device):
+759	    """
+760	    Function: find_optimal_threshold_on_val
+761	
+762	    Performs Bayesian threshold calibration with James-Stein shrinkage on `X_val`
+763	    to determine the optimal decision boundary `shrunk_tau`.
+764	
+765	    Hardware Mapping:
+766	        Because the RTL classifier resolves `pred_out = ~acc_msb` (`logit >= 0`),
+767	        the calibrated threshold `shrunk_tau` is subtracted from `fc.bias`
+768	        (`-shrunk_tau` ASIC Bias Offset) during INT8 weight export.
+769	
+770	    Parameters:
+771	        model (torch.nn.Module): Trained EMA model.
+772	        val_loader (DataLoader): Validation DataLoader.
+773	        device (torch.device): Execution device.
+774	
+775	    Returns:
+776	        tuple[float, float, float, float]: `(best_th, shrunk_tau, shrunk_gmean, val_auc)`.
+777	    """
+778	    _, val_trues, val_logits, val_probs, _ = collect_inference(model, val_loader, device)
+779	
+780	    pos_logits = val_logits[val_trues == 1]
+781	    neg_logits = val_logits[val_trues == 0]
+782	    val_auc = roc_auc_score(val_trues, val_probs) if len(np.unique(val_trues)) > 1 else 0.5
+783	
+784	    best_raw_tau = 0.0
+785	    best_obj = -1e9
+786	    s = cfg.CALIB_INTER_SIGMA
+787	
+788	    for tau in np.linspace(-cfg.CALIB_MAX_LOGIT, cfg.CALIB_MAX_LOGIT, 261):
+789	        smooth_sens = float(np.mean(1.0 / (1.0 + np.exp(-np.clip((pos_logits - tau) / s, -25.0, 25.0)))))
+790	        smooth_spec = float(np.mean(1.0 / (1.0 + np.exp(-np.clip((tau - neg_logits) / s, -25.0, 25.0)))))
+791	        smooth_gmean = float(np.sqrt(smooth_sens * smooth_spec))
+792	
+793	        sens_deficit = max(0.0, smooth_spec - smooth_sens)
+794	        balance_gap = abs(smooth_sens - smooth_spec)
+795	        prior_reg = 0.08 * (tau ** 2)
+796	
+797	        obj = smooth_gmean - 0.025 * balance_gap - 0.06 * sens_deficit - prior_reg
+798	        if obj > best_obj:
+799	            best_obj = obj
+800	            best_raw_tau = float(tau)
+801	
+802	    shrunk_tau = float(cfg.CALIB_SHRINKAGE * best_raw_tau)
+803	    shrunk_sens = float(np.mean(1.0 / (1.0 + np.exp(-np.clip((pos_logits - shrunk_tau) / s, -25.0, 25.0)))))
+804	    shrunk_spec = float(np.mean(1.0 / (1.0 + np.exp(-np.clip((shrunk_tau - neg_logits) / s, -25.0, 25.0)))))
+805	    shrunk_gmean = float(np.sqrt(shrunk_sens * shrunk_spec))
+806	
+807	    best_th = float(1.0 / (1.0 + np.exp(-shrunk_tau)))
+808	    return best_th, shrunk_tau, shrunk_gmean, float(val_auc)
+809	
+810	
+811	def plot_training_curves(train_losses, val_losses, train_accs, val_gmeans, val_aucs, best_epoch, metrics_dir):
+812	    """
+813	    Function: plot_training_curves
+814	
+815	    Saves loss convergence and inter-patient clinical metric curves (`learning_curves.png`),
+816	    marking the Golden Epoch selected by `EarlyStopping`.
+817	
+818	    Parameters:
+819	        train_losses (list[float]): Per-epoch training KL loss.
+820	        val_losses (list[float]): Per-epoch validation KL loss.
+821	        train_accs (list[float]): Per-epoch training accuracy (%).
+822	        val_gmeans (list[float]): Per-epoch validation smooth G-Mean (%).
+823	        val_aucs (list[float]): Per-epoch validation ROC-AUC (%).
+824	        best_epoch (int): Selected Golden Epoch index.
+825	        metrics_dir (str): Output directory for `learning_curves.png`.
+826	
+827	    Returns:
+828	        None
+829	    """
+830	    epochs = range(1, len(train_losses) + 1)
+831	    plt.figure(figsize=(12, 5))
+832	
+833	    plt.subplot(1, 2, 1)
+834	    plt.plot(epochs, train_losses, "b-", label="Train KL Loss")
+835	    plt.plot(epochs, val_losses, "r-", label="Val KL Loss (EMA)")
+836	    plt.axvline(x=best_epoch, color="k", linestyle="--", alpha=0.7, label=f"Golden Epoch ({best_epoch})")
+837	    plt.title("Convergence Curve (SAM + Bounded KL)")
+838	    plt.xlabel("Epochs")
+839	    plt.ylabel("KL Loss")
+840	    plt.legend()
+841	    plt.grid(True)
+842	
+843	    plt.subplot(1, 2, 2)
+844	    plt.plot(epochs, train_accs, "b-", alpha=0.75, label="Train Acc")
+845	    plt.plot(epochs, val_gmeans, "r-", linewidth=2, label="Val Smooth G-Mean")
+846	    plt.plot(epochs, val_aucs, "g--", linewidth=1.8, label="Val ROC-AUC")
+847	    plt.axvline(x=best_epoch, color="k", linestyle="--", alpha=0.7, label=f"Golden Epoch ({best_epoch})")
+848	    plt.title("Inter-Patient Clinical Evolution")
+849	    plt.xlabel("Epochs")
+850	    plt.ylabel("Metric (%)")
+851	    plt.legend()
+852	    plt.grid(True)
+853	
+854	    plt.tight_layout()
+855	    plt.savefig(os.path.join(metrics_dir, "learning_curves.png"), dpi=300)
+856	    plt.close()
+857	
+858	
+859	def plot_logit_histogram(test_logits, test_trues, threshold_tau, paths):
+860	    """
+861	    Function: plot_logit_histogram
+862	
+863	    Generates `logit_calibration_distribution.png` comparing Normal vs. AFib
+864	    output logit densities against `threshold_tau` and the `[-4.0, +4.0]`
+865	    dynamic range bounds for Symmetric INT8 PTQ (21-bit MAC).
+866	
+867	    Parameters:
+868	        test_logits (np.ndarray): Unnormalized test logits.
+869	        test_trues (np.ndarray): Ground-truth test labels.
+870	        threshold_tau (float): Calibrated logit threshold `tau`.
+871	        paths (dict[str, str]): Output directory mapping.
+872	
+873	    Returns:
+874	        None
+875	    """
+876	    plt.figure(figsize=(8, 5))
+877	    sns.histplot(test_logits[test_trues == 0], color="blue", label="Normal", kde=True, stat="density", bins=40, alpha=0.5)
+878	    sns.histplot(test_logits[test_trues == 1], color="red", label="AFib", kde=True, stat="density", bins=40, alpha=0.5)
+879	    plt.axvline(x=threshold_tau, color="black", linestyle="-", linewidth=2, label=f"HW Threshold ({threshold_tau:+.2f})")
+880	
+881	    plt.axvline(x=-4.0, color="gray", linestyle=":", label="INT8 Margin (-4.0)")
+882	    plt.axvline(x=4.0, color="gray", linestyle=":", label="INT8 Margin (+4.0)")
+883	    plt.xlim(-6, 6)
+884	
+885	    plt.title("Test Logit Distribution vs. RTL Calibration (INT8 / 21-bit MAC)")
+886	    plt.xlabel("Z (Output Logit before Sigmoid)")
+887	    plt.ylabel("Density")
+888	    plt.legend()
+889	    plt.tight_layout()
+890	    plt.savefig(os.path.join(paths["metrics"], "logit_calibration_distribution.png"), dpi=300)
+891	    plt.close()
+892	
+893	
+894	def evaluate_and_plot(model, test_loader, device, paths, threshold=0.50, hw_logit_offset=0.0):
+895	    """
+896	    Function: evaluate_and_plot
+897	
+898	    Executes final blind-test sign-off evaluation, writes `medical_metrics.txt`,
+899	    saves `confusion_matrix.png` and `logit_calibration_distribution.png`, and
+900	    exports representative TP, FP, TN, and FN ECG waveforms.
+901	
+902	    Parameters:
+903	        model (torch.nn.Module): Best EMA Golden Model.
+904	        test_loader (DataLoader): Blind test DataLoader (5 unseen patients).
+905	        device (torch.device): Execution device.
+906	        paths (dict[str, str]): Output directory mapping.
+907	        threshold (float, optional): Calibrated probability threshold. Defaults to `0.50`.
+908	        hw_logit_offset (float, optional): Calibrated logit threshold `tau`. Defaults to `0.0`.
+909	
+910	    Returns:
+911	        None
+912	    """
+913	    print("\n 4 - Performance Evaluation and Artifact Extraction for Tape-Out ")
+914	
+915	    _, y_true, test_logits, y_probs, all_signals = collect_inference(model, test_loader, device)
+916	
+917	    m_cal = compute_clinical_metrics(y_true, y_probs, threshold=threshold)
+918	    m_raw = compute_clinical_metrics(y_true, y_probs, threshold=0.50)
+919	
+920	    tapeout_ready = (m_cal["gmean"] >= 0.84) and (m_cal["sens"] >= 0.85) and (m_cal["spec"] >= 0.80)
+921	    status_str = "APPROVED (GO FOR INT8 PTQ / TSMC 65nm RTL)" if tapeout_ready else "REQUIRES FINE TUNING (NO-GO)"
+922	
+923	    report = (
+924	        f"  Performance Metrics Report ({cfg.VERSION_TAG}) \n"
+925	        f"Tape-Out Status: {status_str}\n"
+926	        f"Calibrated Threshold (Val Shrinkage): {threshold:.3f} (ASIC Bias Offset: {-hw_logit_offset:+.4f})\n"
+927	        f"Global Accuracy:  {m_cal['acc']*100:.2f}%\n"
+928	        f"Global ROC-AUC:   {m_cal['auc']*100:.2f}%\n"
+929	        f"Medical G-Mean:   {m_cal['gmean']*100:.2f}%  "
+930	        f"[Without offset @0.50: {m_raw['gmean']*100:.2f}% (Sens {m_raw['sens']*100:.1f}% | Spec {m_raw['spec']*100:.1f}%)]\n"
+931	        f"F1-Score (AFib):  {m_cal['f1']*100:.2f}%\n"
+932	        f"Sensitivity:      {m_cal['sens']*100:.2f}% (Prevents False Negatives)\n"
+933	        f"Specificity:      {m_cal['spec']*100:.2f}% (Prevents False Positives)\n"
+934	        f"Logit Z Range:    [Min: {np.min(test_logits):+.2f} | P01: {np.percentile(test_logits, 1):+.2f} | "
+935	        f"P99: {np.percentile(test_logits, 99):+.2f} | Max: {np.max(test_logits):+.2f}]\n"
+936	        f"Confusion Matrix: [TP: {m_cal['tp']} | FP: {m_cal['fp']} | TN: {m_cal['tn']} | FN: {m_cal['fn']}]\n"
+937	    )
+938	    print(report)
+939	
+940	    with open(os.path.join(paths["metrics"], "medical_metrics.txt"), "w") as f:
+941	        f.write(report)
+942	
+943	    plt.figure(figsize=(6, 5))
+944	    cm = np.array([[m_cal["tn"], m_cal["fp"]], [m_cal["fn"], m_cal["tp"]]])
+945	    sns.heatmap(cm, annot=True, fmt="d", cmap="Blues", xticklabels=["Normal", "AFib"], yticklabels=["Normal", "AFib"])
+946	    plt.ylabel("True Label (Golden)")
+947	    plt.xlabel("Predicted Label (Model)")
+948	    plt.title(f"Inter-Patient Confusion Matrix\n({cfg.VERSION_TAG})", fontsize=10)
+949	    plt.tight_layout()
+950	    plt.savefig(os.path.join(paths["metrics"], "confusion_matrix.png"), dpi=300)
+951	    plt.close()
+952	
+953	    plot_logit_histogram(test_logits, y_true, hw_logit_offset, paths)
+954	
+955	    cases = {"TP": -1, "FP": -1, "TN": -1, "FN": -1}
+956	    for i in range(len(y_true)):
+957	        t, p = y_true[i], m_cal["preds"][i]
+958	        if t == 1 and p == 1 and cases["TP"] == -1:
+959	            cases["TP"] = i
+960	        elif t == 0 and p == 1 and cases["FP"] == -1:
+961	            cases["FP"] = i
+962	        elif t == 0 and p == 0 and cases["TN"] == -1:
+963	            cases["TN"] = i
+964	        elif t == 1 and p == 0 and cases["FN"] == -1:
+965	            cases["FN"] = i
+966	
+967	    for label_name, idx in cases.items():
+968	        if idx != -1:
+969	            signal_array = all_signals[idx][0]
+970	            t_label = "AFib" if y_true[idx] == 1 else "Normal"
+971	            p_label = "AFib" if m_cal["preds"][idx] == 1 else "Normal"
+972	
+973	            plt.figure(figsize=(10, 4))
+974	            plt.plot(signal_array, color="blue" if t_label == p_label else "red")
+975	            plt.title(f"Test Case: {label_name} | True: {t_label} | Pred: {p_label} (Z: {test_logits[idx]:+.2f})")
+976	            plt.xlabel("Samples (60Hz)")
+977	            plt.ylabel("Normalized Amplitude")
+978	            plt.grid(True)
+979	            plt.tight_layout()
+980	            plt.savefig(os.path.join(paths["images"], f"inference_{label_name}.png"))
+981	            plt.close()
+982	
+983	
+984	def main():
+985	    """
+986	    Function: main
+987	
+988	    Primary orchestrator for the `AFib_ASIC` hardware-aware training workflow:
+989	        1. Seeds all RNGs and extracts strictly isolated inter-patient splits.
+990	        2. Instantiates `AFib_ASIC` and enforces the 921-parameter silicon cap.
+991	        3. Trains with Friendly-SAM + EMA + exact BatchNorm recalibration.
+992	        4. Calibrates `tau` via James-Stein shrinkage and runs blind-test sign-off.
+993	
+994	    Raises:
+995	        AssertionError: If trainable parameter count deviates from `921`.
+996	    """
+997	    seed_everything(cfg.SEED)
+998	    paths = setup_directories(cfg.VERSION_TAG)
+999	
+1000	    print(" 1 - Signal Extraction and Strict Inter-Patient Split (Zero Leakage)")
+1001	    X_train, y_train, X_val, y_val, X_test, y_test = fetch_inter_patient_data(cfg.TARGET_FS, cfg.WINDOW_SEC)
+1002	    print(f"\nTrain: {len(X_train)} windows | Validation: {len(X_val)} | Test: {len(X_test)}")
+1003	
+1004	    auditar_dataset(X_train, y_train, "Train")
+1005	    auditar_dataset(X_val, y_val, "Val")
+1006	    auditar_dataset(X_test, y_test, "Test")
+1007	
+1008	    num_afib, num_normal = int(np.sum(y_train == 1)), int(np.sum(y_train == 0))
+1009	    total_train = max(1, num_afib + num_normal)
+1010	    raw_ratio = (num_normal / max(1, num_afib)) ** cfg.CLASS_WEIGHT_EXP
+1011	    norm_factor = total_train / (num_afib * raw_ratio + num_normal * 1.0)
+1012	    pos_w, neg_w = float(raw_ratio * norm_factor), float(norm_factor)
+1013	    print(f"KL Loss Weights -> AFib: {pos_w:.3f} | Normal: {neg_w:.3f}")
+1014	
+1015	    train_dataset = ECGDataset(X_train, y_train)
+1016	    train_loader = DataLoader(train_dataset, batch_size=cfg.BATCH_SIZE, shuffle=True, drop_last=True)
+1017	    clean_bn_loader = DataLoader(train_dataset, batch_size=cfg.BN_BATCH_SIZE, shuffle=False, drop_last=False)
+1018	    val_loader = DataLoader(ECGDataset(X_val, y_val), batch_size=cfg.BN_BATCH_SIZE, shuffle=False)
+1019	    test_loader = DataLoader(ECGDataset(X_test, y_test), batch_size=cfg.BN_BATCH_SIZE, shuffle=False)
+1020	
+1021	    print("\n 2 - ASIC Initialization (921 parameters) and SAM + AdamW Optimizer")
+1022	    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+1023	    model = AFib_ASIC(dropout_rate=cfg.DROPOUT_RATE).to(device)
+1024	
+1025	    total_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
+1026	    assert total_params == 921, f"Silicon Violation! Expected 921 parameters, found {total_params}."
+1027	
+1028	    ema_helper = ModelEMA(model, steps_per_epoch=len(train_loader), halflife_epochs=cfg.EMA_HALFLIFE_EPOCHS)
+1029	    criterion = CalibratedMedicalKLLoss(
+1030	        pos_weight=pos_w,
+1031	        neg_weight=neg_w,
+1032	        smoothing=cfg.LABEL_SMOOTHING,
+1033	        max_logit=cfg.MAX_LOGIT_MARGIN,
+1034	        logit_reg_weight=cfg.LOGIT_REG_WEIGHT,
+1035	    )
+1036	    optimizer, scheduler = build_decoupled_optimizer_and_scheduler(model)
+1037	    early_stopping = EarlyStopping(cfg.EARLY_STOP_PATIENCE, cfg.MIN_DELTA, paths["best_model"])
+1038	
+1039	    print(f"\n 3 - Starting training loop for {cfg.EPOCHS} epochs (Friendly-SAM rho={cfg.SAM_RHO})")
+1040	    train_losses, train_accs, val_losses, val_gmeans, val_aucs = [], [], [], [], []
+1041	
+1042	    for epoch in range(cfg.EPOCHS):
+1043	        current_lr = optimizer.param_groups[0]["lr"]
+1044	        t_loss, t_acc = train_one_epoch_sam(model, train_loader, criterion, optimizer, ema_helper, device)
+1045	
+1046	        eval_model = ema_helper.ema
+1047	        recalibrate_bn_exact(eval_model, clean_bn_loader, device)
+1048	
+1049	        v_loss, _, _, _, _ = collect_inference(eval_model, val_loader, device, criterion=criterion)
+1050	        _, v_tau, v_smooth_gmean, v_auc = find_optimal_threshold_on_val(eval_model, val_loader, device)
+1051	
+1052	        v_gmean_pct = v_smooth_gmean * 100.0
+1053	        v_auc_pct = v_auc * 100.0
+1054	        val_clinical_score = 0.70 * v_gmean_pct + 0.30 * v_auc_pct
+1055	
+1056	        train_losses.append(t_loss)
+1057	        train_accs.append(t_acc)
+1058	        val_losses.append(v_loss)
+1059	        val_gmeans.append(v_gmean_pct)
+1060	        val_aucs.append(v_auc_pct)
+1061	
+1062	        print(
+1063	            f"Epoch [{epoch+1:02d}/{cfg.EPOCHS}] | LR: {current_lr:.6f} | "
+1064	            f"Train KL: {t_loss:.4f} Acc: {t_acc:.1f}% | "
+1065	            f"Val KL: {v_loss:.4f} G-Mean: {v_gmean_pct:.2f}% AUC: {v_auc_pct:.2f}% (tau: {v_tau:+.2f})"
+1066	        )
+1067	
+1068	        scheduler.step()
+1069	
+1070	        early_stopping(val_clinical_score, epoch + 1, eval_model)
+1071	        if early_stopping.early_stop:
+1072	            print("\n [Early Stopping] Optimal flat inter-patient minimum reached.")
+1073	            break
+1074	
+1075	    print("\nTraining completed. Generating convergence curves...")
+1076	    plot_training_curves(
+1077	        train_losses, val_losses, train_accs, val_gmeans, val_aucs, early_stopping.best_epoch, paths["metrics"]
+1078	    )
+1079	
+1080	    print("\n 4 - Final ASIC Offset Calibration and Blind Test Inference")
+1081	    model.load_state_dict(torch.load(paths["best_model"], map_location=device, weights_only=True))
+1082	
+1083	    best_th, hw_logit_offset, _, _ = find_optimal_threshold_on_val(model, val_loader, device)
+1084	    print(
+1085	        f"\n Optimal Final Threshold (Val Shrinkage): {best_th:.3f} | "
+1086	        f"Logit Threshold (tau): {hw_logit_offset:+.4f} | ASIC Bias Offset (-tau): {-hw_logit_offset:+.4f}"
+1087	    )
+1088	
+1089	    evaluate_and_plot(model, test_loader, device, paths, threshold=best_th, hw_logit_offset=hw_logit_offset)
+1090	
+1091	
+1092	if __name__ == "__main__":
+1093	    main()
+1094	
+
+===== jsonl_linha=169 ts=2026-11-20T17:43:41.926Z tipo=COMANDO =====
+{"command": "SP=/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC-ml-af-target-hw/ae7c9a0b-8c90-43c6-8750-8019cd159626/scratchpad && cat > $SP/exp.py <<'EOF'\nimport sys, os, time, json, argparse, numpy as np, torch\nsys.path.insert(0, '/home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/src')\nimport train as T\nfrom model import AFib_ASIC\nfrom dsp_pipeline import ECGDataset, VALID_AFDB_RECORDS\nfrom torch.utils.data import DataLoader, WeightedRandomSampler, TensorDataset\nfrom sklearn.metrics import roc_auc_score\nap=argparse.ArgumentParser()\nap.add_argument('--epochs',type=int,default=65); ap.add_argument('--lead2',type=int,default=0)\nap.add_argument('--balance',type=float,default=0.0)  # exponent for per-(patient,class) inverse freq sampler\nap.add_argument('--flip',type=float,default=0.0)\nap.add_argument('--tag',default='x'); ap.add_argument('--threads',type=int,default=4)\na=ap.parse_args(); torch.set_num_threads(a.threads)\ncfg=T.cfg; cfg.EPOCHS=a.epochs; cfg.WARMUP_EPOCHS=max(1,round(5*a.epochs/65))\nT.seed_everything(42)\nd=np.load(os.path.join(os.path.dirname(__file__),'split.npz'))\ntest=['04048','04746','05121','06995','08219']; val=['04015','04043','04126']\ntr=[r for r in VALID_AFDB_RECORDS if r not in test+val]\ndef cat(recs,ch): \n    X=np.concatenate([d[f'X{ch}_{r}'] for r in recs]); y=np.concatenate([d[f'y{ch}_{r}'] for r in recs])\n    p=np.concatenate([[i]*len(d[f'y{ch}_{r}']) for i,r in enumerate(recs)]); return X,y,p\nX0,y0,p0=cat(tr,0); Xv,yv,pv=cat(val,0)\nXt,yt,pt=(X0,y0,p0)\nif a.lead2: X1,y1,p1=cat(tr,1); Xt=np.concatenate([X0,X1]); yt=np.concatenate([y0,y1]); pt=np.concatenate([p0,p1])\nnum_afib,num_normal=int((y0==1).sum()),int((y0==0).sum())\nraw=(num_normal/num_afib)**cfg.CLASS_WEIGHT_EXP; nf=(num_afib+num_normal)/(num_afib*raw+num_normal); pos_w,neg_w=raw*nf,nf\nds=ECGDataset(Xt,yt)\nif a.balance>0:\n    key=pt*2+yt.astype(int); cnt=np.bincount(key); w=cnt[key].astype(float)**(-a.balance)\n    # preserve global class mass\n    for c in (0,1): w[yt==c]*= (yt==c).sum()/w[yt==c].sum()\n    sampler=WeightedRandomSampler(torch.tensor(w),num_samples=len(y0),replacement=True)\n    tl=DataLoader(ds,batch_size=cfg.BATCH_SIZE,sampler=sampler,drop_last=True)\nelse:\n    if a.lead2:\n        sampler=torch.utils.data.RandomSampler(ds,replacement=False,num_samples=len(y0))\n        tl=DataLoader(ds,batch_size=cfg.BATCH_SIZE,sampler=sampler,drop_last=True)\n    else: tl=DataLoader(ds,batch_size=cfg.BATCH_SIZE,shuffle=True,drop_last=True)\nbnl=DataLoader(ECGDataset(X0,y0),batch_size=256,shuffle=False)\nvl=DataLoader(ECGDataset(Xv,yv),batch_size=256,shuffle=False)\nif a.flip>0:\n    aug=T.apply_data_augmentation\n    def aug2(x):\n        x=aug(x); s=torch.where(torch.rand(x.shape[0],1,1)<a.flip,-1.0,1.0); return x*s\n    T.apply_data_augmentation=aug2\nmodel=AFib_ASIC(dropout_rate=cfg.DROPOUT_RATE)\nema=T.ModelEMA(model,len(tl),cfg.EMA_HALFLIFE_EPOCHS)\ncrit=T.CalibratedMedicalKLLoss(pos_weight=pos_w,neg_weight=neg_w,smoothing=cfg.LABEL_SMOOTHING,max_logit=cfg.MAX_LOGIT_MARGIN,logit_reg_weight=cfg.LOGIT_REG_WEIGHT)\nopt,sch=T.build_decoupled_optimizer_and_scheduler(model)\nhist=[]; best=None\ndef m(y,z):\n    p=(z>0); se=p[y==1].mean(); sp=1-p[y==0].mean(); return dict(acc=float((p==y).mean()),g=float(np.sqrt(se*sp)),auc=float(roc_auc_score(y,z)),se=float(se),sp=float(sp))\nfor ep in range(cfg.EPOCHS):\n    t=time.time(); l,_=T.train_one_epoch_sam(model,tl,crit,opt,ema,'cpu'); e=ema.ema; T.recalibrate_bn_exact(e,bnl,'cpu')\n    trl,ytr,ztr,_,_=T.collect_inference(e,bnl,'cpu',crit); vll,yvv,zv,_,_=T.collect_inference(e,vl,'cpu',crit)\n    _,tau,sg,vauc=T.find_optimal_threshold_on_val(e,vl,'cpu'); score=70*sg+30*vauc\n    pp={r:m(yv[pv==i],zv[pv==i]) if len(np.unique(yv[pv==i]))>1 else None for i,r in enumerate(val)}\n    h=dict(ep=ep+1,trl=trl,vl=vll,tr=m(ytr,ztr),va=m(yvv,zv),score=score,pp=pp,sec=time.time()-t); hist.append(h); sch.step()\n    if best is None or score>best[0]+cfg.MIN_DELTA: best=(score,ep+1); torch.save(e.state_dict(),os.path.join(os.path.dirname(__file__),f'm_{a.tag}.pth'))\n    print(f\"{a.tag} ep{ep+1} {h['sec']:.0f}s trL {trl:.3f} vL {vll:.3f} trAcc {h['tr']['acc']:.3f} vAcc {h['va']['acc']:.3f} trG {h['tr']['g']:.3f} vG {h['va']['g']:.3f} vAUC {h['va']['auc']:.3f} score {score:.2f} | 04043 auc {pp['04043']['auc']:.3f} sp {pp['04043']['sp']:.3f}\",flush=True)\njson.dump(dict(hist=hist,best=best),open(os.path.join(os.path.dirname(__file__),f'h_{a.tag}.json'),'w'))\nprint('BEST',best)\nEOF\ncd $SP && timeout 300 ~/.conda/envs/spyder-env/bin/python exp.py --epochs 2 --tag t 2>&1 | grep -v Warn | tail -5", "timeout": 320000}
+
+===== jsonl_linha=389 ts=2026-11-20T18:29:28.161Z tipo=COMANDO =====
+{"command": "cat > /tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC-ml-af-target-hw/ae7c9a0b-8c90-43c6-8750-8019cd159626/scratchpad/newmain.py <<'EOF'\ndef main():\n    \"\"\"\n    Function: main\n\n    Primary orchestrator for the `AFib_ASIC` hardware-aware training workflow:\n        1. Seeds all RNGs and extracts strictly isolated inter-patient splits\n           (plus the ECG2 lead of the training patients, `Protocol.USE_AUX_LEAD`).\n        2. Instantiates `AFib_ASIC` and enforces the 921-parameter silicon cap.\n        3. Trains with Friendly-SAM + EMA + exact BatchNorm recalibration and\n           logs apples-to-apples train/val curves every epoch.\n        4. Calibrates `tau` via James-Stein shrinkage and runs blind-test sign-off,\n           including a per-patient breakdown of validation and test.\n\n    Raises:\n        AssertionError: If trainable parameter count deviates from `921`.\n    \"\"\"\n    seed_everything(cfg.SEED)\n    paths = setup_directories(cfg.VERSION_TAG)\n\n    print(\" 1 - Signal Extraction and Strict Inter-Patient Split (Zero Leakage)\")\n    X_train, y_train, X_val, y_val, X_test, y_test, (_, id_val, id_test) = fetch_inter_patient_data(\n        cfg.TARGET_FS, cfg.WINDOW_SEC, return_patient_ids=True\n    )\n    print(f\"\\nTrain: {len(X_train)} windows | Validation: {len(X_val)} | Test: {len(X_test)}\")\n\n    auditar_dataset(X_train, y_train, \"Train\")\n    auditar_dataset(X_val, y_val, \"Val\")\n    auditar_dataset(X_test, y_test, \"Test\")\n\n    # Class weights are computed on the ECG1 training split exactly as in v17b\n    # (the ECG2 copy has identical labels, so the ratio would be the same).\n    num_afib, num_normal = int(np.sum(y_train == 1)), int(np.sum(y_train == 0))\n    total_train = max(1, num_afib + num_normal)\n    raw_ratio = (num_normal / max(1, num_afib)) ** cfg.CLASS_WEIGHT_EXP\n    norm_factor = total_train / (num_afib * raw_ratio + num_normal * 1.0)\n    pos_w, neg_w = float(raw_ratio * norm_factor), float(norm_factor)\n    print(f\"KL Loss Weights -> AFib: {pos_w:.3f} | Normal: {neg_w:.3f}\")\n\n    clean_train_dataset = ECGDataset(X_train, y_train)\n    if proto.USE_AUX_LEAD:\n        X_aux, y_aux = fetch_auxiliary_lead_train_data(cfg.TARGET_FS, cfg.WINDOW_SEC, channel=1)\n        auditar_dataset(X_aux, y_aux, \"Train ECG2 (aux)\")\n        train_dataset = ECGDataset(np.concatenate([X_train, X_aux]), np.concatenate([y_train, y_aux]))\n        # Same number of optimizer steps per epoch as v17b (so the EMA half-life,\n        # warmup and cosine schedule keep their meaning); each epoch draws a fresh\n        # random subset of the ECG1+ECG2 pool.\n        sampler = torch.utils.data.RandomSampler(train_dataset, replacement=False, num_samples=len(X_train))\n        train_loader = DataLoader(train_dataset, batch_size=cfg.BATCH_SIZE, sampler=sampler, drop_last=True)\n    else:\n        train_loader = DataLoader(clean_train_dataset, batch_size=cfg.BATCH_SIZE, shuffle=True, drop_last=True)\n\n    # ECG1 only: the lead the ASIC sees. Used for BN recalibration and the train curve.\n    clean_bn_loader = DataLoader(clean_train_dataset, batch_size=cfg.BN_BATCH_SIZE, shuffle=False, drop_last=False)\n    val_loader = DataLoader(ECGDataset(X_val, y_val), batch_size=cfg.BN_BATCH_SIZE, shuffle=False)\n    test_loader = DataLoader(ECGDataset(X_test, y_test), batch_size=cfg.BN_BATCH_SIZE, shuffle=False)\n\n    print(\"\\n 2 - ASIC Initialization (921 parameters) and SAM + AdamW Optimizer\")\n    device = torch.device(\"cuda\" if torch.cuda.is_available() else \"cpu\")\n    model = AFib_ASIC(dropout_rate=cfg.DROPOUT_RATE).to(device)\n\n    total_params = sum(p.numel() for p in model.parameters() if p.requires_grad)\n    assert total_params == 921, f\"Silicon Violation! Expected 921 parameters, found {total_params}.\"\n\n    ema_helper = ModelEMA(model, steps_per_epoch=len(train_loader), halflife_epochs=cfg.EMA_HALFLIFE_EPOCHS)\n    criterion = CalibratedMedicalKLLoss(\n        pos_weight=pos_w,\n        neg_weight=neg_w,\n        smoothing=cfg.LABEL_SMOOTHING,\n        max_logit=cfg.MAX_LOGIT_MARGIN,\n        logit_reg_weight=cfg.LOGIT_REG_WEIGHT,\n    )\n    optimizer, scheduler = build_decoupled_optimizer_and_scheduler(model)\n    early_stopping = EarlyStopping(cfg.EARLY_STOP_PATIENCE, cfg.MIN_DELTA, paths[\"best_model\"])\n\n    print(f\"\\n 3 - Starting training loop for {cfg.EPOCHS} epochs (Friendly-SAM rho={cfg.SAM_RHO})\")\n    keys = [\"loss\", \"acc\", \"bal_acc\", \"gmean\", \"auc\"]\n    history = {f\"{s}_{k}\": [] for s in (\"train\", \"val\") for k in keys}\n    history.update({\"train_loss_online\": [], \"val_smooth_gmean\": [], \"val_score\": []})\n\n    for epoch in range(cfg.EPOCHS):\n        current_lr = optimizer.param_groups[0][\"lr\"]\n        t_loss_online, _ = train_one_epoch_sam(model, train_loader, criterion, optimizer, ema_helper, device)\n\n        eval_model = ema_helper.ema\n        recalibrate_bn_exact(eval_model, clean_bn_loader, device)\n\n        # Identical protocol on both splits (same model, mode, loss, threshold, metrics).\n        tr = evaluate_split(eval_model, clean_bn_loader, criterion, device, proto.EVAL_THRESHOLD_LOGIT)\n        va = evaluate_split(eval_model, val_loader, criterion, device, proto.EVAL_THRESHOLD_LOGIT)\n\n        # Model-selection score unchanged from v17b (smooth G-Mean @ shrunk tau + AUC).\n        _, v_tau, v_smooth_gmean, v_auc = find_optimal_threshold_on_val(eval_model, val_loader, device)\n        val_clinical_score = 0.70 * v_smooth_gmean * 100.0 + 0.30 * v_auc * 100.0\n\n        for k in keys:\n            history[f\"train_{k}\"].append(tr[k])\n            history[f\"val_{k}\"].append(va[k])\n        history[\"train_loss_online\"].append(t_loss_online)\n        history[\"val_smooth_gmean\"].append(v_smooth_gmean)\n        history[\"val_score\"].append(val_clinical_score)\n\n        print(\n            f\"Epoch [{epoch+1:02d}/{cfg.EPOCHS}] | LR: {current_lr:.6f} | \"\n            f\"Loss tr/val: {tr['loss']:.4f}/{va['loss']:.4f} | \"\n            f\"Acc tr/val: {tr['acc']*100:.1f}/{va['acc']*100:.1f}% | \"\n            f\"BalAcc tr/val: {tr['bal_acc']*100:.1f}/{va['bal_acc']*100:.1f}% | \"\n            f\"AUC tr/val: {tr['auc']*100:.2f}/{va['auc']*100:.2f}% | \"\n            f\"Score: {val_clinical_score:.2f} (tau {v_tau:+.2f})\"\n        )\n\n        scheduler.step()\n\n        early_stopping(val_clinical_score, epoch + 1, eval_model)\n        if early_stopping.early_stop:\n            print(\"\\n [Early Stopping] Optimal flat inter-patient minimum reached.\")\n            break\n\n    print(\"\\nTraining completed. Generating convergence curves...\")\n    plot_training_curves(history, early_stopping.best_epoch, paths[\"metrics\"])\n    with open(os.path.join(paths[\"metrics\"], \"training_history.json\"), \"w\") as f:\n        json.dump({\"best_epoch\": early_stopping.best_epoch, **history}, f, indent=1)\n\n    print(\"\\n 4 - Final ASIC Offset Calibration and Blind Test Inference\")\n    model.load_state_dict(torch.load(paths[\"best_model\"], map_location=device, weights_only=True))\n\n    best_th, hw_logit_offset, _, _ = find_optimal_threshold_on_val(model, val_loader, device)\n    print(\n        f\"\\n Optimal Final Threshold (Val Shrinkage): {best_th:.3f} | \"\n        f\"Logit Threshold (tau): {hw_logit_offset:+.4f} | ASIC Bias Offset (-tau): {-hw_logit_offset:+.4f}\"\n    )\n\n    evaluate_and_plot(model, test_loader, device, paths, threshold=best_th, hw_logit_offset=hw_logit_offset)\n\n    # Golden-epoch summary with identical protocol on train/val/test, plus per-patient tables.\n    g = early_stopping.best_epoch - 1\n    te = evaluate_split(model, test_loader, criterion, device, proto.EVAL_THRESHOLD_LOGIT)\n    va = evaluate_split(model, val_loader, criterion, device, proto.EVAL_THRESHOLD_LOGIT)\n    summary = (\n        f\"\\nGolden epoch {early_stopping.best_epoch}: same protocol on every split (EMA, eval, clean ECG1, z >= 0)\\n\"\n        f\"{'Split':>6} {'Loss':>8} {'Acc':>7} {'BalAcc':>7} {'AUC':>7}\\n\"\n        f\"{'Train':>6} {history['train_loss'][g]:8.4f} {history['train_acc'][g]*100:7.2f} \"\n        f\"{history['train_bal_acc'][g]*100:7.2f} {history['train_auc'][g]*100:7.2f}\\n\"\n        f\"{'Val':>6} {va['loss']:8.4f} {va['acc']*100:7.2f} {va['bal_acc']*100:7.2f} {va['auc']*100:7.2f}\\n\"\n        f\"{'Test':>6} {te['loss']:8.4f} {te['acc']*100:7.2f} {te['bal_acc']*100:7.2f} {te['auc']*100:7.2f}\\n\"\n    )\n    summary += per_patient_report(va[\"trues\"], va[\"logits\"], id_val, hw_logit_offset, \"Per-patient VALIDATION\")\n    summary += per_patient_report(te[\"trues\"], te[\"logits\"], id_test, hw_logit_offset, \"Per-patient TEST\")\n    print(summary)\n    with open(os.path.join(paths[\"metrics\"], \"medical_metrics.txt\"), \"a\") as f:\n        f.write(summary)\n\n\nEOF\n~/.conda/envs/spyder-env/bin/python - <<'EOF'\np='train.py'; s=open(p).read()\ni=s.index('def main():'); j=s.index('if __name__ == \"__main__\":')\ns=s[:i]+open('/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC-ml-af-target-hw/ae7c9a0b-8c90-43c6-8750-8019cd159626/scratchpad/newmain.py').read()+s[j:]\ns=s.replace(\"import os\\nimport copy\\n\",\"import os\\nimport copy\\nimport json\\n\",1)\ns=s.replace(\"from dsp_pipeline import auditar_dataset, fetch_inter_patient_data, ECGDataset\",\n \"from dsp_pipeline import (\\n    auditar_dataset,\\n    fetch_inter_patient_data,\\n    fetch_auxiliary_lead_train_data,\\n    ECGDataset,\\n)\")\nopen(p,'w').write(s)\nEOF\n~/.conda/envs/spyder-env/bin/python -c \"import ast;ast.parse(open('train.py').read())\" && echo OK"}
+
+===== jsonl_linha=397 ts= tipo=COMANDO =====
+{"command": "cd /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/src && cat > /tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC-ml-af-target-hw/ae7c9a0b-8c90-43c6-8750-8019cd159626/scratchpad/newmain.py <<'EOF'\ndef main():\n    \"\"\"\n    Function: main\n\n    Primary orchestrator for the `AFib_ASIC` hardware-aware training workflow:\n        1. Seeds all RNGs and extracts strictly isolated inter-patient splits\n           (plus the ECG2 lead of the training patients, `Protocol.USE_AUX_LEAD`).\n        2. Instantiates `AFib_ASIC` and enforces the 921-parameter silicon cap.\n        3. Trains with Friendly-SAM + EMA + exact BatchNorm recalibration and\n           logs apples-to-apples train/val curves every epoch.\n        4. Calibrates `tau` via James-Stein shrinkage and runs blind-test sign-off,\n           including a per-patient breakdown of validation and test.\n\n    Raises:\n        AssertionError: If trainable parameter count deviates from `921`.\n    \"\"\"\n    seed_everything(cfg.SEED)\n    paths = setup_directories(cfg.VERSION_TAG)\n\n    print(\" 1 - Signal Extraction and Strict Inter-Patient Split (Zero Leakage)\")\n    X_train, y_train, X_val, y_val, X_test, y_test, (_, id_val, id_test) = fetch_inter_patient_data(\n        cfg.TARGET_FS, cfg.WINDOW_SEC, return_patient_ids=True\n    )\n    print(f\"\\nTrain: {len(X_train)} windows | Validation: {len(X_val)} | Test: {len(X_test)}\")\n\n    auditar_dataset(X_train, y_train, \"Train\")\n    auditar_dataset(X_val, y_val, \"Val\")\n    auditar_dataset(X_test, y_test, \"Test\")\n\n    # Class weights are computed on the ECG1 training split exactly as in v17b\n    # (the ECG2 copy has identical labels, so the ratio would be the same).\n    num_afib, num_normal = int(np.sum(y_train == 1)), int(np.sum(y_train == 0))\n    total_train = max(1, num_afib + num_normal)\n    raw_ratio = (num_normal / max(1, num_afib)) ** cfg.CLASS_WEIGHT_EXP\n    norm_factor = total_train / (num_afib * raw_ratio + num_normal * 1.0)\n    pos_w, neg_w = float(raw_ratio * norm_factor), float(norm_factor)\n    print(f\"KL Loss Weights -> AFib: {pos_w:.3f} | Normal: {neg_w:.3f}\")\n\n    clean_train_dataset = ECGDataset(X_train, y_train)\n    if proto.USE_AUX_LEAD:\n        X_aux, y_aux = fetch_auxiliary_lead_train_data(cfg.TARGET_FS, cfg.WINDOW_SEC, channel=1)\n        auditar_dataset(X_aux, y_aux, \"Train ECG2 (aux)\")\n        train_dataset = ECGDataset(np.concatenate([X_train, X_aux]), np.concatenate([y_train, y_aux]))\n        # Same number of optimizer steps per epoch as v17b (so the EMA half-life,\n        # warmup and cosine schedule keep their meaning); each epoch draws a fresh\n        # random subset of the ECG1+ECG2 pool.\n        sampler = torch.utils.data.RandomSampler(train_dataset, replacement=False, num_samples=len(X_train))\n        train_loader = DataLoader(train_dataset, batch_size=cfg.BATCH_SIZE, sampler=sampler, drop_last=True)\n    else:\n        train_loader = DataLoader(clean_train_dataset, batch_size=cfg.BATCH_SIZE, shuffle=True, drop_last=True)\n\n    # ECG1 only: the lead the ASIC sees. Used for BN recalibration and the train curve.\n    clean_bn_loader = DataLoader(clean_train_dataset, batch_size=cfg.BN_BATCH_SIZE, shuffle=False, drop_last=False)\n    val_loader = DataLoader(ECGDataset(X_val, y_val), batch_size=cfg.BN_BATCH_SIZE, shuffle=False)\n    test_loader = DataLoader(ECGDataset(X_test, y_test), batch_size=cfg.BN_BATCH_SIZE, shuffle=False)\n\n    print(\"\\n 2 - ASIC Initialization (921 parameters) and SAM + AdamW Optimizer\")\n    device = torch.device(\"cuda\" if torch.cuda.is_available() else \"cpu\")\n    model = AFib_ASIC(dropout_rate=cfg.DROPOUT_RATE).to(device)\n\n    total_params = sum(p.numel() for p in model.parameters() if p.requires_grad)\n    assert total_params == 921, f\"Silicon Violation! Expected 921 parameters, found {total_params}.\"\n\n    ema_helper = ModelEMA(model, steps_per_epoch=len(train_loader), halflife_epochs=cfg.EMA_HALFLIFE_EPOCHS)\n    criterion = CalibratedMedicalKLLoss(\n        pos_weight=pos_w,\n        neg_weight=neg_w,\n        smoothing=cfg.LABEL_SMOOTHING,\n        max_logit=cfg.MAX_LOGIT_MARGIN,\n        logit_reg_weight=cfg.LOGIT_REG_WEIGHT,\n    )\n    optimizer, scheduler = build_decoupled_optimizer_and_scheduler(model)\n    early_stopping = EarlyStopping(cfg.EARLY_STOP_PATIENCE, cfg.MIN_DELTA, paths[\"best_model\"])\n\n    print(f\"\\n 3 - Starting training loop for {cfg.EPOCHS} epochs (Friendly-SAM rho={cfg.SAM_RHO})\")\n    keys = [\"loss\", \"acc\", \"bal_acc\", \"gmean\", \"auc\"]\n    history = {f\"{s}_{k}\": [] for s in (\"train\", \"val\") for k in keys}\n    history.update({\"train_loss_online\": [], \"val_smooth_gmean\": [], \"val_score\": []})\n\n    for epoch in range(cfg.EPOCHS):\n        current_lr = optimizer.param_groups[0][\"lr\"]\n        t_loss_online, _ = train_one_epoch_sam(model, train_loader, criterion, optimizer, ema_helper, device)\n\n        eval_model = ema_helper.ema\n        recalibrate_bn_exact(eval_model, clean_bn_loader, device)\n\n        # Identical protocol on both splits (same model, mode, loss, threshold, metrics).\n        tr = evaluate_split(eval_model, clean_bn_loader, criterion, device, proto.EVAL_THRESHOLD_LOGIT)\n        va = evaluate_split(eval_model, val_loader, criterion, device, proto.EVAL_THRESHOLD_LOGIT)\n\n        # Model-selection score unchanged from v17b (smooth G-Mean @ shrunk tau + AUC).\n        _, v_tau, v_smooth_gmean, v_auc = find_optimal_threshold_on_val(eval_model, val_loader, device)\n        val_clinical_score = 0.70 * v_smooth_gmean * 100.0 + 0.30 * v_auc * 100.0\n\n        for k in keys:\n            history[f\"train_{k}\"].append(tr[k])\n            history[f\"val_{k}\"].append(va[k])\n        history[\"train_loss_online\"].append(t_loss_online)\n        history[\"val_smooth_gmean\"].append(v_smooth_gmean)\n        history[\"val_score\"].append(val_clinical_score)\n\n        print(\n            f\"Epoch [{epoch+1:02d}/{cfg.EPOCHS}] | LR: {current_lr:.6f} | \"\n            f\"Loss tr/val: {tr['loss']:.4f}/{va['loss']:.4f} | \"\n            f\"Acc tr/val: {tr['acc']*100:.1f}/{va['acc']*100:.1f}% | \"\n            f\"BalAcc tr/val: {tr['bal_acc']*100:.1f}/{va['bal_acc']*100:.1f}% | \"\n            f\"AUC tr/val: {tr['auc']*100:.2f}/{va['auc']*100:.2f}% | \"\n            f\"Score: {val_clinical_score:.2f} (tau {v_tau:+.2f})\"\n        )\n\n        scheduler.step()\n\n        early_stopping(val_clinical_score, epoch + 1, eval_model)\n        if early_stopping.early_stop:\n            print(\"\\n [Early Stopping] Optimal flat inter-patient minimum reached.\")\n            break\n\n    print(\"\\nTraining completed. Generating convergence curves...\")\n    plot_training_curves(history, early_stopping.best_epoch, paths[\"metrics\"])\n    with open(os.path.join(paths[\"metrics\"], \"training_history.json\"), \"w\") as f:\n        json.dump({\"best_epoch\": early_stopping.best_epoch, **history}, f, indent=1)\n\n    print(\"\\n 4 - Final ASIC Offset Calibration and Blind Test Inference\")\n    model.load_state_dict(torch.load(paths[\"best_model\"], map_location=device, weights_only=True))\n\n    best_th, hw_logit_offset, _, _ = find_optimal_threshold_on_val(model, val_loader, device)\n    print(\n        f\"\\n Optimal Final Threshold (Val Shrinkage): {best_th:.3f} | \"\n        f\"Logit Threshold (tau): {hw_logit_offset:+.4f} | ASIC Bias Offset (-tau): {-hw_logit_offset:+.4f}\"\n    )\n\n    evaluate_and_plot(model, test_loader, device, paths, threshold=best_th, hw_logit_offset=hw_logit_offset)\n\n    # Golden-epoch summary with identical protocol on train/val/test, plus per-patient tables.\n    g = early_stopping.best_epoch - 1\n    te = evaluate_split(model, test_loader, criterion, device, proto.EVAL_THRESHOLD_LOGIT)\n    va = evaluate_split(model, val_loader, criterion, device, proto.EVAL_THRESHOLD_LOGIT)\n    summary = (\n        f\"\\nGolden epoch {early_stopping.best_epoch}: same protocol on every split (EMA, eval, clean ECG1, z >= 0)\\n\"\n        f\"{'Split':>6} {'Loss':>8} {'Acc':>7} {'BalAcc':>7} {'AUC':>7}\\n\"\n        f\"{'Train':>6} {history['train_loss'][g]:8.4f} {history['train_acc'][g]*100:7.2f} \"\n        f\"{history['train_bal_acc'][g]*100:7.2f} {history['train_auc'][g]*100:7.2f}\\n\"\n        f\"{'Val':>6} {va['loss']:8.4f} {va['acc']*100:7.2f} {va['bal_acc']*100:7.2f} {va['auc']*100:7.2f}\\n\"\n        f\"{'Test':>6} {te['loss']:8.4f} {te['acc']*100:7.2f} {te['bal_acc']*100:7.2f} {te['auc']*100:7.2f}\\n\"\n    )\n    summary += per_patient_report(va[\"trues\"], va[\"logits\"], id_val, hw_logit_offset, \"Per-patient VALIDATION\")\n    summary += per_patient_report(te[\"trues\"], te[\"logits\"], id_test, hw_logit_offset, \"Per-patient TEST\")\n    print(summary)\n    with open(os.path.join(paths[\"metrics\"], \"medical_metrics.txt\"), \"a\") as f:\n        f.write(summary)\n\n\nEOF\n~/.conda/envs/spyder-env/bin/python - <<'EOF'\np='train.py'; s=open(p).read()\ni=s.index('def main():'); j=s.index('if __name__ == \"__main__\":')\ns=s[:i]+open('/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC-ml-af-target-hw/ae7c9a0b-8c90-43c6-8750-8019cd159626/scratchpad/newmain.py').read()+s[j:]\ns=s.replace(\"import os\\nimport copy\\n\",\"import os\\nimport copy\\nimport json\\n\",1)\ns=s.replace(\"from dsp_pipeline import auditar_dataset, fetch_inter_patient_data, ECGDataset\",\n \"from dsp_pipeline import (\\n    auditar_dataset,\\n    fetch_inter_patient_data,\\n    fetch_auxiliary_lead_train_data,\\n    ECGDataset,\\n)\")\nopen(p,'w').write(s)\nEOF\n~/.conda/envs/spyder-env/bin/python -c \"import ast;ast.parse(open('train.py').read())\" && echo OK"}
+
+===== jsonl_linha=711 ts=2026-11-20T19:42:08.868Z tipo=COMANDO =====
+{"command": "SP=/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC-ml-af-target-hw/ae7c9a0b-8c90-43c6-8750-8019cd159626/scratchpad && cd $SP && cat > port1.py <<'EOF'\nimport sys,numpy as np,torch\nsys.path.insert(0,'/home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/src')\ntorch.set_num_threads(4)\nimport train as T\nfrom model import AFib_ASIC\nfrom dsp_pipeline import ECGDataset, TRAIN_RECORDS, VAL_RECORDS\nfrom torch.utils.data import DataLoader\ncfg=T.cfg; T.seed_everything(42)\nd=np.load('split.npz')\ndef cat(recs,ch): return (np.concatenate([d[f'X{ch}_{r}'] for r in recs]),np.concatenate([d[f'y{ch}_{r}'] for r in recs]),np.concatenate([[r]*len(d[f'y{ch}_{r}']) for r in recs]))\nX0,y0,i0=cat(TRAIN_RECORDS,0); X1,y1,i1=cat(TRAIN_RECORDS,1); Xv,yv,_=cat(VAL_RECORDS,0)\nna,nn=int((y0==1).sum()),int((y0==0).sum()); raw=(nn/na)**cfg.CLASS_WEIGHT_EXP; nf=(na+nn)/(na*raw+nn)\nXp=np.concatenate([X0,X1]); yp=np.concatenate([y0,y1]); ip=np.concatenate([i0,i1])\nds=ECGDataset(Xp,yp)\nsam=torch.utils.data.WeightedRandomSampler(torch.as_tensor(T.patient_balanced_weights(yp,ip,0.5)),num_samples=len(X0),replacement=True)\ntl=DataLoader(ds,batch_size=64,sampler=sam,drop_last=True)\nbnl=DataLoader(ECGDataset(X0,y0),batch_size=256); vl=DataLoader(ECGDataset(Xv,yv),batch_size=256)\nm=AFib_ASIC(dropout_rate=cfg.DROPOUT_RATE); ema=T.ModelEMA(m,len(tl),cfg.EMA_HALFLIFE_EPOCHS)\ncrit=T.CalibratedMedicalKLLoss(pos_weight=raw*nf,neg_weight=nf,smoothing=cfg.LABEL_SMOOTHING,max_logit=cfg.MAX_LOGIT_MARGIN,logit_reg_weight=cfg.LOGIT_REG_WEIGHT)\nopt,sch=T.build_decoupled_optimizer_and_scheduler(m)\nT.train_one_epoch_sam(m,tl,crit,opt,ema,'cpu'); T.recalibrate_bn_exact(ema.ema,bnl,'cpu')\ntr=T.evaluate_split(ema.ema,bnl,crit,'cpu'); va=T.evaluate_split(ema.ema,vl,crit,'cpu')\nprint('cache+train.py ep1', tr['loss'], va['loss'], va['auc'])\nprint('data equal check: aux lead counts', len(X1))\nEOF\n~/.conda/envs/spyder-env/bin/python port1.py 2>&1 | tail -2", "timeout": 600000}
+
+===== jsonl_linha=882 ts=2026-11-20T20:25:57.754Z tipo=COMANDO =====
+{"command": "SP=/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC-ml-af-target-hw/ae7c9a0b-8c90-43c6-8750-8019cd159626/scratchpad && cd $SP && cat > seedtest.py <<'EOF'\nimport sys,numpy as np,torch\nsys.path.insert(0,'/home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/src')\nimport train as T\nfrom model import AFib_ASIC\nfrom dsp_pipeline import ECGDataset, VAL_RECORDS, TEST_RECORDS\nfrom torch.utils.data import DataLoader\nd=np.load('split.npz')\ncat=lambda R:(np.concatenate([d[f'X0_{r}'] for r in R]),np.concatenate([d[f'y0_{r}'] for r in R]))\nvl=DataLoader(ECGDataset(*cat(VAL_RECORDS)),batch_size=256); tl=DataLoader(ECGDataset(*cat(TEST_RECORDS)),batch_size=256)\npaths={'seed42 (train.py final)':'/home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18_DualLead_ApplesToApples/afib_golden_model.pth',\n 'seed42 (harness)':'m_l2fbalrs.pth','seed7':'m_l2fbalrs7.pth','seed1':'m_l2fbalrs1.pth','seed2':'m_l2fbalrs2.pth',\n 'v17b (reference)':'/home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v17b_TapeOutCandidate/afib_golden_model.pth'}\nR=[]\nfor k,p in paths.items():\n    m=AFib_ASIC(); m.load_state_dict(torch.load(p,map_location='cpu')); m.eval()\n    th,tau,_,_=T.find_optimal_threshold_on_val(m,vl,'cpu')\n    _,y,z,pr,_=T.collect_inference(m,tl,'cpu'); r=T.compute_clinical_metrics(y,pr,th)\n    print(f\"{k:24} G-Mean {r['gmean']*100:6.2f} Sens {r['sens']*100:6.2f} Spec {r['spec']*100:6.2f} AUC {r['auc']*100:6.2f} Acc {r['acc']*100:6.2f}\")\n    if 'harness' not in k and 'v17b' not in k: R.append([r['gmean'],r['sens'],r['spec'],r['auc']])\nR=np.array(R)*100; print('mean±std over 4 seeds (G,Se,Sp,AUC):',np.round(R.mean(0),2),np.round(R.std(0),2))\nEOF\n~/.conda/envs/spyder-env/bin/python seedtest.py 2>&1 | tail -8"}
+
+===== jsonl_linha=889 ts=2026-11-20T20:26:17.410Z tipo=SAIDA =====
+seed42 (train.py final)  G-Mean  89.07 Sens  93.16 Spec  85.17 AUC  95.64 Acc  88.37
+seed42 (harness)         G-Mean  89.42 Sens  93.38 Spec  85.62 AUC  96.00 Acc  88.73
+seed7                    G-Mean  86.91 Sens  96.43 Spec  78.34 AUC  93.67 Acc  85.58
+seed1                    G-Mean  88.24 Sens  81.87 Spec  95.10 AUC  96.16 Acc  89.80
+seed2                    G-Mean  87.88 Sens  94.81 Spec  81.45 AUC  91.68 Acc  86.80
+v17b (reference)         G-Mean  88.43 Sens  95.94 Spec  81.50 AUC  97.08 Acc  87.29
+mean±std over 4 seeds (G,Se,Sp,AUC): [88.03 91.57 85.02 94.29] [0.78 5.71 6.31 1.77]
+Shell cwd was reset to /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw
+
+===== jsonl_linha=894 ts=2026-11-20T20:26:30.438Z tipo=COMANDO =====
+{"replace_all": false, "file_path": "/home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/src/train.py", "old_string": "    - *Clinical Sign-Off Results (`v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC`)*:\n      Validated on 5 unseen test patients (6,638 windows):\n      ROC-AUC 97.08%, G-Mean 88.43%, Sensitivity 95.94%, Specificity 81.50%,\n      F1-Score 85.81%, calibrated threshold `0.567` (`tau = +0.2697`, absorbed\n      as `-0.2697` into `fc.bias` during INT8 export).", "new_string": "    - *v18 data/evaluation protocol (`Protocol`; `Config` and `model.py` unchanged)*:\n        1. Apples-to-apples curves: train and validation are measured with the\n           same EMA model, `eval()` mode, clean ECG1 windows, loss and fixed\n           threshold (`z >= 0`): loss vs. loss, accuracy vs. accuracy, AUC vs. AUC.\n        2. ECG2 lead of the training patients as extra training windows.\n        3. Per-(patient, class) balanced sampling (`n^-0.5`).\n        4. Lead-polarity inversion (p = 0.5) and class-independent heart-rate\n           resampling (p = 0.5, 0.75x-1.4x): in the training patients heart\n           rate is a confounder (Normal ~60-85 bpm, AFib ~80-120 bpm), which\n           made tachycardic sinus rhythm (record 04043) look like AFib.\n    - *Results v17b -> v18 (golden epoch, same protocol on both splits)*:\n      Val loss 1.74 -> 0.28 (train 0.09 -> 0.12); val ROC-AUC 78.8% -> 97.3%;\n      record 04043 specificity 0.2% -> 66%.\n      Blind test (5 patients, 6,638 windows, threshold `0.537`, `tau = +0.1495`):\n      G-Mean 89.07%, Sensitivity 93.16%, Specificity 85.17%, ROC-AUC 95.64%,\n      F1 86.52% (v17b: 88.43 / 95.94 / 81.50 / 97.08 / 85.81). Bit-true INT8:\n      G-Mean 89.00%, 99.53% decision agreement with FP32. Across 4 seeds the\n      test G-Mean is 88.0 +/- 0.8%, so test performance is on par with v17b;\n      the gain is in the train/validation gap, not in the test score."}
+
+===== jsonl_linha=896 ts= tipo=COMANDO =====
+{"file_path": "/home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/src/train.py", "old_string": "    - *Clinical Sign-Off Results (`v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC`)*:\n      Validated on 5 unseen test patients (6,638 windows):\n      ROC-AUC 97.08%, G-Mean 88.43%, Sensitivity 95.94%, Specificity 81.50%,\n      F1-Score 85.81%, calibrated threshold `0.567` (`tau = +0.2697`, absorbed\n      as `-0.2697` into `fc.bias` during INT8 export).", "new_string": "    - *v18 data/evaluation protocol (`Protocol`; `Config` and `model.py` unchanged)*:\n        1. Apples-to-apples curves: train and validation are measured with the\n           same EMA model, `eval()` mode, clean ECG1 windows, loss and fixed\n           threshold (`z >= 0`): loss vs. loss, accuracy vs. accuracy, AUC vs. AUC.\n        2. ECG2 lead of the training patients as extra training windows.\n        3. Per-(patient, class) balanced sampling (`n^-0.5`).\n        4. Lead-polarity inversion (p = 0.5) and class-independent heart-rate\n           resampling (p = 0.5, 0.75x-1.4x): in the training patients heart\n           rate is a confounder (Normal ~60-85 bpm, AFib ~80-120 bpm), which\n           made tachycardic sinus rhythm (record 04043) look like AFib.\n    - *Results v17b -> v18 (golden epoch, same protocol on both splits)*:\n      Val loss 1.74 -> 0.28 (train 0.09 -> 0.12); val ROC-AUC 78.8% -> 97.3%;\n      record 04043 specificity 0.2% -> 66%.\n      Blind test (5 patients, 6,638 windows, threshold `0.537`, `tau = +0.1495`):\n      G-Mean 89.07%, Sensitivity 93.16%, Specificity 85.17%, ROC-AUC 95.64%,\n      F1 86.52% (v17b: 88.43 / 95.94 / 81.50 / 97.08 / 85.81). Bit-true INT8:\n      G-Mean 89.00%, 99.53% decision agreement with FP32. Across 4 seeds the\n      test G-Mean is 88.0 +/- 0.8%, so test performance is on par with v17b;\n      the gain is in the train/validation gap, not in the test score."}
+
+===== jsonl_linha=914 ts=2026-11-20T20:26:43.017Z tipo=COMANDO =====
+{"file_path": "/home/physicsofsemiconductors/.claude/projects/-home-physicsofsemiconductors-Projetos-VentiSoC/memory/afib-v18-training-findings.md", "content": "---\nname: afib-v18-training-findings\ndescription: Key findings from the AFib_ASIC v17b->v18 training rework (val gap cause, what helped, seed variance)\nmetadata:\n  type: project\n---\nAFib_ASIC (ml/af/target_hw) training constraints: do not change `Config` hyperparameters or `model.py` (implemented in silicon, spec doc/hw_docs/spec_af/af_spec.tex); weights may change.\n\nFindings (2026-11-20, v18_DualLead_ApplesToApples):\n- v17b val loss gap (1.74 vs 0.09) was almost entirely validation record 04043 (tachycardic sinus ~100 bpm, spec 0.2%). Heart rate is a confounder in the train patients (Normal ~60-85 bpm, AFib ~80-120).\n- Helped: ECG2 lead of train patients as extra data, per-(patient,class) sampling n^-0.5, polarity flip, class-independent rate resampling 0.75-1.4x. Hurt: time reversal, class-conditional rate resampling.\n- Results swing a lot with the seed (04043 spec 10%-99%), so compare configs across several seeds; the 3-patient val split is fragile. Test G-Mean stayed ~88% (on par with v17b), so the gain is in the train/val gap.\n- Env: conda env `spyder-env` (torch, CPU only).\n\n**Why:** the professor criticized mismatched train/val curves; this records what was tried, so it isn't re-tried.\n**How to apply:** start future AFib training work from these levers; next step suggested was grouped CV over the 18 non-test patients.\n"}
+
+===== jsonl_linha=916 ts=2026-11-20T20:26:44.171Z tipo=COMANDO =====
+{"command": "F=/home/physicsofsemiconductors/.claude/projects/-home-physicsofsemiconductors-Projetos-VentiSoC/memory/MEMORY.md; [ -f $F ] && cat $F; echo \"- [AFib v18 training findings](afib-v18-training-findings.md) — 04043/heart-rate confounder, what helped, seed variance\" >> $F"}
+
+===== jsonl_linha=918 ts= tipo=COMANDO =====
+{"file_path": "/home/physicsofsemiconductors/.claude/projects/-home-physicsofsemiconductors-Projetos-VentiSoC/memory/afib-v18-training-findings.md", "content": "---\nname: afib-v18-training-findings\ndescription: Key findings from the AFib_ASIC v17b->v18 training rework (val gap cause, what helped, seed variance)\nmetadata:\n  type: project\n---\nAFib_ASIC (ml/af/target_hw) training constraints: do not change `Config` hyperparameters or `model.py` (implemented in silicon, spec doc/hw_docs/spec_af/af_spec.tex); weights may change.\n\nFindings (2026-11-20, v18_DualLead_ApplesToApples):\n- v17b val loss gap (1.74 vs 0.09) was almost entirely validation record 04043 (tachycardic sinus ~100 bpm, spec 0.2%). Heart rate is a confounder in the train patients (Normal ~60-85 bpm, AFib ~80-120).\n- Helped: ECG2 lead of train patients as extra data, per-(patient,class) sampling n^-0.5, polarity flip, class-independent rate resampling 0.75-1.4x. Hurt: time reversal, class-conditional rate resampling.\n- Results swing a lot with the seed (04043 spec 10%-99%), so compare configs across several seeds; the 3-patient val split is fragile. Test G-Mean stayed ~88% (on par with v17b), so the gain is in the train/val gap.\n- Env: conda env `spyder-env` (torch, CPU only).\n\n**Why:** the professor criticized mismatched train/val curves; this records what was tried, so it isn't re-tried.\n**How to apply:** start future AFib training work from these levers; next step suggested was grouped CV over the 18 non-test patients.\n"}
+
+===== jsonl_linha=918 ts= tipo=COMANDO =====
+{"command": "F=/home/physicsofsemiconductors/.claude/projects/-home-physicsofsemiconductors-Projetos-VentiSoC/memory/MEMORY.md; [ -f $F ] && cat $F; echo \"- [AFib v18 training findings](afib-v18-training-findings.md) — 04043/heart-rate confounder, what helped, seed variance\" >> $F"}
+
+===== jsonl_linha=985 ts=2026-11-20T20:41:57.257Z tipo=SAIDA =====
+23	    - *v18 data/evaluation protocol (`Protocol`; `Config` and `model.py` unchanged)*:
+24	        1. Apples-to-apples curves: train and validation are measured with the
+25	           same EMA model, `eval()` mode, clean ECG1 windows, loss and fixed
+26	           threshold (`z >= 0`): loss vs. loss, accuracy vs. accuracy, AUC vs. AUC.
+27	        2. ECG2 lead of the training patients as extra training windows.
+28	        3. Per-(patient, class) balanced sampling (`n^-0.5`).
+29	        4. Lead-polarity inversion (p = 0.5) and class-independent heart-rate
+30	           resampling (p = 0.5, 0.75x-1.4x): in the training patients heart
+31	           rate is a confounder (Normal ~60-85 bpm, AFib ~80-120 bpm), which
+32	           made tachycardic sinus rhythm (record 04043) look like AFib.
+33	    - *Results v17b -> v18 (golden epoch, same protocol on both splits)*:
+34	      Val loss 1.74 -> 0.28 (train 0.09 -> 0.12); val ROC-AUC 78.8% -> 97.3%;
+35	      record 04043 specificity 0.2% -> 66%.
+36	      Blind test (5 patients, 6,638 windows, threshold `0.537`, `tau = +0.1495`):
+37	      G-Mean 89.07%, Sensitivity 93.16%, Specificity 85.17%, ROC-AUC 95.64%,
+38	      F1 86.52% (v17b: 88.43 / 95.94 / 81.50 / 97.08 / 85.81). Bit-true INT8:
+39	      G-Mean 89.00%, 99.53% decision agreement with FP32. Across 4 seeds the
+40	      test G-Mean is 88.0 +/- 0.8%, so test performance is on par with v17b;
+41	      the gain is in the train/validation gap, not in the test score.
+
+===== jsonl_linha=987 ts=2026-11-20T20:42:07.976Z tipo=COMANDO =====
+{"command": "~/.conda/envs/spyder-env/bin/python - <<'EOF'\np='train.py'; L=open(p).read().split('\\n')\nnew='''    - *v18 data/evaluation protocol (`Protocol`; `Config` and `model.py` unchanged)*:\n        1. Apples-to-apples curves: train and validation are measured with the\n           same EMA model, `eval()` mode, clean ECG1 windows, loss and fixed\n           threshold (`z >= 0`): loss vs. loss, accuracy vs. accuracy, AUC vs. AUC.\n        2. ECG2 lead of the training patients as extra training windows.\n        3. Per-(patient, class) balanced sampling (`n^-0.5`).\n        4. Lead-polarity inversion (p = 0.5).\n        5. Optional class-independent heart-rate resampling (default OFF; it\n           did not beat (2)-(4) on the multi-seed validation score).\n    - *Like-for-like results (EMA, eval, clean ECG1, z >= 0; seed 42)*:\n        v17b : loss train/val 0.059/1.739, val AUC 78.9%, 04043 spec 0.1%;\n               test G-Mean 88.43, Se 95.94, Sp 81.50, AUC 97.08.\n        v18b (this default, rate OFF): loss 0.111/0.474, val AUC 96.3%,\n               04043 spec 14.4%; test G-Mean 86.21, Se 90.94, Sp 81.73, AUC 93.47.\n        v18  (rate ON): loss 0.122/0.284, val AUC 97.3%, 04043 spec 66.0%;\n               test G-Mean 89.07, Se 93.16, Sp 85.17, AUC 95.64 (INT8 89.00).\n      The 3-patient validation is dominated by record 04043 and results vary\n      strongly with the seed (val score 75-96 across seeds for the same\n      config), so differences between v18 and v18b are within seed noise.\n      Test record 06995 (tachycardic sinus rhythm) remains unsolved (spec 15-35%).'''\nL[22:41]=new.split('\\n')\ns='\\n'.join(L)\ns=s.replace('''            confounder: tachycardic sinus rhythm (validation record 04043,\n            ~100 bpm) was classified as AFib. Spreading the heart-rate range of\n            *both* classes (~0.75x-1.4x) removes that shortcut.''','''            confounder: tachycardic sinus rhythm (validation record 04043,\n            ~100 bpm) was classified as AFib. Spreading the heart-rate range of\n            *both* classes (~0.75x-1.4x) targets that shortcut, but across 4\n            seeds it did not improve the validation score, so it is off by\n            default (`0.0`); set `0.5` to reproduce `v18_DualLead_ApplesToApples`.''')\nopen(p,'w').write(s)\nEOF\n~/.conda/envs/spyder-env/bin/python -c \"import ast;ast.parse(open('train.py').read())\" && sed -n 20,48p train.py"}
+
+===== jsonl_linha=988 ts=2026-11-20T20:42:08.392Z tipo=SAIDA =====
+    - *Exact BatchNorm Recalibration*: `recalibrate_bn_exact` recomputes clean
+      population statistics (`momentum=None`) over 100% of unaugmented training
+      windows for deterministic offline BatchNorm folding (`afib_spec` Sec. 4.4).
+    - *v18 data/evaluation protocol (`Protocol`; `Config` and `model.py` unchanged)*:
+        1. Apples-to-apples curves: train and validation are measured with the
+           same EMA model, `eval()` mode, clean ECG1 windows, loss and fixed
+           threshold (`z >= 0`): loss vs. loss, accuracy vs. accuracy, AUC vs. AUC.
+        2. ECG2 lead of the training patients as extra training windows.
+        3. Per-(patient, class) balanced sampling (`n^-0.5`).
+        4. Lead-polarity inversion (p = 0.5).
+        5. Optional class-independent heart-rate resampling (default OFF; it
+           did not beat (2)-(4) on the multi-seed validation score).
+    - *Like-for-like results (EMA, eval, clean ECG1, z >= 0; seed 42)*:
+        v17b : loss train/val 0.059/1.739, val AUC 78.9%, 04043 spec 0.1%;
+               test G-Mean 88.43, Se 95.94, Sp 81.50, AUC 97.08.
+        v18b (this default, rate OFF): loss 0.111/0.474, val AUC 96.3%,
+               04043 spec 14.4%; test G-Mean 86.21, Se 90.94, Sp 81.73, AUC 93.47.
+        v18  (rate ON): loss 0.122/0.284, val AUC 97.3%, 04043 spec 66.0%;
+               test G-Mean 89.07, Se 93.16, Sp 85.17, AUC 95.64 (INT8 89.00).
+      The 3-patient validation is dominated by record 04043 and results vary
+      strongly with the seed (val score 75-96 across seeds for the same
+      config), so differences between v18 and v18b are within seed noise.
+      Test record 06995 (tachycardic sinus rhythm) remains unsolved (spec 15-35%).
+
+See Also:
+    - `dsp_pipeline.py`: 60 Hz DSP conditioning and strict inter-patient split.
+    - `model.py`: 3-block 1D-CNN topology (`AFib_ASIC`, 921 parameters).
+"""
+
+===== jsonl_linha=989 ts= tipo=COMANDO =====
+{"command": "cd /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/src && ~/.conda/envs/spyder-env/bin/python - <<'EOF'\np='train.py'; L=open(p).read().split('\\n')\nnew='''    - *v18 data/evaluation protocol (`Protocol`; `Config` and `model.py` unchanged)*:\n        1. Apples-to-apples curves: train and validation are measured with the\n           same EMA model, `eval()` mode, clean ECG1 windows, loss and fixed\n           threshold (`z >= 0`): loss vs. loss, accuracy vs. accuracy, AUC vs. AUC.\n        2. ECG2 lead of the training patients as extra training windows.\n        3. Per-(patient, class) balanced sampling (`n^-0.5`).\n        4. Lead-polarity inversion (p = 0.5).\n        5. Optional class-independent heart-rate resampling (default OFF; it\n           did not beat (2)-(4) on the multi-seed validation score).\n    - *Like-for-like results (EMA, eval, clean ECG1, z >= 0; seed 42)*:\n        v17b : loss train/val 0.059/1.739, val AUC 78.9%, 04043 spec 0.1%;\n               test G-Mean 88.43, Se 95.94, Sp 81.50, AUC 97.08.\n        v18b (this default, rate OFF): loss 0.111/0.474, val AUC 96.3%,\n               04043 spec 14.4%; test G-Mean 86.21, Se 90.94, Sp 81.73, AUC 93.47.\n        v18  (rate ON): loss 0.122/0.284, val AUC 97.3%, 04043 spec 66.0%;\n               test G-Mean 89.07, Se 93.16, Sp 85.17, AUC 95.64 (INT8 89.00).\n      The 3-patient validation is dominated by record 04043 and results vary\n      strongly with the seed (val score 75-96 across seeds for the same\n      config), so differences between v18 and v18b are within seed noise.\n      Test record 06995 (tachycardic sinus rhythm) remains unsolved (spec 15-35%).'''\nL[22:41]=new.split('\\n')\ns='\\n'.join(L)\ns=s.replace('''            confounder: tachycardic sinus rhythm (validation record 04043,\n            ~100 bpm) was classified as AFib. Spreading the heart-rate range of\n            *both* classes (~0.75x-1.4x) removes that shortcut.''','''            confounder: tachycardic sinus rhythm (validation record 04043,\n            ~100 bpm) was classified as AFib. Spreading the heart-rate range of\n            *both* classes (~0.75x-1.4x) targets that shortcut, but across 4\n            seeds it did not improve the validation score, so it is off by\n            default (`0.0`); set `0.5` to reproduce `v18_DualLead_ApplesToApples`.''')\nopen(p,'w').write(s)\nEOF\n~/.conda/envs/spyder-env/bin/python -c \"import ast;ast.parse(open('train.py').read())\" && sed -n 20,48p train.py"}
+
+===== jsonl_linha=999 ts=2026-11-20T20:42:15.174Z tipo=COMANDO =====
+{"replace_all": false, "file_path": "/home/physicsofsemiconductors/.claude/projects/-home-physicsofsemiconductors-Projetos-VentiSoC/memory/afib-v18-training-findings.md", "old_string": "- Helped: ECG2 lead of train patients as extra data, per-(patient,class) sampling n^-0.5, polarity flip, class-independent rate resampling 0.75-1.4x. Hurt: time reversal, class-conditional rate resampling.\n- Results swing a lot with the seed (04043 spec 10%-99%), so compare configs across several seeds; the 3-patient val split is fragile. Test G-Mean stayed ~88% (on par with v17b), so the gain is in the train/val gap.", "new_string": "- Helped on validation: ECG2 lead of the train patients as extra data (biggest lever), per-(patient,class) sampling n^-0.5, polarity flip. Class-independent rate resampling 0.75-1.4x was a wash across 4 seeds (left off by default). Hurt: time reversal, class-conditional rate resampling.\n- Results swing a lot with the seed (04043 spec 10%-99%, val score 75-96 for the same config), so compare configs across several seeds; the 3-patient val split is fragile.\n- Test did NOT improve: test G-Mean 86-89% vs v17b 88.4%; test AUC dropped (93.5-95.6 vs 97.1). Test record 06995 (tachycardic sinus) is still unsolved. The gain is in the val loss gap (v17b 0.06/1.74 measured the same way)."}
+
+===== jsonl_linha=1001 ts= tipo=COMANDO =====
+{"file_path": "/home/physicsofsemiconductors/.claude/projects/-home-physicsofsemiconductors-Projetos-VentiSoC/memory/afib-v18-training-findings.md", "old_string": "- Helped: ECG2 lead of train patients as extra data, per-(patient,class) sampling n^-0.5, polarity flip, class-independent rate resampling 0.75-1.4x. Hurt: time reversal, class-conditional rate resampling.\n- Results swing a lot with the seed (04043 spec 10%-99%), so compare configs across several seeds; the 3-patient val split is fragile. Test G-Mean stayed ~88% (on par with v17b), so the gain is in the train/val gap.", "new_string": "- Helped on validation: ECG2 lead of the train patients as extra data (biggest lever), per-(patient,class) sampling n^-0.5, polarity flip. Class-independent rate resampling 0.75-1.4x was a wash across 4 seeds (left off by default). Hurt: time reversal, class-conditional rate resampling.\n- Results swing a lot with the seed (04043 spec 10%-99%, val score 75-96 for the same config), so compare configs across several seeds; the 3-patient val split is fragile.\n- Test did NOT improve: test G-Mean 86-89% vs v17b 88.4%; test AUC dropped (93.5-95.6 vs 97.1). Test record 06995 (tachycardic sinus) is still unsolved. The gain is in the val loss gap (v17b 0.06/1.74 measured the same way)."}

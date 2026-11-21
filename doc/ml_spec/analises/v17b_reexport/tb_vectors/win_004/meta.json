@@ -1,0 +1,10 @@
+{
+  "window": "win_004",
+  "test_index": 4,
+  "tag": "balanced",
+  "label": 1,
+  "pred": 1,
+  "logit": 10495,
+  "param_hash32": "942D22C3",
+  "version_tag": "v17b_TapeOutCandidate"
+}

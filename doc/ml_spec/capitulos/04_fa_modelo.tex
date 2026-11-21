@@ -1,0 +1,188 @@
+% =============================================================================
+% Capítulo ML-4 — FA target_hw: dados, processamento de sinais, modelo e treinamento (v18)
+% Fontes: ml/af/target_hw/src/{dsp_pipeline,model,train}.py (hashes no Cap. 3), train_v18.log,
+% doc/hw_docs/spec_af/af_spec.tex (só arquitetura/partição). Rastreabilidade: rastreabilidade.md, "Capítulo 4".
+% =============================================================================
+\chapter{Fibrilação Atrial \texttt{target\_hw}: Dados, Sinal, Modelo e Treinamento}\label{ml:chap:fa_modelo}
+
+Este capítulo descreve o modelo v18 da FA: dados e rotulagem, divisão e critério de seleção, cadeia de processamento de sinais, arquitetura e treinamento. Os resultados e a comparação entre versões estão no Capítulo~\ref{ml:chap:fa_iteracoes}.
+
+\section{Base de dados e rotulagem}\label{ml:sec:fa_dados}
+
+Usa-se exclusivamente a \textit{MIT-BIH Atrial Fibrillation Database} (AFDB), versão 1.0.0. Dos registros da base, 23 têm arquivo de sinal (\texttt{.dat}); os registros 00735 e 03665 não têm sinal e são excluídos (\texttt{VALID\_AFDB\_RECORDS} em \texttt{dsp\_pipeline.py}). O sinal original tem dois canais, ECG1 e ECG2, amostrados a 250~Hz.
+
+A rotulagem vem das anotações de ritmo (\texttt{aux\_note} do arquivo \texttt{.atr}). Cada amostra recebe o rótulo do último marcador de ritmo:
+\begin{itemize}
+    \item \texttt{(AFIB} $\rightarrow$ classe 1 (FA);
+    \item \texttt{(N} $\rightarrow$ classe 0 (normal);
+    \item qualquer outro ritmo (por exemplo, \texttt{(AFL} e \texttt{(J}) $\rightarrow$ excluído.
+\end{itemize}
+O registro é dividido em janelas de 25~s sem sobreposição. Uma janela só é aceita se todas as suas amostras tiverem a mesma classe, o que descarta trechos de transição. Quando um paciente tem mais janelas de uma classe do que o limite (800 no treino e na validação, 1000 no teste), o excesso é descartado por subamostragem uniforme no tempo (\texttt{np.linspace}). Também são descartadas janelas com NaN ou desvio padrão $\le 10^{-5}$ no sinal bruto.
+
+A Tabela~\ref{ml:tab:fa_pacientes} lista as janelas por paciente e conjunto da execução do v18. A Tabela~\ref{ml:tab:fa_totais} resume os totais.
+
+\begin{table}[htpb]
+    \centering
+    \caption{Janelas de 25~s por paciente (derivação ECG1) na execução do v18. FA/N: janelas de FA e de ritmo normal. Fonte: \nolinkurl{ml/af/target_hw/train_v18.log}, linhas 4--31.}
+    \label{ml:tab:fa_pacientes}
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{lrr@{\hspace{1.2cm}}lrr@{\hspace{1.2cm}}lrr}
+        \toprule
+        \multicolumn{3}{c}{\textbf{Treino (15)}} & \multicolumn{3}{c}{\textbf{Validação (3)}} & \multicolumn{3}{c}{\textbf{Teste (5)}} \\
+        \cmidrule(lr){1-3}\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+        Reg. & FA & N & Reg. & FA & N & Reg. & FA & N \\
+        \midrule
+        04908 & 117 & 800 & 04015 & 6 & 800 & 04048 & 7 & 1000 \\
+        04936 & 800 & 240 & 04043 & 243 & 800 & 04746 & 779 & 684 \\
+        05091 & 0 & 800 & 04126 & 49 & 800 & 05121 & 908 & 520 \\
+        05261 & 14 & 800 & & & & 06995 & 689 & 775 \\
+        06426 & 800 & 36 & & & & 08219 & 276 & 1000 \\
+        06453 & 10 & 800 & & & & & & \\
+        07162 & 800 & 0 & & & & & & \\
+        07859 & 800 & 0 & & & & & & \\
+        07879 & 800 & 582 & & & & & & \\
+        07910 & 230 & 800 & & & & & & \\
+        08215 & 800 & 282 & & & & & & \\
+        08378 & 304 & 800 & & & & & & \\
+        08405 & 800 & 408 & & & & & & \\
+        08434 & 55 & 800 & & & & & & \\
+        08455 & 800 & 452 & & & & & & \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[htpb]
+    \centering
+    \caption{Totais por conjunto (execução do v18). A derivação ECG2 dos 15 pacientes de treino entra só como dado adicional de treinamento. Fonte: \nolinkurl{train_v18.log} (blocos ``Auditoria'').}
+    \label{ml:tab:fa_totais}
+    \small
+    \begin{tabular}{lrrrr}
+        \toprule
+        \textbf{Conjunto} & \textbf{Janelas} & \textbf{FA} & \textbf{Normal} & \textbf{Fração FA} \\
+        \midrule
+        Treino (ECG1) & 14\,730 & 7\,130 & 7\,600 & 48,4\% \\
+        Treino adicional (ECG2) & 14\,730 & 7\,130 & 7\,600 & 48,4\% \\
+        Validação (ECG1) & 2\,698 & 298 & 2\,400 & 11,0\% \\
+        Teste (ECG1) & 6\,638 & 2\,659 & 3\,979 & 40,1\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Divisão e critério de seleção}\label{ml:sec:fa_divisao}
+
+A divisão por paciente (15 treino, 3 validação, 5 teste) está fixa desde a versão v09, segundo o comentário de \texttt{TEST\_RECORDS} em \texttt{dsp\_pipeline.py}. Três características da validação importam para interpretar os resultados (Tabela~\ref{ml:tab:fa_pacientes}):
+\begin{itemize}
+    \item só 11\% das janelas são de FA;
+    \item o paciente 04015 contribui com 6 janelas de FA;
+    \item o paciente 04043 concentra 243 das 298 janelas de FA (82\%).
+\end{itemize}
+Assim, as métricas de validação sensíveis à FA são dominadas por um único paciente.
+
+A seleção usa somente a validação, em dois níveis:
+\begin{description}
+    \item[Época.] A cada época, calcula-se o escore $S = 0{,}7\cdot\mathrm{G}_s + 0{,}3\cdot\mathrm{AUC}$ na validação, em que $\mathrm{G}_s$ é o G-Mean ``suavizado'' no limiar calibrado (ver abaixo). Guarda-se o \textit{checkpoint} com o maior $S$. A parada antecipada ocorre após 20 épocas sem ganho maior que 0,04, ou ao fim de 65 épocas. No v18, a melhor época foi a 61, com $S = 90{,}32$ (\texttt{training\_history.json}).
+    \item[Limiar $\tau$.] Busca em grade de 261 valores de $\tau \in [-0{,}65;\, +0{,}65]$ sobre o logit. Para cada $\tau$:
+    \begin{itemize}
+        \item Se e Sp são substituídas por versões suaves, com sigmoide de largura $\sigma = 0{,}45$;
+        \item maximiza-se $\mathrm{G}_s - 0{,}025\,|\mathrm{Se}_s-\mathrm{Sp}_s| - 0{,}06\,\max(0,\mathrm{Sp}_s-\mathrm{Se}_s) - 0{,}08\,\tau^2$.
+    \end{itemize}
+    O valor ótimo é multiplicado por 0,65 (encolhimento na direção de $\tau = 0$). No v18, $\tau = +0{,}1495$, equivalente à probabilidade 0,537.
+\end{description}
+O teste é avaliado ao fim de cada execução, depois da seleção. Entre execuções, porém, ele foi consultado (forma 5 de vazamento, Seção~\ref{ml:sec:vazamento}).
+
+\section{Processamento de sinais}\label{ml:sec:fa_sinal}
+
+A cadeia de processamento é aplicada a cada janela bruta de 25~s, com 6250 amostras a 250~Hz (\texttt{preprocess\_ecg\_segment}). No sistema, essa cadeia roda no \textit{host}, fora do acelerador, conforme a partição de \texttt{af\_spec.tex} (Seção \textit{Host--ASIC Partitioning}). A Tabela~\ref{ml:tab:fa_sinal} lista as etapas.
+
+\begin{table}[htpb]
+    \centering
+    \caption{Cadeia de processamento de sinais da FA (treino, validação, teste e \textit{host}). Fonte: \texttt{dsp\_pipeline.py}, \texttt{preprocess\_ecg\_segment}; \texttt{export\_weights.py} (etapa 5).}
+    \label{ml:tab:fa_sinal}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{p{0.4cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{9.8cm}}
+        \toprule
+        \textbf{\#} & \textbf{Etapa} & \textbf{Parâmetros} \\
+        \midrule
+        1 & Remoção de linha de base & Butterworth passa-alta, ordem 4, $f_c = 0{,}5$~Hz, fase zero (\texttt{scipy.signal.filtfilt}), aplicado à janela \\
+        2 & Filtro \textit{anti-aliasing} & Butterworth passa-baixa, ordem 4, $f_c = 28$~Hz, \texttt{filtfilt}; aplicado porque a taxa original (250~Hz) é maior que a de destino (60~Hz) \\
+        3 & Reamostragem & 250 $\rightarrow$ 60~Hz por FFT (\texttt{scipy.signal.resample}): 6250 $\rightarrow$ 1500 amostras \\
+        4 & Normalização & \textit{z-score} por janela; janela com desvio padrão $\le 10^{-6}$ vira vetor nulo \\
+        5 & Quantização de entrada (\textit{host}) & $x_q = \mathrm{clip}(\mathrm{round}(x_z/\mathit{scale}_x), -128, 127)$, com $\mathit{scale}_x = P_{99{,}95}(|X_{train}|)/127 = 0{,}052807$ no v18 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\textbf{Impacto das etapas nas métricas: não isolado.} Nenhuma execução registrada compara a cadeia da Tabela~\ref{ml:tab:fa_sinal} com variantes que difiram em uma única etapa (outro corte, outra ordem, outra taxa de amostragem ou outra normalização). Versões anteriores usaram outras taxas e janelas (por exemplo, \texttt{TARGET\_FS} 300 e \texttt{WINDOW\_SEC} 5 na v04, segundo AF-ML-RCA-003), mas mudavam várias coisas ao mesmo tempo, e o código delas não foi preservado (Capítulo~\ref{ml:chap:fa_iteracoes}).
+
+Duas observações de implementação:
+\begin{itemize}
+    \item \textbf{Filtragem não causal por janela.} Os filtros usam \texttt{filtfilt}, de fase zero e não causal, aplicado a cada janela isolada. A especificação exige que o \textit{host} use exatamente a mesma implementação, porque \texttt{sosfilt} e \texttt{filtfilt} ``não são intercambiáveis'' (\texttt{af\_spec.tex}, Seção \textit{Host--ASIC Partitioning}). Na prática, o \textit{host} precisa armazenar a janela completa antes de filtrar.
+    \item \textbf{Trechos nulos da AFDB.} Os registros 04043, 08405 e 08434 contêm blocos de 10,24~s com valor zero, vindos de trechos ilegíveis das fitas originais (\textit{docstring} de \texttt{dsp\_pipeline.py}). A auditoria do v18 encontrou 0 janelas inteiramente nulas, 1 janela com trecho plano e 5 com pico maior que 15 desvios padrão no treino; 1 e 1 na validação; 0 e 1 no teste (\texttt{train\_v18.log}, blocos ``Auditoria'').
+\end{itemize}
+
+\section{Arquitetura}\label{ml:sec:fa_arquitetura}
+
+A rede \texttt{AFib\_ASIC} (\texttt{model.py}) corresponde ao acelerador \texttt{afib\_target\_top} descrito em \texttt{af\_spec.tex} (Tabela \textit{Network Topology}). A Tabela~\ref{ml:tab:fa_arquitetura} detalha as camadas.
+
+\begin{table}[htpb]
+    \centering
+    \caption{Arquitetura \texttt{AFib\_ASIC}: formatos de saída, parâmetros treináveis e MACs. Parâmetros de BN: $\gamma$ e $\beta$ por canal, incorporados à convolução no \textit{export} (\textit{folding}). MACs por janela: ``executadas'' é a contagem do acelerador (posições consumidas pelo \textit{pooling}); ``tensor completo'' é a do PyTorch. Fontes: \texttt{model.py}; \texttt{af\_spec.tex}, Tabelas \textit{Network Topology} e \textit{Workload}.}
+    \label{ml:tab:fa_arquitetura}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{5.6cm}lrrr}
+        \toprule
+        \textbf{Camada} & \textbf{Saída} & \textbf{Parâm.} & \textbf{MAC exec.} & \textbf{MAC tensor} \\
+        \midrule
+        Entrada & $1\times1500$ & --- & --- & --- \\
+        Conv1d(1$\rightarrow$4, $k$=5, \textit{pad}=2) + BN(4) + ReLU & $4\times1500$ & 24 + 8 & 30\,000 & 30\,000 \\
+        MaxPool(3, 3) & $4\times500$ & --- & --- & --- \\
+        Conv1d(4$\rightarrow$8, $k$=5, \textit{pad}=2) + BN(8) + ReLU & $8\times500$ & 168 + 16 & 79\,680 & 80\,000 \\
+        MaxPool(3, 3) & $8\times166$ & --- & --- & --- \\
+        Conv1d(8$\rightarrow$16, $k$=5, \textit{pad}=2) + BN(16) + ReLU & $16\times166$ & 656 + 32 & 105\,600 & 106\,240 \\
+        MaxPool(3, 3) & $16\times55$ & --- & --- & --- \\
+        \textit{Global average pooling} & $16$ & --- & --- & --- \\
+        \textit{Dropout} (0,22; só no treino) + Linear(16$\rightarrow$1) & $1$ (logit $z$) & 17 & 16 & 16 \\
+        \midrule
+        \textbf{Total} & & \textbf{921} & \textbf{215\,296} & \textbf{216\,256} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Após o \textit{folding} de BN e a quantização, os 921 parâmetros se tornam 836 pesos INT8, 29 vieses de 21~bits e 3 deslocamentos (\texttt{af\_spec.tex}, Tabela \textit{Network Topology}). A decisão é $z \ge 0 \Rightarrow$ FA, com $-\tau$ já incorporado ao viés $B_{FC}$ (Capítulo~\ref{ml:chap:fa_int8}). Segundo a \textit{docstring} de \texttt{train.py} (classe \texttt{Protocol}), o v18 não altera \texttt{model.py} nem a classe \texttt{Config} em relação ao v17b: entre as duas versões mudaram só os dados e o protocolo de treinamento e avaliação.
+
+\section{Treinamento}\label{ml:sec:fa_treino}
+
+A Tabela~\ref{ml:tab:fa_treino} reúne a configuração de treinamento do v18.
+
+\begin{table}[htpb]
+    \centering
+    \caption{Configuração de treinamento do v18. Fonte: \texttt{train.py}, classes \texttt{Config} e \texttt{Protocol} (com \texttt{RATE\_RESAMPLE\_PROB} = 0,5, ver Capítulo~\ref{ml:chap:fa_scripts}); valores derivados do \textit{log} indicados.}
+    \label{ml:tab:fa_treino}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{10.4cm}}
+        \toprule
+        \textbf{Item} & \textbf{Configuração} \\
+        \midrule
+        Perda & Divergência KL limitada sobre a entropia cruzada binária com suavização de rótulos 0,05, ponderada por classe, mais barreira quadrática $0{,}05\cdot\max(0,|z|-4)^2$ para manter o logit em $[-4, +4]$ (\texttt{CalibratedMedicalKLLoss}) \\
+        Pesos de classe & Frequência inversa elevada a 0,20 e renormalizada: FA 1,007, normal 0,994 (\texttt{train\_v18.log}) \\
+        Otimizador & AdamW, $\beta = (0{,}9;\ 0{,}99)$, \textit{weight decay} $3{,}5\times10^{-2}$ só nos \textit{kernels} de Conv1d/Linear \\
+        Minimização com nitidez (SAM) & Passo adversarial com raio $\rho = 0{,}035$, aplicado só aos \textit{kernels} de Conv1d/Linear e normalizado pela norma do gradiente deles; estatísticas de BN congeladas no passo adversarial; a \textit{docstring} chama de \textit{Friendly-SAM} \\
+        Taxa de aprendizado & Aquecimento linear em 5 épocas até $3{,}5\times10^{-4}$, depois cosseno até $5\times10^{-6}$ em 65 épocas; \textit{clipping} da norma do gradiente em 1,0 \\
+        Lote e época & Lote 64; época = 14\,730 janelas sorteadas com reposição = 230 passos \\
+        Média móvel (EMA) & Meia-vida de 1,25 época; decaimento 0,99759 (\texttt{train\_v18.log}). A cópia EMA é a avaliada e salva \\
+        BN & Estatísticas da cópia EMA recalculadas a cada época sobre 100\% do treino ECG1 sem \textit{augmentation} (\texttt{recalibrate\_bn\_exact}) \\
+        Amostragem & Peso por janela $\propto n_{p,c}^{-0{,}5}$ ($n_{p,c}$: janelas do paciente $p$ na classe $c$), renormalizado para manter a massa de cada classe \\
+        Dados adicionais & Derivação ECG2 dos 15 pacientes de treino, com os mesmos rótulos (\texttt{USE\_AUX\_LEAD}) \\
+        \textit{Augmentation} & 30\% de âncoras limpas; nas demais: costura circular C1 + \textit{time-warp} $\pm$6\% com modulação respiratória (prob.~0,6); fator de crista (0,65); equalizador FFT de 3 bandas (0,75); modulação respiratória de amplitude, ruído EMG em rajada (0,40), deriva de linha de base (0,35), ruído de fundo, variação de ganho $\pm$10\%; inversão de polaridade (0,5); reamostragem de frequência cardíaca independente da classe, $s \sim U(0{,}75;\ 1{,}40)$ (0,5) \\
+        \textit{Dropout} & 0,22 antes da camada linear \\
+        Avaliação por época & Treino e validação medidos do mesmo modo: cópia EMA, modo \texttt{eval}, janelas ECG1 limpas, mesma perda, limiar $z \ge 0$ \\
+        Semente & 42 (Python, NumPy, PyTorch); CPU, 4 \textit{threads} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+O efeito medido de cada item do protocolo v18 (derivação ECG2, balanceamento por paciente, inversão de polaridade, reamostragem de frequência cardíaca) está no Capítulo~\ref{ml:chap:fa_iteracoes}, com as limitações dessa medida (uma semente por configuração e grande variância entre sementes). Para os demais itens (perda, SAM, EMA, recalibração de BN e as etapas de \textit{augmentation} anteriores ao v18), \textbf{o impacto não foi isolado}: não há execuções registradas que difiram só nesse item.

@@ -1,0 +1,17 @@
+6 bases (treino+teste, 5 s): FA=287306 nao-FA=173999 fracao_FA=0.6228
+ADB              FA=      0 nao-FA=   9158 fracao_FA=0.0000
+AFDB             FA= 138376 nao-FA=   2555 fracao_FA=0.9819
+SAD              FA=      0 nao-FA=  15904 fracao_FA=0.0000
+NSRDB            FA=      0 nao-FA=  53108 fracao_FA=0.0000
+CPSC2018         FA= 141004 nao-FA=   4941 fracao_FA=0.9661
+INCART           FA=   7926 nao-FA=  88333 fracao_FA=0.0823
+PCC2017          FA=   4548 nao-FA=  44946 fracao_FA=0.0919
+LTAF             FA= 108049 nao-FA= 143116 fracao_FA=0.4302
+ADB_8_registros  FA=   3596 nao-FA=   2200 fracao_FA=0.6204
+TabXII 30s: Se_agregada=79.06 Sp_agregada=98.60 Se_media_reg=88.09 Sp_media_reg=98.33 Acc_agregada=86.39 G-Mean_agregado=88.29 fracao_FA=0.6251
+TabXII 10s: Se_agregada=86.53 Sp_agregada=96.34 Se_media_reg=87.92 Sp_media_reg=97.51 Acc_agregada=90.25 G-Mean_agregado=91.31 fracao_FA=0.6216
+TabXII  5s: Se_agregada=81.45 Sp_agregada=98.41 Se_media_reg=82.89 Sp_media_reg=91.21 Acc_agregada=87.89 G-Mean_agregado=89.53 fracao_FA=0.6204
+G-Mean derivado AFDB 5s 5CL LReLU 3x1: 97.26
+G-Mean derivado LTAF 5s ELU 4x1: 94.80
+G-Mean derivado PCC2017 5s ELU 4x1: 96.69
+G-Mean derivado INCART 5s: 99.96

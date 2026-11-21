@@ -1,0 +1,19 @@
+# Reverificação independente da verificação 2b (2026-11-21)
+# Comando (em ml/af/target_hw/src, commit e12525a): python export_weights.py --version-tag v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC --out-dir <tmp>
+checkpoint sha256: f000f513506645b4837942b7c0a85b60e52e486505192d71a33dbbacfcfb3956
+git blob do checkpoint: 6ae6f50027c1348229545826f4bdcc02369e3c92 (= 53afa85:...pth)
+afib_params.svh reexportado sha256: 899c673fdf8759b56a71134c8a583fb04351ce2433879318acf6d1dc934e6e90
+829c73a:hw/af/frontend/rtl/afib_params.svh sha256: 899c673fdf8759b56a71134c8a583fb04351ce2433879318acf6d1dc934e6e90
+cmp reexport x 829c73a: IDENTICOS
+cmp reexport x analises/v17_reexport/afib_params.svh: IDENTICOS
+
+   [Threshold Clínico] Prob: 0.5598 | Logit Offset (tau): +0.2405
+   [CONV1] SHIFT:  8 | Scale_Out: 0.084376 | Obs Acc: [ -29852,   30027] | Worst-Case UVM: [  -49285,    49655] (17/21 bits)
+   [CONV2] SHIFT:  7 | Scale_Out: 0.061299 | Obs Acc: [ -31421,   23377] | Worst-Case UVM: [  -82165,    61980] (18/21 bits)
+   [CONV3] SHIFT:  8 | Scale_Out: 0.067675 | Obs Acc: [ -31551,   35986] | Worst-Case UVM: [ -150861,   147712] (19/21 bits)
+   [GAP+FC] Scale_GAP: 0.078749 | B_FC (21b): -2197 | Worst-Case UVM: [  -52337,    68871]
+   [Parâmetros] afib_params.h gerado | AFIB_PARAM_HASH32 = 772D2AC1 | SHA-256 772d2ac1788eacc0...
+   [Golden Cross-Check] PyTorch x NumPy bit-true: 6638 logits idênticos
+   [PyTorch FP32] G-Mean: 69.43% | Sens: 56.26% | Spec: 85.67% | F1: 63.32% | AUC: 82.85%
+   [ASIC INT8   ] G-Mean: 69.37% | Sens: 56.53% | Spec: 85.12% | F1: 63.23% | AUC: 82.78%
+   [Concordância de decisão] PyTorch FP32 x pred_out INT8: 98.96%

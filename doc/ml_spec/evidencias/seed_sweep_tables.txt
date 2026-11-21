@@ -1,0 +1,230 @@
+===== jsonl_linha=169 ts=2026-11-20T17:43:41.926Z COMANDO (harness) =====
+SP=/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC-ml-af-target-hw/ae7c9a0b-8c90-43c6-8750-8019cd159626/scratchpad && cat > $SP/exp.py <<'EOF'
+import sys, os, time, json, argparse, numpy as np, torch
+sys.path.insert(0, '/home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/src')
+import train as T
+from model import AFib_ASIC
+from dsp_pipeline import ECGDataset, VALID_AFDB_RECORDS
+from torch.utils.data import DataLoader, WeightedRandomSampler, TensorDataset
+from sklearn.metrics import roc_auc_score
+ap=argparse.ArgumentParser()
+ap.add_argument('--epochs',type=int,default=65); ap.add_argument('--lead2',type=int,default=0)
+ap.add_argument('--balance',type=float,default=0.0)  # exponent for per-(patient,class) inverse freq sampler
+ap.add_argument('--flip',type=float,default=0.0)
+ap.add_argument('--tag',default='x'); ap.add_argument('--threads',type=int,default=4)
+a=ap.parse_args(); torch.set_num_threads(a.threads)
+cfg=T.cfg; cfg.EPOCHS=a.epochs; cfg.WARMUP_EPOCHS=max(1,round(5*a.epochs/65))
+T.seed_everything(42)
+d=np.load(os.path.join(os.path.dirname(__file__),'split.npz'))
+test=['04048','04746','05121','06995','08219']; val=['04015','04043','04126']
+tr=[r for r in VALID_AFDB_RECORDS if r not in test+val]
+def cat(recs,ch): 
+    X=np.concatenate([d[f'X{ch}_{r}'] for r in recs]); y=np.concatenate([d[f'y{ch}_{r}'] for r in recs])
+    p=np.concatenate([[i]*len(d[f'y{ch}_{r}']) for i,r in enumerate(recs)]); return X,y,p
+X0,y0,p0=cat(tr,0); Xv,yv,pv=cat(val,0)
+Xt,yt,pt=(X0,y0,p0)
+if a.lead2: X1,y1,p1=cat(tr,1); Xt=np.concatenate([X0,X1]); yt=np.concatenate([y0,y1]); pt=np.concatenate([p0,p1])
+num_afib,num_normal=int((y0==1).sum()),int((y0==0).sum())
+raw=(num_normal/num_afib)**cfg.CLASS_WEIGHT_EXP; nf=(num_afib+num_normal)/(num_afib*raw+num_normal); pos_w,neg_w=raw*nf,nf
+ds=ECGDataset(Xt,yt)
+if a.balance>0:
+    key=pt*2+yt.astype(int); cnt=np.bincount(key); w=cnt[key].astype(float)**(-a.balance)
+    # preserve global class mass
+    for c in (0,1): w[yt==c]*= (yt==c).sum()/w[yt==c].sum()
+    sampler=WeightedRandomSampler(torch.tensor(w),num_samples=len(y0),replacement=True)
+    tl=DataLoader(ds,batch_size=cfg.BATCH_SIZE,sampler=sampler,drop_last=True)
+else:
+    if a.lead2:
+        sampler=torch.utils.data.RandomSampler(ds,replacement=False,num_samples=len(y0))
+        tl=DataLoader(ds,batch_size=cfg.BATCH_SIZE,sampler=sampler,drop_last=True)
+    else: tl=DataLoader(ds,batch_size=cfg.BATCH_SIZE,shuffle=True,drop_last=True)
+bnl=DataLoader(ECGDataset(X0,y0),batch_size=256,shuffle=False)
+vl=DataLoader(ECGDataset(Xv,yv),batch_size=256,shuffle=False)
+if a.flip>0:
+    aug=T.apply_data_augmentation
+    def aug2(x):
+        x=aug(x); s=torch.where(torch.rand(x.shape[0],1,1)<a.flip,-1.0,1.0); return x*s
+    T.apply_data_augmentation=aug2
+model=AFib_ASIC(dropout_rate=cfg.DROPOUT_RATE)
+ema=T.ModelEMA(model,len(tl),cfg.EMA_HALFLIFE_EPOCHS)
+crit=T.CalibratedMedicalKLLoss(pos_weight=pos_w,neg_weight=neg_w,smoothing=cfg.LABEL_SMOOTHING,max_logit=cfg.MAX_LOGIT_MARGIN,logit_reg_weight=cfg.LOGIT_REG_WEIGHT)
+opt,sch=T.build_decoupled_optimizer_and_scheduler(model)
+hist=[]; best=None
+def m(y,z):
+    p=(z>0); se=p[y==1].mean(); sp=1-p[y==0].mean(); return dict(acc=float((p==y).mean()),g=float(np.sqrt(se*sp)),auc=float(roc_auc_score(y,z)),se=float(se),sp=float(sp))
+for ep in range(cfg.EPOCHS):
+    t=time.time(); l,_=T.train_one_epoch_sam(model,tl,crit,opt,ema,'cpu'); e=ema.ema; T.recalibrate_bn_exact(e,bnl,'cpu')
+    trl,ytr,ztr,_,_=T.collect_inference(e,bnl,'cpu',crit); vll,yvv,zv,_,_=T.collect_inference(e,vl,'cpu',crit)
+    _,tau,sg,vauc=T.find_optimal_threshold_on_val(e,vl,'cpu'); score=70*sg+30*vauc
+    pp={r:m(yv[pv==i],zv[pv==i]) if len(np.unique(yv[pv==i]))>1 else None for i,r in enumerate(val)}
+    h=dict(ep=ep+1,trl=trl,vl=vll,tr=m(ytr,ztr),va=m(yvv,zv),score=score,pp=pp,sec=time.time()-t); hist.append(h); sch.step()
+    if best is None or score>best[0]+cfg.MIN_DELTA: best=(score,ep+1); torch.save(e.state_dict(),os.path.join(os.path.dirname(__file__),f'm_{a.tag}.pth'))
+    print(f"{a.tag} ep{ep+1} {h['sec']:.0f}s trL {trl:.3f} vL {vll:.3f} trAcc {h['tr']['acc']:.3f} vAcc {h['va']['acc']:.3f} trG {h['tr']['g']:.3f} vG {h['va']['g']:.3f} vAUC {h['va']['auc']:.3f} score {score:.2f} | 04043 auc {pp['04043']['auc']:.3f} sp {pp['04043']['sp']:.3f}",flush=True)
+json.dump(dict(hist=hist,best=best),open(os.path.join(os.path.dirname(__file__),f'h_{a.tag}.json'),'w'))
+print('BEST',best)
+EOF
+cd $SP && timeout 300 ~/.conda/envs/spyder-env/bin/python exp.py --epochs 2 --tag t 2>&1 | grep -v Warn | tail -5
+
+===== jsonl_linha=247 ts=2026-11-20T18:06:10.638Z COMANDO (harness) =====
+SP=/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC-ml-af-target-hw/ae7c9a0b-8c90-43c6-8750-8019cd159626/scratchpad && cd $SP && ~/.conda/envs/spyder-env/bin/python - <<'EOF'
+s=open('exp.py').read()
+s=s.replace("ap.add_argument('--flip',type=float,default=0.0)","ap.add_argument('--flip',type=float,default=0.0); ap.add_argument('--rev',type=float,default=0.0)")
+s=s.replace("""if a.flip>0:
+    aug=T.apply_data_augmentation
+    def aug2(x):
+        x=aug(x); s=torch.where(torch.rand(x.shape[0],1,1)<a.flip,-1.0,1.0); return x*s""","""if a.flip>0 or a.rev>0:
+    aug=T.apply_data_augmentation
+    def aug2(x):
+        x=aug(x); s=torch.where(torch.rand(x.shape[0],1,1)<a.flip,-1.0,1.0); x=x*s
+        r=(torch.rand(x.shape[0],1,1)<a.rev); return torch.where(r,x.flip(-1),x)""")
+open('exp.py','w').write(s)
+EOF
+PY=~/.conda/envs/spyder-env/bin/python
+for args in "l2f --lead2 1 --flip 0.5" "l2r --lead2 1 --rev 0.5" "l2fr --lead2 1 --flip 0.5 --rev 0.5" "l2fbal --lead2 1 --flip 0.5 --balance 0.5"; do set -- $args; tag=$1; shift; nohup $PY exp.py --tag $tag --threads 4 "$@" > log_$tag.txt 2>&1 & done; echo ok
+
+===== jsonl_linha=489 ts=2026-11-20T18:42:11.631Z COMANDO (harness) =====
+SP=/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC-ml-af-target-hw/ae7c9a0b-8c90-43c6-8750-8019cd159626/scratchpad && cd $SP && cat > rateaug.py <<'EOF'
+import torch, numpy as np
+def apply_rate_decorrelation(x, y, prob=0.5, norm_range=(1.0,1.5), afib_range=(0.70,1.0)):
+    """Class-conditional time-scale resampling: x'(t)=x(start+s*t).
+    s>1 raises the apparent heart rate (Normal windows), s<1 lowers it (AFib).
+    Source is extended with a C1-matched circular continuation (same idea as
+    the stitching stage of apply_data_augmentation)."""
+    B,C,L=x.shape; dev,dt=x.device,x.dtype
+    tpl_len,search_len=12,120
+    tail=x[:,:,-tpl_len:]; td=tail[:,:,1:]-tail[:,:,:-1]
+    cand=x[:,:,:search_len].unfold(2,tpl_len,1); cd=cand[:,:,:,1:]-cand[:,:,:,:-1]
+    cost=((cand-tail.unsqueeze(2))**2).mean(-1)+2.0*((cd-td.unsqueeze(2))**2).mean(-1)
+    st=(cost.argmin(-1)+tpl_len).unsqueeze(-1)
+    seg=L-search_len
+    cont=torch.gather(x,2,st+torch.arange(seg,device=dev).view(1,1,seg))
+    xe=torch.cat([x,cont],2); Le=xe.shape[-1]
+    yb=y.view(B,1).to(dt)
+    lo=yb*afib_range[0]+(1-yb)*norm_range[0]; hi=yb*afib_range[1]+(1-yb)*norm_range[1]
+    s=lo+(hi-lo)*torch.rand(B,1,device=dev,dtype=dt)
+    do=(torch.rand(B,1,device=dev)<prob).to(dt); s=1.0+do*(s-1.0)
+    span=s*(L-1); maxstart=(Le-2-span).clamp(min=0.0)
+    start=torch.rand(B,1,device=dev,dtype=dt)*maxstart*do
+    pos=start+s*torch.arange(L,device=dev,dtype=dt).view(1,L)
+    i0=pos.floor().long().clamp(0,Le-2); fr=(pos-i0.to(dt)).unsqueeze(1)
+    out=torch.gather(xe,2,i0.unsqueeze(1))*(1-fr)+torch.gather(xe,2,(i0+1).unsqueeze(1))*fr
+    m=out.mean(-1,keepdim=True); sd=out.std(-1,keepdim=True).clamp(min=1e-5)
+    out=(out-m)/sd*x.std(-1,keepdim=True)+x.mean(-1,keepdim=True)
+    return torch.where(do.view(B,1,1)>0,out,x)
+EOF
+~/.conda/envs/spyder-env/bin/python - <<'EOF'
+s=open('exp.py').read()
+s=s.replace("ap.add_argument('--tag',default='x')","ap.add_argument('--rate',type=float,default=0.0); ap.add_argument('--rmode',default='cond'); ap.add_argument('--tag',default='x')")
+s=s.replace("model=AFib_ASIC(dropout_rate=cfg.DROPOUT_RATE)","""if a.rate>0:
+    from rateaug import apply_rate_decorrelation
+    _orig_train=T.train_one_epoch_sam
+    rng=dict(cond=((1.0,1.5),(0.70,1.0)),sym=((0.75,1.4),(0.75,1.4)))[a.rmode]
+    class RL:
+        def __init__(s,l): s.l=l
+        def __len__(s): return len(s.l)
+        def __iter__(s):
+            for xb,yb in s.l: yield apply_rate_decorrelation(xb,yb,a.rate,rng[0],rng[1]),yb
+    tl=RL(tl)
+model=AFib_ASIC(dropout_rate=cfg.DROPOUT_RATE)""")
+open('exp.py','w').write(s)
+EOF
+~/.conda/envs/spyder-env/bin/python - <<'EOF'
+import torch,numpy as np,sys
+sys.path.insert(0,'.')
+from rateaug import apply_rate_decorrelation
+d=np.load('split.npz'); x=torch.tensor(d['X0_08378'][:4]).unsqueeze(1); y=torch.tensor(d['y0_08378'][:4])
+o=apply_rate_decorrelation(x,y,prob=1.0); print(o.shape, o.mean().item(), o.std().item(), torch.isfinite(o).all().item())
+import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+plt.figure(figsize=(14,4)); plt.plot(x[0,0,:600]); plt.plot(o[0,0,:600]+5); plt.savefig('rate.png',dpi=60); print(y)
+EOF
+
+===== jsonl_linha=519 ts=2026-11-20T18:52:47.708Z COMANDO (harness) =====
+SP=/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC-ml-af-target-hw/ae7c9a0b-8c90-43c6-8750-8019cd159626/scratchpad && cd $SP && for p in $(pgrep -f "tag l2rc|tag l2balrc"); do kill $p; done
+sed -i "s/ap.add_argument('--tag',default='x')/ap.add_argument('--seed',type=int,default=42); ap.add_argument('--tag',default='x')/; s/T.seed_everything(42)/T.seed_everything(a.seed)/" exp.py
+PY=~/.conda/envs/spyder-env/bin/python
+for args in "l2f --lead2 1 --flip 0.5" "l2fbal7 --lead2 1 --flip 0.5 --balance 0.5 --seed 7"; do set -- $args; tag=$1; shift; nohup $PY exp.py --tag $tag --threads 4 "$@" > log_$tag.txt 2>&1 & done; pgrep -af "exp.py --tag" | cut -c60-140
+
+===== jsonl_linha=533 ts=2026-11-20T18:52:57.580Z COMANDO (harness) =====
+SP=/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC-ml-af-target-hw/ae7c9a0b-8c90-43c6-8750-8019cd159626/scratchpad && cd $SP && sed -i "s/ap.add_argument('--tag',default='x')/ap.add_argument('--seed',type=int,default=42); ap.add_argument('--tag',default='x')/; s/T.seed_everything(42)/T.seed_everything(a.seed)/" exp.py && grep -c "a.seed" exp.py
+PY=~/.conda/envs/spyder-env/bin/python
+for args in "l2f --lead2 1 --flip 0.5" "l2fbal7 --lead2 1 --flip 0.5 --balance 0.5 --seed 7"; do set -- $args; tag=$1; shift; nohup $PY exp.py --tag $tag --threads 4 "$@" > log_$tag.txt 2>&1 & done; echo launched
+
+===== jsonl_linha=574 ts=2026-11-20T19:04:07.164Z COMANDO (harness) =====
+SP=/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC-ml-af-target-hw/ae7c9a0b-8c90-43c6-8750-8019cd159626/scratchpad && cd $SP && cat > queue.sh <<'EOF'
+#!/bin/bash
+cd "$(dirname "$0")"; PY=~/.conda/envs/spyder-env/bin/python
+while read -r tag args; do
+  [ -z "$tag" ] && continue
+  while [ $(pgrep -fc "exp\.py --tag") -ge 4 ]; do sleep 10; done
+  nohup $PY exp.py --tag $tag --threads 4 $args > log_$tag.txt 2>&1 &
+  sleep 5
+done <<'JOBS'
+l2fbal1 --lead2 1 --flip 0.5 --balance 0.5 --seed 1
+l2fbalrs7 --lead2 1 --flip 0.5 --balance 0.5 --rate 0.5 --rmode sym --seed 7
+l2fbal2 --lead2 1 --flip 0.5 --balance 0.5 --seed 2
+l2fbalrs1 --lead2 1 --flip 0.5 --balance 0.5 --rate 0.5 --rmode sym --seed 1
+l27 --lead2 1 --seed 7
+l2fbalrs2 --lead2 1 --flip 0.5 --balance 0.5 --rate 0.5 --rmode sym --seed 2
+JOBS
+wait
+EOF
+chmod +x queue.sh && nohup ./queue.sh > queue.log 2>&1 & echo ok
+
+===== jsonl_linha=586 ts=2026-11-20T19:04:22.635Z SAIDA (resumo) =====
+tag        best  score | at best:   trL    vL trAcc  vAcc  vBal  vAUC 04043sp | last10:    vL  vAUC  score
+bal          25  77.23 |     0.068 1.907 0.987 0.645 0.800 0.794  0.000  |        1.736 0.854  75.76
+base         60  76.28 |     0.061 1.747 0.987 0.619 0.786 0.788  0.001  |        1.746 0.788  76.27
+l2           36  81.18 |     0.103 0.755 0.972 0.469 0.701 0.975  0.182  |        0.764 0.975  80.67
+l2bal        27  82.17 |     0.101 0.818 0.976 0.517 0.728 0.974  0.046  |        0.823 0.977  79.92
+l2fbal       64  87.41 |     0.112 0.466 0.977 0.701 0.830 0.974  0.108  |        0.470 0.973  87.30
+
+===== jsonl_linha=599 ts=2026-11-20T19:14:33.943Z SAIDA (resumo) =====
+tag        best  score | at best:   trL    vL trAcc  vAcc  vBal  vAUC 04043sp | last10:    vL  vAUC  score
+bal          25  77.23 |     0.068 1.907 0.987 0.645 0.800 0.794  0.000  |        1.736 0.854  75.76
+base         60  76.28 |     0.061 1.747 0.987 0.619 0.786 0.788  0.001  |        1.746 0.788  76.27
+l2           36  81.18 |     0.103 0.755 0.972 0.469 0.701 0.975  0.182  |        0.764 0.975  80.67
+l2bal        27  82.17 |     0.101 0.818 0.976 0.517 0.728 0.974  0.046  |        0.823 0.977  79.92
+l2fbal       64  87.41 |     0.112 0.466 0.977 0.701 0.830 0.974  0.108  |        0.470 0.973  87.30
+
+===== jsonl_linha=622 ts=2026-11-20T19:23:23.538Z SAIDA (resumo) =====
+tag        best  score | at best:   trL    vL trAcc  vAcc  vBal  vAUC 04043sp | last10:    vL  vAUC  score
+bal          25  77.23 |     0.068 1.907 0.987 0.645 0.800 0.794  0.000  |        1.736 0.854  75.76
+base         60  76.28 |     0.061 1.747 0.987 0.619 0.786 0.788  0.001  |        1.746 0.788  76.27
+l2           36  81.18 |     0.103 0.755 0.972 0.469 0.701 0.975  0.182  |        0.764 0.975  80.67
+l2bal        27  82.17 |     0.101 0.818 0.976 0.517 0.728 0.974  0.046  |        0.823 0.977  79.92
+l2f          57  80.23 |     0.108 0.863 0.974 0.654 0.806 0.860  0.006  |        0.864 0.860  80.21
+l2fbal       64  87.41 |     0.112 0.466 0.977 0.701 0.830 0.974  0.108  |        0.470 0.973  87.30
+l2fbal7      21  95.67 |     0.110 0.177 0.979 0.943 0.962 0.995  0.910  |        0.208 0.994  94.65
+l2rs         52  85.36 |     0.099 0.606 0.971 0.561 0.753 0.992  0.175  |        0.614 0.992  85.13
+
+===== jsonl_linha=647 ts=2026-11-20T19:33:42.165Z SAIDA (resumo) =====
+tag        best  score | at best:   trL    vL trAcc  vAcc  vBal  vAUC 04043sp | last10:    vL  vAUC  score
+bal          25  77.23 |     0.068 1.907 0.987 0.645 0.800 0.794  0.000  |        1.736 0.854  75.76
+base         60  76.28 |     0.061 1.747 0.987 0.619 0.786 0.788  0.001  |        1.746 0.788  76.27
+l2           36  81.18 |     0.103 0.755 0.972 0.469 0.701 0.975  0.182  |        0.764 0.975  80.67
+l2bal        27  82.17 |     0.101 0.818 0.976 0.517 0.728 0.974  0.046  |        0.823 0.977  79.92
+l2f          57  80.23 |     0.108 0.863 0.974 0.654 0.806 0.860  0.006  |        0.864 0.860  80.21
+l2fbal       64  87.41 |     0.112 0.466 0.977 0.701 0.830 0.974  0.108  |        0.470 0.973  87.30
+l2fbal7      21  95.67 |     0.110 0.177 0.979 0.943 0.962 0.995  0.910  |        0.208 0.994  94.65
+l2fbalrs     65  91.14 |     0.126 0.266 0.970 0.868 0.918 0.976  0.646  |        0.266 0.976  91.03
+l2rs         52  85.36 |     0.099 0.606 0.971 0.561 0.753 0.992  0.175  |        0.614 0.992  85.13
+
+===== jsonl_linha=694 ts=2026-11-20T19:40:08.309Z SAIDA (resumo) =====
+tag        best  score | at best:   trL    vL trAcc  vAcc  vBal  vAUC 04043sp | last10:    vL  vAUC  score
+bal          25  77.23 |     0.068 1.907 0.987 0.645 0.800 0.794  0.000  |        1.736 0.854  75.76
+base         60  76.28 |     0.061 1.747 0.987 0.619 0.786 0.788  0.001  |        1.746 0.788  76.27
+l2           36  81.18 |     0.103 0.755 0.972 0.469 0.701 0.975  0.182  |        0.764 0.975  80.67
+l2bal        27  82.17 |     0.101 0.818 0.976 0.517 0.728 0.974  0.046  |        0.823 0.977  79.92
+l2f          57  80.23 |     0.108 0.863 0.974 0.654 0.806 0.860  0.006  |        0.864 0.860  80.21
+l2fbal       64  87.41 |     0.112 0.466 0.977 0.701 0.830 0.974  0.108  |        0.470 0.973  87.30
+l2fbal7      21  95.67 |     0.110 0.177 0.979 0.943 0.962 0.995  0.910  |        0.208 0.994  94.65
+l2fbalrs     65  91.14 |     0.126 0.266 0.970 0.868 0.918 0.976  0.646  |        0.266 0.976  91.03
+l2rs         52  85.36 |     0.099 0.606 0.971 0.561 0.753 0.992  0.175  |        0.614 0.992  85.13
+
+===== jsonl_linha=791 ts=2026-11-20T20:04:08.431Z SAIDA (resumo) =====
+tag        best  score | at best:   trL    vL trAcc  vAcc  vBal  vAUC 04043sp | last10:    vL  vAUC  score
+l2fbal       64  87.41 |     0.112 0.466 0.977 0.701 0.830 0.974  0.108  |        0.470 0.973  87.30
+l2fbal1      63  83.28 |     0.101 0.513 0.981 0.712 0.838 0.881  0.111  |        0.518 0.879  83.10
+l2fbal2      38  92.69 |     0.119 0.258 0.977 0.864 0.922 0.990  0.647  |        0.268 0.986  92.23
+l2fbal7      21  95.67 |     0.110 0.177 0.979 0.943 0.962 0.995  0.910  |        0.208 0.994  94.65
+l2fbalrs     65  91.14 |     0.126 0.266 0.970 0.868 0.918 0.976  0.646  |        0.266 0.976  91.03

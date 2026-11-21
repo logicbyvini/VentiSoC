@@ -1,0 +1,163 @@
+% =============================================================================
+% Capítulo ML-1 — Protocolo experimental e taxonomia de variantes
+% Fontes: ver doc/ml_spec/rastreabilidade.md (seção "Capítulo 1").
+% =============================================================================
+\chapter{Protocolo Experimental e Taxonomia das Variantes de Modelo}\label{ml:chap:protocolo}
+
+Este capítulo fixa as definições usadas na documentação dos modelos de aprendizado de máquina dos dois estudos de caso, fibrilação atrial (FA) e fibrilação ventricular (FV). Ele estabelece:
+\begin{itemize}
+    \item as variantes de modelo comparadas;
+    \item o que se entende por vazamento de dados;
+    \item a separação entre os conjuntos de treinamento, validação e teste;
+    \item as métricas, com a regra de decisão usada em cada uma.
+\end{itemize}
+Os capítulos seguintes remetem a estas definições sem repeti-las.
+
+\section{Variantes de modelo}\label{ml:sec:variantes}
+
+Cada estudo de caso é documentado em variantes progressivas, que vão da replicação do artigo de referência ao modelo destinado ao \textit{hardware} (Tabela~\ref{ml:tab:variantes}). Os artigos de referência são \cite{phukan2023afibri}, para FA, e \cite{phukan2025noise}, para FV.
+
+\begin{table}[htpb]
+    \centering
+    \caption{Variantes de modelo e situação de cada uma nos dois estudos de caso. ``Pendente'' indica variante sem implementação no repositório na data desta documentação; as seções correspondentes descrevem apenas o que deverá ser documentado.}
+    \label{ml:tab:variantes}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{p{2.3cm}p{4.6cm}p{2.9cm}p{4.6cm}}
+        \toprule
+        \textbf{Variante} & \textbf{Definição} & \textbf{FA} & \textbf{FV} \\
+        \midrule
+        \texttt{baseline} & Replica o artigo de referência com protocolo sem vazamento & Pendente & \nolinkurl{ml/vf/baseline} (rótulos sob auditoria) \\
+        \texttt{baseline\_}\allowbreak\texttt{leakage} & Replica o artigo inclusive o vazamento, para medir a inflação das métricas & Não se aplica & \nolinkurl{ml/vf/baseline_leakage} (rótulos sob auditoria) \\
+        \texttt{optim\_sw} & Otimizada só para \software, sem restrição de \textit{hardware} & Pendente & Pendente \\
+        \texttt{target\_hw} & Otimizada para \textit{hardware} & \nolinkurl{ml/af/target_hw}, modelo v18 (INT8, ASIC) & \nolinkurl{ml/vf/target_hw} (rótulos inválidos) $\rightarrow$ \nolinkurl{ml/vf/target_hw_v2} (em construção) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Na variante \texttt{target\_hw}, ``otimizada para \textit{hardware}'' significa coisas diferentes em cada caso:
+\begin{itemize}
+    \item \textbf{FA:} acelerador \texttt{afib\_target\_top}, que executa uma rede de 921 parâmetros quantizada em INT8. A especificação de microarquitetura está em \nolinkurl{doc/hw_docs/spec_af/af_spec.tex}.
+    \item \textbf{FV:} rede podada e convertida pelo \texttt{hls4ml} para a Zynq-7020 (PYNQ-Z2).
+\end{itemize}
+
+\section{Conjuntos de dados e separação por paciente}\label{ml:sec:separacao}
+
+Os sinais de eletrocardiograma (ECG) usados vêm de bases públicas da PhysioNet \cite{goldberger2000physiobank}. Nesta documentação, cada registro é tratado como um paciente. A documentação da \textit{MIT-BIH Arrhythmia Database} informa que os registros 201 e 202 pertencem ao mesmo paciente; para as demais bases usadas (\textit{MIT-BIH Atrial Fibrillation}, \textit{MIT-BIH Malignant Ventricular Ectopy}, \textit{Creighton University Ventricular Tachyarrhythmia}), a documentação descreve os registros como gravações de pacientes, sem indicar registros de um mesmo paciente.
+
+Os dados são divididos em três conjuntos com funções distintas:
+\begin{description}
+    \item[Treinamento:] ajusta os pesos da rede.
+    \item[Validação:] apoia todas as decisões de modelagem: época de parada, taxa de aprendizado, limiar de decisão, configuração de poda e precisão de ponto fixo.
+    \item[Teste:] é usado apenas para relatar o desempenho do modelo já escolhido.
+\end{description}
+Uma métrica de teste só estima o desempenho em pacientes não vistos se o conjunto de teste não tiver participado de nenhuma dessas decisões.
+
+Em todos os modelos documentados, exceto o \texttt{baseline\_}\allowbreak\texttt{leakage} da FV, \textbf{a separação é feita por paciente}: nenhum registro contribui janelas para mais de um conjunto. O \texttt{baseline\_}\allowbreak\texttt{leakage} usa divisão por janela de propósito, para medir a inflação causada por ela (Seção~\ref{ml:sec:variantes}).
+
+A justificativa da separação por paciente é a natureza do sinal. Janelas consecutivas do mesmo registro compartilham a morfologia de batimento, o eletrodo, o ganho e o ruído próprios do paciente. Se essas janelas forem distribuídas entre treinamento e teste, o modelo pode acertar no teste reconhecendo o paciente, e não o ritmo.
+
+A Tabela~\ref{ml:tab:bases} lista as bases usadas, o caso que cada uma atende e quantos registros entram em cada modelo. A composição registro a registro de cada conjunto está nos capítulos de cada caso.
+
+\begin{table}[htpb]
+    \centering
+    \caption{Bases da PhysioNet e número de registros usados por modelo. Formato ``treino/validação/teste'' quando a divisão é por registro. Fontes: listas de registros nos \textit{scripts} de cada modelo (ver \nolinkurl{doc/ml_spec/rastreabilidade.md}).}
+    \label{ml:tab:bases}
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{p{3.3cm}p{1.6cm}p{9.4cm}}
+        \toprule
+        \textbf{Base} & \textbf{Caso} & \textbf{Uso e número de registros por modelo} \\
+        \midrule
+        AFDB (\textit{MIT-BIH Atrial Fibrillation}) & FA & FA \texttt{target\_hw}: 23 registros com sinal, 15/3/5 (derivação ECG1); a derivação ECG2 dos 15 registros de treino é usada como dado extra de treinamento. \\
+        NSRDB (\textit{MIT-BIH Normal Sinus Rhythm}) & FA & Nenhum modelo usa. Está disponível localmente (18 registros em \nolinkurl{ml/af/target_hw/data/nsrdb-1.0.0}) e é candidata ao teste externo proposto em \nolinkurl{doc/ml_spec/lacunas.md}. \\
+        MITDB (\textit{MIT-BIH Arrhythmia}) & FV & Classe ``normal''. \texttt{baseline\_}\allowbreak\texttt{leakage}: 5 registros, divisão por janela. \texttt{baseline}: 3/--/2. \texttt{target\_hw}: 11/--/4. Resultado do TCC (Apêndice A): 12/--/4. \texttt{target\_hw\_v2} (proposta): 48 registros (47 pacientes), classe não-FV conforme anotação de ritmo, mais FV do registro 207. \\
+        CUDB (\textit{Creighton Univ.\ Ventricular Tachyarrhythmia}) & FV & Classe ``FV''. \texttt{baseline\_}\allowbreak\texttt{leakage}: 4 registros, divisão por janela. \texttt{baseline}: 2/--/2. \texttt{target\_hw} e TCC: 8/--/4. \texttt{target\_hw\_v2} (proposta): 35 registros, só trechos de FV anotados. \\
+        VFDB (\textit{MIT-BIH Malignant Ventricular Ectopy}) & FV & Só \texttt{target\_hw\_v2} (proposta): 22 registros, FV e não-FV por anotação de ritmo. Os arquivos baixados em \nolinkurl{ml/vf/baseline/data/vfdb} não são lidos pelos \textit{scripts} de treino. \\
+        NSTDB (\textit{MIT-BIH Noise Stress Test}) & FV & Fonte da classe ``ruído''. \texttt{baseline\_}\allowbreak\texttt{leakage}: \texttt{bw} e \texttt{ma}, divisão por janela. \texttt{baseline}: \texttt{bw}/--/\texttt{ma}. \texttt{target\_hw} e TCC: \texttt{bw}, \texttt{em}/--/\texttt{ma}. \texttt{target\_hw\_v2} (proposta): \texttt{bw}, \texttt{em} e \texttt{ma} como ruído somado ao ECG, em blocos de tempo disjuntos por conjunto. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Além do vazamento (Seção~\ref{ml:sec:vazamento}), a validade dos rótulos é outra ameaça às métricas. Nos modelos de FV anteriores ao \texttt{target\_hw\_v2}, a classe FV foi atribuída ao registro do CUDB inteiro, sem consulta às anotações. A auditoria dessa rotulagem e o seu efeito estão no Capítulo~\ref{ml:chap:fv_auditoria}.
+
+\section{Vazamento de dados}\label{ml:sec:vazamento}
+
+Chama-se \textbf{vazamento} qualquer caminho pelo qual informação do conjunto de teste influencia o modelo ou a escolha do modelo. Cinco formas são relevantes para os modelos documentados:
+\begin{enumerate}
+    \item \textbf{Divisão por segmento:} as janelas de todos os pacientes são reunidas e sorteadas entre treinamento e teste. O mesmo paciente aparece nos dois conjuntos.
+    \item \textbf{Sobreposição de janelas entre conjuntos:} janelas extraídas com passo menor que o seu comprimento compartilham amostras. Se duas janelas vizinhas caem em conjuntos diferentes, parte do sinal de teste foi vista no treinamento.
+    \item \textbf{Estatísticas ajustadas no conjunto inteiro:} normalização, escalas ou limiares calculados com dados que incluem o teste.
+    \item \textbf{Seleção no teste (dentro do código):} época de parada, agendamento da taxa de aprendizado, \textit{checkpoint} ou limiar escolhidos automaticamente, numa mesma execução, pelo desempenho no conjunto de teste. O teste passa a fazer o papel da validação, e as métricas relatadas ficam otimistas por construção.
+    \item \textbf{Seleção entre iterações:} o desempenho no teste é consultado durante o desenvolvimento e orienta mudanças de dados, arquitetura ou treinamento nas versões seguintes. Mesmo que cada execução selecione pela validação (sem a forma 4), o processo como um todo se ajusta ao teste. A forma 4 é visível no código; a forma 5 só aparece no histórico de versões e nos registros de desenvolvimento.
+\end{enumerate}
+
+A Tabela~\ref{ml:tab:protocolos} resume, para cada modelo, a forma de separação e qual conjunto orientou as decisões. A coluna ``Seleção'' combina o código de cada \textit{script} (forma 4) com o histórico de versões disponível (forma 5).
+
+\begin{table}[htpb]
+    \centering
+    \caption{Separação dos dados e conjunto usado para seleção, por modelo. As formas 4 e 5 referem-se à Seção~\ref{ml:sec:vazamento}.}
+    \label{ml:tab:protocolos}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{p{2.4cm}p{2.6cm}p{4.4cm}p{4.8cm}}
+        \toprule
+        \textbf{Modelo} & \textbf{Separação} & \textbf{Seleção} & \textbf{Origem} \\
+        \midrule
+        FA \texttt{target\_hw} (v17b, v18b, v18) & Por paciente: 15/3/5 & Validação (no treino); \textbf{teste consultado entre iterações v1--v18 (forma 5)} & \nolinkurl{ml/af/target_hw/src/train.py} (\texttt{EarlyStopping}); relatórios de versão em \nolinkurl{ml/af/target_hw/metrics/}; \nolinkurl{doc/ml_spec/dados/af_seed_sweep.csv} (teste avaliado em 4 sementes às 20:26Z de 2026-11-20, antes do treino do v18b) \\
+        FV \texttt{baseline\_}\allowbreak\texttt{leakage} & Aleatória por janela, 80/20 & Nenhuma (32 épocas fixas; teste só monitorado). Sem evidência de iterações: \textit{script} sem mudança de conteúdo desde o primeiro \textit{commit} & \nolinkurl{ml/vf/baseline_leakage/src/model_replicated.py} (\texttt{train\_test\_}\allowbreak\texttt{split}); \textit{commit} \texttt{ce0c0aa} \\
+        FV \texttt{baseline} & Por paciente & Nenhuma (32 épocas fixas; teste só monitorado). Sem evidência de iterações: relatório de métricas idêntico ao do primeiro \textit{commit} & \nolinkurl{ml/vf/baseline/src/train.py}; \textit{commit} \texttt{ce0c0aa} \\
+        FV \texttt{target\_hw} & Por paciente & \textbf{Teste (forma 4) e consultado entre versões (forma 5)}: três versões do \textit{script} com os mesmos registros de teste, todas selecionando no teste; ordem e resultados intermediários não registrados & \nolinkurl{ml/vf/target_hw/src/model.py}; \nolinkurl{hw/vf/frontend/ref_model/train_cnn_vf.py}; Apêndice A do TCC \\
+        FV \texttt{target\_hw\_v2} & Por paciente, validação cruzada agrupada & Validação (pré-registro); teste trancado até a avaliação final & \nolinkurl{ml/vf/target_hw_v2/PROTOCOLO.md} (rascunho) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+No caso da FA, a forma 5 merece detalhe. Dentro de cada execução, as decisões usam a validação. Entre execuções, porém, o conjunto de teste foi consultado:
+\begin{itemize}
+    \item ele mudou de composição até a versão v06;
+    \item as métricas de teste foram consultadas a cada iteração, da v1 à v18;
+    \item a escolha final do modelo v18 também levou o teste em conta (Capítulo~\ref{ml:chap:fa_iteracoes}).
+\end{itemize}
+Por isso, as métricas de teste da FA são otimistas: na prática, funcionam como uma segunda validação, e não como estimativa não enviesada do desempenho em pacientes novos. Essa estimativa exigiria um teste externo único com o modelo congelado, proposto em \nolinkurl{doc/ml_spec/lacunas.md} e ainda não executado.
+
+As 32 épocas fixas e o lote de 32 dos dois modelos de \textit{baseline} da FV são os valores padrão dos argumentos \texttt{--epochs} e \texttt{--batch\_size} dos \textit{scripts}. O artigo de referência \cite{phukan2025noise} não informa número de épocas nem tamanho de lote, e a origem desses valores não está documentada.
+
+\section{Métricas de desempenho}\label{ml:sec:metricas}
+
+Nas definições a seguir, a classe positiva é a arritmia de interesse (FA ou FV). VP, FP, VN e FN são as contagens de verdadeiros positivos, falsos positivos, verdadeiros negativos e falsos negativos, calculadas por janela. A \textbf{Sensibilidade (\textit{Recall})}, abreviada Se, e a \textbf{Especificidade}, abreviada Sp, são definidas como no TCC:
+\begin{align}
+    \text{Se} &= \frac{\mathrm{VP}}{\mathrm{VP}+\mathrm{FN}}, &
+    \text{Sp} &= \frac{\mathrm{VN}}{\mathrm{VN}+\mathrm{FP}}, \label{ml:eq:se_sp}\\
+    \text{G-Mean} &= \sqrt{\mathrm{Se}\cdot\mathrm{Sp}}, &
+    \text{Acurácia balanceada} &= \tfrac{1}{2}\left(\mathrm{Se}+\mathrm{Sp}\right). \label{ml:eq:gmean}
+\end{align}
+
+\begin{itemize}
+    \item A \textbf{acurácia} é a fração de janelas classificadas corretamente.
+    \item O \textbf{F1} da classe positiva é a média harmônica entre a precisão, VP/(VP+FP), e a Se.
+    \item A \textbf{AUC} é a área sob a curva ROC, calculada a partir da saída contínua do modelo (logit ou probabilidade), independentemente do limiar.
+\end{itemize}
+O G-Mean é a métrica principal nos relatórios de FA, porque penaliza o desequilíbrio entre Se e Sp. A acurácia simples, ao contrário, depende da proporção de classes do conjunto.
+
+Duas convenções precisam ser explícitas, porque mudam os números:
+\begin{description}
+    \item[FA, limiar de decisão.] O modelo produz um logit $z$. Os relatórios da FA trazem dois blocos.
+    \begin{itemize}
+        \item O bloco principal usa o limiar $\tau$ calibrado na validação. O \textit{hardware} decide $z \ge 0$, e por isso $-\tau$ é incorporado ao viés $B_{FC}$ durante a exportação INT8 (\texttt{af\_spec.tex}, Seção \textit{Quantization Scheme}).
+        \item Um segundo bloco usa $z \ge 0$ sobre o logit bruto, com o mesmo protocolo em treinamento, validação e teste. Ele é usado para as curvas.
+    \end{itemize}
+    Toda métrica de FA nesta documentação informa qual dos dois limiares usa.
+    \item[FV, classe e especificidade.] Os modelos de FV classificam três classes (FV, não-FV e ruído) pelo maior logit (\textit{argmax}). Aqui, ``especificidade de FV'' é a fração das janelas não-FV (não-FV e ruído) \emph{não} classificadas como FV. Os relatórios antigos chamam de ``especificidade'' o \textit{recall} da classe normal (\texttt{especificidade\_Normal} em \nolinkurl{ml/vf/target_hw/results/performance_metrics_3classes.csv}). Esse valor é citado com o nome que tem: \textit{recall} da classe normal.
+    \item[FV, AUC.] Nenhum \textit{script} de FV existente (\texttt{baseline}, \texttt{baseline\_}\allowbreak\texttt{leakage}, \texttt{target\_hw}) calcula AUC: os relatórios trazem só precisão, \textit{recall}, F1 e acurácia (relatório de classificação do \textit{scikit-learn}). Para o \texttt{target\_hw\_v2}, o protocolo pré-registra a AUC como FV contra o resto (classe 1 contra classes 0 e 2), calculada a partir da probabilidade \textit{softmax} da classe FV (\nolinkurl{ml/vf/target_hw_v2/PROTOCOLO.md}, \S 6). Não se usa a média \textit{one-vs-rest} das três classes.
+\end{description}
+
+\section{Convenções de rastreabilidade}\label{ml:sec:rastreabilidade}
+
+\begin{itemize}
+    \item Todo valor numérico desta documentação vem de um arquivo do repositório ou de evidência copiada para \nolinkurl{doc/ml_spec/evidencias/}. A correspondência ``valor $\rightarrow$ arquivo $\rightarrow$ linha ou chave'' está em \nolinkurl{doc/ml_spec/rastreabilidade.md}.
+    \item Valores que não existem em nenhum arquivo não são citados como resultado. Eles aparecem em \nolinkurl{doc/ml_spec/lacunas.md}.
+    \item Alguns fatos vêm de transcripts das sessões de desenvolvimento (arquivos \texttt{.jsonl}, um registro por linha). \textbf{Os números de linha desses transcripts são contados a partir de zero}: a linha $N$ citada corresponde à linha $N+1$ de um editor de texto ou de \texttt{sed -n}.
+    \item O efeito de uma técnica de processamento ou treinamento só é afirmado quando há comparação medida entre execuções que diferem nessa técnica. Quando não há, o texto registra que o impacto não foi isolado.
+    \item Para quantização, interface \textit{host}/ASIC e custo de \textit{hardware}, adotam-se a notação e os nomes de sinais e módulos de \nolinkurl{doc/hw_docs/spec_af/af_spec.tex}: $\mathit{scale}_x$, $W_{fold}$, $b_{fold}$, $B_l$, $\mathit{SHIFT}_l$, $B_{FC}$, $z$, $\tau$; sinais \texttt{data\_in}, \texttt{valid\_in}, \texttt{busy}, \texttt{pred\_out} e \texttt{valid\_out}; módulo \texttt{afib\_target\_top}.
+\end{itemize}

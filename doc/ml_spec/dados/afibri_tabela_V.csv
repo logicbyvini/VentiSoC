@@ -1,0 +1,11 @@
+# Transcrição manual da Tabela V do AFibri-Net (p. 4967): nº de segmentos de 5 s (AF, não-AF) por base.
+base,grupo,af_5s,naf_5s
+ADB,treino_e_teste,0,9158
+AFDB,treino_e_teste,138376,2555
+SAD,treino_e_teste,0,15904
+NSRDB,treino_e_teste,0,53108
+CPSC2018,treino_e_teste,141004,4941
+INCART,treino_e_teste,7926,88333
+PCC2017,nao_visto,4548,44946
+LTAF,nao_visto,108049,143116
+ADB_8_registros,por_registro,3596,2200

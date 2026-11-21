@@ -1,0 +1,522 @@
+{
+  "format_version": 1,
+  "version_tag": "v17b_TapeOutCandidate",
+  "param_sha256": "942d22c37bfc9f5f26a45cfe40852b4be916283121901863262fffb1bafa5c50",
+  "param_hash32": "942D22C3",
+  "scale_x": 0.052806531350443685,
+  "shifts": [
+    8,
+    7,
+    5,
+    6
+  ],
+  "consumed_conv_positions": [
+    1500,
+    498,
+    165
+  ],
+  "pool_lengths": [
+    500,
+    166,
+    55
+  ],
+  "order": "position-major, channel-minor",
+  "files": [
+    "in.hex",
+    "cp1_conv1.hex",
+    "cp2_pool1.hex",
+    "cp3_conv2.hex",
+    "cp4_pool2.hex",
+    "cp5_conv3.hex",
+    "cp6_pool3.hex",
+    "cp7_gap_sum.hex",
+    "cp7_gap_int8.hex",
+    "cp8_logit.hex",
+    "cp9_pred.hex",
+    "meta.json"
+  ],
+  "num_windows": 48,
+  "num_boundary": 16,
+  "windows": [
+    {
+      "window": "win_000",
+      "test_index": 0,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 6431,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_001",
+      "test_index": 1,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 7041,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_002",
+      "test_index": 2,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 6274,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_003",
+      "test_index": 3,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 6042,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_004",
+      "test_index": 4,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 10495,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_005",
+      "test_index": 5,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 16156,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_006",
+      "test_index": 6,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 17145,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_007",
+      "test_index": 1007,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 6560,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_008",
+      "test_index": 1008,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 5082,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_009",
+      "test_index": 1009,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 11767,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_010",
+      "test_index": 1010,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 13627,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_011",
+      "test_index": 1011,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 10645,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_012",
+      "test_index": 1012,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 2483,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_013",
+      "test_index": 1013,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 5297,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_014",
+      "test_index": 1014,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 9002,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_015",
+      "test_index": 1015,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 6420,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_016",
+      "test_index": 7,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -14782,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_017",
+      "test_index": 8,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -20470,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_018",
+      "test_index": 9,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -17202,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_019",
+      "test_index": 10,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -12946,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_020",
+      "test_index": 11,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -21511,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_021",
+      "test_index": 12,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -15708,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_022",
+      "test_index": 13,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -14689,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_023",
+      "test_index": 14,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -17033,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_024",
+      "test_index": 15,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -17756,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_025",
+      "test_index": 16,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -15219,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_026",
+      "test_index": 17,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -13672,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_027",
+      "test_index": 18,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -17729,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_028",
+      "test_index": 19,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -16116,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_029",
+      "test_index": 20,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -13699,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_030",
+      "test_index": 21,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -13844,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_031",
+      "test_index": 22,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -26083,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_032",
+      "test_index": 213,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 1,
+      "logit": 2,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_033",
+      "test_index": 3652,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 0,
+      "logit": -3,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_034",
+      "test_index": 260,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 1,
+      "logit": 4,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_035",
+      "test_index": 1001,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 0,
+      "logit": -5,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_036",
+      "test_index": 1004,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 1,
+      "logit": 21,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_037",
+      "test_index": 4607,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 0,
+      "logit": -11,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_038",
+      "test_index": 4929,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 1,
+      "logit": 32,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_039",
+      "test_index": 5145,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 0,
+      "logit": -11,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_040",
+      "test_index": 5186,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 1,
+      "logit": 36,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_041",
+      "test_index": 3654,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 0,
+      "logit": -14,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_042",
+      "test_index": 31,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 1,
+      "logit": 40,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_043",
+      "test_index": 269,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 0,
+      "logit": -16,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_044",
+      "test_index": 5004,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 1,
+      "logit": 44,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_045",
+      "test_index": 347,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 0,
+      "logit": -21,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_046",
+      "test_index": 4781,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 1,
+      "logit": 46,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    },
+    {
+      "window": "win_047",
+      "test_index": 5231,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 0,
+      "logit": -24,
+      "param_hash32": "942D22C3",
+      "version_tag": "v17b_TapeOutCandidate"
+    }
+  ]
+}

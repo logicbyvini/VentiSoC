@@ -1,0 +1,98 @@
+# Lacunas (evidência ausente) — atualizado em 2026-11-21
+
+## Transversais / TCC
+- Números publicados no TCC (89,90 / 91,34 / 85,76; DSE RF 1 × 176): **nenhum arquivo** no repo (sem log, CSV ou relatório HLS).
+- Figuras `acuracia_treinamento_validacao_*.png` e `loss_treinamento_valBASEidacao.png` do TCC: não são idênticas a nenhum PNG do repo e não têm script/log de origem. Há três versões do script de treino de FV (Apêndice A do TCC; `hw/vf/frontend/ref_model/train_cnn_vf.py`; `ml/vf/target_hw/src/model.py`) e nenhuma tem log.
+- O TCC não contém o estudo de caso de FA.
+
+## FA (ml/af/target_hw)
+- ~~INT8 do v18~~ RESOLVIDO: `evidencias/export_v18.log`, copiado do scratchpad da sessão FPGA a244eb03 (sha256 eec8cdff…). `hw/af_soc_v18_evidencias/` não existe; `sw/af_v18/reports/` não tem cópia. Risco: a origem fica em /tmp; a cópia em `evidencias/` é a fonte daqui em diante.
+- INT8 do v17b/v17: as métricas bit-true não foram registradas em nenhum arquivo.
+- Varredura de 4 sementes (reconstruída do transcript ae7c9a0b: `dados/af_seed_sweep.csv`; brutos em `evidencias/seed_sweep_*.txt`). O que restou:
+  - Reamostragem de FC OFF (configuração v18b): escore de validação final das sementes 42, 7, 1 e 2.
+  - Reamostragem ON (configuração v18): valor final só da semente 42 (harness 91,14; `train.py` 90,32). Sementes 7, 1 e 2: apenas leituras parciais (épocas 23–28).
+  - Logs e checkpoints do harness ficavam no scratchpad da sessão e foram apagados.
+  - A afirmação "a reamostragem não superou o OFF na média de 4 sementes" (docstring de `train.py`) é **não verificável (logs perdidos)**.
+  - **As 4 sementes com reamostragem ON foram avaliadas no conjunto de teste às 2026-11-20T20:26:17Z (jsonl l. 889), antes do lançamento do treino do v18b (20:29:30Z, l. 925; término 20:41Z).** (Correção de 2026-11-21: antes constava só o horário de término.)
+  - **Regra de decisão multi-semente sem registro escrito anterior ao teste.** O único registro escrito ("a regra de decisão rejeita a reamostragem de FC (89,0 de média contra 89,8 sem ela)") está no raciocínio da sessão às 20:29:30Z (l. 924), **depois** da avaliação no teste (l. 889). Antes do teste, o que está escrito é a escolha do ON pela validação da semente 42 do harness (l. 650, 19:33:50Z) e o lançamento do "treino final" com ON (l. 729, 19:43:22Z). Os pareceres do revisor (l. 699, 922) estão criptografados no transcript. **Decisão do autor (2026-11-21):** a narrativa da "regra fixada antes" foi substituída no Cap. 5 pelo critério real: o v18 foi escolhido por corrigir a divergência entre as curvas de treino e validação apontada pelo orientador no v17/v17b, com o teste já consultado. A regra multi-semente fica só como registro histórico. A média OFF 89,76 é reproduzível a partir de `dados/af_seed_sweep.csv`; o "89,0" do ON não é (sementes 7, 1 e 2 parciais).
+  - Desvio-padrão do teste ON (88,03 ± 0,78) é populacional (ddof = 0); o amostral é 0,89.
+- ~~v17b no protocolo apples-to-apples: só na docstring~~ **RESOLVIDO (2026-11-21):** medido por `scripts/af_avalia_checkpoints.py` → `dados/af_avalia_checkpoints.txt` (controle: v18 e v18b reproduzem exatamente seus `medical_metrics.txt`). v17b: loss treino/val 0,0585/1,7394, AUC val 78,93, 04043 Sp 0,12 %.
+- **v17 × v17b × back-end — o checkpoint do back-end não é o modelo das métricas "v17" (2026-11-21).**
+  - Relato do autor (2026-11-18): o checkpoint do v17 foi sobrescrito; o v17b foi retreinado, reproduziu as métricas do v17 e os pesos INT8 foram reexportados dele; o back-end (772D2AC1) usou os pesos do v17 exportados antes da sobrescrita.
+  - Arquivos: `weights/v17_.../afib_golden_model.pth` atual (sha256 f000f513…) é o mesmo blob do commit 53afa85 (2026-11-17 16:59). Reexportado com o `export_weights.py` atual, gera `afib_params.svh` **byte-idêntico** ao do HEAD (772D2AC1, τ = +0,2405) → **foi este checkpoint que gerou os parâmetros do back-end.**
+  - Esse checkpoint tem, no teste: FP32 G-Mean 69,43 / Se 56,26 / Sp 85,67 / AUC 82,85; INT8 69,37 / 56,53 / 85,12 (`analises/v17_reexport/export_v17.log`). Treino (protocolo v18): loss 0,4307, AUC 95,38.
+  - As métricas "v17" (88,43 / 95,94 / 81,50 / 97,08; τ +0,2697; CM 2551/736/3243/108) já estavam registradas em 2026-11-17, antes do v17b: RCA README@829c73a l. 54; docstring de `train.py`@829c73a l. 23–25; `af_spec.tex`@53afa85 l. 213–237. O v17b (2026-11-18) as reproduz com matriz de confusão idêntica → **"v17b reproduziu as métricas do v17" se sustenta.**
+  - O README raiz@829c73a l. 307 já registrava τ 0,2405 × 0,2697 e atribuía a diferença ao recálculo; o controle (reexport do v17b recalcula +0,2697 exatamente) mostra que o recálculo não explica a diferença.
+  - **Conclusão:** a parte do relato "back-end feito com os pesos do v17 exportados antes da sobrescrita" é contrariada pelos arquivos: os parâmetros 772D2AC1 vêm de um checkpoint com G-Mean de teste ≈ 69 %. **Mecanismo da sobrescrita: não determinado** (os dados de métricas do v17 original não existem como arquivo próprio; datas de arquivo são de checkout).
+  - **Atualização (2026-11-21, handoff_cap5.md §1.3):** o export do v17 **original** existe no git: `git show 53afa85:ml/af/target_hw/weights/quantized_weights/afib_params.svh` (sha256 5babbed2…, τ +0,2697), copiado para `evidencias/v17_original_afib_params_53afa85.svh`. Corpo de parâmetros **idêntico** ao do v17b (942D22C3) → o v17b reproduziu o v17 também nos pesos INT8. **Limite superior da sobrescrita:** `hw/af/frontend/rtl/afib_params.svh` era esse export às 2026-11-17T00:38Z (transcript 6ef2b3b3, l. 49/60) e já era 772D2AC1 às 04:04:10Z (transcript 972178a5, l. 49) → sobrescrita antes de 2026-11-17T04:04Z; 18/11 é a data da descoberta. Sem transcript entre 00:43Z e 04:04Z: **quem regenerou, com que comando e a origem de f000f513… não determinados.**
+- **Commit do código: RESOLVIDO** (2026-11-21). Commit `e12525a3a5ea22558368f0539fc89a6354f81382`, tag anotada `af-v18`, branch `fpga-af-v18`. Versiona os scripts (`train.py` na configuração do v18, `dsp_pipeline.py`, `export_weights.py`, `export_ecg_vectors.py`), os checkpoints v17b/v18b/v18, `metrics/` e `images/` do v18 e do v18b, `train_v18*.log` e `staging/v18/`. O Cap. 3 foi atualizado e os SHA-256 foram conferidos contra o commit: todos iguais, menos o `train.py` (v18b → v18 em duas linhas; revertidas, o SHA-256 volta ao valor lido). Fica em aberto: o `train.py` versionado tem as edições de docstring posteriores ao treino, então não é necessariamente a cópia byte a byte executada.
+- Reprodução do treino do v18 não demonstrada (sem reexecução comparada; 4 × 8 threads; harness × train.py com a mesma semente: 91,14 × 90,32). A cadeia checkpoint → INT8 → RTL é verificável (hash 4EBF3FF6; 6638/6638 logits bit-exatos).
+- Comando exato do `export_ecg_vectors.py` (fase 4 da frente de FPGA): não registrado; só a saída (`sw/af_v18/reports/local_logs/phase4_export_ecg_vectors.log`).
+- **Atalho de frequência cardíaca:** associação medida (`scripts/af_fc_por_paciente.py` → `dados/af_fc_por_paciente.csv`, QRS de referência `.qrs` da AFDB): treino Normal mediana ponderada 67 bpm (12 de 13 pacientes 58–84; 04908 = 101), FA 91 bpm; 04043 Normal 101 bpm; 06995 Normal 84 bpm (**não** taquicárdico; o rótulo "tachycardic sinus" da docstring/memória vinha de `find_peaks` no sinal processado, jsonl l. 468). Limitação: `.qrs` é de detector automático sem correção manual (página PhysioNet AFDB). **Não há medição de que o modelo use a FC** (sem ablação); só a associação nos dados.
+- Convenção: números de linha do jsonl ae7c9a0b citados neste projeto são **0-based** (l. N = linha N+1 de `sed -n`).
+- Código de v02–v17 não preservado; o efeito de cada técnica de v05–v16 não foi isolado (o conjunto de teste muda até v06).
+- **Variante baseline (replicação do AFibri-Net): NÃO IMPLEMENTADA.**
+- **Variante optim_sw: NÃO IMPLEMENTADA.**
+
+## Teste da FA usado como validação na prática
+- O conjunto de teste da FA (04048, 04746, 05121, 06995, 08219, fixo desde a v09) foi consultado a cada iteração v1–v18. Antes disso, mudou de composição até a v06 (6464 → 9064 → 6638 janelas). A escolha final do v18 também usou o teste (forma 5 de vazamento, Cap. 1).
+- **As métricas de teste da FA são otimistas e funcionam, na prática, como uma segunda validação.** Não existe estimativa não enviesada do v18 em pacientes novos. Ela virá do teste externo abaixo.
+
+### Teste externo do v18 congelado (decisão do autor, 2026-11-21; NÃO executado — será feito em outra sessão)
+
+**Bases RESERVADAS: LTAFDB (principal) e NSRDB (especificidade).** Nenhuma das duas pode ser usada em nenhum treino, validação, calibração ou seleção futura da FA. Isso inclui a NSRDB já presente em `ml/af/target_hw/data/nsrdb-1.0.0`. CinC 2017 e MITDB ficam de fora deste teste.
+
+- **Modelo congelado:** `ml/af/target_hw/weights/v18_DualLead_ApplesToApples/afib_golden_model.pth` (sha256 3e9f58c3…) e INT8 `ml/af/target_hw/staging/v18/afib_params.svh` (hash 4EBF3FF6). Limiar τ = +0,1495 fixo, já incorporado ao B_FC no INT8. Não há recalibração nem ajuste de nenhum parâmetro.
+- **Bases** (fatos das páginas PhysioNet, 2026-11-21):
+  - LTAFDB: 84 registros, tipicamente 24–25 h, 2 sinais a 128 Hz (o cabeçalho rotula os dois como "ECG"), anotações de ritmo. Precisa de download.
+  - NSRDB: 18 registros sem arritmias significativas, 2 sinais (ECG1/ECG2) a 128 Hz. Já está local.
+- **Reamostragem 128 → 60 Hz:** a mesma função de `dsp_pipeline.py`:
+  - PA Butterworth de ordem 4 em 0,5 Hz;
+  - PB de ordem 4 em 28 Hz, aplicado porque `orig_fs` (128) > `target_fs` (60), ambos com `filtfilt`;
+  - `scipy.signal.resample` de 3200 amostras (25 s a 128 Hz) para 1500;
+  - z-score por janela.
+  - Antes de executar, verificar que a contagem de saída é exatamente 1500 (`int(3200*60/128)` = 1500).
+- **Derivação (fixada antes da execução):**
+  - primária = canal 0 nas duas bases, o mesmo índice da ECG1 da AFDB usada no treino;
+  - secundária = canal 1, relatada separadamente, só descritiva, sem escolha entre canais a partir do resultado.
+  - Incerteza declarada: o cabeçalho da AFDB não informa a derivação da ECG1, e o da LTAFDB não distingue os canais. Nenhuma base garante a mesma derivação do treino.
+- **Rotulagem e janelas:**
+  - LTAFDB: mesmo parser de `extract_windows_from_records`: `(AFIB` = 1, `(N` = 0, demais ritmos excluídos, apenas janelas 100 % puras, sem sobreposição;
+  - NSRDB: só a classe 0; o pré-registro deve fixar se as janelas vêm de anotação de ritmo `(N` ou do registro inteiro;
+  - limite de janelas por paciente e por classe fixado no pré-registro (sugestão: 1000, como no teste atual).
+- **Métricas:**
+  - LTAFDB: Se, Sp, G-Mean e AUC por janela e por paciente;
+  - NSRDB: só Sp (taxa de falso alarme);
+  - FP32 e INT8 bit-true (`simulate_asic_bit_true`) na mesma execução.
+- **Regras:** avaliação única; pré-registro datado (bases, canais, limites, métricas) antes de executar; nenhuma decisão posterior baseada no resultado; resultado relatado mesmo que pior que o teste interno.
+
+## Documentos de hardware (consistência)
+- `doc/hw_docs/spec_af/af_spec.tex` traz os números do **v17b** (métricas, τ = +0,2697, "Epoch 60") sob a tag do v17. O ml_spec cita o spec **apenas** para arquitetura, partição host/ASIC e quantização.
+- O back-end (`doc/hw_docs/backend_af`) foi fechado com o hash `772D2AC1` (pesos do **v17**, τ = +0,2405), não do v17b (`942D22C3`) nem do v18 (`4EBF3FF6`). Confirmado pelo autor: não há outra fonte. **Achado de 2026-11-21:** o checkpoint que gera 772D2AC1 (f000f513…) tem G-Mean de teste 69,43 (FP32) / 69,37 (INT8), não 88,43; ver a seção v17 × v17b acima. A tabela de custo do capítulo 7 deve anotar "pesos v17, hash 772D2AC1, G-Mean de teste 69,43 FP32 / 69,37 INT8".
+- **Decisão do projeto (2026-11-21):** convergir todos os artefatos de FA (spec, RTL de tape-out, verificação e back-end) para o **v18**. Os números de back-end atuais são da iteração **v17 (hash 772D2AC1)** e serão substituídos. A tabela de custo do capítulo 7 os cita como "pesos v17, hash 772D2AC1".
+- **PENDÊNCIA DE HARDWARE — ciclos por janela: CAUSA IDENTIFICADA (2026-11-21)** — spec 239 925 × GLS do back-end 240 922 (+997).
+  - **Causa** (`sw/af_v18/reports/divergencia_latencia.md`, sha256 85811bb8…, medida com contadores de simulação nos pinos do núcleo): o RTL faz flush **2/2/2** (`FLUSH_CYCLES = PAD` = 2 para as três camadas, `afib_pkg.sv` l. 85, idêntico em `hw/af/frontend/rtl/` e `sw/af_v18/rtl/afib/`, sha256 0e63a023…), enquanto o spec pede **2/0/1** (§6.4 "Processing Schedule and Trailing Flush", l. 625; F9, l. 732; "minimal trailing flush (2/0/1)", l. 104).
+  - Custo medido dos pushes extras: 3 estados FLUSH + Conv2 posições 498–499 (2 × 168 = 336) + Conv3 posição 165 (656) = **995 ciclos**; núcleo 240 920 = 239 925 + 995. Os 2 ciclos restantes até 240 922 são compatíveis com a convenção de contagem do GLS (não verificado aqui).
+  - **Sem impacto funcional:** as posições extras caem nas fases 0/1 do MaxPool(3,3) e não completam grupo; os vetores continuam bit-exatos (57/57 UVM; 48/48 e 32/32 janelas, segundo o relatório).
+  - A hipótese anterior deste documento (posições finais descartadas, 992 ciclos) estava na direção certa, mas o valor medido é 995.
+  - A SVA F17 do RTL usa `MAX_EOW_CYC`, que já inclui o flush 2/2/2; por isso não acusa a diferença contra os 1549 ciclos do spec. A nota do spec §11.3, que atribui os +997 ao *polling* do host de GLS, não se sustenta segundo a medida.
+  - **Correção a decidir na convergência ao v18:** (a) RTL para 2/0/1 (nova regressão e novo back-end) **ou** (b) spec para 2/2/2 (Cycle Budget 240 920; fim de janela 2544; F9; nota do §11.3).
+  - No protótipo FPGA há ainda +1499 ciclos do wrapper AXIS (total 242 419), fora do núcleo.
+- **Pendências de hardware para a convergência ao v18** (decisão do projeto, 2026-11-21):
+  1. **Rebaselinar o vPlan** (`af_vplan.tex` Rev. 2.0) contra o spec Rev. 1.3: orçamento de 216 256 MAC / busy de pior caso 828 + overhead (vPlan l. 178–179) × 215 296 MAC executados / 855 (spec, Tab. Cycle Budget). Ver D11 em `divergencias_tcc.md`.
+  2. **Criar no vPlan um item de latência por janela contra o spec**: total de ciclos por janela (239 925) e latência de fim de janela (1549), com ponto de medição definido. Ver D5 em `divergencias_tcc.md`.
+  3. ~~Explicar os ~987 ciclos~~ causa identificada (flush 2/2/2 × 2/0/1, 995 ciclos); falta decidir se corrige o RTL ou o spec (ver acima).
+  4. Refazer spec (tabela de métricas), RTL de tape-out, regressão e back-end com os pesos do v18 (hash 4EBF3FF6).
+- **Lacuna de cobertura do vPlan** (`doc/hw_docs/vplan_af/af_vplan.tex`, Rev. 2.0):
+  - nenhum item verifica o total de ciclos por janela (239 925) nem a latência de fim de janela (1549) contra o spec;
+  - F17 só exige latência "bounded"; TP16 (`afib_latency_budget`) "measure[s] busy duration"; `SVA_SAMPLE_LAT` limita o *busy* por amostra a `MAX_SAMPLE_CYC` (≈ 1000), com "a separate bound for end-of-window" sem valor definido (l. 406, 443, 497);
+  - o orçamento do vPlan usa 216 256 MAC (tensores completos, l. 178) e *busy* de pior caso de "828 cycles plus overhead" (l. 179), contra 215 296 MAC executados e 855 de *busy* de pior caso no spec;
+  - por isso a diferença de 997 ciclos não seria detectada por nenhum teste do vPlan (e a SVA F17 do RTL usa `MAX_EOW_CYC`, que já embute o flush 2/2/2).
+
+## FV
+- **Rótulo de FV inválido** em baseline, baseline_leakage, target_hw e no resultado do TCC (auditoria). A revalidação de baseline e baseline_leakage com rótulos corrigidos está pendente.
+- target_hw: seleção no teste; janela 1250 (treino) × 1000 (HLS/RTL); procedência do IP; sem csim/cosim; sem métricas pré-poda.
+- target_hw_v2: em 2026-11-21 só há artefatos da Fase 0 (auditoria, `split_v1.json` proposto, PROTOCOLO.md em rascunho). Nenhum treino.
+- Figura de conferência visual da auditoria (a ser gerada em `ml/vf/target_hw_v2/results/audit/`): ainda não existe.
+- Contagem de parâmetros/MACs de baseline/baseline_leakage: não registrada (calculável por script próprio).
+- **Variante optim_sw: NÃO IMPLEMENTADA.**

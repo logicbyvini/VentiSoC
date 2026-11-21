@@ -1,0 +1,179 @@
+% =============================================================================
+% Capítulo ML-2 — FA: artigo de referência e variantes não implementadas
+% Fonte única dos números do artigo: ref/ml_models/af/AFibri-Net_...pdf (páginas do periódico, 4962–4974).
+% Rastreabilidade: doc/ml_spec/rastreabilidade.md, seção "Capítulo 2".
+% =============================================================================
+\chapter{Fibrilação Atrial: Artigo de Referência e Variantes Pendentes}\label{ml:chap:fa_referencia}
+
+Este capítulo descreve o artigo de referência do estudo de caso de FA, AFibri-Net \cite{phukan2023afibri}, nos aspectos que importam para comparar resultados:
+\begin{itemize}
+    \item bases de dados;
+    \item pré-processamento;
+    \item arquiteturas exploradas;
+    \item protocolo de avaliação;
+    \item métricas relatadas.
+\end{itemize}
+Em seguida, define o conteúdo esperado das variantes \texttt{baseline} e \texttt{optim\_sw} da FA, ainda não implementadas.
+
+Todos os números desta seção são \emph{relatados pelos autores}. Nenhum foi reproduzido neste trabalho. As páginas citadas seguem a numeração do periódico.
+
+\section{AFibri-Net: configuração experimental relatada}\label{ml:sec:afibri_config}
+
+O artigo avalia 54 modelos de CNN unidimensional para a classificação binária FA $\times$ não-FA (p.~4964). Os modelos combinam:
+\begin{itemize}
+    \item número de camadas convolucionais: 3, 4 ou 5;
+    \item número de filtros: 8, 16, 32, 64 e 128;
+    \item função de ativação: ReLU, LReLU ou ELU;
+    \item tamanho de \textit{kernel}: $3\times1$ ou $4\times1$;
+    \item duração de segmento: 5, 10 ou 30~s.
+\end{itemize}
+A Tabela~\ref{ml:tab:afibri_config} resume a configuração experimental.
+
+\begin{table}[htpb]
+    \centering
+    \caption{Configuração experimental relatada no AFibri-Net \cite{phukan2023afibri}. A coluna da direita indica a localização no artigo.}
+    \label{ml:tab:afibri_config}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{p{3.4cm}p{8.4cm}p{2.6cm}}
+        \toprule
+        \textbf{Item} & \textbf{Relatado} & \textbf{Local} \\
+        \midrule
+        Bases de treinamento & ADB (MIT-BIH \textit{Arrhythmia}), AFDB, SAD (\textit{Supraventricular Arrhythmia}), NSRDB, CPSC 2018, INCART; mono e 12 derivações & Seç.~III, p.~4966 \\
+        Bases ``não vistas'' & PhysioNet/CinC 2017 (PCC 2017) e LTAF, segmentos ``manualmente visualizados'' para incluir só trechos limpos & Seç.~IV-C, p.~4969 \\
+        Reamostragem & 300~amostras/s & Seç.~II, p.~4965 \\
+        Janelamento & Segmentos sem sobreposição de 5, 10 ou 30~s & Seç.~II, p.~4965 \\
+        Normalização & Mínimo-máximo por segmento, Eq.~(2) & p.~4966 \\
+        Arquitetura & $n$ camadas convolucionais (3, 4 ou 5), cada uma seguida de \textit{max pooling} de tamanho 3; achatamento; camadas densas (Fig.~1: 32, 16 e 8 neurônios; alguns modelos usaram 5 ou 6 camadas densas, p.~4967); saída sigmoide; \textit{dropout} 0,3 & Seç.~II-A, p.~4965; Alg.~1, p.~4966 \\
+        Treinamento & Entropia cruzada binária; Adam, taxa 0,001, decaimento $10^{-6}$; lote 32 & p.~4965 \\
+        Divisão dos dados & ``tested by using 20\% of the ECG segments taken from the ADB, AFDB, SAD, NSRDB, CPSC 2018, and INCART databases'' & Seç.~IV-A, p.~4967 \\
+        Teste por registro & Episódios de FA de registros da ADB ``not included in the training phase'': registros 201, 202, 203, 210, 217, 219, 221 e 222 & Seç.~IV-C, pp.~4969--4970 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Protocolo de avaliação}
+
+O artigo não declara separação por paciente na divisão principal. Os modelos são avaliados em 20\% dos \emph{segmentos} das seis bases de treinamento (Seção~IV-A, p.~4967). Na terminologia da Seção~\ref{ml:sec:vazamento}, essa é uma divisão por segmento, salvo informação adicional não presente no texto.
+
+O artigo traz duas avaliações fora dessa divisão:
+\begin{itemize}
+    \item a das bases PCC 2017 e LTAF, das quais foram usados apenas segmentos limpos selecionados por inspeção visual;
+    \item a dos registros da ADB que contêm FA, descrita pelos autores como avaliação ``record-wise/inter-patient'' (Tabela~XII do artigo).
+\end{itemize}
+
+\section{Métricas relatadas}\label{ml:sec:afibri_metricas}
+
+A Tabela~\ref{ml:tab:afibri_metricas} reúne as métricas que o texto do artigo informa explicitamente. Valores que aparecem apenas nas tabelas em imagem do artigo não foram transcritos.
+
+\begin{table}[htpb]
+    \centering
+    \caption{Métricas relatadas no AFibri-Net \cite{phukan2023afibri}. ``Divisão'' indica o protocolo de cada resultado conforme a Seção~\ref{ml:sec:afibri_config}. Se: sensibilidade; Sp: especificidade; Acc: acurácia.}
+    \label{ml:tab:afibri_metricas}
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{p{4.2cm}p{2.6cm}p{1.0cm}p{3.8cm}p{2.4cm}}
+        \toprule
+        \textbf{Modelo / base} & \textbf{Divisão} & \textbf{Seg.} & \textbf{Métricas (\%)} & \textbf{Local} \\
+        \midrule
+        5 camadas, ELU, $4\times1$ (ótimo), conjunto das seis bases & 20\% dos segmentos & 5~s & Acc 99,84; tamanho 3,14~MB & Seç.~IV-A, p.~4968 \\
+        3 camadas, ELU, $4\times1$ & 20\% dos segmentos & 5~s & Acc 99,44; tamanho 0,74~MB & p.~4967 \\
+        5 camadas, LReLU, $3\times1$ --- AFDB & 20\% dos segmentos & 5~s & Se 99,26; Sp 95,30 & Seç.~IV-B, p.~4969 \\
+        5 camadas, ELU --- INCART & 20\% dos segmentos & 5~s & Acc 99,97; Se 99,95; Sp 99,98 & Resumo, p.~4962; Seç.~IV-D, p.~4970 \\
+        5 camadas, ELU, $4\times1$ --- LTAF & Base não vista, segmentos limpos & 5~s & Acc 93,88; Se 89,96; Sp 99,90 & Seç.~IV-C, p.~4969 \\
+        5 camadas, ELU, $4\times1$ --- PCC 2017 & Base não vista, segmentos limpos & 5~s & Acc 95,80; Se 93,49; Sp 99,99 & Seç.~IV-C, p.~4969 \\
+        5 camadas, ELU --- registros de FA da ADB & Por registro & 5 / 10 / 30~s & ``ACC'' na classe FA 81,92 / 87,92 / 88,03; na classe não-FA 91,21 / 97,51 / 98,32 (ver nota abaixo) & Seç.~IV-C e Tab.~XII, p.~4970 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Duas observações decorrem diretamente das tabelas e não dependem de interpretação causal:
+\begin{itemize}
+    \item O resultado mais alto (Acc 99,84\% no conjunto das seis bases e 99,97\% na INCART) vem da divisão por segmento.
+    \item Na avaliação por registro, que é a mais próxima do protocolo deste trabalho, o acerto relatado na classe FA para segmentos de 5~s é 81,92\%.
+\end{itemize}
+\textbf{Nota sobre a Tabela~XII do artigo.} A linha ``ACC (\%)'' da Tabela~XII não é acurácia global: cada valor se refere a uma única classe (colunas ``AF'' e ``NAF''), o que equivale a uma Se e a uma Sp. Recalculados a partir das contagens da própria tabela (transcritas em \nolinkurl{doc/ml_spec/dados/afibri_tabela_XII.csv}), os valores impressos correspondem à média por registro do acerto em cada classe: são iguais em 10~s (87,92 e 97,51) e na classe não-FA de 5~s (91,21), e ficam a menos de 0,1 ponto em 30~s (88,09 e 98,33 calculados $\times$ 88,03 e 98,32 impressos). O valor de 81,92 (classe FA, 5~s) não é reproduzido: a média por registro dá 82,89 e o valor agregado, 81,45. Com as contagens agregadas, a acurácia global em 5~s é 87,89\%, e o G-Mean, 89,53\% (\nolinkurl{doc/ml_spec/dados/afibri_proporcoes.txt}).
+
+O artigo não traz um experimento que isole o efeito da divisão (mesmo modelo, mesmas bases, divisão por segmento $\times$ por paciente). Por isso, a diferença entre esses números não pode ser atribuída apenas ao protocolo.
+
+\section{Relação com o modelo \texttt{target\_hw} da FA}\label{ml:sec:afibri_vs_target}
+
+O modelo \texttt{target\_hw} da FA (Capítulos~\ref{ml:chap:fa_scripts} a \ref{ml:chap:fa_int8}) parte da topologia do AFibri-Net: convolução unidimensional seguida de \textit{max pooling} de tamanho 3. Ele difere do artigo em todos os eixos que afetam a comparação de métricas (Tabela~\ref{ml:tab:afibri_diff}). A comparação ``artigo relata $\times$ obtido'' fica no Capítulo~\ref{ml:chap:fa_int8}, depois da apresentação dos resultados.
+
+\begin{table}[htpb]
+    \centering
+    \caption{Diferenças de configuração entre o AFibri-Net \cite{phukan2023afibri} e o modelo \texttt{target\_hw} da FA (v18). Fontes do lado direito: \nolinkurl{ml/af/target_hw/src/} (\texttt{model.py}, \texttt{dsp\_pipeline.py}, \texttt{train.py}).}
+    \label{ml:tab:afibri_diff}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{p{2.8cm}p{5.4cm}p{6.2cm}}
+        \toprule
+        \textbf{Eixo} & \textbf{AFibri-Net} & \textbf{\texttt{target\_hw} (v18)} \\
+        \midrule
+        Bases & Seis bases de treino, mono e 12 derivações & Somente AFDB, derivação ECG1 (ECG2 dos pacientes de treino como dado extra) \\
+        Divisão & 20\% dos segmentos; teste por registro só na ADB & Por paciente: 15 treino, 3 validação, 5 teste \\
+        Amostragem & 300~Hz & 60~Hz \\
+        Segmento & 5, 10 ou 30~s & 25~s (1500 amostras) \\
+        Normalização & Mínimo-máximo & \textit{z-score} por janela \\
+        Camadas convolucionais & 3 a 5, filtros de 8 a 128, \textit{kernel} 3 ou 4 & 3, com 4/8/16 filtros, \textit{kernel} 5 \\
+        Classificador & Camadas densas + sigmoide & \textit{Global average pooling} + 1 neurônio (logit) \\
+        Tamanho & 0,74 a 3,14~MB (modelos citados) & 921 parâmetros; 836 pesos INT8 após quantização \\
+        Plataforma & Raspberry Pi 4 (ponto flutuante) & ASIC dedicado, INT8, acumulador de 21~bits \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Acurácia, prevalência e G-Mean}\label{ml:sec:fa_prevalencia}
+
+A acurácia depende da proporção de classes do conjunto avaliado. Para um classificador com sensibilidade Se e especificidade Sp fixas, num conjunto com fração $p$ de janelas de FA,
+\begin{equation}
+    \mathrm{Acc}(p) = p\,\mathrm{Se} + (1-p)\,\mathrm{Sp}. \label{ml:eq:acc_prev}
+\end{equation}
+O G-Mean, $\sqrt{\mathrm{Se}\cdot\mathrm{Sp}}$, não depende de $p$. Por isso, acurácias de conjuntos com proporções de classe diferentes \emph{não são diretamente comparáveis}, e o G-Mean é a métrica principal da comparação.
+
+A Tabela~\ref{ml:tab:fa_prevalencia} mostra a proporção de FA de cada conjunto do artigo (Tabela~V do artigo, segmentos de 5~s) e do teste do v18. A coluna ``Acc v18 reponderada'' aplica a Eq.~\eqref{ml:eq:acc_prev} com a Se e a Sp do v18 no limiar declarado ($\tau = +0{,}1495$; Se 93,16\%, Sp 85,17\%) à proporção de cada conjunto. Ela \emph{não} é uma avaliação do v18 nesses dados: mostra apenas quanto a mesma Se e a mesma Sp produzem de acurácia em cada prevalência. Com a proporção do próprio teste do v18, a equação reproduz a acurácia medida (88,37\%), o que verifica o cálculo.
+
+\begin{table}[htpb]
+    \centering
+    \caption{Proporção de FA, acurácia e G-Mean: artigo \cite{phukan2023afibri} $\times$ v18. Acurácias de linhas diferentes não são comparáveis entre si, porque as proporções de classe diferem. G-Mean ``derivado'' é $\sqrt{\mathrm{Se}\cdot\mathrm{Sp}}$ calculado aqui a partir da Se e da Sp relatadas. Fontes: \nolinkurl{doc/ml_spec/dados/afibri_proporcoes.txt} e \nolinkurl{doc/ml_spec/dados/v18_acc_por_prevalencia.txt}.}
+    \label{ml:tab:fa_prevalencia}
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{p{5.0cm}p{1.4cm}p{2.9cm}p{2.6cm}p{2.3cm}}
+        \toprule
+        \textbf{Conjunto (segmentos)} & \textbf{Fração FA} & \textbf{Acc relatada / medida (\%)} & \textbf{G-Mean (\%)} & \textbf{Acc v18 reponderada (\%)} \\
+        \midrule
+        Artigo: 6 bases, divisão por segmento (5~s) & 0,623 & 99,84 (modelo ótimo) & não informado & 90,15 \\
+        Artigo: AFDB, divisão por segmento (5~s) & 0,982 & não informada & 97,26 (derivado de Se 99,26 / Sp 95,30) & 93,02 \\
+        Artigo: ADB, 8 registros, por registro (5~s) & 0,620 & 87,89 (agregada, calculada da Tab.~XII) & 89,53 (agregado, Tab.~XII) & 90,13 \\
+        Artigo: LTAF, base não vista (5~s) & 0,430$^{*}$ & 93,88 & 94,80 (derivado de Se 89,96 / Sp 99,90) & 88,61 \\
+        \textbf{v18, teste (AFDB, 5 pacientes, 25~s)} & \textbf{0,401} & \textbf{88,37} (limiar $\tau$) & \textbf{89,07} (limiar $\tau$) & \textbf{88,37} \\
+        \bottomrule
+    \end{tabular}
+
+    \smallskip
+    \parbox{\textwidth}{\footnotesize $^{*}$ Proporção da Tabela~V do artigo (108\,049 FA, 143\,116 não-FA). O texto da Seção~IV-C informa que foram usados 8\,300 segmentos de 5~s da LTAF, selecionados aleatoriamente e por inspeção visual, sem dar a proporção desse subconjunto.}
+\end{table}
+
+As proporções da divisão por segmento valem para o total de segmentos da Tabela~V (treino mais teste). O artigo não declara se a amostra de teste de 20\% foi estratificada por classe. Assim, a proporção desse teste é uma aproximação.
+
+Com o G-Mean como métrica principal, o v18 (89,07\%, teste da AFDB por paciente, segmentos de 25~s) fica próximo do G-Mean agregado do artigo na avaliação por registro (89,53\%, ADB, segmentos de 5~s). Os dois conjuntos diferem em base, duração de segmento e proporção de classes, e o teste do v18 foi consultado entre iterações (Seção~\ref{ml:sec:vazamento}, forma 5). Esta proximidade não é, portanto, uma equivalência de desempenho.
+
+\section{Variante \texttt{baseline} da FA (pendente)}\label{ml:sec:fa_baseline}
+
+\textbf{Situação:} não implementada. Não há código nem resultado no repositório.
+
+Pela definição da Seção~\ref{ml:sec:variantes}, a variante replicaria o AFibri-Net com protocolo sem vazamento. Para que os resultados sejam comparáveis aos do \texttt{target\_hw}, a documentação dessa variante deverá conter:
+\begin{enumerate}
+    \item a configuração replicada (número de camadas, ativação, \textit{kernel}, duração do segmento, 300~Hz, normalização mínimo-máximo) e a justificativa da escolha entre as 54 do artigo;
+    \item a mesma divisão por paciente do \texttt{target\_hw} (Tabela~\ref{ml:tab:protocolos}), com seleção somente na validação;
+    \item a especificação dos \textit{scripts}, os comandos de reprodução e os \textit{hashes} dos artefatos;
+    \item número de parâmetros, MACs e métricas de validação e teste nas definições da Seção~\ref{ml:sec:metricas};
+    \item a tabela ``artigo relata $\times$ obtido'', com as diferenças de protocolo.
+\end{enumerate}
+
+\section{Variante \texttt{optim\_sw} da FA (pendente)}\label{ml:sec:fa_optimsw}
+
+\textbf{Situação:} não implementada.
+
+A variante corresponderia ao melhor modelo obtido sem restrições de \textit{hardware} (sem limite de parâmetros nem de precisão numérica), sob o mesmo protocolo. Ela serviria de referência para medir quanto custa, em métricas, a restrição de 921 parâmetros e INT8 do \texttt{target\_hw}. A documentação seguirá os mesmos cinco itens da Seção~\ref{ml:sec:fa_baseline}.

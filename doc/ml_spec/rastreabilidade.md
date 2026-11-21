@@ -1,0 +1,275 @@
+# Rastreabilidade — valor no texto → arquivo de origem → linha/chave
+
+Caminhos relativos à raiz do repositório VentiSoC, salvo indicação. `TCC_MAIN` = `documentos_latex/.../lopes_sistema_fpga_analise_ecg_desfibrilacao.tex`.
+Cada capítulo acrescenta suas linhas aqui antes do checkpoint.
+**Convenção:** números de linha do transcript ae7c9a0b (`~/.claude/projects/-home-physicsofsemiconductors-Projetos-VentiSoC-ml-af-target-hw/ae7c9a0b-…jsonl`) são **0-based** (`enumerate` sem `start`); l. N = linha N+1 de `sed -n`. Vale para todas as citações deste projeto.
+
+## Artefatos de base (sha256)
+| Artefato | sha256 |
+|---|---|
+| TCC_MAIN (lido em 2026-11-21) | 09a1670b3f132158db42502e4bb3551e374e2e98972135673a00a3f8f5d4a673 |
+| doc/ml_spec/preambulo_tcc.tex (cópia literal de TCC_MAIN l. 1–156 + 2 linhas de comentário) | 8a459867177b2715b2d188822bb541b0ab3c849ef85d97d3ab5dbcce7b6df9ed |
+| doc/ml_spec/fcte.cls (idêntico ao do TCC) | e913042576512ec6d5bcec6ada28384ee3833cbbcbfa969970d4a7b9121ef98a |
+| doc/ml_spec/unsrt.bst (cópia do TCC) | ac43c9482d7b321c654bd49e521853a1852c935c6dabc5863d5edecd5d08960b |
+| doc/ml_spec/scripts/audit_tcc_labels.py | 28a90affdb75bf9ab30dff17a5e87fc1052cff30a235becacde225c7bea8cd3c |
+| doc/ml_spec/dados/tcc_label_audit.csv | 6d66a1fd2870c391dd40834bd406550448c79045785d54c6c18fed4ebc9f6e09 |
+
+## Valores usados em divergencias_tcc.md
+| Valor | Origem | Linha/chave |
+|---|---|---|
+| 213/808 (26,4 %) janelas "FV" de teste dentro de FV anotada; 577 fora; 18 parciais | doc/ml_spec/dados/tcc_label_audit.csv | linha `teste,cudb,TOTAL` |
+| 977/3232 (30,2 %) no treino | idem | `treino,cudb,TOTAL` |
+| 649/660 Normal dentro de `(N` | idem | `teste,mitdb,TOTAL` |
+| 0/872 e 0/220 (VF_HW antigo); 28,6 % e 20,8 % (VF_BASE) | ml/vf/target_hw_v2/results/audit/old_label_audit.csv | linhas TOTAL |
+| 89,90 / 91,34 / 85,76 / 87,50; matriz 566/70/24, 12/738/58, 1/0/164 | TCC_MAIN | l. 937–941, 945–962 |
+| RF 176, DSP 114 (51 %), BRAM 472 (168 %), 2,836 ms | TCC_MAIN | l. 167, 989, 1005–1013 |
+| HLS do repo: BRAM 170 (60 %), DSP 57 (25 %), FF 85 855 (80 %), LUT 42 073 (79 %), 7,966 ns, 34 326–34 349 ciclos | ml/vf/target_hw/hls/myproject_prj/solution1/syn/report/myproject_csynth.rpt | seções Timing, Latency, Utilization |
+| Acc 0,8765; Se FV 0,9864; PPV FV 0,8346; "esp." Normal 0,6892; F1 macro 0,8789 | ml/vf/target_hw/results/performance_metrics_3classes.csv | linhas 2–6 |
+| Acc 1.00 / 0.92; recall VT/VF 0.98 / 0.70 | ml/vf/baseline_leakage/results/metrics_report_leakage.txt; ml/vf/baseline/results/metrics_report_paper.txt | linhas `accuracy`, `VT/VF (0)` |
+| Phukan 2025: Se 100 %, Sp 99,98 %, Acc 99,99 %, F1 100 %, 1,93 ms | ref/ml_models/vf/*.pdf | resumo, p. 1 |
+| 75,14 / 76,22 / 78,26 mA | idem | Seção III-C, p. 6 |
+| divisão 80:20 por segmento, test dataset 1 = 191 828 segmentos | idem | Seção III-A, p. 5 |
+| sobreposição de 20 % (VT/VF) | idem | Seção II-B, p. 3; Alg. 1 passo 4 |
+| CUDB: início da FV 5:47 ± 2:01; anotações "in no sense definitive" | https://physionet.org/content/cudb/1.0.0/ (lido em 2026-11-21) | seção de descrição |
+
+## Figuras de curvas: TCC × repo (sha256; nenhuma coincide)
+```
+84f89e8dc7082eb01f6ad1e1d14f0f8f75393c92a0cfa7b4e04d0530fc618423  TCC_DIR/figuras/acuracia_treinamento_validacao_3classes.png
+f95d6c700b6d591441d3a3b720a43ff5c80a6397d12c1c5e9d326223c2739b45  TCC_DIR/figuras/acuracia_treinamento_validacao_melhor_epoca.png
+54c8847231104e28d245ecf5610f3dc53bc20d093864454b9aaa6e4fa1f1128c  TCC_DIR/figuras/loss_treinamento_valBASEidacao.png
+0b1ef5e63074eabdf8e268419fbfd8065b9faf9c8d225e86d156edf9d215351b  ml/vf/target_hw/results/train_val_accuracy_3classes.png
+a672f6c3061ef3d1abd9454180f8f153c546b2a248fa4ad8a09ffa846b509e2b  ml/vf/target_hw/results/train_val_accuracy_best_epoch.png
+1a2deb1f32785c7d428bb5f5e1fcf2700cda5a9a69855f5fa5d00422756fbf6d  ml/vf/target_hw/results/train_val_loss.png
+```
+
+## Evidências copiadas para doc/ml_spec/evidencias/
+| Arquivo | Origem | sha256 |
+|---|---|---|
+| export_v18.log | /tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC-ml-af-target-hw/a244eb03-4b47-4ffd-82f6-0bbea6bd10f7/scratchpad/export_v18.log (2026-11-21 01:19) | eec8cdffe31a2a4442191a1b9a9d3cd424e16bd85eaaee22a362b2f8b6444414 |
+| seed_sweep_raw.txt, seed_sweep_tables.txt | extraídos por scripts/extract_seed_sweep*.py de ~/.claude/projects/-home-physicsofsemiconductors-Projetos-VentiSoC-ml-af-target-hw/ae7c9a0b-8c90-43c6-8750-8019cd159626.jsonl | ver MANIFEST abaixo |
+
+## FA — valores INT8 v18
+| Valor | Origem | Chave |
+|---|---|---|
+| INT8: G-Mean 89,00 / Se 93,08 / Sp 85,10 / F1 86,43 / AUC 95,66 | evidencias/export_v18.log | linha `[ASIC INT8   ]` |
+| FP32 (mesma execução): 89,07 / 93,16 / 85,17 / 86,52 / 95,64 | idem | linha `[PyTorch FP32]` |
+| Concordância de decisão FP32×INT8: 99,53 % | idem | linha `[Concordância de decisão]` |
+| 6638 logits idênticos PyTorch×NumPy bit-true | idem | `[Golden Cross-Check]` |
+| SHIFT 7/7/6, Scale_X 0,052807, clip ±6,7064, B_FC −1991, hash 4EBF3FF6 | idem | passos 2–4 |
+| τ = +0,1495, prob. 0,5373 | idem | `[Threshold Clínico]` |
+
+## FA — varredura de sementes
+| Valor | Origem | Chave |
+|---|---|---|
+| Escores de validação por semente (OFF: 87,41 / 95,67 / 83,28 / 92,69; ON s42: 91,14) | dados/af_seed_sweep.csv ← jsonl l. 791 | colunas escore_val |
+| ON s7/s1/s2 PARCIAIS: 95,92 (ép. 23) / 73,68 (ép. 28) / 92,24 (ép. 28) | jsonl l. 694, 791 | idem |
+| Teste ON por semente: G 89,42 (s42, harness) / 86,91 (s7) / 88,24 (s1) / 87,88 (s2); média ± dp (s42 train.py, 7, 1, 2) 88,03 ± 0,78 | jsonl l. 889 | linhas seedNN |
+| Escore de validação v18 = 90,32 (ép. 61), v18b = 86,36 (ép. 65) | metrics/v18*/training_history.json | `val_score`, `best_epoch` |
+
+## MANIFEST (doc/ml_spec, 2026-11-21)
+```
+eec8cdffe31a2a4442191a1b9a9d3cd424e16bd85eaaee22a362b2f8b6444414  evidencias/export_v18.log
+cc017f8468a90c35e8e9a3d9d421ec54ac6e2cda0deeb106bd421d669de6dd06  evidencias/seed_sweep_raw.txt
+902f0ef0992632bc967738578ab54b50803e6abf9031eb01f8d8d8b1d1e5f8af  evidencias/seed_sweep_tables.txt
+70b2d8ac47ccbb8a2682fbfb93efd5870d27ca6d3e84b89ee7197865eae9d136  dados/af_seed_sweep.csv  (atualizado 2026-11-21: comentário do cabeçalho corrigido de --rmode indep para --rmode sym, conforme jsonl l. 730)
+6d66a1fd2870c391dd40834bd406550448c79045785d54c6c18fed4ebc9f6e09  dados/tcc_label_audit.csv
+28a90affdb75bf9ab30dff17a5e87fc1052cff30a235becacde225c7bea8cd3c  scripts/audit_tcc_labels.py
+45b9952d7f4c42ab4bd3e2bd25b809ae07e00da9d01f2bb6adf894a8c03cfe1c  scripts/extract_seed_sweep.py
+f0b4f47c1a5eeeecc1585adfe0bd1f39ba3ea0ab4f6eb9b293c5169f28d69632  scripts/extract_seed_sweep_tables.py
+2c84e32f874e8128c22315a0ce399275fccd971d5a5b713c0b9a809fd4fa2bbd  tcc_bib_migracao.bib
+59af62f7701e1184bf25e9f07890484196584afc76ee5db8f39c3162298cf89b  analises/v17_reexport/export_v17.log
+899c673fdf8759b56a71134c8a583fb04351ce2433879318acf6d1dc934e6e90  analises/v17_reexport/afib_params.svh  (= git show 829c73a:hw/af/frontend/rtl/afib_params.svh)
+09cd8d63bb8731197325ce4ad801e81f6deb70c8f3caf425f8c78d8e887b154b  analises/v17b_reexport/export_v17b.log
+113a2ec7d620d75129356957bec2e88422147429ca706ea03a74b7caf03e5562  analises/v17b_reexport/afib_params.svh  (= ml/af/target_hw/src/afib_params.svh)
+6360b630fc45f6a827475deba6a16796e4c0aee70cefa14a75436686693860b6  scripts/af_iteracoes_metricas.py
+8f332e57cc8e80e82fae35a3b0509ee395ccfd5ed84ad20a743d789c9025d237  dados/af_iteracoes.csv
+c5a0bd898b6fb8c0eb20181ea7cc371bdf87b04292b71279d40b3f0060ab92be  scripts/af_fc_por_paciente.py
+f3e2241285491e1f33e1b7f8ef677decff30b9d6bde0b8b65000226f147efccb  dados/af_fc_por_paciente.csv
+819beb5dff0c1f20e189fcf3c6e315f3f26ce9d2aaf6b30f7769dcb98bf10f41  scripts/af_avalia_checkpoints.py
+aadfd9252b40e92a183e7b82e8e12629122f61730feb1401edafe287936823c6  dados/af_avalia_checkpoints.txt
+5babbed26bcfe77ae047c0e40796164e07f1cfead8a89ea86838435716039f6a  evidencias/v17_original_afib_params_53afa85.svh  (= git show 53afa85:ml/af/target_hw/weights/quantized_weights/afib_params.svh)
+```
+
+## Capítulo 1 — capitulos/01_protocolo.tex
+| Valor/afirmação no texto | Origem | Linha/chave |
+|---|---|---|
+| FA: 921 parâmetros | ml/af/target_hw/src/train.py | `assert total_params == 921` em `main()` |
+| FA: separação 15/3/5 por paciente | ml/af/target_hw/src/dsp_pipeline.py | `TEST_RECORDS`, `VAL_RECORDS`, `TRAIN_RECORDS` |
+| FA: seleção na validação | ml/af/target_hw/src/train.py | `EarlyStopping(val_clinical_score, ...)`, `find_optimal_threshold_on_val` |
+| FV baseline_leakage: aleatória por janela, 80/20 | ml/vf/baseline_leakage/src/model_replicated.py | `train_test_split(..., test_size=0.2, ...)` no ramo `else` de `main()` |
+| FV baseline/baseline_leakage: 32 épocas fixas, teste como `validation_data` | ml/vf/baseline/src/train.py; model_replicated.py | `--epochs` default 32; `model.fit(..., validation_data=(X_test, y_test))` |
+| FV target_hw: seleção no teste | ml/vf/target_hw/src/model.py | `evaluate(model, test_loader, ...)` no laço; `scheduler.step(val_loss)`; `torch.save` quando `val_loss` melhora |
+| FV target_hw_v2: pré-registro, validação cruzada agrupada | ml/vf/target_hw_v2/PROTOCOLO.md | §5, §7 (estado "rascunho" em 2026-11-21) |
+| MITDB 201 e 202 = mesmo paciente | https://physionet.org/content/mitdb/1.0.0/ (lido 2026-11-21) | "Records 201 and 202 originate from the same subject" |
+| AFDB/VFDB/CUDB: "recordings of (human) subjects" | páginas PhysioNet afdb, vfdb, cudb 1.0.0 (lidas 2026-11-21) | descrição |
+| τ incorporado como −τ em B_FC; decisão z ≥ 0 | doc/hw_docs/spec_af/af_spec.tex | Seção "Quantization Scheme" (l. 244–257) |
+| "especificidade_Normal" = recall da classe normal | ml/vf/target_hw/src/model.py | `"especificidade_Normal": report_dict['Normal']['recall']` |
+
+## Capítulo 2 — capitulos/02_fa_referencia.tex
+Fonte de todos os números do artigo: ref/ml_models/af/AFibri-Net_A_Lightweight_Convolution_Neural_Network_Based_Atrial_Fibrillation_Detector.pdf. Página do periódico = 4961 + página do PDF (texto extraído com `pdftotext -layout`).
+| Valor no texto | Local no artigo |
+|---|---|
+| 54 modelos; CL 3/4/5; filtros 8–128; ReLU/LReLU/ELU; kernel 3×1/4×1; 5/10/30 s | Contribuições, p. 4964; resumo, p. 4962 |
+| Reamostragem a 300 amostras/s; janelas sem sobreposição | Seç. II, p. 4965 |
+| Normalização mínimo-máximo, Eq. (2) | p. 4966 |
+| MaxPool 3; densas 32/16/8 (Fig. 1); sigmoide; dropout 0,3; BCE; Adam 0,001, decaimento 1e-6; lote 32 | p. 4965; Alg. 1, p. 4966 |
+| "5 DLs and 6 DLs are used" em alguns modelos | Seç. IV-A, p. 4967 |
+| Bases de treino ADB, AFDB, SAD, NSRDB, CPSC 2018, INCART | Seç. III, p. 4966 |
+| "tested by using 20% of the ECG segments ..." | Seç. IV-A, p. 4967 |
+| 3 CL ELU 4×1 5 s: Acc 99,44 %, 0,74 MB | Seç. IV-A, p. 4967 |
+| 5 CL ELU 4×1 5 s: Acc 99,84 %, 3,14 MB | Seç. IV-A, p. 4968; conclusão, p. 4972 |
+| AFDB 5 s, 5 CL LReLU 3×1: Se 99,26, Sp 95,30 | Seç. IV-B, p. 4969 |
+| INCART 5 s: Acc 99,97, Se 99,95, Sp 99,98 | resumo, p. 4962; Seç. IV-D, p. 4970 |
+| LTAF 5 s ELU 4×1: Sp 99,90, Se 89,96, Acc 93,88 | Seç. IV-C, p. 4969 |
+| PCC 2017 5 s: Sp 99,99, Se 93,49, Acc 95,80 | Seç. IV-C, p. 4969 |
+| Segmentos LTAF/PCC "manually visualized to include only the clean ECG segments" | Seç. IV-C, p. 4969 |
+| ADB por registro (201, 202, 203, 210, 217, 219, 221, 222): Acc 88,03 / 87,92 / 81,92 (30/10/5 s); não-FA 98,32 / 97,51 / 91,21 | Seç. IV-C, pp. 4969–4970 |
+
+| Valor do lado target_hw | Origem |
+|---|---|
+| AFDB, ECG1; ECG2 do treino | ml/af/target_hw/src/dsp_pipeline.py (`channel`), train.py (`Protocol.USE_AUX_LEAD`) |
+| 60 Hz, 25 s, 1500 amostras, z-score | dsp_pipeline.py `preprocess_ecg_segment`; train.py `Config.TARGET_FS`, `WINDOW_SEC` |
+| 3 conv 4/8/16, kernel 5, GAP, Linear(16,1), 921 parâmetros | ml/af/target_hw/src/model.py |
+| 836 pesos INT8 | doc/hw_docs/spec_af/af_spec.tex, Tab. Topology (linha "Total") |
+
+## Capítulo 1 — revisão de 2026-11-21 (acréscimos)
+| Valor/afirmação | Origem | Linha/chave |
+|---|---|---|
+| Tabela de bases: AFDB 23 registros, 15/3/5; ECG2 dos 15 de treino | ml/af/target_hw/src/dsp_pipeline.py | `VALID_AFDB_RECORDS`, `TRAIN/VAL/TEST_RECORDS`, `fetch_auxiliary_lead_train_data` |
+| NSRDB 18 registros locais, sem uso | ml/af/target_hw/data/nsrdb-1.0.0 (18 `.dat`); `grep nsrdb ml/af/target_hw/src/*.py` vazio | — |
+| FV baseline_leakage: MITDB 100,101,105,106,108; CUDB cu01,02,05,06; NSTDB bw, ma | ml/vf/baseline_leakage/src/model_replicated.py | `norm_patients`, `vf_patients`, `noise_patients` |
+| FV baseline: 3/2 MITDB, 2/2 CUDB, bw/ma | ml/vf/baseline/src/train.py | `train_n, train_v, train_nz`, `test_n, test_v, test_nz` |
+| FV target_hw: MITDB 11/4, CUDB 8/4, NSTDB bw+em/ma | ml/vf/target_hw/src/model.py | `train_*_records`, `test_*_records` |
+| TCC Apêndice A: MITDB 12/4, CUDB 8/4, NSTDB bw+em/ma | TCC_MAIN | l. 1443–1449 |
+| target_hw_v2 (proposta): VFDB 22, CUDB 35, MITDB 48 (47 pacientes), NSTDB bw/em/ma como ruído somado | ml/vf/target_hw_v2/PROTOCOLO.md | §2, §3, §4.3 |
+| VFDB baixada em ml/vf/baseline/data/vfdb, não lida pelos scripts de treino | ml/vf/baseline/src/download_data.py (baixa); train.py lê via `pn_dir` (streaming) de mitdb/cudb/nstdb | — |
+| baseline/baseline_leakage sem iterações | `git log --follow`: primeiro commit ce0c0aa (2026-10-02); diff ce0c0aa→HEAD só muda nomes/comentários; `metrics_report_paper.txt` idêntico ao `relatorio_metricas_artigo.txt` de ce0c0aa (`cmp`) | — |
+| FV target_hw: três versões do script, mesmos registros de teste, todas com seleção no teste | TCC_MAIN Apêndice A (l. 1449, 1534); hw/vf/frontend/ref_model/train_cnn_vf.py (l. 259–261); ml/vf/target_hw/src/model.py | listas `test_*_records`; `evaluate(model, test_loader, ...)` |
+| 32 épocas / lote 32 = padrão dos argumentos; artigo não informa | ml/vf/baseline/src/train.py, model_replicated.py (`--epochs` 32, `--batch_size` 32); busca por "epoch"/"batch" no texto do PDF de FV sem ocorrências | — |
+| AUC não calculada nos scripts de FV | `grep -i auc ml/vf/*/src/*.py hw/vf/frontend/ref_model/*.py` sem ocorrências | — |
+| AUC FV-vs-resto (softmax) pré-registrada | ml/vf/target_hw_v2/PROTOCOLO.md | §6, l. 102 |
+| Teste FA avaliado em 4 sementes às 20:26Z, antes do v18b (20:41Z) | dados/af_seed_sweep.csv ← jsonl l. 889; metrics/v18b_*/medical_metrics.txt (jsonl l. 967, 20:41:45Z) | — |
+
+## Capítulo 2 — acréscimo (acurácia × prevalência)
+| Valor | Origem |
+|---|---|
+| Tab. V do artigo (segmentos de 5 s por base) | dados/afibri_tabela_V.csv (transcrição manual da imagem, p. 4967) |
+| Tab. XII do artigo (TS/TP por registro) | dados/afibri_tabela_XII.csv (transcrição manual da imagem a 300 dpi, p. 4970) |
+| Frações de FA 0,623 / 0,982 / 0,620 / 0,430; Acc agregada 87,89; G-Mean agregado 89,53; média por registro 82,89 (FA 5 s); G-Mean derivados 97,26 / 94,80 | dados/afibri_proporcoes.txt ← scripts/afibri_proporcoes.py |
+| Acc v18 reponderada 90,15 / 93,02 / 90,13 / 88,61 / 88,37 | dados/v18_acc_por_prevalencia.txt ← scripts/v18_acc_por_prevalencia.py (Se 93,16 / Sp 85,17 de metrics/v18_DualLead_ApplesToApples/medical_metrics.txt) |
+| Fração de FA no teste v18 = 2659/6638 | train_v18.log ("Auditoria [Test]: AFib 2659 ... Normal 3979") |
+| LTAF: 8300 segmentos de 5 s usados | artigo, Seç. IV-C, p. 4969 |
+
+## Capítulo 3 — capitulos/03_fa_scripts.tex
+| Valor/afirmação | Origem |
+|---|---|
+| Estado dos scripts (M/N) | `git status --short ml/af/target_hw/src` em 2026-11-21; commit 829c73a |
+| Commit de versionamento: `e12525a3a5ea22558368f0539fc89a6354f81382` (tag `af-v18`, branch `fpga-af-v18`) | `git rev-parse af-v18^{commit}`; hashes conferidos com `git show e12525a:<arquivo> \| sha256sum` (2026-11-21) |
+| `train.py` no commit: SHA-256 b19b84ae648ef09dbfdc59ff1e54f274facbc82cf64ee127caa87de37dbec28d (configuração do v18); com `VERSION_TAG`→v18b e `RATE_RESAMPLE_PROB`→0.0 reaplicados, volta a c1b066759f337fb1 (estado lido) | `git show e12525a:ml/af/target_hw/src/train.py`, `sed` das duas linhas e `sha256sum` (2026-11-21) |
+| SHA-256 completos dos scripts | `sha256sum ml/af/target_hw/src/*.py src/afib_export_ext/*` (2026-11-21): afib_golden 12a1d99e9d502054ead69f4b65aa7f998736956f6f99c14ee74af0f0d96c242f; dsp_pipeline f927e781d69d328622a7c4165e8ceb32c2b45cde8825362a87b668c6d4438934; export_ecg_vectors 43196f12005e9a338249416b4df87788efd4fd3e5b73a0e190fbb0e679f11835; export_weights d60efdb153c42b9638aced0acf28ddb18dea3b1165131f9e563d7eb3440f2f51; model 66ab72a5fa152ea41b37038dce6f86e2798dc19b48cfba0dd6fb44624797293d; train c1b066759f337fb12de56e2145f67fd9afbedbb67b3e82a41dadb37d8e6ac413; afib_ref_model.c 8c3791fcc663ec216c8a877549264ae2ddd65b5cd438e501048e56b08fcee013; afib_ref_pkg.sv d282500cbefce29a4d6f6b0667cedb0933654996e8fda3a4842075bff9a886c6; sched_model 16edfa3f49e017a70c9861d6d8d595369dd9e948d72a898a2d550a135bb02b5c; selftest d8f5a0cab93cc239269308ef0a5c37ac27207a8235603758660e112c9d45ace1 |
+| SHA-256 completos dos artefatos | v17b .pth 198b0efcc41c451b83c5de7708c630cc9504aea72944ac2348b3e292efa1d6c1; v18b .pth 1b1388228fd4eccf04679d37ff3fc5335f92a233476051d327d3663011759263; v18 .pth 3e9f58c3cc4633e8bc0f7312b519d9e69b7845af9947eaeeb02c9848a1c654a2; staging/v18/afib_params.svh 798fb3188a2207b0067e9a2d0eb25b5ab8bf069392a9193322f05f0e936157a9; afib_params.h ff17a8ff351465824d12033afce6fb09429c99586809e3ecec30ed8a0435ab02; tb_vectors/manifest.json 0e21c328d00d384a4aebd9e5e9e93151c5c6344fc04dbe5eb5a3238a1b8d7f25 |
+| Ambiente: torch 2.12.1, numpy 2.5.4, scipy 1.18.1, wfdb 4.3.1, sklearn 1.9.0 | `spyder-env/bin/python -c "import ..."` (2026-11-21); "CPU only" registrado na memória do projeto e no transcript ae7c9a0b |
+| Argumentos e padrões de export_weights (`--version-tag`, `--out-dir`, 32, 16; VERSION_TAG v17b) | src/export_weights.py, `main()` e constante `VERSION_TAG` |
+| Argumentos de export_ecg_vectors (`--svh`, `--tb-vectors`, `--out`, `-n 32`, `--n-sim 4`, `--seed 2026`) | src/export_ecg_vectors.py, `main()` |
+| selftest `--sets 4 --windows 24` | src/afib_export_ext/selftest_afib_golden.py, l. 85–86 |
+| Limites de janelas 800/800/1000 | src/dsp_pipeline.py, `fetch_inter_patient_data` |
+| Paciência 20, MIN_DELTA 0,04, 65 épocas, semente 42 | src/train.py, `Config` |
+| 2048 janelas de calibração, semente 42; P99,95 | src/export_weights.py, `main()` |
+| Comando do treino v18 (4 threads) | transcript ae7c9a0b, jsonl l. 730 (2026-11-20T19:43:26Z) |
+| sed para v18b (VERSION_TAG, RATE_RESAMPLE_PROB 0,5→0,0) e treino v18b (8 threads) | transcript ae7c9a0b, jsonl l. 925 (20:29:32Z) |
+| Edições posteriores ao v18 só em docstring | transcript ae7c9a0b, jsonl l. 894, 896, 987, 989 |
+| Comando do export v18 inferido | caminhos em evidencias/export_v18.log (passos 1 e 4) |
+| export_weights.py mtime 2026-11-21 01:17; export_v18.log 01:19 | `ls -la` (horário local) |
+| Harness s42 91,14 × train.py 90,32 | dados/af_seed_sweep.csv |
+
+## Capítulo 3 — ajustes de 2026-11-21
+| Valor/afirmação | Origem |
+|---|---|
+| Comando do export v18: `export_weights.py --version-tag v18_DualLead_ApplesToApples --out-dir ml/af/target_hw/staging/v18` | sw/af_v18/reports/conformidade.md, l. 4–5 (sha256 b84a064459ea93887faa7b7695df1704722d3ce8d79eeaeb1d687ccc7dcdc0ca) |
+| Saída do export v18 (fase 1) | sw/af_v18/reports/local_logs/phase1_export_weights_v18.log (sha256 5a00b884f81f02379450bd862bc8bf7fa4c59f054387661d1055dcb18206fcac); conteúdo igual a evidencias/export_v18.log exceto o prefixo de caminho `<VentiSoC>` (diff: 2 linhas) |
+| Script executado = ml/af/target_hw/src/export_weights.py | caminho dos pesos no log (passo 1: `<VentiSoC>/ml/af/target_hw/weights/...`) + `weights_path = join(current_dir, "..", "weights", ...)` em export_weights.py `main()` |
+| Cópias hw/af/frontend/afib_export_ext/export_weights.py e hw/af_soc_v18/afib_export_ext/export_weights.py: sha256 5200c9798e608bd8753e3f81f23d4efd8d4f78afb5e6c82d1d818b8c79eb0b3b | `find . -name export_weights.py -exec sha256sum` |
+| Export sem argumentos após o patch: 582/582 arquivos idênticos | sw/af_v18/reports/README_reports.md, l. 10 (sha256 af4f52b6e502e151c386377425cb8c78c973331aa8cb59e2f158cf906d007700); local_logs/phase1_export_weights_default.log (sha256 75406046bddefc505ae721a7b65d11a54ab5527e7790a057e2f26d8f18442ded) |
+| Regressão UVM com pesos v18: 57/57 PASS; 48/48 janelas | sw/af_v18/reports/README_reports.md, tabela "Validado localmente", fase 2 |
+| Comando exato de export_ecg_vectors não registrado | sw/af_v18/reports/local_logs/phase4_export_ecg_vectors.log (só saída); sw/af_v18/README.md l. 168 (só menciona o script) |
+
+## Capítulo 4 — capitulos/04_fa_modelo.tex
+| Valor/afirmação | Origem |
+|---|---|
+| 23 registros com sinal; 00735 e 03665 sem `.dat` | src/dsp_pipeline.py, `VALID_AFDB_RECORDS` e comentário |
+| Rótulos `(AFIB`→1, `(N`→0, demais excluídos; janelas puras de 25 s sem sobreposição; limite 800/800/1000 por `np.linspace`; rejeição NaN / std ≤ 1e-5 | src/dsp_pipeline.py, `extract_windows_from_records`, `fetch_inter_patient_data` |
+| Janelas por paciente (Tab. 4.1) | ml/af/target_hw/train_v18.log, l. 4–31 |
+| Totais 14 730 (7130/7600), 2698 (298/2400), 6638 (2659/3979); ECG2 14 730 | train_v18.log, l. 34–35, 40–41, 46–47, 71–72 |
+| Divisão fixa desde v09 | src/dsp_pipeline.py, comentário de `TEST_RECORDS` |
+| 04043: 243 de 298 janelas de FA da validação (82 %) | Tab. 4.1 (243/298 = 0,815) |
+| Escore S = 0,7·G_s + 0,3·AUC; paciência 20; MIN_DELTA 0,04; 65 épocas | src/train.py, `main()` e `Config` |
+| Melhor época 61, S = 90,32 | metrics/v18_DualLead_ApplesToApples/training_history.json (`best_epoch`, max `val_score`) |
+| Grade de 261 τ em [−0,65; 0,65]; σ 0,45; objetivo com 0,025 / 0,06 / 0,08; encolhimento 0,65 | src/train.py, `find_optimal_threshold_on_val` (l. 1019–1028) e `Config.CALIB_*` |
+| τ = +0,1495, prob. 0,537 | metrics/v18_.../medical_metrics.txt; evidencias/export_v18.log |
+| Cadeia de sinal (PA 0,5 Hz ord. 4; PB 28 Hz ord. 4; filtfilt; resample FFT; z-score; std ≤ 1e-6 → zero) | src/dsp_pipeline.py, `butter_highpass_filter`, `butter_lowpass_filter`, `preprocess_ecg_segment` |
+| scale_x = 0,052807 | evidencias/export_v18.log, `[Quantização Entrada]` |
+| v04: TARGET_FS 300, WINDOW_SEC 5 | doc/ml_docs/af_training_rca/AF-ML-RCA-003_dataset_imbalance_patient_coverage.md |
+| "sosfilt e filtfilt não são intercambiáveis"; host armazena a janela completa | doc/hw_docs/spec_af/af_spec.tex, Seção Host–ASIC Partitioning (l. 146–161) |
+| Blocos nulos de 10,24 s em 04043, 08405, 08434 | docstring de src/dsp_pipeline.py |
+| Auditoria (planos/picos) | train_v18.log, l. 36–38, 42–44, 48–50 |
+| Parâmetros por camada 24+8 / 168+16 / 656+32 / 17 = 921; 836 W INT8, 29 B INT21, 3 shifts | src/model.py; af_spec.tex, Tab. Network Topology (l. 199–206) |
+| MAC exec. 30 000 / 79 680 / 105 600 / 16 = 215 296; tensor 30 000 / 80 000 / 106 240 / 16 = 216 256 | af_spec.tex, Tab. Workload (l. 175–176) e Tab. Cycle Budget; conferido por cálculo |
+| v18 não altera model.py nem Config | docstring de src/train.py, classe `Protocol` ("None of the Config hyperparameters ... nor model.py are modified") |
+| Perda, pesos de classe 1,007/0,994, AdamW β, wd, SAM ρ, LR, warmup, cosseno, clip, lote 64, 230 passos, EMA 1,25 / 0,99759, BN exato, amostragem n^−0,5, ECG2, augmentation (probabilidades), dropout 0,22, avaliação apples-to-apples, semente 42 | src/train.py (`Config`, `Protocol`, `CalibratedMedicalKLLoss`, `build_decoupled_optimizer_and_scheduler`, `train_one_epoch_sam`, `apply_data_augmentation`, `apply_rate_resampling`, `patient_balanced_weights`, `evaluate_split`); train_v18.log l. 52 (pesos), l. 79 (EMA); 230 = 14 730 // 64 |
+| 4 threads no v18 | transcript ae7c9a0b, jsonl l. 730 |
+
+## Capítulo 5 — capitulos/05_fa_iteracoes.tex
+| Valor/afirmação | Origem |
+|---|---|
+| Transições v1→v04, mudanças e problemas declarados | doc/ml_docs/af_training_rca/AF-ML-RCA-001/002/003 (§1–4) |
+| "100 % de sensibilidade" do v02 sem relatório | RCA-002 §1; `ls metrics/v02_inter` (só 2 PNG) |
+| 3 × 4 pacientes; `08431` | RCA-003 §2–3 e nota de tradução |
+| Métricas v03–v18 (Acc, Se, Sp, F1, AUC, G-Mean, limiar, matriz, nº de janelas); G-Mean calculado | dados/af_iteracoes.csv ← scripts/af_iteracoes_metricas.py (confere com a matriz e com doc/ml_docs/af_training_rca/README.md) |
+| Teste fixo desde v09 | src/dsp_pipeline.py, comentário de `TEST_RECORDS` |
+| Relato do autor sobre v17/v17b/back-end | mensagem do autor, 2026-11-21 (citado como "relato do autor, 2026-11-18") |
+| Métricas "v17" de 2026-11-17 (88,43 …; τ +0,2697; 2551/736/3243/108) | `git show 829c73a:doc/ml_docs/af_training_rca/README.md` l. 54; `git show 829c73a:ml/af/target_hw/src/train.py` l. 23–25; `git show 53afa85:doc/hw_docs/spec_af/af_spec.tex` l. 213–237 |
+| v17b reproduz (mesma matriz) | metrics/v17b_TapeOutCandidate/medical_metrics.txt |
+| f000f513 = blob do commit 53afa85 | `git show 53afa85:ml/af/target_hw/weights/v17_…/afib_golden_model.pth | sha256sum` |
+| Reexport v17 → svh idêntico ao HEAD (772D2AC1, τ +0,2405); FP32 69,43/56,26/85,67/82,85; INT8 69,37/56,53/85,12/82,78; concordância 98,96 % | analises/v17_reexport/export_v17.log; `diff` com `git show 829c73a:hw/af/frontend/rtl/afib_params.svh` (sem diferenças). Comando: `export_weights.py --version-tag v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC --out-dir doc/ml_spec/analises/v17_reexport` (2026-11-21, autorizado pelo autor) |
+| Reexport v17b → svh idêntico a src/ (942D22C3, τ +0,2697); FP32 88,43/95,94/81,50/97,08; INT8 89,13/95,83/82,91/97,08; concordância 98,96 % | analises/v17b_reexport/export_v17b.log |
+| README raiz l. 307 (τ 0,2405 × 0,2697) | `git show 829c73a:README.md` l. 307 |
+| dsp_pipeline mudou só em refatoração desde 829c73a | `git diff 829c73a -- ml/af/target_hw/src/dsp_pipeline.py` (ids, canal, constantes de divisão, ECG2) |
+| v17b, v18b, v18 no protocolo v18 (perda/Acc/BalAcc/AUC treino/val/teste z≥0; τ; tabelas por paciente) | dados/af_avalia_checkpoints.txt ← scripts/af_avalia_checkpoints.py (controle: v18 e v18b idênticos a metrics/*/medical_metrics.txt) |
+| 04043: 243/298 FA, 800/2400 N da validação | train_v18.log l. 4–31 (Tab. 4.1) |
+| FC por paciente e classe; treino Normal 67 (58–84; 04908 101), FA 91 (65–118) | dados/af_fc_por_paciente.csv ← scripts/af_fc_por_paciente.py (QRS `.qrs` lido via `pn_dir='afdb'`); agregação ponderada calculada na sessão |
+| `.qrs` automático, não corrigido; `.qrsc` só 05091 e 07859 | https://physionet.org/content/afdb/1.0.0/ (lido 2026-11-21) |
+| "tachycardic sinus" 06995 veio de `find_peaks` | transcript ae7c9a0b l. 468 (comando) e saída seguinte |
+| Ablação do harness (seed 42): base 76,28 … l2fbalrs 91,14; perdas e Sp 04043 | evidencias/seed_sweep_tables.txt, resumos das l. 647 e 791 |
+| Harness sorteia número extra por lote | transcript l. 715 |
+| Inversão temporal/reamostragem condicionada "prejudiciais": não estão nos resumos | memória afib-v18-training-findings; ausentes de evidencias/seed_sweep_tables.txt |
+| Varredura de sementes; média OFF 89,76; teste ON 88,03 ± 0,78 (pop.) / 0,89 (amostral) | dados/af_seed_sweep.csv; média/desvio calculados na sessão (`statistics.pstdev/stdev`) |
+| Cronologia: 19:33:50 (l. 650), 19:43:22 (l. 729), 20:22 (mtime metrics/v18 17:22 −03), 20:26:17 (l. 889), 20:29:30 (l. 924–925), 20:41 (mtime metrics/v18b) | transcript ae7c9a0b; `ls --time-style=full-iso metrics/v18*/medical_metrics.txt` |
+| "89,0 de média contra 89,8 sem ela" | transcript l. 924 (raciocínio da sessão); pareceres do revisor l. 699 e 922 criptografados |
+| Critério da escolha do v18 = correção da divergência entre curvas de treino e validação apontada pelo orientador no v17/v17b; decisão com o teste já consultado; regra multi-semente só como registro histórico | decisão do autor, 2026-11-21 (mensagem nesta sessão f7b9e944); substitui a instrução de 828dc969 l. 6 |
+| v18 × v18b: perda val 0,2836/0,4738; AUC val 97,30/96,26; 04043 Sp 66,00/14,38; teste G-Mean 89,07/86,21 | metrics/v18*/medical_metrics.txt |
+| Teste externo pendente (LTAFDB/NSRDB, modelo congelado) | lacunas.md, seção "Teste externo do v18 congelado" |
+
+## Pendência de hardware — latência (atualização de 2026-11-21)
+| Valor/afirmação | Origem |
+|---|---|
+| Causa dos +995 ciclos: flush 2/2/2 no RTL × 2/0/1 no spec; núcleo 240 920 = 239 925 + 995; extras 3 + 336 + 656; bit-exato; SVA F17 usa `MAX_EOW_CYC` | sw/af_v18/reports/divergencia_latencia.md (sha256 85811bb8d78174c3017b0a015a5e825931df35a92cadabcf590d482925ea66af) |
+| `FLUSH_CYCLES = PAD` (l. 85) | hw/af/frontend/rtl/afib_pkg.sv = sw/af_v18/rtl/afib/afib_pkg.sv (sha256 0e63a0236276a48122a54a0858070aeb3a3f5d9f2aed69562ae1f1fd8df6d55a) |
+| Spec pede 2/0/1 | doc/hw_docs/spec_af/af_spec.tex l. 104 ("minimal trailing flush (2/0/1)"), l. 625 (`sec:flush`), l. 732 (F9) |
+
+## Capítulo 5 — revisão de 2026-11-21 (acréscimos)
+| Valor/afirmação | Origem |
+|---|---|
+| Tab. 5.x (`ml:tab:fa_gap`): v17b 0,0585/1,7394 (dif. 1,68), AUC 99,83/78,93; v18b 0,1112/0,4738 (0,36), 99,62/96,26; v18 0,1219/0,2836 (0,16), 99,52/97,30 | dados/af_avalia_checkpoints.txt (v17b); metrics/v18*/medical_metrics.txt, bloco "Golden epoch" |
+| Diferença val − treino, épocas 20–65: v18 0,162–0,362; v18b 0,363–0,623; v18 últimas 10 épocas 0,162–0,164 | metrics/v18*/training_history.json (`val_loss − train_loss`, índices 19–64), calculado na sessão |
+| v17b época 60 | af_spec.tex, legenda da figura de curvas ("Epoch 60 selected", v17/v17b) |
+| 1,7394/0,0585 ≈ 29,7 ("cerca de 30 vezes"); 99,83 − 78,93 = 20,9; 99,52 − 97,30 = 2,22 | cálculo sobre os valores acima |
+| Export do v17 original (τ +0,2697) com corpo idêntico ao v17b (942D22C3); 86 linhas de diff contra 772D2AC1 | evidencias/v17_original_afib_params_53afa85.svh; comparação do corpo sem comentários/identidade (comando em handoff_cap5.md §1.3) |
+| RTL = export original às 2026-11-17T00:38Z | transcript `~/.claude/projects/-home-physicsofsemiconductors-Projetos-VentiSoC-hw-af-frontend/6ef2b3b3-…jsonl` l. 49, 60; tool-results/b76pdphp4.txt l. 678–755 (arquivo inteiro = 5babbed2…) |
+| RTL = 772D2AC1 às 2026-11-17T04:04:10Z | transcript `…-hw-af-frontend/972178a5-…jsonl` l. 49 |
+| Sem transcript entre 00:43:32Z e 04:03:56Z | varredura de `~/.claude/projects/*VentiSoC*/*.jsonl` (handoff_cap5.md §1.3) |
+| Datas de `weights/` = checkout | `git reflog --date=iso` (checkout fv_algorithm → main, 2026-11-17 17:02:24 −03) |
+
+## Capítulo 1 — nota sobre linhas de transcript (2026-11-21)
+| Afirmação | Origem |
+|---|---|
+| Linhas de transcript contadas a partir de zero | convenção deste arquivo (cabeçalho); scripts/extract_seed_sweep.py (`enumerate` sem `start`) |
