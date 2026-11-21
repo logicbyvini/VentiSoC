@@ -1,0 +1,76 @@
+# Handoff — capítulo 7 (matriz e pendências), preparado em 2026-11-21 (sessão "cap6")
+
+## 1. Estado
+
+**Capítulos 1–6 escritos.** `main_ml.tex` inclui de 01 a 06 e compila com `latexmk -pdf` sem *overfull*. A única referência indefinida é `ml:chap:fv_auditoria` (cap. 8).
+
+Commits desta sessão (só `doc/ml_spec`):
+- **`1a0f21c`** — `capitulos/06_fa_int8.tex` (`\label{ml:chap:fa_int8}`); `scripts/af_int8_v18_confere.py` e `dados/af_int8_v18_confere.txt` (no MANIFEST); `lacunas.md`, `rastreabilidade.md` (nova seção `## Capítulo 6 — capitulos/06_fa_int8.tex`, MANIFEST, README_reports reconferido) e `sumario.md` (itens 6.1–6.7). Inclui também, forçados com `git add -f` porque `*.log` é ignorado: `evidencias/export_v18.log`, `analises/v17_reexport/export_v17.log` e `analises/v17b_reexport/export_v17b.log`.
+- **`a230c1c`** — ajustes:
+  - §6.6: tamanho FP32 (≈ 3,6 KiB, ~200× menor que 0,74 MB) separado do INT8 (≈ 912 B, ~800×);
+  - lacunas: "6638/6638 software × software; RTL em 77 janelas";
+  - rastreabilidade: max|W| = 127 nas 3 convoluções e W_FC também 127, sem laço.
+
+Seções do cap. 6:
+- `ml:sec:fa_int8_esquema` (tabelas `ml:tab:fa_int8_params` e `ml:tab:fa_int8_spec_codigo`)
+- `ml:sec:fa_int8_overflow` (`ml:tab:fa_int8_acc`)
+- `ml:sec:fa_int8_ref` (`ml:tab:fa_int8_cp`)
+- `ml:sec:fa_int8_metricas` (`ml:tab:fa_int8_metricas`)
+- `ml:sec:fa_int8_rtl`, com a subseção `ml:sec:fa_int8_bitexato` (`ml:tab:fa_int8_rtl`)
+- `ml:sec:fa_int8_artigo` (`ml:tab:fa_int8_artigo`)
+- `ml:sec:fa_int8_estado` (`ml:tab:fa_int8_artefatos`)
+
+## 2. Achados novos do cap. 6 (todos em lacunas.md, bloco "Cap. 6 — INT8 e equivalência com o RTL", e na rastreabilidade)
+
+1. **Só 9 das 57 execuções da regressão UVM usam ECG real.** São `afib_golden_ecg`, `afib_logit_boundary` e `afib_smoke_ecg_window`, cada um com 3 sementes, sobre os vetores de `staging/v18`. As outras 48 usam 19 janelas sintéticas geradas de `rtl/afib_params.svh` (`phase2_uvm_regress_stdout.log`, l. 3: `hash32=4EBF3FF6 ok`).
+2. **O limite de 21 bits da FC está demonstrado só analiticamente.** O gerador sintético não alcançou o extremo: `FC extreme: acc_fc=+50638, top-5% edge +99379 -> NOT reached, window skipped` (mesmo log, l. 2). Pior caso analítico [−66301, 108099], 18 bits.
+3. **77 janelas distintas, e não 80.** As 48 do manifest e as 32 do firmware (`staging/v18/export_ecg_vectors.log`, l. 33–64) têm 3 índices de teste em comum. A igualdade nas 6638 janelas é só PyTorch bit-true × NumPy.
+4. **M2 só por hash.** Os placares registram `file 48, dpi 0` e `file 32, dpi 0`. O RTL foi comparado com os vetores do NumPy (`afib_golden`). O M2 (C/DPI-C) aparece só no TP23, "parameter hash RTL == M2 == 4ebf3ff6" (firmware32, l. 23), e em `m2_xcheck=1`.
+5. **O RTL de tape-out está em 942D22C3 (v17b) na árvore.** `hw/af/frontend/rtl/afib_params.svh` está assim desde 2026-11-18 07:54 −03, sem commit, sha256 113a2ec7… = `src/afib_params.svh`. No HEAD está 772D2AC1, e o back-end também é 772D2AC1. `ml/af/target_hw/src/` e `tb_vectors/` estão em 942D22C3, vindos da exportação default (`phase1_export_weights_default.log`, sessão a244eb03, ~04:18Z de 21/11), que ainda aponta para o v17b. **Nenhum artefato de tape-out está em v18.** O único RTL em v18 é a cópia `hw/af_soc_v18`.
+
+Também registrado no cap. 6:
+- "bit-exato" = igualdade nas grandezas que o modelo de referência define, ou seja, nas posições consumidas. As 1536 saídas extras do flush 2/2/2 (1024 no firmware32) não são comparadas (D5).
+- Os 78/78 do spec usam parâmetros aleatórios e flush 2/0/1, e não foram repetidos com o v18 (spec l. 912).
+- A fração de ativações saturadas não foi medida.
+
+## 3. Pendências
+
+1. **Procurar "80" (janelas no RTL) nos caps. 1–5, no resumo e na conclusão.**
+   - Grep feito em 2026-11-21 (`\b80\b`, `48 + 32`, `80 janelas`, `80/80`) em `capitulos/01–05`: nenhuma ocorrência no sentido de janelas no RTL. As ocorrências são métricas, 80/20 ou MACs.
+   - Ainda não existem no ml_spec: resumo, conclusão e caps. 7–11. Refazer o grep quando forem escritos e no TCC, quando integrar.
+   - O handoff_cap6 (§4 item 7, "RTL com 80 janelas") é histórico e não deve ser corrigido.
+2. **Exceções no `.gitignore` para os 3 logs.** Hoje eles estão versionados com `add -f`, mas um `git add` comum não pega mudanças futuras sem `-f`. Duas opções:
+   - (a) linhas `!doc/ml_spec/evidencias/export_v18.log` etc. no `.gitignore` da raiz, que fica **fora de doc/ml_spec** e exige autorização;
+   - (b) um `doc/ml_spec/.gitignore` com `!*.log` restrito aos três caminhos.
+   - Decisão do autor.
+3. **Atualizar o spec** (`doc/hw_docs/spec_af/af_spec.tex`, fora do ml_spec, outra frente):
+   - SHIFT: "busca em [c−2, c+3] ∩ [0, 15] em torno de c = round(log2(scale_out_ideal/scale_acc))" no lugar de "[0, 15]" (l. 248, 434);
+   - descrever o laço de `scale_w` (até 10 × 1,15, margem de 4096);
+   - **manter** o clamp de `gap >> 6` em [0, 127] como está no código, ajustando o "no clamp required" (l. 436) para dizer que o clamp existe e nunca atua (máx. 109).
+   - Somam-se às pendências já registradas: métricas v17b → v18, flush 2/0/1 × 2/2/2 e a repetição do 78/78 com os parâmetros congelados.
+4. **hyperref no cap. 5, l. 141:** `\section{v17b $\rightarrow$ v18: …}` gera "Token not allowed in a PDF string". Corrigir com `\texorpdfstring{v17b $\rightarrow$ v18}{v17b → v18}`. É só um aviso, e o cap. 5 já está aprovado: alterar só com o aval do autor.
+
+## 4. O que o cap. 7 (`07_matriz.tex`) precisa saber do cap. 6
+
+- **Célula INT8 do v18 (teste interno, 6638 janelas):**
+  - G-Mean 89,00 / Se 93,08 / Sp 85,10 / F1 86,43 / AUC 95,66, em z ≥ 0 com −τ em B_FC;
+  - FP32 89,07 / 93,16 / 85,17 / 86,52 / 95,64, em z ≥ τ = +0,1495;
+  - concordância 99,53 %;
+  - fonte: `evidencias/export_v18.log`; remeter a `ml:tab:fa_int8_metricas`.
+  - Na matriz, o "INT8 v18" deixa de ser pendente. **Pendente continua o teste externo** (LTAFDB/NSRDB, FP32 e INT8).
+- **v17b e v17 (back-end) em INT8:**
+  - v17b: 89,13 / 95,83 / 82,91 / 97,08;
+  - v17 (772D2AC1): 69,37 / 56,53 / 85,12 / 82,78;
+  - concordância 98,96 % nos dois.
+- **Tabela de custo (back-end):** anotar "pesos v17, hash 772D2AC1, G-Mean de teste 69,43 FP32 / 69,37 INT8". Esses números serão substituídos na convergência ao v18.
+- **Estado por artefato:** remeter a `ml:tab:fa_int8_artefatos` e não repetir.
+- **Tamanho:** 921 parâmetros (FP32 ≈ 3,6 KiB); pacote INT8 com 836 pesos e 29 biases = 7297 bits (≈ 912 B).
+- **Cobertura de verificação para a coluna "equivalência RTL":** 57/57 (9 com ECG real), 48/48 + 32/32 = 77 janelas distintas, FC só analítica, M2 só por hash, RTL = `hw/af_soc_v18` (não o de tape-out).
+- **§7.2 Trabalhos pendentes:** substituir "INT8 v18" por:
+  - convergência de spec, RTL de tape-out, regressão e back-end ao v18 (outra sessão);
+  - decisão do flush (D5);
+  - repetição do 78/78 com o v18;
+  - simulação do extremo da FC;
+  - teste externo.
+  - O `sumario.md` §7.2 já foi atualizado.
+- Convenções: as mesmas do handoff_cap6 §3 (linhas de transcript 0-based, limiar sempre declarado, somente leitura fora de `doc/ml_spec`, grep depois de cada escrita).
