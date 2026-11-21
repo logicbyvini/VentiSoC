@@ -204,3 +204,7 @@ ml/af/target_hw/images/*
 !ml/af/target_hw/images/v18b_DualLead_FlipBalance/
 !ml/af/target_hw/train_v18.log
 !ml/af/target_hw/train_v18b.log
+# ml_spec evidence: export logs cited by doc/ml_spec (chapter 6)
+!doc/ml_spec/evidencias/export_v18.log
+!doc/ml_spec/analises/v17_reexport/export_v17.log
+!doc/ml_spec/analises/v17b_reexport/export_v17b.log
