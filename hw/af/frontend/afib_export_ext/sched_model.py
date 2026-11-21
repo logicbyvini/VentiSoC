@@ -5,7 +5,7 @@ export_weights.simulate_asic_bit_true (batch golden reference).
 Proves, for random parameter sets that satisfy the export script's 21-bit
 adversarial bound, that the streaming schedule (bias preload, ic-major/k-minor MAC
 order, single clamp requant, pool trackers with natural remainder discard, trailing
-flush 2/0/1, GAP >> 6, FC with B_FC) is bit-exact with the golden model, and
+trailing flush (default 2/2/2, see FLUSH), GAP >> 6, FC with B_FC) is bit-exact with the golden model, and
 measures cycle budgets.
 """
 import numpy as np
@@ -14,7 +14,12 @@ ACC_MIN, ACC_MAX = -(1 << 20), (1 << 20) - 1
 CIN = [1, 4, 8]
 COUT = [4, 8, 16]
 K = 5
-FLUSH = [2, 0, 1]          # zero-flush pushes per conv layer actually needed
+# Zero-flush pushes per conv layer. Default 2/2/2 = uniform PAD, as implemented in the RTL
+# (afib_pkg FLUSH_CYCLES = PAD) and in spec rev. 1.4. FLUSH_MINIMAL (2/0/1) is the minimal
+# schedule of spec rev. 1.3 (only conv outputs consumed by pooling): a future optimization
+# that saves 995 cycles per window. Select it with `--flush 2,0,1` or Rtl(P, flush=FLUSH_MINIMAL).
+FLUSH = [2, 2, 2]
+FLUSH_MINIMAL = [2, 0, 1]
 SHIFT_GAP = 6
 
 
@@ -55,8 +60,9 @@ def golden(xq, P):
 
 # ---------------------------------------------------------------- RTL schedule
 class Rtl:
-    def __init__(self, P):
+    def __init__(self, P, flush=None):
         self.P = P
+        self.flush = list(FLUSH if flush is None else flush)
         self.cyc = 0
         self.max_acc = 0
         self.win_clear()
@@ -119,7 +125,7 @@ class Rtl:
     def end_of_window(self):
         c0 = self.cyc
         for l in range(3):
-            for _ in range(FLUSH[l]):
+            for _ in range(self.flush[l]):
                 self.cyc += 1                            # FLUSH state
                 self.push(l, np.zeros(CIN[l], dtype=np.int64))
                 self.cascade_from(l)
@@ -137,8 +143,8 @@ class Rtl:
         return pred, acc, eow
 
 
-def run_window(xq, P):
-    r = Rtl(P)
+def run_window(xq, P, flush=None):
+    r = Rtl(P, flush)
     busy = [r.sample(int(x)) for x in xq]
     pred, acc, eow = r.end_of_window()
     return r, pred, acc, busy, eow
@@ -183,6 +189,13 @@ def stimuli(rng):
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
+    ap.add_argument("--flush", default=",".join(map(str, FLUSH)),
+                    help="zero-flush pushes per conv layer, e.g. 2,2,2 (default, RTL) or 2,0,1 (minimal)")
+    flush = [int(v) for v in ap.parse_args().flush.split(",")]
+    assert len(flush) == 3
+    print(f"flush schedule: {'/'.join(map(str, flush))}")
     rng = np.random.default_rng(2026)
     n_ok = n = 0
     worst_busy = worst_eow = 0
@@ -192,7 +205,7 @@ def main():
         P = rand_params(rng)
         for name, xq in stimuli(rng):
             pred_g, acc_g, cps, gsum = golden(xq, P)
-            r, pred_r, acc_r, busy, eow = run_window(xq, P)
+            r, pred_r, acc_r, busy, eow = run_window(xq, P, flush)
             n += 1
             ok = (pred_g == pred_r) and (acc_g == acc_r) and np.array_equal(gsum, r.gap)
             for l in range(3):
@@ -223,7 +236,7 @@ def main():
         "LB1 5x8": 5 * 8, "LB2 4x5x7": 4 * 5 * 7, "LB3 8x5x7": 8 * 5 * 7,
         "pool trackers (4+8+16)x7": 28 * 7, "GAP 16x13": 16 * 13, "acc 21": 21,
         "deser 8": 8, "n_in1 11 + n_in2 9 + n_in3 8": 28, "phase 3x2": 6,
-        "oc 4 + ic 3 + k 3 + layer 2": 12, "bit_cnt 3 + flush 2": 5,
+        "oc 4 + ic 3 + k 3 + layer 2": 12, "bit_cnt 3 + flush 3": 6,
         "state one-hot 6": 6, "pred_q 1 + out regs 3": 4, "rst sync 2": 2,
     }
     print("FF estimate:", sum(ff.values()), ff)
