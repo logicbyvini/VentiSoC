@@ -1,0 +1,751 @@
+****************************************
+Report : timing
+        -path_type full
+        -delay_type max
+        -max_paths 10
+        -report_by design
+        -input_pins
+        -nets
+        -transition_time
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Wed Nov 18 04:29:18 2026
+****************************************
+
+  Startpoint: valid_in (input port clocked by clk)
+  Endpoint: clock_gate_u_folded_mac/acc_q_reg (rising clock gating-check end-point clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: **in2reg_default**
+  Path Type: max
+
+  Point                                          Fanout   Trans      Incr      Path  
+  ------------------------------------------------------------------------------------------
+  clock clk (fall edge)                                             50.00     50.00
+  clock network delay (ideal)                                        0.00     50.01
+  input external delay                                              10.00     60.01 r
+  valid_in (in)                                            0.01      0.01     60.01 r
+  valid_in (net)                                    2
+  ctmi_18073/A2 (NAND4_X1)                                 0.01      0.00     60.01 r
+  ctmi_18073/ZN (NAND4_X1)                                 0.04      0.05     60.05 f
+  ctmn_15090 (net)                                  4
+  phfnr_buf_2906/A (INV_X1)                                0.04      0.00     60.05 f
+  phfnr_buf_2906/ZN (INV_X1)                               0.03      0.05     60.10 r
+  phfnn_3029 (net)                                  4
+  A1315/B2 (OAI21_X1)                                      0.03      0.00     60.10 r
+  A1315/ZN (OAI21_X1)                                      0.01      0.02     60.12 f
+  N1495 (net)                                       2
+  ctmi_1045/A2 (AND2_X1)                                   0.01      0.00     60.12 f
+  ctmi_1045/ZN (AND2_X1)                                   0.01      0.04     60.16 f
+  ctmn_15147 (net)                                  2
+  A1724/C2 (OAI221_X1)                                     0.01      0.00     60.16 f
+  A1724/ZN (OAI221_X1)                                     0.04      0.04     60.20 r
+  N1999 (net)                                       1
+  ctmi_18125/A1 (NAND2_X1)                                 0.04      0.00     60.20 r
+  ctmi_18125/ZN (NAND2_X1)                                 0.01      0.02     60.21 f
+  ctmn_15151 (net)                                  1
+  ctmi_18088/A2 (NAND2_X1)                                 0.01      0.00     60.21 f
+  ctmi_18088/ZN (NAND2_X1)                                 0.01      0.02     60.24 r
+  ctmn_15152 (net)                                  2
+  ctmi_1072/A1 (OR4_X1)                                    0.01      0.00     60.24 r
+  ctmi_1072/ZN (OR4_X1)                                    0.01      0.03     60.27 r
+  ctmn_1324 (net)                                   2
+  phfnr_buf_3105/A (INV_X1)                                0.01      0.00     60.27 r
+  phfnr_buf_3105/ZN (INV_X1)                               0.00      0.01     60.28 f
+  phfnn_3228 (net)                                  1
+  A1951/A2 (NAND2_X1)                                      0.00      0.00     60.28 f
+  A1951/ZN (NAND2_X1)                                      0.01      0.02     60.30 r
+  N2350 (net)                                       2
+  ctmi_18190/A2 (NAND2_X1)                                 0.01      0.00     60.30 r
+  ctmi_18190/ZN (NAND2_X1)                                 0.02      0.03     60.32 f
+  ctmn_15201 (net)                                  3
+  ctmi_18165/A2 (NAND2_X1)                                 0.02      0.00     60.32 f
+  ctmi_18165/ZN (NAND2_X1)                                 0.02      0.03     60.35 r
+  N4952 (net)                                       3
+  A1971/A (OAI211_X2)                                      0.02      0.00     60.35 r
+  A1971/ZN (OAI211_X2)                                     0.05      0.07     60.42 f
+  N2415 (net)                                      22
+  ctmi_20760/A2 (NAND2_X1)                                 0.05      0.00     60.42 f
+  ctmi_20760/ZN (NAND2_X1)                                 0.02      0.03     60.46 r
+  u_folded_mac/N7 (net)                             1
+  clock_gate_u_folded_mac/acc_q_reg/E (CLKGATETST_X1)      0.02      0.00     60.46 r
+  data arrival time                                                           60.46
+
+  clock clk (rise edge)                                            100.00    100.00
+  clock network delay (ideal)                                       -0.02     99.98
+  clock_gate_u_folded_mac/acc_q_reg/CK (CLKGATETST_X1)     0.20      0.00     99.98 r
+  clock uncertainty                                                 -0.50     99.48
+  library setup time                                                -0.10     99.38
+  data required time                                                          99.38
+  ------------------------------------------------------------------------------------------
+  data required time                                                          99.38
+  data arrival time                                                          -60.46
+  ------------------------------------------------------------------------------------------
+  slack (MET)                                                                 38.92
+
+
+
+  Startpoint: valid_in (input port clocked by clk)
+  Endpoint: u_fsm/idx_q_reg[k][2] (rising edge-triggered flip-flop clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: **in2reg_default**
+  Path Type: max
+
+  Point                                          Fanout   Trans      Incr      Path  
+  ------------------------------------------------------------------------------------------
+  clock clk (fall edge)                                             50.00     50.00
+  clock network delay (ideal)                                        0.00     50.00
+  input external delay                                              10.00     60.00 f
+  valid_in (in)                                            0.01      0.00     60.00 f
+  valid_in (net)                                    2
+  ctmi_18073/A2 (NAND4_X1)                                 0.01      0.00     60.00 f
+  ctmi_18073/ZN (NAND4_X1)                                 0.03      0.03     60.04 r
+  ctmn_15090 (net)                                  4
+  phfnr_buf_2906/A (INV_X1)                                0.03      0.00     60.04 r
+  phfnr_buf_2906/ZN (INV_X1)                               0.01      0.02     60.06 f
+  phfnn_3029 (net)                                  4
+  A1315/B2 (OAI21_X1)                                      0.01      0.00     60.06 f
+  A1315/ZN (OAI21_X1)                                      0.03      0.04     60.10 r
+  N1495 (net)                                       2
+  ctmi_1045/A2 (AND2_X1)                                   0.03      0.00     60.10 r
+  ctmi_1045/ZN (AND2_X1)                                   0.01      0.04     60.14 r
+  ctmn_15147 (net)                                  2
+  A1724/C2 (OAI221_X1)                                     0.01      0.00     60.14 r
+  A1724/ZN (OAI221_X1)                                     0.02      0.03     60.17 f
+  N1999 (net)                                       1
+  ctmi_18125/A1 (NAND2_X1)                                 0.02      0.00     60.17 f
+  ctmi_18125/ZN (NAND2_X1)                                 0.01      0.02     60.19 r
+  ctmn_15151 (net)                                  1
+  ctmi_18088/A2 (NAND2_X1)                                 0.01      0.00     60.19 r
+  ctmi_18088/ZN (NAND2_X1)                                 0.01      0.02     60.21 f
+  ctmn_15152 (net)                                  2
+  ctmi_1072/A1 (OR4_X1)                                    0.01      0.00     60.21 f
+  ctmi_1072/ZN (OR4_X1)                                    0.02      0.09     60.30 f
+  ctmn_1324 (net)                                   2
+  phfnr_buf_3105/A (INV_X1)                                0.02      0.00     60.30 f
+  phfnr_buf_3105/ZN (INV_X1)                               0.01      0.02     60.31 r
+  phfnn_3228 (net)                                  1
+  A1951/A2 (NAND2_X1)                                      0.01      0.00     60.31 r
+  A1951/ZN (NAND2_X1)                                      0.01      0.02     60.33 f
+  N2350 (net)                                       2
+  ctmi_18190/A2 (NAND2_X1)                                 0.01      0.00     60.33 f
+  ctmi_18190/ZN (NAND2_X1)                                 0.02      0.03     60.36 r
+  ctmn_15201 (net)                                  3
+  ctmi_18199/A (OAI21_X1)                                  0.02      0.00     60.36 r
+  ctmi_18199/ZN (OAI21_X1)                                 0.02      0.03     60.40 f
+  clkgt_enable_net_702 (net)                        4
+  ctmi_18226/A2 (AND2_X1)                                  0.02      0.00     60.40 f
+  ctmi_18226/ZN (AND2_X1)                                  0.01      0.04     60.44 f
+  clkgt_enable_net_652 (net)                        2
+  A1973/A (AOI221_X1)                                      0.01      0.00     60.44 f
+  A1973/ZN (AOI221_X1)                                     0.04      0.07     60.51 r
+  u_fsm/idx_d[k][2] (net)                           1
+  u_fsm/idx_q_reg[k][2]/D (DFFR_X1)                        0.04      0.00     60.51 r
+  data arrival time                                                           60.51
+
+  clock clk (rise edge)                                            100.00    100.00
+  clock network delay (ideal)                                        0.00    100.00
+  u_fsm/idx_q_reg[k][2]/CK (DFFR_X1)                       0.20      0.00    100.00 r
+  clock uncertainty                                                 -0.50     99.50
+  library setup time                                                -0.05     99.45
+  data required time                                                          99.45
+  ------------------------------------------------------------------------------------------
+  data required time                                                          99.45
+  data arrival time                                                          -60.51
+  ------------------------------------------------------------------------------------------
+  slack (MET)                                                                 38.94
+
+
+
+  Startpoint: valid_in (input port clocked by clk)
+  Endpoint: clock_gate_u_fsm/idx_q_reg (rising clock gating-check end-point clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: **in2reg_default**
+  Path Type: max
+
+  Point                                          Fanout   Trans      Incr      Path  
+  ------------------------------------------------------------------------------------------
+  clock clk (fall edge)                                             50.00     50.00
+  clock network delay (ideal)                                        0.00     50.00
+  input external delay                                              10.00     60.00 f
+  valid_in (in)                                            0.01      0.00     60.00 f
+  valid_in (net)                                    2
+  ctmi_18073/A2 (NAND4_X1)                                 0.01      0.00     60.00 f
+  ctmi_18073/ZN (NAND4_X1)                                 0.03      0.03     60.04 r
+  ctmn_15090 (net)                                  4
+  phfnr_buf_2906/A (INV_X1)                                0.03      0.00     60.04 r
+  phfnr_buf_2906/ZN (INV_X1)                               0.01      0.02     60.06 f
+  phfnn_3029 (net)                                  4
+  A1315/B2 (OAI21_X1)                                      0.01      0.00     60.06 f
+  A1315/ZN (OAI21_X1)                                      0.03      0.04     60.10 r
+  N1495 (net)                                       2
+  ctmi_1045/A2 (AND2_X1)                                   0.03      0.00     60.10 r
+  ctmi_1045/ZN (AND2_X1)                                   0.01      0.04     60.14 r
+  ctmn_15147 (net)                                  2
+  A1724/C2 (OAI221_X1)                                     0.01      0.00     60.14 r
+  A1724/ZN (OAI221_X1)                                     0.02      0.03     60.17 f
+  N1999 (net)                                       1
+  ctmi_18125/A1 (NAND2_X1)                                 0.02      0.00     60.17 f
+  ctmi_18125/ZN (NAND2_X1)                                 0.01      0.02     60.19 r
+  ctmn_15151 (net)                                  1
+  ctmi_18088/A2 (NAND2_X1)                                 0.01      0.00     60.19 r
+  ctmi_18088/ZN (NAND2_X1)                                 0.01      0.02     60.21 f
+  ctmn_15152 (net)                                  2
+  ctmi_1072/A1 (OR4_X1)                                    0.01      0.00     60.21 f
+  ctmi_1072/ZN (OR4_X1)                                    0.02      0.09     60.30 f
+  ctmn_1324 (net)                                   2
+  phfnr_buf_3105/A (INV_X1)                                0.02      0.00     60.30 f
+  phfnr_buf_3105/ZN (INV_X1)                               0.01      0.02     60.31 r
+  phfnn_3228 (net)                                  1
+  A1951/A2 (NAND2_X1)                                      0.01      0.00     60.31 r
+  A1951/ZN (NAND2_X1)                                      0.01      0.02     60.33 f
+  N2350 (net)                                       2
+  ctmi_18190/A2 (NAND2_X1)                                 0.01      0.00     60.33 f
+  ctmi_18190/ZN (NAND2_X1)                                 0.02      0.03     60.36 r
+  ctmn_15201 (net)                                  3
+  ctmi_18199/A (OAI21_X1)                                  0.02      0.00     60.36 r
+  ctmi_18199/ZN (OAI21_X1)                                 0.02      0.03     60.40 f
+  clkgt_enable_net_702 (net)                        4
+  ctmi_18226/A2 (AND2_X1)                                  0.02      0.00     60.40 f
+  ctmi_18226/ZN (AND2_X1)                                  0.01      0.04     60.44 f
+  clkgt_enable_net_652 (net)                        2
+  clock_gate_u_fsm/idx_q_reg/E (CLKGATETST_X1)             0.01      0.00     60.44 f
+  data arrival time                                                           60.44
+
+  clock clk (rise edge)                                            100.00    100.00
+  clock network delay (ideal)                                       -0.03     99.97
+  clock_gate_u_fsm/idx_q_reg/CK (CLKGATETST_X1)            0.20      0.00     99.97 r
+  clock uncertainty                                                 -0.50     99.47
+  library setup time                                                -0.08     99.39
+  data required time                                                          99.39
+  ------------------------------------------------------------------------------------------
+  data required time                                                          99.39
+  data arrival time                                                          -60.44
+  ------------------------------------------------------------------------------------------
+  slack (MET)                                                                 38.95
+
+
+
+  Startpoint: valid_in (input port clocked by clk)
+  Endpoint: u_folded_mac/acc_q_reg[0] (rising edge-triggered flip-flop clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: **in2reg_default**
+  Path Type: max
+
+  Point                                          Fanout   Trans      Incr      Path  
+  ------------------------------------------------------------------------------------------
+  clock clk (fall edge)                                             50.00     50.00
+  clock network delay (ideal)                                        0.00     50.00
+  input external delay                                              10.00     60.00 f
+  valid_in (in)                                            0.01      0.00     60.00 f
+  valid_in (net)                                    2
+  ctmi_18073/A2 (NAND4_X1)                                 0.01      0.00     60.00 f
+  ctmi_18073/ZN (NAND4_X1)                                 0.03      0.03     60.04 r
+  ctmn_15090 (net)                                  4
+  phfnr_buf_2906/A (INV_X1)                                0.03      0.00     60.04 r
+  phfnr_buf_2906/ZN (INV_X1)                               0.01      0.02     60.06 f
+  phfnn_3029 (net)                                  4
+  A1315/B2 (OAI21_X1)                                      0.01      0.00     60.06 f
+  A1315/ZN (OAI21_X1)                                      0.03      0.04     60.10 r
+  N1495 (net)                                       2
+  ctmi_1045/A2 (AND2_X1)                                   0.03      0.00     60.10 r
+  ctmi_1045/ZN (AND2_X1)                                   0.01      0.04     60.14 r
+  ctmn_15147 (net)                                  2
+  A1724/C2 (OAI221_X1)                                     0.01      0.00     60.14 r
+  A1724/ZN (OAI221_X1)                                     0.02      0.03     60.17 f
+  N1999 (net)                                       1
+  ctmi_18125/A1 (NAND2_X1)                                 0.02      0.00     60.17 f
+  ctmi_18125/ZN (NAND2_X1)                                 0.01      0.02     60.19 r
+  ctmn_15151 (net)                                  1
+  ctmi_18088/A2 (NAND2_X1)                                 0.01      0.00     60.19 r
+  ctmi_18088/ZN (NAND2_X1)                                 0.01      0.02     60.21 f
+  ctmn_15152 (net)                                  2
+  ctmi_1072/A1 (OR4_X1)                                    0.01      0.00     60.21 f
+  ctmi_1072/ZN (OR4_X1)                                    0.02      0.09     60.30 f
+  ctmn_1324 (net)                                   2
+  phfnr_buf_3105/A (INV_X1)                                0.02      0.00     60.30 f
+  phfnr_buf_3105/ZN (INV_X1)                               0.01      0.02     60.31 r
+  phfnn_3228 (net)                                  1
+  A1951/A2 (NAND2_X1)                                      0.01      0.00     60.31 r
+  A1951/ZN (NAND2_X1)                                      0.01      0.02     60.33 f
+  N2350 (net)                                       2
+  ctmi_18190/A2 (NAND2_X1)                                 0.01      0.00     60.33 f
+  ctmi_18190/ZN (NAND2_X1)                                 0.02      0.03     60.36 r
+  ctmn_15201 (net)                                  3
+  ctmi_18165/A2 (NAND2_X1)                                 0.02      0.00     60.36 r
+  ctmi_18165/ZN (NAND2_X1)                                 0.02      0.03     60.39 f
+  N4952 (net)                                       3
+  A1971/A (OAI211_X2)                                      0.02      0.00     60.39 f
+  A1971/ZN (OAI211_X2)                                     0.08      0.06     60.45 r
+  N2415 (net)                                      22
+  ctmi_20716/A1 (AND2_X1)                                  0.08      0.00     60.45 r
+  ctmi_20716/ZN (AND2_X1)                                  0.01      0.05     60.50 r
+  u_folded_mac/N28 (net)                            1
+  u_folded_mac/acc_q_reg[0]/D (DFFR_X1)                    0.01      0.00     60.50 r
+  data arrival time                                                           60.50
+
+  clock clk (rise edge)                                            100.00    100.00
+  clock network delay (ideal)                                        0.02    100.02
+  u_folded_mac/acc_q_reg[0]/CK (DFFR_X1)                   0.20      0.00    100.02 r
+  clock uncertainty                                                 -0.50     99.52
+  library setup time                                                -0.04     99.48
+  data required time                                                          99.48
+  ------------------------------------------------------------------------------------------
+  data required time                                                          99.48
+  data arrival time                                                          -60.50
+  ------------------------------------------------------------------------------------------
+  slack (MET)                                                                 38.98
+
+
+
+  Startpoint: valid_in (input port clocked by clk)
+  Endpoint: u_folded_mac/acc_q_reg[13] (rising edge-triggered flip-flop clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: **in2reg_default**
+  Path Type: max
+
+  Point                                          Fanout   Trans      Incr      Path  
+  ------------------------------------------------------------------------------------------
+  clock clk (fall edge)                                             50.00     50.00
+  clock network delay (ideal)                                        0.00     50.00
+  input external delay                                              10.00     60.00 f
+  valid_in (in)                                            0.01      0.00     60.00 f
+  valid_in (net)                                    2
+  ctmi_18073/A2 (NAND4_X1)                                 0.01      0.00     60.00 f
+  ctmi_18073/ZN (NAND4_X1)                                 0.03      0.03     60.04 r
+  ctmn_15090 (net)                                  4
+  phfnr_buf_2906/A (INV_X1)                                0.03      0.00     60.04 r
+  phfnr_buf_2906/ZN (INV_X1)                               0.01      0.02     60.06 f
+  phfnn_3029 (net)                                  4
+  A1315/B2 (OAI21_X1)                                      0.01      0.00     60.06 f
+  A1315/ZN (OAI21_X1)                                      0.03      0.04     60.10 r
+  N1495 (net)                                       2
+  ctmi_1045/A2 (AND2_X1)                                   0.03      0.00     60.10 r
+  ctmi_1045/ZN (AND2_X1)                                   0.01      0.04     60.14 r
+  ctmn_15147 (net)                                  2
+  A1724/C2 (OAI221_X1)                                     0.01      0.00     60.14 r
+  A1724/ZN (OAI221_X1)                                     0.02      0.03     60.17 f
+  N1999 (net)                                       1
+  ctmi_18125/A1 (NAND2_X1)                                 0.02      0.00     60.17 f
+  ctmi_18125/ZN (NAND2_X1)                                 0.01      0.02     60.19 r
+  ctmn_15151 (net)                                  1
+  ctmi_18088/A2 (NAND2_X1)                                 0.01      0.00     60.19 r
+  ctmi_18088/ZN (NAND2_X1)                                 0.01      0.02     60.21 f
+  ctmn_15152 (net)                                  2
+  ctmi_1072/A1 (OR4_X1)                                    0.01      0.00     60.21 f
+  ctmi_1072/ZN (OR4_X1)                                    0.02      0.09     60.30 f
+  ctmn_1324 (net)                                   2
+  phfnr_buf_3105/A (INV_X1)                                0.02      0.00     60.30 f
+  phfnr_buf_3105/ZN (INV_X1)                               0.01      0.02     60.31 r
+  phfnn_3228 (net)                                  1
+  A1951/A2 (NAND2_X1)                                      0.01      0.00     60.31 r
+  A1951/ZN (NAND2_X1)                                      0.01      0.02     60.33 f
+  N2350 (net)                                       2
+  ctmi_18190/A2 (NAND2_X1)                                 0.01      0.00     60.33 f
+  ctmi_18190/ZN (NAND2_X1)                                 0.02      0.03     60.36 r
+  ctmn_15201 (net)                                  3
+  ctmi_18165/A2 (NAND2_X1)                                 0.02      0.00     60.36 r
+  ctmi_18165/ZN (NAND2_X1)                                 0.02      0.03     60.39 f
+  N4952 (net)                                       3
+  A1971/A (OAI211_X2)                                      0.02      0.00     60.39 f
+  A1971/ZN (OAI211_X2)                                     0.08      0.06     60.45 r
+  N2415 (net)                                      22
+  ctmi_20703/A1 (AND2_X1)                                  0.08      0.00     60.45 r
+  ctmi_20703/ZN (AND2_X1)                                  0.01      0.05     60.50 r
+  u_folded_mac/N15 (net)                            1
+  u_folded_mac/acc_q_reg[13]/D (DFFR_X1)                   0.01      0.00     60.50 r
+  data arrival time                                                           60.50
+
+  clock clk (rise edge)                                            100.00    100.00
+  clock network delay (ideal)                                        0.02    100.02
+  u_folded_mac/acc_q_reg[13]/CK (DFFR_X1)                  0.20      0.00    100.02 r
+  clock uncertainty                                                 -0.50     99.52
+  library setup time                                                -0.04     99.48
+  data required time                                                          99.48
+  ------------------------------------------------------------------------------------------
+  data required time                                                          99.48
+  data arrival time                                                          -60.50
+  ------------------------------------------------------------------------------------------
+  slack (MET)                                                                 38.98
+
+
+
+  Startpoint: valid_in (input port clocked by clk)
+  Endpoint: u_folded_mac/acc_q_reg[1] (rising edge-triggered flip-flop clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: **in2reg_default**
+  Path Type: max
+
+  Point                                          Fanout   Trans      Incr      Path  
+  ------------------------------------------------------------------------------------------
+  clock clk (fall edge)                                             50.00     50.00
+  clock network delay (ideal)                                        0.00     50.00
+  input external delay                                              10.00     60.00 f
+  valid_in (in)                                            0.01      0.00     60.00 f
+  valid_in (net)                                    2
+  ctmi_18073/A2 (NAND4_X1)                                 0.01      0.00     60.00 f
+  ctmi_18073/ZN (NAND4_X1)                                 0.03      0.03     60.04 r
+  ctmn_15090 (net)                                  4
+  phfnr_buf_2906/A (INV_X1)                                0.03      0.00     60.04 r
+  phfnr_buf_2906/ZN (INV_X1)                               0.01      0.02     60.06 f
+  phfnn_3029 (net)                                  4
+  A1315/B2 (OAI21_X1)                                      0.01      0.00     60.06 f
+  A1315/ZN (OAI21_X1)                                      0.03      0.04     60.10 r
+  N1495 (net)                                       2
+  ctmi_1045/A2 (AND2_X1)                                   0.03      0.00     60.10 r
+  ctmi_1045/ZN (AND2_X1)                                   0.01      0.04     60.14 r
+  ctmn_15147 (net)                                  2
+  A1724/C2 (OAI221_X1)                                     0.01      0.00     60.14 r
+  A1724/ZN (OAI221_X1)                                     0.02      0.03     60.17 f
+  N1999 (net)                                       1
+  ctmi_18125/A1 (NAND2_X1)                                 0.02      0.00     60.17 f
+  ctmi_18125/ZN (NAND2_X1)                                 0.01      0.02     60.19 r
+  ctmn_15151 (net)                                  1
+  ctmi_18088/A2 (NAND2_X1)                                 0.01      0.00     60.19 r
+  ctmi_18088/ZN (NAND2_X1)                                 0.01      0.02     60.21 f
+  ctmn_15152 (net)                                  2
+  ctmi_1072/A1 (OR4_X1)                                    0.01      0.00     60.21 f
+  ctmi_1072/ZN (OR4_X1)                                    0.02      0.09     60.30 f
+  ctmn_1324 (net)                                   2
+  phfnr_buf_3105/A (INV_X1)                                0.02      0.00     60.30 f
+  phfnr_buf_3105/ZN (INV_X1)                               0.01      0.02     60.31 r
+  phfnn_3228 (net)                                  1
+  A1951/A2 (NAND2_X1)                                      0.01      0.00     60.31 r
+  A1951/ZN (NAND2_X1)                                      0.01      0.02     60.33 f
+  N2350 (net)                                       2
+  ctmi_18190/A2 (NAND2_X1)                                 0.01      0.00     60.33 f
+  ctmi_18190/ZN (NAND2_X1)                                 0.02      0.03     60.36 r
+  ctmn_15201 (net)                                  3
+  ctmi_18165/A2 (NAND2_X1)                                 0.02      0.00     60.36 r
+  ctmi_18165/ZN (NAND2_X1)                                 0.02      0.03     60.39 f
+  N4952 (net)                                       3
+  A1971/A (OAI211_X2)                                      0.02      0.00     60.39 f
+  A1971/ZN (OAI211_X2)                                     0.08      0.06     60.45 r
+  N2415 (net)                                      22
+  ctmi_20715/A1 (AND2_X1)                                  0.08      0.00     60.45 r
+  ctmi_20715/ZN (AND2_X1)                                  0.01      0.05     60.50 r
+  u_folded_mac/N27 (net)                            1
+  u_folded_mac/acc_q_reg[1]/D (DFFR_X1)                    0.01      0.00     60.50 r
+  data arrival time                                                           60.50
+
+  clock clk (rise edge)                                            100.00    100.00
+  clock network delay (ideal)                                        0.02    100.02
+  u_folded_mac/acc_q_reg[1]/CK (DFFR_X1)                   0.20      0.00    100.02 r
+  clock uncertainty                                                 -0.50     99.52
+  library setup time                                                -0.04     99.48
+  data required time                                                          99.48
+  ------------------------------------------------------------------------------------------
+  data required time                                                          99.48
+  data arrival time                                                          -60.50
+  ------------------------------------------------------------------------------------------
+  slack (MET)                                                                 38.98
+
+
+
+  Startpoint: valid_in (input port clocked by clk)
+  Endpoint: u_folded_mac/acc_q_reg[11] (rising edge-triggered flip-flop clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: **in2reg_default**
+  Path Type: max
+
+  Point                                          Fanout   Trans      Incr      Path  
+  ------------------------------------------------------------------------------------------
+  clock clk (fall edge)                                             50.00     50.00
+  clock network delay (ideal)                                        0.00     50.00
+  input external delay                                              10.00     60.00 f
+  valid_in (in)                                            0.01      0.00     60.00 f
+  valid_in (net)                                    2
+  ctmi_18073/A2 (NAND4_X1)                                 0.01      0.00     60.00 f
+  ctmi_18073/ZN (NAND4_X1)                                 0.03      0.03     60.04 r
+  ctmn_15090 (net)                                  4
+  phfnr_buf_2906/A (INV_X1)                                0.03      0.00     60.04 r
+  phfnr_buf_2906/ZN (INV_X1)                               0.01      0.02     60.06 f
+  phfnn_3029 (net)                                  4
+  A1315/B2 (OAI21_X1)                                      0.01      0.00     60.06 f
+  A1315/ZN (OAI21_X1)                                      0.03      0.04     60.10 r
+  N1495 (net)                                       2
+  ctmi_1045/A2 (AND2_X1)                                   0.03      0.00     60.10 r
+  ctmi_1045/ZN (AND2_X1)                                   0.01      0.04     60.14 r
+  ctmn_15147 (net)                                  2
+  A1724/C2 (OAI221_X1)                                     0.01      0.00     60.14 r
+  A1724/ZN (OAI221_X1)                                     0.02      0.03     60.17 f
+  N1999 (net)                                       1
+  ctmi_18125/A1 (NAND2_X1)                                 0.02      0.00     60.17 f
+  ctmi_18125/ZN (NAND2_X1)                                 0.01      0.02     60.19 r
+  ctmn_15151 (net)                                  1
+  ctmi_18088/A2 (NAND2_X1)                                 0.01      0.00     60.19 r
+  ctmi_18088/ZN (NAND2_X1)                                 0.01      0.02     60.21 f
+  ctmn_15152 (net)                                  2
+  ctmi_1072/A1 (OR4_X1)                                    0.01      0.00     60.21 f
+  ctmi_1072/ZN (OR4_X1)                                    0.02      0.09     60.30 f
+  ctmn_1324 (net)                                   2
+  phfnr_buf_3105/A (INV_X1)                                0.02      0.00     60.30 f
+  phfnr_buf_3105/ZN (INV_X1)                               0.01      0.02     60.31 r
+  phfnn_3228 (net)                                  1
+  A1951/A2 (NAND2_X1)                                      0.01      0.00     60.31 r
+  A1951/ZN (NAND2_X1)                                      0.01      0.02     60.33 f
+  N2350 (net)                                       2
+  ctmi_18190/A2 (NAND2_X1)                                 0.01      0.00     60.33 f
+  ctmi_18190/ZN (NAND2_X1)                                 0.02      0.03     60.36 r
+  ctmn_15201 (net)                                  3
+  ctmi_18165/A2 (NAND2_X1)                                 0.02      0.00     60.36 r
+  ctmi_18165/ZN (NAND2_X1)                                 0.02      0.03     60.39 f
+  N4952 (net)                                       3
+  A1971/A (OAI211_X2)                                      0.02      0.00     60.39 f
+  A1971/ZN (OAI211_X2)                                     0.08      0.06     60.45 r
+  N2415 (net)                                      22
+  ctmi_20705/A1 (AND2_X1)                                  0.08      0.00     60.45 r
+  ctmi_20705/ZN (AND2_X1)                                  0.01      0.05     60.50 r
+  u_folded_mac/N17 (net)                            1
+  u_folded_mac/acc_q_reg[11]/D (DFFR_X1)                   0.01      0.00     60.50 r
+  data arrival time                                                           60.50
+
+  clock clk (rise edge)                                            100.00    100.00
+  clock network delay (ideal)                                        0.02    100.02
+  u_folded_mac/acc_q_reg[11]/CK (DFFR_X1)                  0.20      0.00    100.02 r
+  clock uncertainty                                                 -0.50     99.52
+  library setup time                                                -0.04     99.48
+  data required time                                                          99.48
+  ------------------------------------------------------------------------------------------
+  data required time                                                          99.48
+  data arrival time                                                          -60.50
+  ------------------------------------------------------------------------------------------
+  slack (MET)                                                                 38.98
+
+
+
+  Startpoint: valid_in (input port clocked by clk)
+  Endpoint: u_folded_mac/acc_q_reg[12] (rising edge-triggered flip-flop clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: **in2reg_default**
+  Path Type: max
+
+  Point                                          Fanout   Trans      Incr      Path  
+  ------------------------------------------------------------------------------------------
+  clock clk (fall edge)                                             50.00     50.00
+  clock network delay (ideal)                                        0.00     50.00
+  input external delay                                              10.00     60.00 f
+  valid_in (in)                                            0.01      0.00     60.00 f
+  valid_in (net)                                    2
+  ctmi_18073/A2 (NAND4_X1)                                 0.01      0.00     60.00 f
+  ctmi_18073/ZN (NAND4_X1)                                 0.03      0.03     60.04 r
+  ctmn_15090 (net)                                  4
+  phfnr_buf_2906/A (INV_X1)                                0.03      0.00     60.04 r
+  phfnr_buf_2906/ZN (INV_X1)                               0.01      0.02     60.06 f
+  phfnn_3029 (net)                                  4
+  A1315/B2 (OAI21_X1)                                      0.01      0.00     60.06 f
+  A1315/ZN (OAI21_X1)                                      0.03      0.04     60.10 r
+  N1495 (net)                                       2
+  ctmi_1045/A2 (AND2_X1)                                   0.03      0.00     60.10 r
+  ctmi_1045/ZN (AND2_X1)                                   0.01      0.04     60.14 r
+  ctmn_15147 (net)                                  2
+  A1724/C2 (OAI221_X1)                                     0.01      0.00     60.14 r
+  A1724/ZN (OAI221_X1)                                     0.02      0.03     60.17 f
+  N1999 (net)                                       1
+  ctmi_18125/A1 (NAND2_X1)                                 0.02      0.00     60.17 f
+  ctmi_18125/ZN (NAND2_X1)                                 0.01      0.02     60.19 r
+  ctmn_15151 (net)                                  1
+  ctmi_18088/A2 (NAND2_X1)                                 0.01      0.00     60.19 r
+  ctmi_18088/ZN (NAND2_X1)                                 0.01      0.02     60.21 f
+  ctmn_15152 (net)                                  2
+  ctmi_1072/A1 (OR4_X1)                                    0.01      0.00     60.21 f
+  ctmi_1072/ZN (OR4_X1)                                    0.02      0.09     60.30 f
+  ctmn_1324 (net)                                   2
+  phfnr_buf_3105/A (INV_X1)                                0.02      0.00     60.30 f
+  phfnr_buf_3105/ZN (INV_X1)                               0.01      0.02     60.31 r
+  phfnn_3228 (net)                                  1
+  A1951/A2 (NAND2_X1)                                      0.01      0.00     60.31 r
+  A1951/ZN (NAND2_X1)                                      0.01      0.02     60.33 f
+  N2350 (net)                                       2
+  ctmi_18190/A2 (NAND2_X1)                                 0.01      0.00     60.33 f
+  ctmi_18190/ZN (NAND2_X1)                                 0.02      0.03     60.36 r
+  ctmn_15201 (net)                                  3
+  ctmi_18165/A2 (NAND2_X1)                                 0.02      0.00     60.36 r
+  ctmi_18165/ZN (NAND2_X1)                                 0.02      0.03     60.39 f
+  N4952 (net)                                       3
+  A1971/A (OAI211_X2)                                      0.02      0.00     60.39 f
+  A1971/ZN (OAI211_X2)                                     0.08      0.06     60.45 r
+  N2415 (net)                                      22
+  ctmi_20704/A1 (AND2_X1)                                  0.08      0.00     60.45 r
+  ctmi_20704/ZN (AND2_X1)                                  0.01      0.05     60.50 r
+  u_folded_mac/N16 (net)                            1
+  u_folded_mac/acc_q_reg[12]/D (DFFR_X1)                   0.01      0.00     60.50 r
+  data arrival time                                                           60.50
+
+  clock clk (rise edge)                                            100.00    100.00
+  clock network delay (ideal)                                        0.02    100.02
+  u_folded_mac/acc_q_reg[12]/CK (DFFR_X1)                  0.20      0.00    100.02 r
+  clock uncertainty                                                 -0.50     99.52
+  library setup time                                                -0.04     99.48
+  data required time                                                          99.48
+  ------------------------------------------------------------------------------------------
+  data required time                                                          99.48
+  data arrival time                                                          -60.50
+  ------------------------------------------------------------------------------------------
+  slack (MET)                                                                 38.98
+
+
+
+  Startpoint: valid_in (input port clocked by clk)
+  Endpoint: u_folded_mac/acc_q_reg[14] (rising edge-triggered flip-flop clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: **in2reg_default**
+  Path Type: max
+
+  Point                                          Fanout   Trans      Incr      Path  
+  ------------------------------------------------------------------------------------------
+  clock clk (fall edge)                                             50.00     50.00
+  clock network delay (ideal)                                        0.00     50.00
+  input external delay                                              10.00     60.00 f
+  valid_in (in)                                            0.01      0.00     60.00 f
+  valid_in (net)                                    2
+  ctmi_18073/A2 (NAND4_X1)                                 0.01      0.00     60.00 f
+  ctmi_18073/ZN (NAND4_X1)                                 0.03      0.03     60.04 r
+  ctmn_15090 (net)                                  4
+  phfnr_buf_2906/A (INV_X1)                                0.03      0.00     60.04 r
+  phfnr_buf_2906/ZN (INV_X1)                               0.01      0.02     60.06 f
+  phfnn_3029 (net)                                  4
+  A1315/B2 (OAI21_X1)                                      0.01      0.00     60.06 f
+  A1315/ZN (OAI21_X1)                                      0.03      0.04     60.10 r
+  N1495 (net)                                       2
+  ctmi_1045/A2 (AND2_X1)                                   0.03      0.00     60.10 r
+  ctmi_1045/ZN (AND2_X1)                                   0.01      0.04     60.14 r
+  ctmn_15147 (net)                                  2
+  A1724/C2 (OAI221_X1)                                     0.01      0.00     60.14 r
+  A1724/ZN (OAI221_X1)                                     0.02      0.03     60.17 f
+  N1999 (net)                                       1
+  ctmi_18125/A1 (NAND2_X1)                                 0.02      0.00     60.17 f
+  ctmi_18125/ZN (NAND2_X1)                                 0.01      0.02     60.19 r
+  ctmn_15151 (net)                                  1
+  ctmi_18088/A2 (NAND2_X1)                                 0.01      0.00     60.19 r
+  ctmi_18088/ZN (NAND2_X1)                                 0.01      0.02     60.21 f
+  ctmn_15152 (net)                                  2
+  ctmi_1072/A1 (OR4_X1)                                    0.01      0.00     60.21 f
+  ctmi_1072/ZN (OR4_X1)                                    0.02      0.09     60.30 f
+  ctmn_1324 (net)                                   2
+  phfnr_buf_3105/A (INV_X1)                                0.02      0.00     60.30 f
+  phfnr_buf_3105/ZN (INV_X1)                               0.01      0.02     60.31 r
+  phfnn_3228 (net)                                  1
+  A1951/A2 (NAND2_X1)                                      0.01      0.00     60.31 r
+  A1951/ZN (NAND2_X1)                                      0.01      0.02     60.33 f
+  N2350 (net)                                       2
+  ctmi_18190/A2 (NAND2_X1)                                 0.01      0.00     60.33 f
+  ctmi_18190/ZN (NAND2_X1)                                 0.02      0.03     60.36 r
+  ctmn_15201 (net)                                  3
+  ctmi_18165/A2 (NAND2_X1)                                 0.02      0.00     60.36 r
+  ctmi_18165/ZN (NAND2_X1)                                 0.02      0.03     60.39 f
+  N4952 (net)                                       3
+  A1971/A (OAI211_X2)                                      0.02      0.00     60.39 f
+  A1971/ZN (OAI211_X2)                                     0.08      0.06     60.45 r
+  N2415 (net)                                      22
+  ctmi_20702/A1 (AND2_X1)                                  0.08      0.00     60.45 r
+  ctmi_20702/ZN (AND2_X1)                                  0.01      0.05     60.50 r
+  u_folded_mac/N14 (net)                            1
+  u_folded_mac/acc_q_reg[14]/D (DFFR_X1)                   0.01      0.00     60.50 r
+  data arrival time                                                           60.50
+
+  clock clk (rise edge)                                            100.00    100.00
+  clock network delay (ideal)                                        0.02    100.02
+  u_folded_mac/acc_q_reg[14]/CK (DFFR_X1)                  0.20      0.00    100.02 r
+  clock uncertainty                                                 -0.50     99.52
+  library setup time                                                -0.04     99.48
+  data required time                                                          99.48
+  ------------------------------------------------------------------------------------------
+  data required time                                                          99.48
+  data arrival time                                                          -60.50
+  ------------------------------------------------------------------------------------------
+  slack (MET)                                                                 38.98
+
+
+
+  Startpoint: valid_in (input port clocked by clk)
+  Endpoint: u_folded_mac/acc_q_reg[6] (rising edge-triggered flip-flop clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: **in2reg_default**
+  Path Type: max
+
+  Point                                          Fanout   Trans      Incr      Path  
+  ------------------------------------------------------------------------------------------
+  clock clk (fall edge)                                             50.00     50.00
+  clock network delay (ideal)                                        0.00     50.00
+  input external delay                                              10.00     60.00 f
+  valid_in (in)                                            0.01      0.00     60.00 f
+  valid_in (net)                                    2
+  ctmi_18073/A2 (NAND4_X1)                                 0.01      0.00     60.00 f
+  ctmi_18073/ZN (NAND4_X1)                                 0.03      0.03     60.04 r
+  ctmn_15090 (net)                                  4
+  phfnr_buf_2906/A (INV_X1)                                0.03      0.00     60.04 r
+  phfnr_buf_2906/ZN (INV_X1)                               0.01      0.02     60.06 f
+  phfnn_3029 (net)                                  4
+  A1315/B2 (OAI21_X1)                                      0.01      0.00     60.06 f
+  A1315/ZN (OAI21_X1)                                      0.03      0.04     60.10 r
+  N1495 (net)                                       2
+  ctmi_1045/A2 (AND2_X1)                                   0.03      0.00     60.10 r
+  ctmi_1045/ZN (AND2_X1)                                   0.01      0.04     60.14 r
+  ctmn_15147 (net)                                  2
+  A1724/C2 (OAI221_X1)                                     0.01      0.00     60.14 r
+  A1724/ZN (OAI221_X1)                                     0.02      0.03     60.17 f
+  N1999 (net)                                       1
+  ctmi_18125/A1 (NAND2_X1)                                 0.02      0.00     60.17 f
+  ctmi_18125/ZN (NAND2_X1)                                 0.01      0.02     60.19 r
+  ctmn_15151 (net)                                  1
+  ctmi_18088/A2 (NAND2_X1)                                 0.01      0.00     60.19 r
+  ctmi_18088/ZN (NAND2_X1)                                 0.01      0.02     60.21 f
+  ctmn_15152 (net)                                  2
+  ctmi_1072/A1 (OR4_X1)                                    0.01      0.00     60.21 f
+  ctmi_1072/ZN (OR4_X1)                                    0.02      0.09     60.30 f
+  ctmn_1324 (net)                                   2
+  phfnr_buf_3105/A (INV_X1)                                0.02      0.00     60.30 f
+  phfnr_buf_3105/ZN (INV_X1)                               0.01      0.02     60.31 r
+  phfnn_3228 (net)                                  1
+  A1951/A2 (NAND2_X1)                                      0.01      0.00     60.31 r
+  A1951/ZN (NAND2_X1)                                      0.01      0.02     60.33 f
+  N2350 (net)                                       2
+  ctmi_18190/A2 (NAND2_X1)                                 0.01      0.00     60.33 f
+  ctmi_18190/ZN (NAND2_X1)                                 0.02      0.03     60.36 r
+  ctmn_15201 (net)                                  3
+  ctmi_18165/A2 (NAND2_X1)                                 0.02      0.00     60.36 r
+  ctmi_18165/ZN (NAND2_X1)                                 0.02      0.03     60.39 f
+  N4952 (net)                                       3
+  A1971/A (OAI211_X2)                                      0.02      0.00     60.39 f
+  A1971/ZN (OAI211_X2)                                     0.08      0.06     60.45 r
+  N2415 (net)                                      22
+  ctmi_20710/A1 (AND2_X1)                                  0.08      0.00     60.45 r
+  ctmi_20710/ZN (AND2_X1)                                  0.01      0.05     60.50 r
+  u_folded_mac/N22 (net)                            1
+  u_folded_mac/acc_q_reg[6]/D (DFFR_X1)                    0.01      0.00     60.50 r
+  data arrival time                                                           60.50
+
+  clock clk (rise edge)                                            100.00    100.00
+  clock network delay (ideal)                                        0.02    100.02
+  u_folded_mac/acc_q_reg[6]/CK (DFFR_X1)                   0.20      0.00    100.02 r
+  clock uncertainty                                                 -0.50     99.52
+  library setup time                                                -0.04     99.48
+  data required time                                                          99.48
+  ------------------------------------------------------------------------------------------
+  data required time                                                          99.48
+  data arrival time                                                          -60.50
+  ------------------------------------------------------------------------------------------
+  slack (MET)                                                                 38.98
+
+
+1

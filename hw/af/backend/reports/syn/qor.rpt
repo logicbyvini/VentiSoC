@@ -1,0 +1,50 @@
+Timing Update Started(Full_timing_update) : updateCount: 1 / Mem-peak : 926 MB / Date: Wed Nov 18 03:43:14 2026
+
+Timing Update Completed: Mem-peak: 926 MB / Date: Wed Nov 18 03:43:14 2026
+
+****************************************
+Report : qor
+        -summary
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Wed Nov 18 03:43:14 2026
+****************************************
+Information: Corner typ: no PVT mismatches. (PVT-032)
+Information: The stitching and editing of coupling caps is turned OFF for design 'afib_target_top.nlib:afib_target_top.design'. (TIM-125)
+Information: Design Average RC for design afib_target_top  (NEX-011)
+Information: r = 2.849543 ohm/um, via_r = 4.283072 ohm/cut, c = 0.084107 ff/um, cc = 0.000000 ff/um (X dir) (NEX-017)
+Information: r = 2.131621 ohm/um, via_r = 4.035320 ohm/cut, c = 0.086023 ff/um, cc = 0.000000 ff/um (Y dir) (NEX-017)
+Information: The RC mode used is VR for design 'afib_target_top'. (NEX-022)
+Information: Update timing completed net estimation for all the timing graph nets (TIM-111)
+Information: Net estimation statistics: timing graph nets = 3951, routed nets = 0, across physical hierarchy nets = 0, parasitics cached nets = 3951, delay annotated nets = 0, parasitics annotated nets = 0, multi-voltage nets = 0. (TIM-112)
+************************************************************
+Timer Settings:
+Delay Calculation Style:                   auto
+Signal Integrity Analysis:                 disabled
+Timing Window Analysis:                    disabled
+Advanced Waveform Propagation:             disabled
+Variation Type:                            fixed_derate
+Clock Reconvergence Pessimism Removal:     disabled
+Advanced Receiver Model:                   disabled
+LLE:                                       disabled
+ML Acceleration:                           off
+Smart Arc Optimization:                    disabled
+************************************************************
+
+Timing
+---------------------------------------------------------------------------
+Context                                 WNS            TNS            NVE
+---------------------------------------------------------------------------
+func_typ           (Setup)            38.90           0.00              0
+Design             (Setup)            38.90           0.00              0
+
+func_typ           (Hold)             -0.87        -605.69            980
+Design             (Hold)             -0.87        -605.69            980
+---------------------------------------------------------------------------
+
+Miscellaneous
+---------------------------------------------------------------------------
+Cell Area (netlist):                           8573.98
+Cell Area (netlist and physical only):         8573.98
+Nets with DRC Violations:        7
+1

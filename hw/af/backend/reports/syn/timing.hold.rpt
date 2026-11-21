@@ -1,0 +1,331 @@
+****************************************
+Report : timing
+        -path_type full
+        -delay_type min
+        -max_paths 10
+        -report_by design
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Wed Nov 18 03:43:15 2026
+****************************************
+
+  Startpoint: rst_sync_q_reg[1] (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_shift_reg/lb2_q_reg[0][1][5] (removal check against rising-edge clock clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: clk
+  Path Type: min
+
+  Point                                            Incr      Path  
+  ------------------------------------------------------------------------
+  clock clk (rise edge)                            0.00      0.00
+  clock network delay (ideal)                      0.00      0.00
+
+  rst_sync_q_reg[1]/CK (DFFR_X2)                   0.00      0.00 r
+  rst_sync_q_reg[1]/Q (DFFR_X2)                    2.14      2.14 r
+  u_shift_reg/lb2_q_reg[0][1][5]/RN (DFFR_X1)      0.20      2.34 r
+  data arrival time                                          2.34
+
+  clock clk (rise edge)                            0.00      0.00
+  clock network delay (ideal)                      0.00      0.00
+  u_shift_reg/lb2_q_reg[0][1][5]/CK (DFFR_X1)      0.00      0.00 r
+  clock uncertainty                                0.10      0.10
+  library hold time                                3.10      3.20
+  data required time                                         3.20
+  ------------------------------------------------------------------------
+  data required time                                         3.20
+  data arrival time                                         -2.34
+  ------------------------------------------------------------------------
+  slack (VIOLATED)                                          -0.87
+
+
+
+  Startpoint: rst_sync_q_reg[1] (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_shift_reg/lb2_q_reg[0][0][6] (removal check against rising-edge clock clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: clk
+  Path Type: min
+
+  Point                                            Incr      Path  
+  ------------------------------------------------------------------------
+  clock clk (rise edge)                            0.00      0.00
+  clock network delay (ideal)                      0.00      0.00
+
+  rst_sync_q_reg[1]/CK (DFFR_X2)                   0.00      0.00 r
+  rst_sync_q_reg[1]/Q (DFFR_X2)                    2.14      2.14 r
+  u_shift_reg/lb2_q_reg[0][0][6]/RN (DFFR_X1)      0.20      2.34 r
+  data arrival time                                          2.34
+
+  clock clk (rise edge)                            0.00      0.00
+  clock network delay (ideal)                      0.00      0.00
+  u_shift_reg/lb2_q_reg[0][0][6]/CK (DFFR_X1)      0.00      0.00 r
+  clock uncertainty                                0.10      0.10
+  library hold time                                3.10      3.20
+  data required time                                         3.20
+  ------------------------------------------------------------------------
+  data required time                                         3.20
+  data arrival time                                         -2.34
+  ------------------------------------------------------------------------
+  slack (VIOLATED)                                          -0.86
+
+
+
+  Startpoint: rst_sync_q_reg[1] (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_shift_reg/lb2_q_reg[0][1][6] (removal check against rising-edge clock clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: clk
+  Path Type: min
+
+  Point                                            Incr      Path  
+  ------------------------------------------------------------------------
+  clock clk (rise edge)                            0.00      0.00
+  clock network delay (ideal)                      0.00      0.00
+
+  rst_sync_q_reg[1]/CK (DFFR_X2)                   0.00      0.00 r
+  rst_sync_q_reg[1]/Q (DFFR_X2)                    2.14      2.14 r
+  u_shift_reg/lb2_q_reg[0][1][6]/RN (DFFR_X1)      0.21      2.35 r
+  data arrival time                                          2.35
+
+  clock clk (rise edge)                            0.00      0.00
+  clock network delay (ideal)                      0.00      0.00
+  u_shift_reg/lb2_q_reg[0][1][6]/CK (DFFR_X1)      0.00      0.00 r
+  clock uncertainty                                0.10      0.10
+  library hold time                                3.10      3.20
+  data required time                                         3.20
+  ------------------------------------------------------------------------
+  data required time                                         3.20
+  data arrival time                                         -2.35
+  ------------------------------------------------------------------------
+  slack (VIOLATED)                                          -0.86
+
+
+
+  Startpoint: rst_sync_q_reg[1] (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_shift_reg/lb2_q_reg[0][2][1] (removal check against rising-edge clock clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: clk
+  Path Type: min
+
+  Point                                            Incr      Path  
+  ------------------------------------------------------------------------
+  clock clk (rise edge)                            0.00      0.00
+  clock network delay (ideal)                      0.00      0.00
+
+  rst_sync_q_reg[1]/CK (DFFR_X2)                   0.00      0.00 r
+  rst_sync_q_reg[1]/Q (DFFR_X2)                    2.14      2.14 r
+  u_shift_reg/lb2_q_reg[0][2][1]/RN (DFFR_X1)      0.21      2.35 r
+  data arrival time                                          2.35
+
+  clock clk (rise edge)                            0.00      0.00
+  clock network delay (ideal)                      0.00      0.00
+  u_shift_reg/lb2_q_reg[0][2][1]/CK (DFFR_X1)      0.00      0.00 r
+  clock uncertainty                                0.10      0.10
+  library hold time                                3.10      3.20
+  data required time                                         3.20
+  ------------------------------------------------------------------------
+  data required time                                         3.20
+  data arrival time                                         -2.35
+  ------------------------------------------------------------------------
+  slack (VIOLATED)                                          -0.86
+
+
+
+  Startpoint: rst_sync_q_reg[1] (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_shift_reg/lb2_q_reg[0][2][4] (removal check against rising-edge clock clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: clk
+  Path Type: min
+
+  Point                                            Incr      Path  
+  ------------------------------------------------------------------------
+  clock clk (rise edge)                            0.00      0.00
+  clock network delay (ideal)                      0.00      0.00
+
+  rst_sync_q_reg[1]/CK (DFFR_X2)                   0.00      0.00 r
+  rst_sync_q_reg[1]/Q (DFFR_X2)                    2.14      2.14 r
+  u_shift_reg/lb2_q_reg[0][2][4]/RN (DFFR_X1)      0.21      2.35 r
+  data arrival time                                          2.35
+
+  clock clk (rise edge)                            0.00      0.00
+  clock network delay (ideal)                      0.00      0.00
+  u_shift_reg/lb2_q_reg[0][2][4]/CK (DFFR_X1)      0.00      0.00 r
+  clock uncertainty                                0.10      0.10
+  library hold time                                3.10      3.20
+  data required time                                         3.20
+  ------------------------------------------------------------------------
+  data required time                                         3.20
+  data arrival time                                         -2.35
+  ------------------------------------------------------------------------
+  slack (VIOLATED)                                          -0.86
+
+
+
+  Startpoint: rst_sync_q_reg[1] (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_shift_reg/lb2_q_reg[0][2][5] (removal check against rising-edge clock clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: clk
+  Path Type: min
+
+  Point                                            Incr      Path  
+  ------------------------------------------------------------------------
+  clock clk (rise edge)                            0.00      0.00
+  clock network delay (ideal)                      0.00      0.00
+
+  rst_sync_q_reg[1]/CK (DFFR_X2)                   0.00      0.00 r
+  rst_sync_q_reg[1]/Q (DFFR_X2)                    2.14      2.14 r
+  u_shift_reg/lb2_q_reg[0][2][5]/RN (DFFR_X1)      0.21      2.35 r
+  data arrival time                                          2.35
+
+  clock clk (rise edge)                            0.00      0.00
+  clock network delay (ideal)                      0.00      0.00
+  u_shift_reg/lb2_q_reg[0][2][5]/CK (DFFR_X1)      0.00      0.00 r
+  clock uncertainty                                0.10      0.10
+  library hold time                                3.10      3.20
+  data required time                                         3.20
+  ------------------------------------------------------------------------
+  data required time                                         3.20
+  data arrival time                                         -2.35
+  ------------------------------------------------------------------------
+  slack (VIOLATED)                                          -0.86
+
+
+
+  Startpoint: rst_sync_q_reg[1] (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_shift_reg/lb2_q_reg[0][2][6] (removal check against rising-edge clock clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: clk
+  Path Type: min
+
+  Point                                            Incr      Path  
+  ------------------------------------------------------------------------
+  clock clk (rise edge)                            0.00      0.00
+  clock network delay (ideal)                      0.00      0.00
+
+  rst_sync_q_reg[1]/CK (DFFR_X2)                   0.00      0.00 r
+  rst_sync_q_reg[1]/Q (DFFR_X2)                    2.14      2.14 r
+  u_shift_reg/lb2_q_reg[0][2][6]/RN (DFFR_X1)      0.21      2.35 r
+  data arrival time                                          2.35
+
+  clock clk (rise edge)                            0.00      0.00
+  clock network delay (ideal)                      0.00      0.00
+  u_shift_reg/lb2_q_reg[0][2][6]/CK (DFFR_X1)      0.00      0.00 r
+  clock uncertainty                                0.10      0.10
+  library hold time                                3.10      3.20
+  data required time                                         3.20
+  ------------------------------------------------------------------------
+  data required time                                         3.20
+  data arrival time                                         -2.35
+  ------------------------------------------------------------------------
+  slack (VIOLATED)                                          -0.86
+
+
+
+  Startpoint: rst_sync_q_reg[1] (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_shift_reg/lb2_q_reg[0][0][5] (removal check against rising-edge clock clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: clk
+  Path Type: min
+
+  Point                                            Incr      Path  
+  ------------------------------------------------------------------------
+  clock clk (rise edge)                            0.00      0.00
+  clock network delay (ideal)                      0.00      0.00
+
+  rst_sync_q_reg[1]/CK (DFFR_X2)                   0.00      0.00 r
+  rst_sync_q_reg[1]/Q (DFFR_X2)                    2.14      2.14 r
+  u_shift_reg/lb2_q_reg[0][0][5]/RN (DFFR_X1)      0.21      2.35 r
+  data arrival time                                          2.35
+
+  clock clk (rise edge)                            0.00      0.00
+  clock network delay (ideal)                      0.00      0.00
+  u_shift_reg/lb2_q_reg[0][0][5]/CK (DFFR_X1)      0.00      0.00 r
+  clock uncertainty                                0.10      0.10
+  library hold time                                3.10      3.20
+  data required time                                         3.20
+  ------------------------------------------------------------------------
+  data required time                                         3.20
+  data arrival time                                         -2.35
+  ------------------------------------------------------------------------
+  slack (VIOLATED)                                          -0.85
+
+
+
+  Startpoint: rst_sync_q_reg[1] (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_shift_reg/lb2_q_reg[2][0][1] (removal check against rising-edge clock clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: clk
+  Path Type: min
+
+  Point                                            Incr      Path  
+  ------------------------------------------------------------------------
+  clock clk (rise edge)                            0.00      0.00
+  clock network delay (ideal)                      0.00      0.00
+
+  rst_sync_q_reg[1]/CK (DFFR_X2)                   0.00      0.00 r
+  rst_sync_q_reg[1]/Q (DFFR_X2)                    2.14      2.14 r
+  u_shift_reg/lb2_q_reg[2][0][1]/RN (DFFR_X1)      0.21      2.35 r
+  data arrival time                                          2.35
+
+  clock clk (rise edge)                            0.00      0.00
+  clock network delay (ideal)                      0.00      0.00
+  u_shift_reg/lb2_q_reg[2][0][1]/CK (DFFR_X1)      0.00      0.00 r
+  clock uncertainty                                0.10      0.10
+  library hold time                                3.10      3.20
+  data required time                                         3.20
+  ------------------------------------------------------------------------
+  data required time                                         3.20
+  data arrival time                                         -2.35
+  ------------------------------------------------------------------------
+  slack (VIOLATED)                                          -0.85
+
+
+
+  Startpoint: rst_sync_q_reg[1] (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_shift_reg/lb2_q_reg[2][0][5] (removal check against rising-edge clock clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: clk
+  Path Type: min
+
+  Point                                            Incr      Path  
+  ------------------------------------------------------------------------
+  clock clk (rise edge)                            0.00      0.00
+  clock network delay (ideal)                      0.00      0.00
+
+  rst_sync_q_reg[1]/CK (DFFR_X2)                   0.00      0.00 r
+  rst_sync_q_reg[1]/Q (DFFR_X2)                    2.14      2.14 r
+  u_shift_reg/lb2_q_reg[2][0][5]/RN (DFFR_X1)      0.21      2.35 r
+  data arrival time                                          2.35
+
+  clock clk (rise edge)                            0.00      0.00
+  clock network delay (ideal)                      0.00      0.00
+  u_shift_reg/lb2_q_reg[2][0][5]/CK (DFFR_X1)      0.00      0.00 r
+  clock uncertainty                                0.10      0.10
+  library hold time                                3.10      3.20
+  data required time                                         3.20
+  ------------------------------------------------------------------------
+  data required time                                         3.20
+  data arrival time                                         -2.35
+  ------------------------------------------------------------------------
+  slack (VIOLATED)                                          -0.85
+
+
+1

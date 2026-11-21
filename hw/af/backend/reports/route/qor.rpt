@@ -1,0 +1,34 @@
+Information: Deserialized np data
+INFO: timer data loaded from /tmp/afib_target_top_132048_725552736.timdat
+Information: Freeing timing information from routing. (ZRT-574)
+****************************************
+Report : qor
+        -summary
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Wed Nov 18 04:32:56 2026
+****************************************
+Information: The RC mode used is DR for design 'afib_target_top'. (NEX-022)
+Extracting design: afib_target_top 
+Information: coupling capacitance is created explicitly. (NEX-029)
+Information: 4075 nets are successfully extracted. (NEX-028)
+Information: Update timing completed net estimation for all the timing graph nets (TIM-111)
+Information: Timer using 'SI, Timing Window Analysis'. (TIM-050)
+
+Timing
+---------------------------------------------------------------------------
+Context                                 WNS            TNS            NVE
+---------------------------------------------------------------------------
+func_typ           (Setup)            39.20           0.00              0
+Design             (Setup)            39.20           0.00              0
+
+func_typ           (Hold)              0.00           0.00              0
+Design             (Hold)              0.00           0.00              0
+---------------------------------------------------------------------------
+
+Miscellaneous
+---------------------------------------------------------------------------
+Cell Area (netlist):                           8641.81
+Cell Area (netlist and physical only):         8641.81
+Nets with DRC Violations:        0
+1

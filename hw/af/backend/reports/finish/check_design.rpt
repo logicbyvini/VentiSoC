@@ -1,0 +1,45 @@
+****************************************
+ Report : check_design 
+ Options: { netlist routes legality }
+ Design : afib_target_top
+ Version: X-2025.06-SP2
+ Date   : Wed Nov 18 04:33:28 2026
+****************************************
+
+Running atomic-check 'netlist'
+Running atomic-check 'routes'
+Running atomic-check 'legality'
+
+  *** EMS Message summary ***
+  ----------------------------------------------------------------------------------------------------
+  Rule         Type   Count      Message
+  ----------------------------------------------------------------------------------------------------
+  DCHK-028     Warn   1          In design '%design', ref '%object' was not used.
+  ----------------------------------------------------------------------------------------------------
+  Total 1 EMS messages : 0 errors, 1 warnings, 0 info.
+  ----------------------------------------------------------------------------------------------------
+
+  *** Non-EMS message summary ***
+  ----------------------------------------------------------------------------------------------------
+  Rule         Type   Count      Message
+  ----------------------------------------------------------------------------------------------------
+  ZRT-026      Warn   1          Layer %s default pitch %.3f may be too small to handle up/down v...
+  ZRT-027      Warn   1          Ignore %d top cell ports with no pins.
+  ZRT-309      Warn   1          No antenna rules defined, Skip antenna analysis.
+  ZRT-444      Info   1          Using %d threads for routing.
+  ZRT-619      Info   1          Via ladder engine would be activated for pattern must join conne...
+  ZRT-703      Info   1          Option route.detail.force_end_on_preferred_grid will be ignored ...
+  ZRT-706      Info   1          When applicable layer based tapering will taper up to %.2f in di...
+  ZRT-707      Info   1          When applicable Min-max layer allow_pin_connection mode will all...
+  ZRT-718      Info   1          When applicable Min-max layer allow_pin_connection mode will all...
+  ZRT-740      Warn   2          %s is unplaced.  This may impact routing result.
+  ZRT-807      Info   1          The app option "%s" will be on-by-default in future release.
+  ----------------------------------------------------------------------------------------------------
+  Total 12 non-EMS messages : 0 errors, 5 warnings, 7 info.
+  ----------------------------------------------------------------------------------------------------
+
+Warning: EMS database "check_design.ems" already exists, over-writing it. (EMS-040)
+
+Information: EMS database is saved to file 'check_design.ems'.
+Information: Non-EMS messages are saved into file 'check_design2026Nov18043328.log'.
+1

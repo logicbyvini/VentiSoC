@@ -1,0 +1,17 @@
+Warning: The congestion map is out dated. Specify -rerun_global_router option to regenerate one.
+
+****************************************
+Report : congestion
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Wed Nov 18 04:29:19 2026
+****************************************
+
+Layer     |    overflow     |              # GRCs has
+Name      |  total  |  max  | overflow (%)      | max overflow
+---------------------------------------------------------------
+Both Dirs |     127 |     3 |     107  ( 0.57%) |       2
+H routing |      32 |     1 |      32  ( 0.34%) |      32
+V routing |      95 |     3 |      75  ( 0.80%) |       2
+
+1

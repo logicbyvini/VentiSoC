@@ -219,3 +219,6 @@ hw/af/backend/fc_output.txt
 hw/af/backend/tech/nangate45/db/*.db
 hw/af/backend/tech/nangate45/tlup/*.nxtgrd
 hw/af/backend/tech/nangate45/tlup/*.tlup
+# ...but keep the backend signoff reports (cited by spec_af sec. 11 and af_backend)
+!hw/af/backend/reports/
+!hw/af/backend/reports/**

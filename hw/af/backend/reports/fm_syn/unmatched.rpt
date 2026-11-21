@@ -1,0 +1,154 @@
+**************************************************
+Report         : unmatched_points
+
+Reference      : r:/WORK/afib_target_top
+Implementation : i:/WORK/afib_target_top
+Version        : X-2025.06-SP2
+Date           : Wed Nov 18 03:43:31 2026
+**************************************************
+
+57 Unmatched points (1 reference, 56 implementation):
+
+  Ref  DFF        r:/WORK/afib_target_top/u_shift_reg/deser_q_reg[7]
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/acc_q_reg
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/gap_q_reg
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/gap_q_reg_1
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/gap_q_reg_10
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/gap_q_reg_11
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/gap_q_reg_12
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/gap_q_reg_13
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/gap_q_reg_14
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/gap_q_reg_15
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/gap_q_reg_2
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/gap_q_reg_3
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/gap_q_reg_4
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/gap_q_reg_5
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/gap_q_reg_6
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/gap_q_reg_7
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/gap_q_reg_8
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/gap_q_reg_9
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk1_q_reg
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk1_q_reg_16
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk1_q_reg_17
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk1_q_reg_18
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk2_q_reg
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk2_q_reg_19
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk2_q_reg_20
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk2_q_reg_21
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk2_q_reg_22
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk2_q_reg_23
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk2_q_reg_24
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk2_q_reg_25
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk3_q_reg
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk3_q_reg_26
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk3_q_reg_27
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk3_q_reg_28
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk3_q_reg_29
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk3_q_reg_30
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk3_q_reg_31
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk3_q_reg_32
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk3_q_reg_33
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk3_q_reg_34
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk3_q_reg_35
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk3_q_reg_36
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk3_q_reg_37
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk3_q_reg_38
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk3_q_reg_39
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_folded_mac/trk3_q_reg_40
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_fsm/fl_layer_q_reg
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_fsm/idx_q_reg
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_fsm/idx_q_reg_41
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_fsm/idx_q_reg_42
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_fsm/phase_q_reg
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_fsm/smp_cnt_q_reg
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_fsm/warm_q_reg
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_shift_reg/deser_q_reg
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_shift_reg/lb1_q_reg
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_shift_reg/lb2_q_reg
+
+  Impl LATCG      i:/WORK/afib_target_top/clock_gate_u_shift_reg/lb3_q_reg
+
+ [BBNet: multiply-driven net
+  BBox:  black-box
+  BBPin: black-box pin
+  Block: hierarchical block
+  BlPin: hierarchical block pin
+  Cut:   cut-point
+  DFF:   non-constant DFF register
+  DFF0:  constant 0 DFF register
+  DFF1:  constant 1 DFF register
+  DFFX:  constant X DFF register
+  DFF0X: constrained 0X DFF register
+  DFF1X: constrained 1X DFF register
+  LAT:   non-constant latch register
+  LAT0:  constant 0 latch register
+  LAT1:  constant 1 latch register
+  LATX:  constant X latch register
+  LAT0X: constrained 0X latch register
+  LAT1X: constrained 1X latch register
+  LATCG: clock-gating latch register
+  TLA:   transparent latch register
+  TLA0X: transparent constrained 0X latch register
+  TLA1X: transparent constrained 1X latch register
+  Loop:  cycle break point
+  Net:   matchable net
+  Port:  primary (top-level) port
+  Und:   undriven signal cut-point
+  Unk:   unknown signal cut-point]
+
+1
