@@ -1,0 +1,4 @@
+# Evidencias de log: regressao v18 (hw/af/frontend, hash 4EBF3FF6).
+# Excecao ao "*.log" da raiz, restrita a esta pasta (sem add -f).
+!evidencias/regress_v18/*.log
+!evidencias/regress_v18/runs/*.log
