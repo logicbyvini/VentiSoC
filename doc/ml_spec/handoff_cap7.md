@@ -85,6 +85,7 @@ Também registrado no cap. 6:
 - Seções: 7.1 (qualidade, custo, equivalência, histórico v17/v17b), 7.2 (21 itens com prioridade) e 7.3 (limites de leitura).
 - **Escopo (autor):** FA e FV entram no TCC2; `optim_sw` (FA e FV) é trabalho futuro.
 - **Prioridades aprovadas:** bloqueia o TCC = 1, 2, 3, 4, 5, 14, 15, 16, 18, 17a; desejável = 6, 7, 8, 9, 17b, 19, 20; futuro = 10, 11, 12, 13, 21. O item 17 foi separado em 17a (csim) e 17b (cosim).
+- **Item 1 (flush): CONCLUÍDO em 2026-11-21** (spec → 2/2/2, rev. 1.4; RTL inalterado). Commits: `c54bdd7` (spec), `c4aa79d` (`sched_model.py`), `ab627e4` (ml_spec), `dd6310f` (Tab. Equivalence Run do spec), `930af9c` (avisos de histórico, rótulos, `needspace`). Detalhes na §6. Próximo da ordem: item 2.
 - **ORDEM DE EXECUÇÃO:** FA 1 → 2 → 3 → 4. FV 16 → 15 → 14 → 18 → 17a. Por último, 5 (teste externo: avaliação única, só com o v18 congelado, depois de 1–3).
 - **Para os caps. 8–11:** o cap. 8 resolve `ml:chap:fv_auditoria`, o cap. 10 resolve `ml:chap:fv_target_hw`. O cap. 9 não é referenciado pelo cap. 7.
 - **Resumo e conclusão:** continuam a usar 77 janelas distintas, nunca 80. Grep no cap. 7: sem ocorrência no sentido de janelas.
