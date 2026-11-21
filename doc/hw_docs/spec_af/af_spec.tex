@@ -22,11 +22,11 @@
 % ==========================================
 % Variaveis do documento
 % ==========================================
-\newcommand{\specrevision}{1.4}
+\newcommand{\specrevision}{1.5}
 \newcommand{\specdate}{November 21, 2026}
 \newcommand{\specstatus}{Release Candidate (RTL freeze, backend flow closed)}
 \newcommand{\specname}{AFIB\_ASIC\_MICRO\_SPEC}
-\newcommand{\versiontag}{\texttt{v17\_TapeOutCandidate\_SAM\_CleanDSP\_60HzASIC}}
+\newcommand{\versiontag}{\texttt{v18\_DualLead\_ApplesToApples}}
  
 \hypersetup{
     pdftitle={AFIB\_ASIC\_MICRO\_SPEC - 1D CNN Accelerator for AFib Detection},
@@ -107,6 +107,7 @@
     (Section~\ref{sec:backend}), closed on the Nangate45 generic library as stand-in for TSMC 65LP. Signoff results,
     deliverables, implementation issues BE-01 to BE-19 and tape-out checklist. RTL unchanged. Backend executed on the v17 parameters (hash \texttt{772D2AC1}); that model is discarded, and the re-run on v18 is pending. \\
     1.4 & \specdate & Trailing flush aligned with the implemented RTL (2/2/2, uniform, $=$ \texttt{PAD}); the 2/0/1 schedule was an optimization of 995 cycles (0.41\,\%) that was not implemented, and is recorded as a future optimization. Sections~\ref{sec:flush} and~\ref{sec:budget}, Tables~\ref{tab:workload}, \ref{tab:counters} and~\ref{tab:budget}, F9, F17, SPEC-18, the FSM arcs and the gate-level note are updated; no RTL change. \\
+    1.5 & \specdate & Model identification and metrics changed from v17b to the official v18 (hash \texttt{4EBF3FF6}): experiment tag, threshold ($\tau = +0.1495$), Table~\ref{tab:metrics} (FP32 and INT8 columns), logit range, learning-curve figure (epoch 61) and the 99.53\,\% decision agreement. The test metrics carry a caveat: the test set was consulted during selection and the figures are optimistic. The backend (Section~\ref{sec:backend}) remains on the v17 parameters (hash \texttt{772D2AC1}); no RTL change. \\
     \bottomrule
 \end{tabularx}
  
@@ -214,31 +215,33 @@ The accelerator completes a window in about 24\,ms at 10\,MHz (Section~\ref{sec:
 \]
  
 \subsection{Golden Model Performance}
-Inter-patient test set (6\,638 windows), FP32 golden model at the validation-calibrated threshold (probability 0.567, logit offset $\tau = +0.2697$, applied in hardware as $-0.2697$ inside \texttt{B\_FC}).
+Inter-patient test set (6\,638 windows), FP32 golden model at the validation-calibrated threshold (probability 0.537, logit offset $\tau = +0.1495$, applied in hardware as $-0.1495$ inside \texttt{B\_FC}).
  
-\spectabletitle{Classification Metrics (\versiontag)}{tab:metrics}
+\spectabletitle{Classification Metrics (\versiontag; test set consulted during selection, optimistic)}{tab:metrics}
 \begin{tabularx}{\textwidth}{l c Y}
     \toprule
     \textbf{Metric} & \textbf{FP32 golden} & \textbf{INT8 ASIC (bit-true)} \\
     \midrule
-    Accuracy & 87.29\,\% & \\
-    ROC-AUC & 97.08\,\% & \\
-    G-Mean & 88.43\,\% & \emph{To be filled from step 5 of} \\
-    F1-score (AFib) & 85.81\,\% & \emph{\texttt{export\_weights.py}} \\
-    Sensitivity & 95.94\,\% & \emph{(\texttt{[ASIC INT8]} line)} \\
-    Specificity & 81.50\,\% & \\
-    TP / FP / TN / FN & 2551 / 736 / 3243 / 108 & \\
+    Accuracy & 88.37\,\% & 88.29\,\% \\
+    ROC-AUC & 95.64\,\% & 95.66\,\% \\
+    G-Mean & 89.07\,\% & 89.00\,\% \\
+    F1-score (AFib) & 86.52\,\% & 86.43\,\% \\
+    Sensitivity & 93.16\,\% & 93.08\,\% \\
+    Specificity & 85.17\,\% & 85.10\,\% \\
+    TP / FP / TN / FN & 2477 / 590 / 3389 / 182 & 2475 / 593 / 3386 / 184 \\
     \bottomrule
 \end{tabularx}
  
 \smallskip
-\noindent FP32 logit range on the test set: $[-6.44, +6.52]$ (P01 $-5.76$, P99 $+4.14$). Without the offset (threshold 0.50) the G-Mean is 86.74\,\% (Sens.\ 96.2\,\%, Spec.\ 78.2\,\%).
+\noindent FP32 logit range on the test set: $[-8.02, +8.88]$ (P01 $-6.99$, P99 $+4.63$). Without the offset (threshold 0.50) the G-Mean is 88.88\,\% (Sens.\ 94.4\,\%, Spec.\ 83.7\,\%). FP32 and INT8 decisions agree on 99.53\,\% of the test windows.
+
+\noindent\textbf{Caveat on the test metrics.} The test set was consulted between iterations (v1 to v18) and in the final choice of the v18; the figures in Table~\ref{tab:metrics} are therefore optimistic, a second validation and not an unbiased estimate of performance on new patients. Sources: FP32 column, \texttt{metrics/v18\_DualLead\_ApplesToApples/medical\_metrics.txt}; INT8 column, \texttt{[ASIC INT8]} line of the export log for G-Mean, Sens., Spec., F1 and AUC, and Accuracy and TP/FP/TN/FN recomputed from the bit-true INT8 logits (ML specification, \texttt{dados/af\_int8\_v18\_metricas.txt}).
 The decision-agreement figure printed by the exporter (FP32 decision vs.\ \sig{pred\_out}) measures quantization fidelity; RTL bit-true equivalence is a different property, defined against \texttt{simulate\_asic\_bit\_true} (Section~\ref{sec:features}).
  
 \begin{figure}[htbp]
     \centering
     \IfFileExists{learning_curves.png}{\includegraphics[width=\textwidth]{learning_curves.png}}{\fbox{learning\_curves.png}}
-    \caption{Training of the golden model (SAM + bounded KL). Epoch 60 selected.}
+    \caption{Training of the golden model (SAM + bounded KL). Epoch 61 selected.}
     \label{fig:curves}
 \end{figure}
  

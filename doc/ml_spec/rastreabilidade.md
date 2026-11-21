@@ -57,6 +57,11 @@ a672f6c3061ef3d1abd9454180f8f153c546b2a248fa4ad8a09ffa846b509e2b  ml/vf/target_h
 | 6638 logits idênticos PyTorch×NumPy bit-true | idem | `[Golden Cross-Check]` |
 | SHIFT 7/7/6, Scale_X 0,052807, clip ±6,7064, B_FC −1991, hash 4EBF3FF6 | idem | passos 2–4 |
 | τ = +0,1495, prob. 0,5373 | idem | `[Threshold Clínico]` |
+| Spec af_spec.tex rev. 1.5, Tab. Classification Metrics: FP32 88,37 / 95,64 / 89,07 / 86,52 / 93,16 / 85,17 e 2477/590/3389/182; faixa de logit [−8,02; +8,88], P01 −6,99, P99 +4,63; sem offset 88,88 (94,4/83,7); limiar prob. 0,537, τ +0,1495; época 61 | ml/af/target_hw/metrics/v18_DualLead_ApplesToApples/medical_metrics.txt; training_history.json `best_epoch` | l. 4–12; chave |
+| Idem, coluna INT8: G-Mean 89,00, Se 93,08, Sp 85,10, F1 86,43, AUC 95,66; concordância 99,53 % | evidencias/export_v18.log | linhas `[ASIC INT8   ]`, `[Concordância de decisão]` |
+| Idem, INT8: acurácia 88,29 e TP/FP/TN/FN 2475/593/3386/184 (**calculados**: o export não os imprime e não grava os logits) | dados/af_int8_v18_metricas.txt ← scripts/af_int8_v18_metricas.py (bit_true_forward com staging/v18/afib_params.svh, scale_x recalculado 0,05280653 = svh; reproduz G/Se/Sp/F1 do log) | linhas `INT8 acc=…`, `INT8 TP=…` |
+| Tag `v18_DualLead_ApplesToApples` | hw/af_soc_v18/rtl/afib_params.svh l. 17; staging/v18/tb_vectors/manifest.json l. 3 | — |
+| Figura learning_curves.png do spec = a do v18 (sha256 401e46cbeaef5c81f9fab0bdc200f8d503e05874e5262fbc15cab4677488985b; cópia byte a byte) | ml/af/target_hw/metrics/v18_DualLead_ApplesToApples/learning_curves.png → doc/hw_docs/spec_af/learning_curves.png | sha256 conferido nos dois |
 
 ## FA — varredura de sementes
 | Valor | Origem | Chave |
@@ -90,6 +95,8 @@ aadfd9252b40e92a183e7b82e8e12629122f61730feb1401edafe287936823c6  dados/af_avali
 5babbed26bcfe77ae047c0e40796164e07f1cfead8a89ea86838435716039f6a  evidencias/v17_original_afib_params_53afa85.svh  (= git show 53afa85:ml/af/target_hw/weights/quantized_weights/afib_params.svh)
 bd5f961b231fb6dd4f66089606abf53ac73694bd02569f184046330aba19b428  scripts/af_int8_v18_confere.py  (Cap. 6; só lê arquivos)
 d23c5031556bf30e81dff1ca565a373ce97bbae1068a5bb027e691835d26ff62  dados/af_int8_v18_confere.txt  (= python3 -I scripts/af_int8_v18_confere.py, da raiz)
+638fd1aa64a04453e4148f58cc1ff04af3632cf1395e628802de8b1f4c2827ce  scripts/af_int8_v18_metricas.py  (item 2: acurácia e TP/FP/TN/FN do INT8; usa ml/af/target_hw/src via o ambiente conda spyder-env, que tem wfdb; `python -B`, da raiz)
+3c3218b4e7b62ed0824c5d62fc67c082dfab3067206df4b7d0df1bd7861ab234  dados/af_int8_v18_metricas.txt  (= saída do script acima; sanidade OK: 89,00/93,08/85,10/86,43)
 ```
 
 ## Capítulo 1 — capitulos/01_protocolo.tex
