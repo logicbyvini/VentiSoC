@@ -97,6 +97,10 @@ bd5f961b231fb6dd4f66089606abf53ac73694bd02569f184046330aba19b428  scripts/af_int
 d23c5031556bf30e81dff1ca565a373ce97bbae1068a5bb027e691835d26ff62  dados/af_int8_v18_confere.txt  (= python3 -I scripts/af_int8_v18_confere.py, da raiz)
 638fd1aa64a04453e4148f58cc1ff04af3632cf1395e628802de8b1f4c2827ce  scripts/af_int8_v18_metricas.py  (item 2: acurácia e TP/FP/TN/FN do INT8; usa ml/af/target_hw/src via o ambiente conda spyder-env, que tem wfdb; `python -B`, da raiz)
 3c3218b4e7b62ed0824c5d62fc67c082dfab3067206df4b7d0df1bd7861ab234  dados/af_int8_v18_metricas.txt  (= saída do script acima; sanidade OK: 89,00/93,08/85,10/86,43)
+7eb6b9cd44b10579f4b9e7ca45639dc18274f701ab1abb0d0d2440dd34e635bc  scripts/cache_vcs_rodadas.sh  (pendência 1 do §8: comandos das rodadas; S e R no topo)
+a605ef941104b2f99056e290b1d5cfad1a038fb8a43858773d51fd8cbbef8243  scripts/cache_vcs_compara.py  (só lê arquivos)
+ae052b4d76cef09e9d9efb5c236210434b2a9ac90c55f778170bc912e76435f0  dados/cache_vcs_compara.txt  (= python3 -I -B scripts/cache_vcs_compara.py, da raiz; todas as conferências OK)
+d8e3d00fb7d43ac7e99f4eaf0ece81554d20413a6ba4ffd686d914129ec32cbe  evidencias/cache_vcs/SHA256SUMS  (368 arquivos de fe_rerun, soc_rerun, n1, n2, n0, n0c)
 ```
 
 ## Capítulo 1 — capitulos/01_protocolo.tex
@@ -351,3 +355,18 @@ Fonte de todos os números do artigo: ref/ml_models/af/AFibri-Net_A_Lightweight_
 | Área pós-rota pelo PrimeTime (8580,91) nas três tabelas; utilização pela área do FC (8580,894) | hw/af/backend_v18/reports/sta/qor.rpt:65; finish/utilization.rpt:7,11,13 | Tab. 7.3, af_backend rev. 2.0, spec §11 |
 | Tempos por etapa (elapsed LM/FC/FM/PT; CPU VCS) | evidencias/backend_v18/{build_ndm,syn,fm_syn,01..05,fm_pnr,pt_signoff,pt_power,gls_*_sim}.log (linhas na Tab. "Run Time per Stage" do af_backend) | — |
 | Documentação de back-end em v18 conferida contra os relatórios (results.tex, §11 à mão, Tab. 7.3) | scripts/confere_backend_docs.py (0 divergências; controle negativo com 3 valores adulterados: 3 falhas) | v17 congelado: doc/hw_docs/backend_af/af_backend_v17.tex, spec_af/af_spec_s11_v17.tex |
+
+## Pendência 1 do handoff_cap7 §8 — bug de cache do VCS (2026-11-21)
+
+| Afirmação | Fonte | Local |
+|---|---|---|
+| Mecanismo: o VCS reaproveita `afib_ref_model.o` quando só `afib_params.h` muda; corrigido apagando csrc/simv.daidir/simv na regra do header | `git show 6a1de59`; hw/af/frontend/Makefile:67-68; afib_ref_model.c:26 | n0: evidencias/cache_vcs/n0/comp.log sem `-c …afib_ref_model.c` na 2ª compilação; n0c: comp.log:481 |
+| Regressões citadas são pré-fix: frontend 13:36:18 (comp.log:7), af_soc_v18 01:22:31 (phase2_uvm_regress_stdout.log:28); fix 14:36:47 | evidencias/regress_v18/comp.log:7; sw/af_v18/reports/local_logs/phase2_uvm_regress_stdout.log:28; `git log 6a1de59` | classificação: pré-fix |
+| Frontend reproduzido em build limpo no HEAD `e3f5754`: 57/57, mesmos pares, contadores e placares | evidencias/cache_vcs/fe_rerun/make_stdout.log:579; HEAD.txt:1 | dados/cache_vcs_compara.txt |
+| Cobertura reproduzida: GROUP 95,25 bruto / 95,97 waived (linhas Total idênticas) | evidencias/cache_vcs/fe_rerun/urg_dashboard_raw.txt:14, urg_dashboard_waived.txt:14 = evidencias/regress_v18/urg_dashboard_{raw,waived}.txt:14 | dados/cache_vcs_compara.txt |
+| af_soc_v18 reproduzido: 57/57; linhas do gerador idênticas (FC extreme NOT reached; hash32=4EBF3FF6 ok) | evidencias/cache_vcs/soc_rerun/make_stdout.log:2,3,579 = phase2_uvm_regress_stdout.log:2,3,579 | ECG em src/tb_vectors (byte-idêntico a staging/v18) |
+| n1: header v17b no DPI → 0/57, TP23 fatal 942d22c3 != 4ebf3ff6 | evidencias/cache_vcs/n1/runs/afib_golden_ecg_1.sim.log:21; afib_scoreboard.sv:89 | — |
+| n2: AFIB_B_FC −1990 com hash mantido → 12 PASS / 45 FAIL; CP8 delta +1 (63 RTL×M2, 240 M1×M2); CP1–CP7 sem erro | evidencias/cache_vcs/n2/regress.log; n2/runs/afib_smoke_zero_window_1.sim.log:31; afib_ref_model.c:123-131; afib_scoreboard.sv:274-277,301; afib_ref_model.sv:180 | — |
+| n0 (Makefile 6a1de59^): 0/57 TP23; n0c (Makefile HEAD): 57/57 | evidencias/cache_vcs/n0/regress.log; n0c/regress.log | — |
+| Campos do hash: format, shift1–3, SHIFT_GAP, w1–3, b1–3, w_fc, b_fc; fora: ACC_MIN/MAX, tag, constantes do RTL | hw/af/frontend/afib_export_ext/afib_golden.py:158-166; afib_ref_model.c:30-31 | TP23 compara só o `#define` |
+| Comandos exatos das rodadas | scripts/cache_vcs_rodadas.sh; comparação: scripts/cache_vcs_compara.py | — |

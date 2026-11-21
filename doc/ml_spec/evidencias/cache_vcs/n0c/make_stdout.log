@@ -1,0 +1,1099 @@
+1
+/home/physicsofsemiconductors/.conda/envs/spyder-env/bin/python tb/scripts/gen_tb_vectors.py --svh rtl/afib_params.svh --golden afib_export_ext --out build/gen
+[gen_tb_vectors] FC extreme: acc_fc=+84312, top-5% edge +81800 -> written
+[gen_tb_vectors] hash32=942D22C3 ok | 17 windows -> build/gen/tb_vectors
+    win_000  tag=zero      pred=0 logit=-24904
+    win_001  tag=impulse   pred=0 logit=-25123
+    win_002  tag=impulse   pred=0 logit=-25349
+    win_003  tag=balanced  pred=1 logit=+5276
+    win_004  tag=balanced  pred=1 logit=+22927
+    win_005  tag=balanced  pred=1 logit=+6920
+    win_006  tag=balanced  pred=1 logit=+21231
+    win_007  tag=balanced  pred=0 logit=-910
+    win_008  tag=boundary  pred=1 logit=+80
+    win_009  tag=boundary  pred=0 logit=-57
+    win_010  tag=boundary  pred=1 logit=+154
+    win_011  tag=boundary  pred=0 logit=-149
+    win_012  tag=boundary  pred=1 logit=+208
+    win_013  tag=boundary  pred=0 logit=-162
+    win_014  tag=boundary  pred=1 logit=+326
+    win_015  tag=boundary  pred=0 logit=-163
+    win_016  tag=extreme   pred=1 logit=+84312
+vcs -full64 -sverilog -ntb_opts uvm-ieee-2020 -timescale=1ns/1ps -lca -kdb -debug_access+all -assert svaext -f tb/afib_tb.f -top tb_afib_top afib_export_ext/afib_ref_model.c -CFLAGS "-I/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/build/gen -std=c99 -O2" -Mdir=build/csrc -o build/simv -l build/comp.log
+egrep: warning: egrep is obsolescent; using grep -E
+egrep: warning: egrep is obsolescent; using grep -E
+egrep: warning: egrep is obsolescent; using grep -E
+                         Chronologic VCS (TM)
+       Version X-2025.06-SP2_Full64 -- Sat Nov 21 19:08:59 2026
+
+                    Copyright (c) 1991 - 2025 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+
+Warning-[LCA_FEATURES_ENABLED] Usage warning
+  LCA features enabled by '-lca' argument on the command line.  For more 
+  information regarding list of LCA features please refer to Chapter "LCA 
+  features" in the VCS Release Notes
+
+Parsing design file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_pkg.sv'
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_version_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_global_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/snps_macros.svp'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_message_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_phase_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_printer_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_comparer_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_recorder_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_resource_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_packer_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_copier_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_object_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_tlm_defines.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm_imps.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_tlm_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_sequence_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_callback_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_reg_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_pkg.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dpi/uvm_dpi.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dpi/uvm_hdl.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dpi/uvm_dpi.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dpi/uvm_svcmd_dpi.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dpi/uvm_dpi.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dpi/uvm_regex.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dpi/uvm_dpi.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_pkg.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_version.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_object_globals.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_misc.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_coreservice.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_globals.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_object.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_factory.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_registry.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_pool.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_queue.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_spell_chkr.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_resource_base.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_resource.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_resource_specializations.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_resource_db.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_resource_db_options.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_config_db.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_policy.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_field_op.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_copier.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_printer.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_comparer.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_packer.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_links.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_tr_database.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_text_tr_database.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_tr_stream.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_text_tr_stream.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_recorder.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_event_callback.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_event.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_barrier.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_callback.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_callback.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_report_message.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_report_catcher.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_report_server.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_report_handler.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_report_object.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_transaction.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_phase.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_domain.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_bottomup_phase.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_topdown_phase.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_task_phase.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_common_phases.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_runtime_phases.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_run_test_callback.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_component.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_root.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_component.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_objection.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_heartbeat.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_cmdline_processor.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_cmdline_report.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_traversal.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_pkg.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dap/uvm_dap.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dap/uvm_set_get_dap_base.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dap/uvm_dap.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dap/uvm_simple_lock_dap.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dap/uvm_dap.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dap/uvm_get_to_lock_dap.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dap/uvm_dap.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dap/uvm_set_before_get_dap.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dap/uvm_dap.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_pkg.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm_ifs.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_sqr_ifs.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_port_base.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm_imps.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_imps.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_ports.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_exports.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_analysis_port.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm_fifo_base.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm_fifos.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm_req_rsp.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_sqr_connections.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_pkg.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_pair.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_policies.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_in_order_comparator.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_algorithmic_comparator.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_subscriber.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_monitor.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_driver.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_push_driver.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_scoreboard.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_agent.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_env.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_test.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_pkg.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_seq.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_sequence_item.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_seq.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_sequencer_base.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_seq.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_sequencer_analysis_fifo.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_seq.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_sequencer_param_base.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_seq.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_sequencer.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_seq.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_push_sequencer.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_seq.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_sequence_base.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_seq.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_sequence.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_seq.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_sequence_library.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_seq.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_pkg.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm_time.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2_generic_payload.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2_ifs.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2_imps.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2_ports.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2_exports.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2_sockets_base.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2_sockets.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_pkg.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_item.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_adapter.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_predictor.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_sequence.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_cbs.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_backdoor.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_field.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_vreg_field.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_indirect.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_fifo.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_file.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_mem_mam.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_vreg.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_mem.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_map.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_block.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/sequences/uvm_reg_randval.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/sequences/uvm_reg_hw_reset_seq.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/sequences/uvm_reg_bit_bash_seq.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/sequences/uvm_mem_walk_seq.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/sequences/uvm_mem_access_seq.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/sequences/uvm_reg_access_seq.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/sequences/uvm_reg_mem_shared_access_seq.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/sequences/uvm_reg_mem_built_in_seq.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/sequences/uvm_reg_mem_hdl_paths_seq.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/snps_uvm_reg_bank.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_pkg.sv'.
+Parsing design file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/uvm_custom_install_vcs_recorder.sv'
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/msglog.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/uvm_custom_install_vcs_recorder.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/uvm_msglog_report_server.sv'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/uvm_custom_install_vcs_recorder.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/uvm_vcs_recorder.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/uvm_vcs_tr_database.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/uvm_vcs_tr_stream.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/uvm_vcs_tr_database.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/uvm_vcs_recorder.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/uvm_custom_install_vcs_recorder.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/uvm_vcs_record_interface.sv'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/uvm_custom_install_vcs_recorder.sv'.
+Parsing design file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_custom_install_verdi_recorder.sv'
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_custom_install_verdi_recorder.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_recorder.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_pli_base.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_recorder.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_tr_database.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_tr_stream.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_tr_database.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_recorder.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_custom_install_verdi_recorder.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_reg_map_recording.sv'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_custom_install_verdi_recorder.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_message_catcher.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_pli_base.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_message_catcher.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_custom_install_verdi_recorder.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_factory.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_custom_install_verdi_recorder.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/./dpi/uvm_verdi_dpi.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_custom_install_verdi_recorder.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_reg_recording.sv'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_custom_install_verdi_recorder.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/verdi_trans_recorder_dpi.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_custom_install_verdi_recorder.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_pli.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_custom_install_verdi_recorder.sv'.
+Parsing design file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_custom_install_verdi_recorder.sv'
+Parsing design file './rtl/afib_pkg.sv'
+Parsing included file './rtl/afib_params.svh'.
+Back to file './rtl/afib_pkg.sv'.
+Parsing design file './rtl/afib_clock_gate.sv'
+Parsing design file './rtl/shift_reg.sv'
+Parsing design file './rtl/fsm.sv'
+Parsing design file './rtl/folded_mac.sv'
+Parsing design file './rtl/out_reg.sv'
+Parsing design file './rtl/afib_target_top.sv'
+Parsing design file './afib_export_ext/afib_ref_pkg.sv'
+Parsing design file './tb/afib_if.sv'
+Parsing design file './tb/afib_probe_if.sv'
+Parsing design file './tb/afib_dv_bind.sv'
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Back to file './tb/afib_dv_bind.sv'.
+Parsing design file './tb/agent/afib_agent_pkg.sv'
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Back to file './tb/agent/afib_agent_pkg.sv'.
+Parsing included file './tb/agent/afib_agent_cfg.sv'.
+Back to file './tb/agent/afib_agent_pkg.sv'.
+Parsing included file './tb/agent/afib_seq_item.sv'.
+Back to file './tb/agent/afib_agent_pkg.sv'.
+Parsing included file './tb/agent/afib_mon_txn.sv'.
+Back to file './tb/agent/afib_agent_pkg.sv'.
+Parsing included file './tb/agent/afib_window_ctx.sv'.
+Back to file './tb/agent/afib_agent_pkg.sv'.
+Parsing included file './tb/agent/afib_sequencer.sv'.
+Back to file './tb/agent/afib_agent_pkg.sv'.
+Parsing included file './tb/agent/afib_driver.sv'.
+Back to file './tb/agent/afib_agent_pkg.sv'.
+Parsing included file './tb/agent/afib_monitor.sv'.
+Back to file './tb/agent/afib_agent_pkg.sv'.
+Parsing included file './tb/agent/afib_agent.sv'.
+Back to file './tb/agent/afib_agent_pkg.sv'.
+Parsing design file './tb/env/afib_env_pkg.sv'
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Back to file './tb/env/afib_env_pkg.sv'.
+Parsing included file './tb/env/afib_cp_txn.sv'.
+Back to file './tb/env/afib_env_pkg.sv'.
+Parsing included file './tb/env/afib_fsm_txn.sv'.
+Back to file './tb/env/afib_env_pkg.sv'.
+Parsing included file './tb/env/afib_env_cfg.sv'.
+Back to file './tb/env/afib_env_pkg.sv'.
+Parsing included file './tb/env/afib_probe_monitor.sv'.
+Back to file './tb/env/afib_env_pkg.sv'.
+Parsing included file './tb/env/afib_ref_model.sv'.
+Back to file './tb/env/afib_env_pkg.sv'.
+Parsing included file './tb/env/afib_scoreboard.sv'.
+Back to file './tb/env/afib_env_pkg.sv'.
+Parsing included file './tb/env/afib_cov.sv'.
+Back to file './tb/env/afib_env_pkg.sv'.
+Parsing included file './tb/env/afib_env.sv'.
+Back to file './tb/env/afib_env_pkg.sv'.
+Parsing design file './tb/test/afib_test_pkg.sv'
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Back to file './tb/test/afib_test_pkg.sv'.
+Parsing included file './tb/seq/afib_vseq_lib.sv'.
+Back to file './tb/test/afib_test_pkg.sv'.
+Parsing included file './tb/test/afib_base_test.sv'.
+Back to file './tb/test/afib_test_pkg.sv'.
+Parsing included file './tb/test/afib_tests.sv'.
+Back to file './tb/test/afib_test_pkg.sv'.
+Parsing design file './tb/tb_afib_top.sv'
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Back to file './tb/tb_afib_top.sv'.
+Top Level Modules:
+       uvm_custom_install_verdi_recording
+       tb_afib_top
+TimeScale is 1 ns / 1 ps
+Starting vcs inline pass...
+19 modules and 0 UDP read.
+recompiling package vcs_paramclassrepository
+recompiling package _vcs_DPI_package
+recompiling package uvm_pkg
+recompiling package _vcs_msglog
+recompiling module uvm_custom_install_verdi_recording
+recompiling package afib_pkg
+recompiling module afib_clock_gate
+recompiling module shift_reg
+recompiling module folded_mac
+recompiling module out_reg
+recompiling module afib_target_top
+recompiling package afib_ref_pkg
+recompiling module afib_if
+recompiling module afib_probe_if
+recompiling module afib_dv_bind
+recompiling package afib_agent_pkg
+recompiling package afib_env_pkg
+recompiling package afib_test_pkg
+recompiling module tb_afib_top
+All of 19 modules done
+egrep: warning: egrep is obsolescent; using grep -E
+egrep: warning: egrep is obsolescent; using grep -E
+make[1]: Entering directory '/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/build/csrc'
+make[1]: Leaving directory '/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/build/csrc'
+egrep: warning: egrep is obsolescent; using grep -E
+egrep: warning: egrep is obsolescent; using grep -E
+egrep: warning: egrep is obsolescent; using grep -E
+make[1]: Entering directory '/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/build/csrc'
+rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+gcc -w  -pipe -DVCSMX -DUVM_DPI_DO_TYPE_CHECK -fPIC -I/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/build/gen -std=c99 -O2 -I/opt/synopsys/vcs/X-2025.06-SP2/include     -c /tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/afib_export_ext/afib_ref_model.c
+cc1plus: warning: command-line option '-std=c99' is valid for C/ObjC but not for C++
+g++ -w  -pipe -DVCSMX -DUVM_DPI_DO_TYPE_CHECK -fPIC -I/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/build/gen -std=c99 -O2 -I/opt/synopsys/vcs/X-2025.06-SP2/include     -c /opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dpi/uvm_dpi.cc
+cc1plus: warning: command-line option '-std=c99' is valid for C/ObjC but not for C++
+g++ -w  -pipe -DVCSMX -DUVM_DPI_DO_TYPE_CHECK -fPIC -I/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/build/gen -std=c99 -O2 -I/opt/synopsys/vcs/X-2025.06-SP2/include     -c /opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/dpi/uvm_verdi_dpi.cpp
+if [ -x /tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/build/simv ]; then chmod a-x /tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/build/simv; fi
+g++  -o /tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/build/simv      -rdynamic  -Wl,-rpath='$ORIGIN'/simv.daidir -Wl,-rpath=./simv.daidir -Wl,-rpath=/opt/synopsys/vcs/X-2025.06-SP2/linux64/lib -L/opt/synopsys/vcs/X-2025.06-SP2/linux64/lib  -z noexecstack  -Wl,-rpath-link=./  /usr/lib64/libnuma.so.1 afib_ref_model.o uvm_dpi.o uvm_verdi_dpi.o   objs/amcQw_d.o  _100764_archive_1.so  SIM_l.o      rmapats_mop.o rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o rmar_llvm_0_0.o            -lvirsim -lerrorinf -lsnpsmalloc -lvfs      -lvcsnew -ldistsimclient -lsimprofile -lreader_common /opt/synopsys/vcs/X-2025.06-SP2/linux64/lib/libBA.a -luclinative /opt/synopsys/vcs/X-2025.06-SP2/linux64/lib/vcs_tls.o   -Wl,-whole-archive  -lvcsucli    -Wl,-no-whole-archive      ./../simv.daidir/vc_hdrs.o _vcs_pli_stub_.o   /opt/synopsys/vcs/X-2025.06-SP2/linux64/lib/vcs_save_restore_new.o /opt/synopsys/verdi/X-2025.06-SP2/share/PLI/VCS/LINUX64/pli.a -ldl  -lc -lm -lpthread -ldl 
+egrep: warning: egrep is obsolescent; using grep -E
+/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/build/simv up to date
+make[1]: Leaving directory '/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/build/csrc'
+CPU time: 21.812 seconds to compile + .722 seconds to elab + 3.214 seconds to link
+Verdi KDB elaboration done and the database successfully generated
+egrep: warning: egrep is obsolescent; using grep -E
+10:#define AFIB_PARAM_HASH32 0x942D22C3u
+/home/physicsofsemiconductors/.conda/envs/spyder-env/bin/python tb/scripts/gen_tb_vectors.py --svh rtl/afib_params.svh --golden afib_export_ext --out build/gen
+[gen_tb_vectors] FC extreme: acc_fc=+50638, top-5% edge +99379 -> NOT reached, window skipped
+[gen_tb_vectors] hash32=4EBF3FF6 ok | 19 windows -> build/gen/tb_vectors
+    win_000  tag=zero      pred=0 logit=-8317
+    win_001  tag=impulse   pred=0 logit=-8318
+    win_002  tag=impulse   pred=0 logit=-8427
+    win_003  tag=balanced  pred=1 logit=+1149
+    win_004  tag=balanced  pred=1 logit=+6113
+    win_005  tag=balanced  pred=1 logit=+4008
+    win_006  tag=balanced  pred=1 logit=+6221
+    win_007  tag=balanced  pred=0 logit=-405
+    win_008  tag=balanced  pred=0 logit=-664
+    win_009  tag=balanced  pred=0 logit=-679
+    win_010  tag=balanced  pred=0 logit=-658
+    win_011  tag=boundary  pred=1 logit=+45
+    win_012  tag=boundary  pred=0 logit=-39
+    win_013  tag=boundary  pred=1 logit=+74
+    win_014  tag=boundary  pred=0 logit=-102
+    win_015  tag=boundary  pred=1 logit=+97
+    win_016  tag=boundary  pred=0 logit=-130
+    win_017  tag=boundary  pred=1 logit=+108
+    win_018  tag=boundary  pred=0 logit=-169
+vcs -full64 -sverilog -ntb_opts uvm-ieee-2020 -timescale=1ns/1ps -lca -kdb -debug_access+all -assert svaext -f tb/afib_tb.f -top tb_afib_top afib_export_ext/afib_ref_model.c -CFLAGS "-I/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/build/gen -std=c99 -O2" -Mdir=build/csrc -o build/simv -l build/comp.log
+egrep: warning: egrep is obsolescent; using grep -E
+egrep: warning: egrep is obsolescent; using grep -E
+egrep: warning: egrep is obsolescent; using grep -E
+                         Chronologic VCS (TM)
+       Version X-2025.06-SP2_Full64 -- Sat Nov 21 19:11:30 2026
+
+                    Copyright (c) 1991 - 2025 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+
+Warning-[LCA_FEATURES_ENABLED] Usage warning
+  LCA features enabled by '-lca' argument on the command line.  For more 
+  information regarding list of LCA features please refer to Chapter "LCA 
+  features" in the VCS Release Notes
+
+Parsing design file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_pkg.sv'
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_version_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_global_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/snps_macros.svp'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_message_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_phase_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_printer_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_comparer_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_recorder_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_resource_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_packer_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_copier_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_object_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_tlm_defines.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm_imps.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_tlm_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_sequence_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_callback_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/macros/uvm_reg_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_pkg.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dpi/uvm_dpi.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dpi/uvm_hdl.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dpi/uvm_dpi.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dpi/uvm_svcmd_dpi.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dpi/uvm_dpi.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dpi/uvm_regex.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dpi/uvm_dpi.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_pkg.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_version.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_object_globals.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_misc.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_coreservice.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_globals.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_object.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_factory.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_registry.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_pool.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_queue.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_spell_chkr.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_resource_base.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_resource.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_resource_specializations.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_resource_db.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_resource_db_options.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_config_db.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_policy.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_field_op.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_copier.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_printer.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_comparer.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_packer.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_links.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_tr_database.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_text_tr_database.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_tr_stream.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_text_tr_stream.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_recorder.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_event_callback.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_event.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_barrier.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_callback.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_callback.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_report_message.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_report_catcher.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_report_server.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_report_handler.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_report_object.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_transaction.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_phase.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_domain.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_bottomup_phase.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_topdown_phase.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_task_phase.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_common_phases.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_runtime_phases.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_run_test_callback.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_component.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_root.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_component.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_objection.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_heartbeat.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_cmdline_processor.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_cmdline_report.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_traversal.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_base.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_pkg.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dap/uvm_dap.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dap/uvm_set_get_dap_base.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dap/uvm_dap.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dap/uvm_simple_lock_dap.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dap/uvm_dap.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dap/uvm_get_to_lock_dap.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dap/uvm_dap.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dap/uvm_set_before_get_dap.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dap/uvm_dap.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_pkg.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm_ifs.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_sqr_ifs.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_port_base.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm_imps.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_imps.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_ports.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_exports.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_analysis_port.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm_fifo_base.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm_fifos.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm_req_rsp.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_sqr_connections.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm1/uvm_tlm.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_pkg.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_pair.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_policies.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_in_order_comparator.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_algorithmic_comparator.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_subscriber.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_monitor.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_driver.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_push_driver.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_scoreboard.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_agent.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_env.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_test.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/comps/uvm_comps.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_pkg.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_seq.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_sequence_item.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_seq.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_sequencer_base.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_seq.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_sequencer_analysis_fifo.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_seq.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_sequencer_param_base.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_seq.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_sequencer.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_seq.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_push_sequencer.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_seq.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_sequence_base.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_seq.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_sequence.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_seq.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_sequence_library.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/seq/uvm_seq.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_pkg.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2_defines.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm_time.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2_generic_payload.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2_ifs.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2_imps.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2_ports.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2_exports.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2_sockets_base.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2_sockets.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/tlm2/uvm_tlm2.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_pkg.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_item.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_adapter.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_predictor.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_sequence.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_cbs.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_backdoor.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_field.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_vreg_field.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_indirect.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_fifo.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_file.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_mem_mam.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_vreg.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_mem.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_map.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_block.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/sequences/uvm_reg_randval.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/sequences/uvm_reg_hw_reset_seq.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/sequences/uvm_reg_bit_bash_seq.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/sequences/uvm_mem_walk_seq.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/sequences/uvm_mem_access_seq.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/sequences/uvm_reg_access_seq.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/sequences/uvm_reg_mem_shared_access_seq.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/sequences/uvm_reg_mem_built_in_seq.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/sequences/uvm_reg_mem_hdl_paths_seq.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/snps_uvm_reg_bank.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/reg/uvm_reg_model.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_pkg.sv'.
+Parsing design file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/uvm_custom_install_vcs_recorder.sv'
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/msglog.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/uvm_custom_install_vcs_recorder.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/uvm_msglog_report_server.sv'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/uvm_custom_install_vcs_recorder.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/uvm_vcs_recorder.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/uvm_vcs_tr_database.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/uvm_vcs_tr_stream.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/uvm_vcs_tr_database.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/uvm_vcs_recorder.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/uvm_custom_install_vcs_recorder.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/uvm_vcs_record_interface.sv'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/vcs/uvm_custom_install_vcs_recorder.sv'.
+Parsing design file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_custom_install_verdi_recorder.sv'
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_custom_install_verdi_recorder.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_recorder.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_pli_base.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_recorder.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_tr_database.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_tr_stream.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_tr_database.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_recorder.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_custom_install_verdi_recorder.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_reg_map_recording.sv'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_custom_install_verdi_recorder.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_message_catcher.svh'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_pli_base.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_message_catcher.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_custom_install_verdi_recorder.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_factory.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_custom_install_verdi_recorder.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/./dpi/uvm_verdi_dpi.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_custom_install_verdi_recorder.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_reg_recording.sv'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_custom_install_verdi_recorder.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/verdi_trans_recorder_dpi.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_custom_install_verdi_recorder.sv'.
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_verdi_pli.svh'.
+Back to file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_custom_install_verdi_recorder.sv'.
+Parsing design file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/uvm_custom_install_verdi_recorder.sv'
+Parsing design file './rtl/afib_pkg.sv'
+Parsing included file './rtl/afib_params.svh'.
+Back to file './rtl/afib_pkg.sv'.
+Parsing design file './rtl/afib_clock_gate.sv'
+Parsing design file './rtl/shift_reg.sv'
+Parsing design file './rtl/fsm.sv'
+Parsing design file './rtl/folded_mac.sv'
+Parsing design file './rtl/out_reg.sv'
+Parsing design file './rtl/afib_target_top.sv'
+Parsing design file './afib_export_ext/afib_ref_pkg.sv'
+Parsing design file './tb/afib_if.sv'
+Parsing design file './tb/afib_probe_if.sv'
+Parsing design file './tb/afib_dv_bind.sv'
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Back to file './tb/afib_dv_bind.sv'.
+Parsing design file './tb/agent/afib_agent_pkg.sv'
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Back to file './tb/agent/afib_agent_pkg.sv'.
+Parsing included file './tb/agent/afib_agent_cfg.sv'.
+Back to file './tb/agent/afib_agent_pkg.sv'.
+Parsing included file './tb/agent/afib_seq_item.sv'.
+Back to file './tb/agent/afib_agent_pkg.sv'.
+Parsing included file './tb/agent/afib_mon_txn.sv'.
+Back to file './tb/agent/afib_agent_pkg.sv'.
+Parsing included file './tb/agent/afib_window_ctx.sv'.
+Back to file './tb/agent/afib_agent_pkg.sv'.
+Parsing included file './tb/agent/afib_sequencer.sv'.
+Back to file './tb/agent/afib_agent_pkg.sv'.
+Parsing included file './tb/agent/afib_driver.sv'.
+Back to file './tb/agent/afib_agent_pkg.sv'.
+Parsing included file './tb/agent/afib_monitor.sv'.
+Back to file './tb/agent/afib_agent_pkg.sv'.
+Parsing included file './tb/agent/afib_agent.sv'.
+Back to file './tb/agent/afib_agent_pkg.sv'.
+Parsing design file './tb/env/afib_env_pkg.sv'
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Back to file './tb/env/afib_env_pkg.sv'.
+Parsing included file './tb/env/afib_cp_txn.sv'.
+Back to file './tb/env/afib_env_pkg.sv'.
+Parsing included file './tb/env/afib_fsm_txn.sv'.
+Back to file './tb/env/afib_env_pkg.sv'.
+Parsing included file './tb/env/afib_env_cfg.sv'.
+Back to file './tb/env/afib_env_pkg.sv'.
+Parsing included file './tb/env/afib_probe_monitor.sv'.
+Back to file './tb/env/afib_env_pkg.sv'.
+Parsing included file './tb/env/afib_ref_model.sv'.
+Back to file './tb/env/afib_env_pkg.sv'.
+Parsing included file './tb/env/afib_scoreboard.sv'.
+Back to file './tb/env/afib_env_pkg.sv'.
+Parsing included file './tb/env/afib_cov.sv'.
+Back to file './tb/env/afib_env_pkg.sv'.
+Parsing included file './tb/env/afib_env.sv'.
+Back to file './tb/env/afib_env_pkg.sv'.
+Parsing design file './tb/test/afib_test_pkg.sv'
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Back to file './tb/test/afib_test_pkg.sv'.
+Parsing included file './tb/seq/afib_vseq_lib.sv'.
+Back to file './tb/test/afib_test_pkg.sv'.
+Parsing included file './tb/test/afib_base_test.sv'.
+Back to file './tb/test/afib_test_pkg.sv'.
+Parsing included file './tb/test/afib_tests.sv'.
+Back to file './tb/test/afib_test_pkg.sv'.
+Parsing design file './tb/tb_afib_top.sv'
+Parsing included file '/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/uvm_macros.svh'.
+Back to file './tb/tb_afib_top.sv'.
+Top Level Modules:
+       uvm_custom_install_verdi_recording
+       tb_afib_top
+TimeScale is 1 ns / 1 ps
+Starting vcs inline pass...
+19 modules and 0 UDP read.
+recompiling package vcs_paramclassrepository
+recompiling package _vcs_DPI_package
+recompiling package uvm_pkg
+recompiling package _vcs_msglog
+recompiling module uvm_custom_install_verdi_recording
+recompiling package afib_pkg
+recompiling module afib_clock_gate
+recompiling module shift_reg
+recompiling module folded_mac
+recompiling module out_reg
+recompiling module afib_target_top
+recompiling package afib_ref_pkg
+recompiling module afib_if
+recompiling module afib_probe_if
+recompiling module afib_dv_bind
+recompiling package afib_agent_pkg
+recompiling package afib_env_pkg
+recompiling package afib_test_pkg
+recompiling module tb_afib_top
+All of 19 modules done
+egrep: warning: egrep is obsolescent; using grep -E
+egrep: warning: egrep is obsolescent; using grep -E
+make[1]: Entering directory '/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/build/csrc'
+make[1]: Leaving directory '/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/build/csrc'
+egrep: warning: egrep is obsolescent; using grep -E
+egrep: warning: egrep is obsolescent; using grep -E
+egrep: warning: egrep is obsolescent; using grep -E
+make[1]: Entering directory '/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/build/csrc'
+rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+gcc -w  -pipe -DVCSMX -DUVM_DPI_DO_TYPE_CHECK -fPIC -I/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/build/gen -std=c99 -O2 -I/opt/synopsys/vcs/X-2025.06-SP2/include     -c /tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/afib_export_ext/afib_ref_model.c
+cc1plus: warning: command-line option '-std=c99' is valid for C/ObjC but not for C++
+g++ -w  -pipe -DVCSMX -DUVM_DPI_DO_TYPE_CHECK -fPIC -I/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/build/gen -std=c99 -O2 -I/opt/synopsys/vcs/X-2025.06-SP2/include     -c /opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/dpi/uvm_dpi.cc
+cc1plus: warning: command-line option '-std=c99' is valid for C/ObjC but not for C++
+g++ -w  -pipe -DVCSMX -DUVM_DPI_DO_TYPE_CHECK -fPIC -I/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/build/gen -std=c99 -O2 -I/opt/synopsys/vcs/X-2025.06-SP2/include     -c /opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/verdi/dpi/uvm_verdi_dpi.cpp
+if [ -x /tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/build/simv ]; then chmod a-x /tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/build/simv; fi
+g++  -o /tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/build/simv      -rdynamic  -Wl,-rpath='$ORIGIN'/simv.daidir -Wl,-rpath=./simv.daidir -Wl,-rpath=/opt/synopsys/vcs/X-2025.06-SP2/linux64/lib -L/opt/synopsys/vcs/X-2025.06-SP2/linux64/lib  -z noexecstack  -Wl,-rpath-link=./  /usr/lib64/libnuma.so.1 afib_ref_model.o uvm_dpi.o uvm_verdi_dpi.o   objs/amcQw_d.o  _101691_archive_1.so  SIM_l.o      rmapats_mop.o rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o rmar_llvm_0_0.o            -lvirsim -lerrorinf -lsnpsmalloc -lvfs      -lvcsnew -ldistsimclient -lsimprofile -lreader_common /opt/synopsys/vcs/X-2025.06-SP2/linux64/lib/libBA.a -luclinative /opt/synopsys/vcs/X-2025.06-SP2/linux64/lib/vcs_tls.o   -Wl,-whole-archive  -lvcsucli    -Wl,-no-whole-archive      ./../simv.daidir/vc_hdrs.o _vcs_pli_stub_.o   /opt/synopsys/vcs/X-2025.06-SP2/linux64/lib/vcs_save_restore_new.o /opt/synopsys/verdi/X-2025.06-SP2/share/PLI/VCS/LINUX64/pli.a -ldl  -lc -lm -lpthread -ldl 
+egrep: warning: egrep is obsolescent; using grep -E
+/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/build/simv up to date
+make[1]: Leaving directory '/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n0c/hw/af/frontend/build/csrc'
+CPU time: 22.051 seconds to compile + .652 seconds to elab + 3.217 seconds to link
+Verdi KDB elaboration done and the database successfully generated
+egrep: warning: egrep is obsolescent; using grep -E
+PASS static_param_check seed=1 vec=build/gen/tb_vectors
+PASS param_consistency seed=1 vec=build/gen/tb_vectors
+PASS param_consistency seed=3 vec=build/gen/tb_vectors
+PASS param_consistency seed=2 vec=build/gen/tb_vectors
+PASS static_param_check seed=3 vec=build/gen/tb_vectors
+PASS static_param_check seed=2 vec=build/gen/tb_vectors
+PASS afib_smoke_byte seed=1 vec=build/gen/tb_vectors
+PASS afib_smoke_byte seed=2 vec=build/gen/tb_vectors
+PASS afib_smoke_byte seed=3 vec=build/gen/tb_vectors
+PASS afib_deser_patterns seed=3 vec=build/gen/tb_vectors
+PASS afib_deser_patterns seed=1 vec=build/gen/tb_vectors
+PASS afib_deser_patterns seed=2 vec=build/gen/tb_vectors
+PASS afib_smoke_zero_window seed=2 vec=build/gen/tb_vectors
+PASS afib_smoke_zero_window seed=3 vec=build/gen/tb_vectors
+PASS afib_smoke_zero_window seed=1 vec=build/gen/tb_vectors
+PASS afib_smoke_ecg_window seed=1 vec=/home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/src/tb_vectors
+PASS afib_smoke_ecg_window seed=3 vec=/home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/src/tb_vectors
+PASS afib_smoke_ecg_window seed=2 vec=/home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/src/tb_vectors
+PASS afib_random_window seed=1 vec=build/gen/tb_vectors
+PASS afib_random_window seed=2 vec=build/gen/tb_vectors
+PASS afib_random_window seed=3 vec=build/gen/tb_vectors
+PASS afib_extreme_window seed=1 vec=build/gen/tb_vectors
+PASS afib_extreme_window seed=2 vec=build/gen/tb_vectors
+PASS afib_pad_flush_impulse seed=1 vec=build/gen/tb_vectors
+PASS afib_extreme_window seed=3 vec=build/gen/tb_vectors
+PASS afib_pad_flush_impulse seed=2 vec=build/gen/tb_vectors
+PASS afib_pool_remainder seed=1 vec=build/gen/tb_vectors
+PASS afib_pad_flush_impulse seed=3 vec=build/gen/tb_vectors
+PASS afib_inter_byte_gap seed=1 vec=build/gen/tb_vectors
+PASS afib_pool_remainder seed=2 vec=build/gen/tb_vectors
+PASS afib_inter_byte_gap seed=2 vec=build/gen/tb_vectors
+PASS afib_inter_byte_gap seed=3 vec=build/gen/tb_vectors
+PASS afib_pool_remainder seed=3 vec=build/gen/tb_vectors
+PASS afib_valid_in_while_busy seed=1 vec=build/gen/tb_vectors
+PASS afib_valid_in_while_busy seed=2 vec=build/gen/tb_vectors
+PASS afib_valid_in_while_busy seed=3 vec=build/gen/tb_vectors
+PASS afib_en_ctrl seed=1 vec=build/gen/tb_vectors
+PASS afib_en_ctrl seed=2 vec=build/gen/tb_vectors
+PASS afib_en_ctrl seed=3 vec=build/gen/tb_vectors
+PASS afib_multi_window seed=1 vec=build/gen/tb_vectors
+PASS afib_multi_window seed=2 vec=build/gen/tb_vectors
+PASS afib_clock_gating seed=1 vec=build/gen/tb_vectors
+PASS afib_clock_gating seed=2 vec=build/gen/tb_vectors
+PASS afib_multi_window seed=3 vec=build/gen/tb_vectors
+PASS afib_clock_gating seed=3 vec=build/gen/tb_vectors
+PASS afib_reset_any_state seed=1 vec=build/gen/tb_vectors
+PASS afib_latency_budget seed=1 vec=build/gen/tb_vectors
+PASS afib_reset_any_state seed=2 vec=build/gen/tb_vectors
+PASS afib_reset_any_state seed=3 vec=build/gen/tb_vectors
+PASS afib_latency_budget seed=2 vec=build/gen/tb_vectors
+PASS afib_latency_budget seed=3 vec=build/gen/tb_vectors
+PASS afib_logit_boundary seed=1 vec=/home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/src/tb_vectors
+PASS afib_logit_boundary seed=2 vec=/home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/src/tb_vectors
+PASS afib_logit_boundary seed=3 vec=/home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/src/tb_vectors
+PASS afib_golden_ecg seed=2 vec=/home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/src/tb_vectors
+PASS afib_golden_ecg seed=1 vec=/home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/src/tb_vectors
+PASS afib_golden_ecg seed=3 vec=/home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/src/tb_vectors
+passed: 57 / 57
+10:#define AFIB_PARAM_HASH32 0x4EBF3FF6u

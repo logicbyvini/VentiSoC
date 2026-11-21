@@ -110,6 +110,13 @@
   - **Pendência (desejável antes da defesa): investigar `tb/scripts/prove_acc_reach.py` no v18** (bins conv2 NOT proven; 1 cone OPEN).
   - **Pendência: `make prove-acc` sai com código 0 com bins não provados; deveria falhar.**
   - **Corrigido:** o Makefile não recompilava o modelo DPI quando `afib_params` mudava (primeira tentativa: 0/57, hash 942D22C3 × 4EBF3FF6; segunda: 57 INFRA, `simv.daidir` reaproveitado). Agora a regra de `afib_params.h` apaga `build/csrc`, `build/simv.daidir` e `build/simv` (nos dois Makefiles).
+  - **Verificado em 2026-11-21 (pendência 1 do handoff_cap7 §8): os números não mudam.** As duas regressões 57/57 citadas (`evidencias/regress_v18/`, 13:36–13:52, e `phase2_uvm_regress_stdout.log`, compilada à 01:22) e a cobertura 95,25 / 95,97 % são **anteriores** ao `6a1de59` (14:36:47). Todas foram **reproduzidas em build limpo no HEAD `e3f5754`**: 57/57 nas duas árvores, os mesmos 57 pares, os mesmos contadores UVM e placares, e as linhas Total de urg idênticas (`dados/cache_vcs_compara.txt`; evidências em `evidencias/cache_vcs/`).
+  - **O bug falha alto:** DPI ≠ RTL produz `uvm_fatal` TP23 no tempo 0 em todos os testes (`afib_scoreboard.sv:86-90`).
+    - n1 (RTL v18 + header v17b): 0/57 por TP23.
+    - n0 (Makefile pré-fix, troca v17b → v18): 0/57, e o `afib_ref_model.c` não é recompilado.
+    - n0c (controle, Makefile do HEAD): 57/57.
+  - **Limite da guarda TP23:** compara só o `#define AFIB_PARAM_HASH32`, não o conteúdo do header. O hash cobre todos os parâmetros do svh (`afib_golden.py:158-166`), mas não `AFIB_ACC_MIN/MAX` (`afib_ref_model.c:30-31`), a *tag* de versão nem as constantes estruturais do RTL. Um campo alterado sem mudar o hash só é pego pela comparação de valores: n2 (`AFIB_B_FC` −1991 → −1990) dá 12 PASS (testes sem janela) e 45 FAIL, todos no CP8 com delta exato +1 e nenhum erro em CP1–CP7.
+  - As 48 execuções sintéticas acompanham qualquer svh coerente (os vetores são regenerados dele); o que amarra a rodada ao v18 são os 9 runs com ECG e os hashes (ver pendência 2 do handoff §8).
   - **Corrigido:** `hw/af_soc_v18/Makefile` apontava `CLIN_VEC_DIR` para fora do repositório (`../../../ml`).
   - `doc/ml_spec/.gitignore` abre exceção de `*.log` restrita a `evidencias/regress_v18/` (sem `add -f`).
 - **Lacuna de cobertura do vPlan** (`doc/hw_docs/vplan_af/af_vplan.tex`, Rev. 2.0):

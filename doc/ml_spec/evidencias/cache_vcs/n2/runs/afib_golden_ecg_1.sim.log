@@ -1,0 +1,163 @@
+Command: /tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/28240a46-7f7d-4bd1-acb5-73ff0591f71b/scratchpad/cache_vcs/n2/hw/af/frontend/build/simv +UVM_TESTNAME=afib_golden_ecg +ntb_random_seed=1 +UVM_VERBOSITY=UVM_NONE +AFIB_VEC_DIR=/home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/src/tb_vectors -l sim.log
+Chronologic VCS simulator copyright 1991-2025
+Contains Synopsys proprietary information.
+Compiler version X-2025.06-SP2_Full64; Runtime version X-2025.06-SP2_Full64;  Nov 21 18:56 2026
+UVM_INFO /opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_root.svh(446) @ 0: reporter [UVM/RELNOTES] 
+  ***********       IMPORTANT RELEASE NOTES         ************
+
+  This implementation of the UVM Library deviates from the 1800.2-2020
+  standard.  See the DEVIATIONS.md file contained in the release
+  for more details.
+
+----------------------------------------------------------------
+Accellera:1800.2-2020:UVM:1.1.Synopsys
+
+All copyright owners for this kit are listed in NOTICE.txt
+All Rights Reserved Worldwide
+----------------------------------------------------------------
+
+      (Specify +UVM_NO_RELNOTES to turn off this notice)
+
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 24653250000: uvm_test_top.env.sb [SB_M1M2] win_000: M1 != M2 at CP8 logit: 9591 vs 9592
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 49339050000: uvm_test_top.env.sb [SB_M1M2] win_001: M1 != M2 at CP8 logit: 13481 vs 13482
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 74062250000: uvm_test_top.env.sb [SB_M1M2] win_002: M1 != M2 at CP8 logit: 7640 vs 7641
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 98739750000: uvm_test_top.env.sb [SB_M1M2] win_003: M1 != M2 at CP8 logit: 5081 vs 5082
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 123359150000: uvm_test_top.env.sb [SB_M1M2] win_004: M1 != M2 at CP8 logit: 11436 vs 11437
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 148018250000: uvm_test_top.env.sb [SB_M1M2] win_005: M1 != M2 at CP8 logit: 10396 vs 10397
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 172684550000: uvm_test_top.env.sb [SB_M1M2] win_006: M1 != M2 at CP8 logit: 14915 vs 14916
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 197359750000: uvm_test_top.env.sb [SB_M1M2] win_007: M1 != M2 at CP8 logit: 6801 vs 6802
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 222037350000: uvm_test_top.env.sb [SB_M1M2] win_008: M1 != M2 at CP8 logit: 9257 vs 9258
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 246715650000: uvm_test_top.env.sb [SB_M1M2] win_009: M1 != M2 at CP8 logit: 8733 vs 8734
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 271455950000: uvm_test_top.env.sb [SB_M1M2] win_010: M1 != M2 at CP8 logit: 11476 vs 11477
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 296161950000: uvm_test_top.env.sb [SB_M1M2] win_011: M1 != M2 at CP8 logit: 6752 vs 6753
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 320815750000: uvm_test_top.env.sb [SB_M1M2] win_012: M1 != M2 at CP8 logit: 5561 vs 5562
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 345423950000: uvm_test_top.env.sb [SB_M1M2] win_013: M1 != M2 at CP8 logit: 5567 vs 5568
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 370097850000: uvm_test_top.env.sb [SB_M1M2] win_014: M1 != M2 at CP8 logit: 8308 vs 8309
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 394851350000: uvm_test_top.env.sb [SB_M1M2] win_015: M1 != M2 at CP8 logit: 6181 vs 6182
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 419518650000: uvm_test_top.env.sb [SB_M1M2] win_016: M1 != M2 at CP8 logit: -8582 vs -8581
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 444147650000: uvm_test_top.env.sb [SB_M1M2] win_017: M1 != M2 at CP8 logit: -10096 vs -10095
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 468836650000: uvm_test_top.env.sb [SB_M1M2] win_018: M1 != M2 at CP8 logit: -3283 vs -3282
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 493511250000: uvm_test_top.env.sb [SB_M1M2] win_019: M1 != M2 at CP8 logit: -7997 vs -7996
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 518176450000: uvm_test_top.env.sb [SB_M1M2] win_020: M1 != M2 at CP8 logit: -11283 vs -11282
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 542784750000: uvm_test_top.env.sb [SB_M1M2] win_021: M1 != M2 at CP8 logit: -4975 vs -4974
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 567494350000: uvm_test_top.env.sb [SB_M1M2] win_022: M1 != M2 at CP8 logit: -6982 vs -6981
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 592127950000: uvm_test_top.env.sb [SB_M1M2] win_023: M1 != M2 at CP8 logit: -7405 vs -7404
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 616842450000: uvm_test_top.env.sb [SB_M1M2] win_024: M1 != M2 at CP8 logit: -7947 vs -7946
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 641523850000: uvm_test_top.env.sb [SB_M1M2] win_025: M1 != M2 at CP8 logit: -8158 vs -8157
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 666102850000: uvm_test_top.env.sb [SB_M1M2] win_026: M1 != M2 at CP8 logit: -9723 vs -9722
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 690715850000: uvm_test_top.env.sb [SB_M1M2] win_027: M1 != M2 at CP8 logit: -7249 vs -7248
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 715318150000: uvm_test_top.env.sb [SB_M1M2] win_028: M1 != M2 at CP8 logit: -9220 vs -9219
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 740015950000: uvm_test_top.env.sb [SB_M1M2] win_029: M1 != M2 at CP8 logit: -8583 vs -8582
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 764683050000: uvm_test_top.env.sb [SB_M1M2] win_030: M1 != M2 at CP8 logit: -9163 vs -9162
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 789314650000: uvm_test_top.env.sb [SB_M1M2] win_031: M1 != M2 at CP8 logit: -11678 vs -11677
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 814032650000: uvm_test_top.env.sb [SB_M1M2] win_032: M1 != M2 at CP8 logit: 2 vs 3
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 838661650000: uvm_test_top.env.sb [SB_M1M2] win_033: M1 != M2 at CP8 logit: -15 vs -14
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 863308950000: uvm_test_top.env.sb [SB_M1M2] win_034: M1 != M2 at CP8 logit: 13 vs 14
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 887987750000: uvm_test_top.env.sb [SB_M1M2] win_035: M1 != M2 at CP8 logit: -31 vs -30
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 912635250000: uvm_test_top.env.sb [SB_M1M2] win_036: M1 != M2 at CP8 logit: 25 vs 26
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 937243750000: uvm_test_top.env.sb [SB_M1M2] win_037: M1 != M2 at CP8 logit: -34 vs -33
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 961905350000: uvm_test_top.env.sb [SB_M1M2] win_038: M1 != M2 at CP8 logit: 27 vs 28
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 986621450000: uvm_test_top.env.sb [SB_M1M2] win_039: M1 != M2 at CP8 logit: -43 vs -42
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 1011279850000: uvm_test_top.env.sb [SB_M1M2] win_040: M1 != M2 at CP8 logit: 32 vs 33
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 1035922650000: uvm_test_top.env.sb [SB_M1M2] win_041: M1 != M2 at CP8 logit: -48 vs -47
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 1060597850000: uvm_test_top.env.sb [SB_M1M2] win_042: M1 != M2 at CP8 logit: 64 vs 65
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 1085255350000: uvm_test_top.env.sb [SB_M1M2] win_043: M1 != M2 at CP8 logit: -49 vs -48
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 1109940650000: uvm_test_top.env.sb [SB_M1M2] win_044: M1 != M2 at CP8 logit: 68 vs 69
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 1134686150000: uvm_test_top.env.sb [SB_M1M2] win_045: M1 != M2 at CP8 logit: -55 vs -54
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 1159378750000: uvm_test_top.env.sb [SB_M1M2] win_046: M1 != M2 at CP8 logit: 70 vs 71
+UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 1184093350000: uvm_test_top.env.sb [SB_M1M2] win_047: M1 != M2 at CP8 logit: -55 vs -54
+UVM_INFO ./tb/env/afib_cov.sv(369) @ 1184098350000: uvm_test_top.env.cov [COV_REPORT] 
+  ---------------- AFIB FUNCTIONAL COVERAGE ----------------
+  cg_input      :  90.00 %
+  cg_fsm        :  75.00 %
+  cg_acc        :  71.67 %
+  cg_requant    :  93.33 %
+  cg_pool       : 100.00 %
+  cg_boundary   : 100.00 %
+  cg_gap        :  45.83 %
+  cg_classifier :  93.33 %
+  cg_protocol   :  16.67 %
+  cg_power      :  66.67 %
+  (per-test numbers; sign-off coverage is the merged regression database)
+  ----------------------------------------------------------
+UVM_INFO ./tb/env/afib_scoreboard.sv(359) @ 1184098350000: uvm_test_top.env.sb [SB_REPORT] 
+  ---------------- AFIB SCOREBOARD ----------------
+  accepted samples     : 72000
+  windows pass / fail  : 48 / 0  (file 48, dpi 0)
+  windows aborted      : 0 (full 0)
+  CP0 ok / err         : 72000 / 0
+  CP1 compared / err    : 288000 / 0
+  CP2 compared / err    : 96000 / 0
+  CP3 compared / err    : 191232 / 0
+  CP4 compared / err    : 63744 / 0
+  CP5 compared / err    : 126720 / 0
+  CP6 compared / err    : 42240 / 0
+  CP7 compared / err    : 768 / 0
+  CP8 compared / err    : 48 / 0
+  CP9 compared / err    : 48 / 0
+  discarded conv outs  : 1536 (SPEC-18, not compared)
+  max busy per sample  : 855 cycles (bound 855)
+  max busy end-of-win  : 2575 cycles (bound 5535)
+  ------------------------------------------------
+UVM_INFO ./tb/test/afib_base_test.sv(155) @ 1184098350000: uvm_test_top [RESULT] ** TEST FAILED ** afib_golden_ecg (48 errors)
+UVM_INFO /opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_report_server.svh(904) @ 1184098350000: reporter [UVM/REPORT/SERVER] 
+--- UVM Report Summary ---
+
+** Report counts by severity
+UVM_INFO :    4
+UVM_WARNING :    0
+UVM_ERROR :   48
+UVM_FATAL :    0
+** Report counts by id
+[COV_REPORT]     1
+[RESULT]     1
+[SB_M1M2]    48
+[SB_REPORT]     1
+[UVM/RELNOTES]     1
+
+$finish called from file "/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_root.svh", line 584.
+$finish at simulation time        1184098350000
+"./rtl/fsm.sv", 466: tb_afib_top.dut.u_fsm.FSM_IDLE_SHIFT_C, 11840983 attempts, 72000 match
+"./rtl/fsm.sv", 467: tb_afib_top.dut.u_fsm.FSM_SHIFT_MAC_C, 11840983 attempts, 71904 match
+"./rtl/fsm.sv", 468: tb_afib_top.dut.u_fsm.FSM_SHIFT_IDLE_C, 11840983 attempts, 96 match
+"./rtl/fsm.sv", 469: tb_afib_top.dut.u_fsm.FSM_SHIFT_STALL_C, 11840983 attempts, 0 match
+"./rtl/fsm.sv", 470: tb_afib_top.dut.u_fsm.FSM_MAC_PROC_C, 11840983 attempts, 607536 match
+"./rtl/fsm.sv", 471: tb_afib_top.dut.u_fsm.FSM_PROC_MAC_C, 11840983 attempts, 535344 match
+"./rtl/fsm.sv", 472: tb_afib_top.dut.u_fsm.FSM_PROC_IDLE_C, 11840983 attempts, 71856 match
+"./rtl/fsm.sv", 473: tb_afib_top.dut.u_fsm.FSM_PROC_FLUSH_C, 11840983 attempts, 288 match
+"./rtl/fsm.sv", 474: tb_afib_top.dut.u_fsm.FSM_FLUSH_MAC_C, 11840983 attempts, 288 match
+"./rtl/fsm.sv", 475: tb_afib_top.dut.u_fsm.FSM_PROC_TX_C, 11840983 attempts, 48 match
+"./rtl/fsm.sv", 476: tb_afib_top.dut.u_fsm.FSM_TX_IDLE_C, 11840983 attempts, 48 match
+"./rtl/fsm.sv", 477: tb_afib_top.dut.u_fsm.FSM_CASCADE_L3_C, 11840983 attempts, 7872 match
+"./rtl/fsm.sv", 479: tb_afib_top.dut.u_fsm.FSM_VALID_BUSY_C, 11840983 attempts, 0 match
+"./tb/afib_dv_bind.sv", 201: tb_afib_top.dut.u_dv_bind.SVA_BUSY_IDLE_C, 11840983 attempts, 48 match
+"./tb/afib_dv_bind.sv", 205: tb_afib_top.dut.u_dv_bind.SVA_IDLE_WAKE_C, 11840983 attempts, 72000 match
+"./tb/afib_dv_bind.sv", 210: tb_afib_top.dut.u_dv_bind.SVA_SHIFT_ENTRY_C, 11840983 attempts, 72000 match
+"./tb/afib_dv_bind.sv", 215: tb_afib_top.dut.u_dv_bind.SVA_DESER_STABLE_C, 11840983 attempts, 0 match
+"./tb/afib_dv_bind.sv", 220: tb_afib_top.dut.u_dv_bind.SVA_NO_CNT_CHG_BUSY_C, 11840983 attempts, 0 match
+"./tb/afib_dv_bind.sv", 228: tb_afib_top.dut.u_dv_bind.SVA_SHIFT_LEN_C, 11840983 attempts, 72000 match
+"./tb/afib_dv_bind.sv", 233: tb_afib_top.dut.u_dv_bind.SVA_SHIFT_LEN_STALL_C, 11840983 attempts, 0 match
+"./tb/afib_dv_bind.sv", 239: tb_afib_top.dut.u_dv_bind.SVA_MAC_DEPTH_C, 11840983 attempts, 127488 match
+"./tb/afib_dv_bind.sv", 243: tb_afib_top.dut.u_dv_bind.SVA_ACC_CLR_C, 11840983 attempts, 607310 match
+"./tb/afib_dv_bind.sv", 248: tb_afib_top.dut.u_dv_bind.SVA_ACC_IDLE_ZERO_C, 11840983 attempts, 72000 match
+"./tb/afib_dv_bind.sv", 257: tb_afib_top.dut.u_dv_bind.SVA_ACC_NO_WRAP_C, 11840983 attempts, 3448837 match
+"./tb/afib_dv_bind.sv", 263: tb_afib_top.dut.u_dv_bind.SVA_REQ_SAT_C, 11840983 attempts, 10 match
+"./tb/afib_dv_bind.sv", 267: tb_afib_top.dut.u_dv_bind.SVA_RELU_C, 11840983 attempts, 3279 match
+"./tb/afib_dv_bind.sv", 276: tb_afib_top.dut.u_dv_bind.SVA_VALID_OUT_PULSE_C, 11840983 attempts, 48 match
+"./tb/afib_dv_bind.sv", 280: tb_afib_top.dut.u_dv_bind.SVA_PRED_QUAL_C, 11840983 attempts, 24 match
+"./tb/afib_dv_bind.sv", 285: tb_afib_top.dut.u_dv_bind.SVA_ONE_PER_WIN_C, 11840983 attempts, 48 match
+"./tb/afib_dv_bind.sv", 294: tb_afib_top.dut.u_dv_bind.SVA_RST_VALUES_C, 11840983 attempts, 5 match
+"./tb/afib_dv_bind.sv", 298: tb_afib_top.dut.u_dv_bind.SVA_OUT_KNOWN_C, 11840983 attempts, 11492160 match
+"./tb/afib_dv_bind.sv", 303: tb_afib_top.dut.u_dv_bind.SVA_CG_IDLE_C, 11840983 attempts, 348817 match
+"./tb/afib_dv_bind.sv", 308: tb_afib_top.dut.u_dv_bind.SVA_CG_GATED_C, 11840983 attempts, 72000 match
+"./tb/afib_dv_bind.sv", 313: tb_afib_top.dut.u_dv_bind.SVA_SAMPLE_LAT_C, 11840983 attempts, 7872 match
+"./tb/afib_dv_bind.sv", 314: tb_afib_top.dut.u_dv_bind.SVA_SAMPLE_LAT_EOW_C, 11840983 attempts, 48 match
+"./rtl/out_reg.sv", 93: tb_afib_top.dut.u_out_reg.OR_PRED_AFIB_C, 11840983 attempts, 24 match
+"./rtl/out_reg.sv", 94: tb_afib_top.dut.u_out_reg.OR_PRED_NORMAL_C, 11840983 attempts, 24 match
+"./rtl/folded_mac.sv", 294: tb_afib_top.dut.u_folded_mac.FM_SAT_POS_C, 11492160 attempts, 10 match
+"./rtl/folded_mac.sv", 295: tb_afib_top.dut.u_folded_mac.FM_RELU_NEG_C, 11492160 attempts, 305373 match
+"./rtl/folded_mac.sv", 296: tb_afib_top.dut.u_folded_mac.FM_POOL3_C, 11492160 attempts, 42240 match
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 1184098350000 ps
+CPU Time:    534.620 seconds;       Data structure size:   0.6Mb
+Sat Nov 21 19:05:11 2026

@@ -134,3 +134,29 @@ Também registrado no cap. 6:
 3. **`make prove-acc` sai com código 0 com bins não provados** (conv2 ACC_TOP5/ACC_LOW5 NOT proven; cone ch 4 pos 497 OPEN); deveria falhar.
 4. **3a/3b na Tab. 7.2:** separar o item 3 em 3a/3b para as pendências acima (decisão de 2026-11-21 foi não renumerar os 21 itens; revisar).
 - Item 6 não iniciado. Push: o autor faz.
+
+## 9. Atualização — pendência 1 do §8 (bug de cache do VCS) fechada (2026-11-21, sessão "bug-cache-vcs")
+
+- **Conclusão:** as regressões 57/57 e a cobertura 95,25 % / 95,97 % citadas são anteriores ao `6a1de59`, mas foram **reproduzidas em build limpo no HEAD `e3f5754`** com resultado idêntico. Os números documentados ficam como estão. Isso não prova que os logs originais eram válidos: a árvore do frontend não estava commitada na hora da rodada, e `rtl/afib_params.svh` foi regravado às 14:36:46, depois dela. O que vale é a reprodução.
+- **Mecanismo:** o VCS recompila `afib_ref_model.o` só quando o `.c` muda. O header `afib_params.h`, incluído via `-I` (`afib_ref_model.c:26`), não é rastreado. Com `build/csrc` antigo e o svh trocado, o RTL fica com o hash novo e o M2 com o velho. O fix (`Makefile:67-68`) apaga csrc, simv.daidir e simv sempre que o header é regenerado.
+- **O bug falha alto:** DPI ≠ RTL dispara `uvm_fatal` TP23 no tempo 0 (`afib_scoreboard.sv:86-90`; o scoreboard existe em todos os testes, `afib_env_cfg.sv:13`). simv inteiro velho com vetores v18 dá erro TP23 (`afib_scoreboard.sv:263`). Header sem re-hash faz o gerador abortar (`gen_tb_vectors.py:166-169`).
+- **Inventário e classe:**
+
+  | Log | Gerado | Classe | Re-rodada |
+  |---|---|---|---|
+  | `evidencias/regress_v18/` (frontend 57/57, urg 95,25/95,97) | 13:36–13:54 (`comp.log:7`, `urg_dashboard_raw.txt:3`) | pré-fix | idêntica (fe_rerun) |
+  | `phase2_uvm_regress_stdout.log` (af_soc_v18 57/57) | 01:22:31 (`:28`) | pré-fix | idêntica (soc_rerun) |
+  | `phase5b_uvm_afib_golden_ecg_firmware32.log` (32/32) | ~02:53 | pré-fix, com prova de hash em execução (`:23`, RTL == M2 == 4ebf3ff6) | não rodada (decisão do autor) |
+  | GLS, Formality, 78/78, prove-acc | — | não se aplica (sem DPI-C: `backend_v18/Makefile:88,105,117`; Python) | — |
+  | `handoff_cap5.md:114` (57/57), `tb/cov/README.md` (99,17 %) | 17/11, v17b | histórico | aviso v17b no README (commit separado) |
+
+- **Testes negativos** (cópias `git archive` do HEAD, fora do repo):
+  - n1 (header v17b no DPI): 0/57 por TP23.
+  - n2 (`AFIB_B_FC` −1990, hash mantido): 12 PASS / 45 FAIL, todos no CP8 com delta +1.
+  - n0 (Makefile `6a1de59^`, v17b → v18): 0/57, DPI não recompilado.
+  - n0c (controle): 57/57.
+- **Limite da guarda TP23 (registrar):** o TP23 compara só o `#define AFIB_PARAM_HASH32`, não o conteúdo do header. O hash cobre format, shift1–3, SHIFT_GAP, w1–3, b1–3, w_fc e b_fc (`afib_golden.py:158-166`). **Não cobre** `AFIB_ACC_MIN/MAX` (`afib_ref_model.c:30-31`), a *tag* de versão nem as constantes estruturais do RTL. Um campo alterado sem mudar o hash só é detectado pela comparação de valores (CP8 no n2).
+- **Ponto cego (sem resolver; é a pendência 2 do §8):** as 48 execuções sintéticas acompanham qualquer svh coerente. Só os 9 runs com ECG e os hashes amarram a rodada ao v18.
+- **Arquivos:** `scripts/cache_vcs_rodadas.sh` (comandos; `S` e `R` no topo), `scripts/cache_vcs_compara.py` → `dados/cache_vcs_compara.txt` (todas as conferências OK), `evidencias/cache_vcs/{fe_rerun,soc_rerun,n1,n2,n0,n0c}/` (3,6 MB; exceções no `doc/ml_spec/.gitignore`, sem `add -f`).
+- **Verificação final:** sha256 de todos os `afib_params.{svh,h}` e dos dois Makefiles, `git status --ignored` e a impressão digital dos `build/` originais iguais antes e depois.
+- Pendências 2–4 do §8 continuam abertas. Item 6 não iniciado. Não tocado: `ml/vf/target_hw_v2/`. Push: o autor faz.
