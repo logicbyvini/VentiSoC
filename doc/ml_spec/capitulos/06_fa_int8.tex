@@ -275,7 +275,7 @@ A comparação de protocolo, prevalência e G-Mean com o AFibri-Net \cite{phukan
     }
 \end{table}
 
-O G-Mean INT8 do v18 (89,00\%) fica próximo do G-Mean agregado do artigo na avaliação por registro da ADB (89,53\%), com um modelo cerca de três ordens de grandeza menor. Os limites dessa proximidade são os mesmos da Seção~\ref{ml:sec:fa_prevalencia}:
+O G-Mean INT8 do v18 (89,00\%) fica próximo do G-Mean agregado do artigo na avaliação por registro da ADB (89,53\%). Em tamanho, a comparação mistura duas coisas. Em FP32, os 921 parâmetros ocupam cerca de 3,6~KiB, perto de 200 vezes menos que o menor modelo citado do artigo (0,74~MB). O pacote INT8 (7297~bits, cerca de 912~B) é cerca de 800 vezes menor, e parte dessa diferença vem da quantização, que o artigo não aplica. Os limites dessa proximidade são os mesmos da Seção~\ref{ml:sec:fa_prevalencia}:
 \begin{itemize}
     \item bases, duração de segmento e proporção de classes diferentes;
     \item teste do v18 consultado entre iterações.
