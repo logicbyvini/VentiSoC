@@ -22,7 +22,7 @@
 % ==========================================
 % Variaveis do documento
 % ==========================================
-\newcommand{\specrevision}{1.5}
+\newcommand{\specrevision}{1.6}
 \newcommand{\specdate}{November 21, 2026}
 \newcommand{\specstatus}{Release Candidate (RTL freeze, backend flow closed)}
 \newcommand{\specname}{AFIB\_ASIC\_MICRO\_SPEC}
@@ -108,6 +108,7 @@
     deliverables, implementation issues BE-01 to BE-19 and tape-out checklist. RTL unchanged. Backend executed on the v17 parameters (hash \texttt{772D2AC1}); that model is discarded, and the re-run on v18 is pending. \\
     1.4 & \specdate & Trailing flush aligned with the implemented RTL (2/2/2, uniform, $=$ \texttt{PAD}); the 2/0/1 schedule was an optimization of 995 cycles (0.41\,\%) that was not implemented, and is recorded as a future optimization. Sections~\ref{sec:flush} and~\ref{sec:budget}, Tables~\ref{tab:workload}, \ref{tab:counters} and~\ref{tab:budget}, F9, F17, SPEC-18, the FSM arcs and the gate-level note are updated; no RTL change. \\
     1.5 & \specdate & Model identification and metrics changed from v17b to the official v18 (hash \texttt{4EBF3FF6}): experiment tag, threshold ($\tau = +0.1495$), Table~\ref{tab:metrics} (FP32 and INT8 columns), logit range, learning-curve figure (epoch 61) and the 99.53\,\% decision agreement. The test metrics carry a caveat: the test set was consulted during selection and the figures are optimistic. The backend (Section~\ref{sec:backend}) remains on the v17 parameters (hash \texttt{772D2AC1}); no RTL change. \\
+    1.6 & \specdate & Section~\ref{sec:backend} re-written for the backend re-run with the v18 parameters (hash \texttt{4EBF3FF6}, \texttt{hw/af/backend\_v18}, same scripts, constraints and library): all implementation and signoff figures, cycle count (240\,920 intrinsic, 240\,922 measured by the GLS host), zero-delay GLS, soft routing violation. The v17 text of the section is kept, frozen, in \texttt{af\_spec\_s11\_v17.tex}. \\
     \bottomrule
 \end{tabularx}
  
@@ -786,12 +787,12 @@ The bit-true oracle for all datapath features is \texttt{simulate\_asic\_bit\_tr
 % 11. PHYSICAL IMPLEMENTATION
 % ==========================================
 \section{Physical Implementation (Backend Flow)}\label{sec:backend}
-\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textbf{Notice: this section still reports the v17 backend run} (parameters \texttt{772D2AC1}, discarded model). The backend was re-run with the v18 parameters (\texttt{4EBF3FF6}) in \texttt{hw/af/backend\_v18}; the v18 numbers are in \texttt{doc/ml\_spec} (Table ``Back-end de FA, v17 $\times$ v18''). The text below was not edited.}}
+\noindent\textit{Rev.~1.6: this section reports the backend run of 2026-11-21 with the v18 parameters. The v17 run of 2026-11-18 is kept, frozen, in \texttt{doc/hw\_docs/spec\_af/af\_spec\_s11\_v17.tex} and \texttt{doc/hw\_docs/backend\_af/af\_backend\_v17.tex}. Every number below is copied from a report of \texttt{hw/af/backend\_v18} (source in a comment of the \LaTeX{} source) and equals the table ``Back-end de FA, v17 $\times$ v18'' of \texttt{doc/ml\_spec}.}
 
 This section is the normative reference of the physical implementation of \texttt{afib\_target\_top}. The complete
-description (scripts, all reports, issue analysis) is the backend report \texttt{AFIB\_ASIC\_BACKEND}
-(\texttt{doc/hw\_docs/backend\_af/af\_backend.tex}); the flow lives in \texttt{hw/af/backend} and is reproduced with
-\texttt{make clean all}.
+description (scripts, all reports, issue analysis) is the backend report \texttt{AFIB\_ASIC\_BACKEND}, Rev.~2.0
+(\texttt{doc/hw\_docs/backend\_af/af\_backend.tex}). The flow lives in the directory \texttt{hw/af/backend\_v18}. The flow is not
+bit-reproducible: a re-run gives different files and slightly different numbers.
 
 \subsection{Technology and Scope}
 \begin{itemize}
@@ -801,7 +802,7 @@ description (scripts, all reports, issue analysis) is the backend report \texttt
     indicative only; flow, constraints, checks and closure method are retargeted by replacing the library views (Section~\ref{sec:be_tapeout}).
     \item \textbf{Block.} Core-only hard macro with the 8 signal pins of Table~\ref{tab:pins} on metal3. The pad ring of the
     MPW is outside this implementation (no I/O library in Nangate45).
-    \item \textbf{RTL.} \texttt{hw/af/}\allowbreak\texttt{frontend/}\allowbreak\texttt{rtl} is implemented unchanged. It carries the v17 parameters (hash \texttt{772D2AC1}), a discarded model; the re-run on v18 is pending. Only the clock gate is replaced, in the
+    \item \textbf{RTL.} \texttt{hw/af/}\allowbreak\texttt{frontend/}\allowbreak\texttt{rtl} is implemented unchanged. It carries the v18 parameters (hash \texttt{4EBF3FF6}). Only the clock gate is replaced, in the
     implementation file list, by a technology view with the same module and ports instantiating the library ICG
     (\texttt{CLKGATETST\_X1}); the behavioural model remains the equivalence reference.
 \end{itemize}
@@ -819,7 +820,7 @@ description (scripts, all reports, issue analysis) is the backend report \texttt
     Place / CTS / route & Fusion Compiler & \texttt{compile\_fusion} physical stages, \texttt{clock\_opt} (NDR 2W2S), \texttt{route\_auto}, \texttt{route\_opt}, DRV ECO \\
     Finishing & Fusion Compiler & Fillers; route DRC, connectivity LVS, legality, PG checks; GDSII, DEF, LEF, SPEF, netlists \\
     Signoff STA & PrimeTime & Post-route netlist + SPEF, propagated clocks, setup/hold/recovery/removal/clock-gating, SDF \\
-    Gate-level simulation & VCS & Post-route netlist + SDF (max and min), 48 clinical ECG windows checked against the golden model \\
+    Gate-level simulation & VCS & Post-route netlist, zero delay and with SDF (max and min), 48 clinical ECG windows; \texttt{pred\_out} checked against the golden model \\
     Power & PrimeTime & SAIF of a complete simulated inference window \\
     \bottomrule
 \end{tabularx}
@@ -836,12 +837,15 @@ falling edge (5\,ns setup); \texttt{rst\_n} false-path into the 2-flop synchroni
     \toprule
     \textbf{Item} & \textbf{Value} & \textbf{Note} \\
     \midrule
-    Die / core & $136.83\times136.60\,\mu$m / 15\,554\,$\mu$m$^2$ & Core offset 6\,$\mu$m (PG ring) \\
-    Standard-cell area & 8\,642\,$\mu$m$^2$ & Final utilisation 55.6\,\% \\
+    % sources (hw/af/backend_v18/): DEF DIEAREA via collect_results; reports/floorplan/floorplan.rpt:15 (core);
+    % reports/sta/qor.rpt:65 (cell area, PrimeTime); reports/finish/utilization.rpt:7 (utilisation, FC);
+    % reports/syn/clock_gating.rpt (registers, ICGs, gated); reports/cts/clock_qor.rpt (clk row); reports/finish/check_routes.rpt:172 (nets)
+    Die / core & $136.07\times135.20\,\mu$m / 15\,285\,$\mu$m$^2$ & Core offset 6\,$\mu$m (PG ring) \\
+    Standard-cell area & 8\,581\,$\mu$m$^2$ & PrimeTime; final utilisation 56.1\,\% (Fusion Compiler) \\
     Registers & 942 & Table~\ref{tab:storage} estimate $\approx 957$ \\
     Clock gates & 57 & 1 RTL ICG + 56 inferred; 932 of 942 registers gated (Spec 8.3) \\
-    Clock tree & 5 levels, 31 repeaters & Max latency 0.23\,ns, global skew 0.11\,ns \\
-    Nets & 4\,077 & \\
+    Clock tree & 6 levels, 34 repeaters & Max latency 0.23\,ns, global skew 0.20\,ns \\
+    Nets & 4\,002 & \\
     \bottomrule
 \end{tabularx}
 
@@ -850,35 +854,44 @@ falling edge (5\,ns setup); \texttt{rst\_n} false-path into the 2-flop synchroni
     \toprule
     \textbf{Check} & \textbf{Result} & \textbf{Remark} \\
     \midrule
-    Setup WNS & +39.378\,ns & Worst path is the half-cycle input interface (Section~3.1); worst internal path (FSM index $\rightarrow$ ROM $\rightarrow$ MAC $\rightarrow$ accumulator) +96.736\,ns \\
-    Hold WNS & +0.001\,ns & After 50\,ps hold uncertainty \\
-    Recovery / removal & +98.721 / +0.002\,ns & Synchronised reset release (Section~\ref{sec:reset}) \\
-    Output interface & +44.483\,ns & Host falling-edge sampling \\
+    % sources (hw/af/backend_v18/): work/logs/pt_signoff.log:142 (setup, hold WNS; copy in doc/ml_spec/evidencias/backend_v18/);
+    % reports/sta/timing.{reg2reg,recovery,removal,outputs}.rpt; fm_syn.log:283,302 / fm_pnr.log:282,301;
+    % reports/finish/check_routes.rpt:62,65-66 (DRC hard/soft); check_lvs.rpt; gls_zd_sim.log:341, gls_sim.log:342, gls_min_sim.log:34;
+    % reports/power/power.window.rpt:28,30; energy = window power x 240 922 x 100 ns (doc/ml_spec/scripts/backend_energia.py)
+    Setup WNS & +39.339\,ns & Worst path is the half-cycle input interface (Section~3.1); worst internal path (FSM index $\rightarrow$ ROM $\rightarrow$ MAC $\rightarrow$ accumulator) +96.841\,ns \\
+    Hold WNS & +0.000383\,ns & Closed with +0.4\,ps after the 50\,ps hold uncertainty: closed without margin \\
+    Recovery / removal & +99.048 / +0.001\,ns & Synchronised reset release (Section~\ref{sec:reset}); removal closed without margin \\
+    Output interface & +44.518\,ns & Host falling-edge sampling \\
     Clock gating, DRV (tran/cap/fanout) & met & No violation \\
     Logic equivalence & SUCCEEDED (RTL$\equiv$synth, RTL$\equiv$P\&R) & 945 compare points (942 registers, 3 outputs), 0 failing, 0 aborted \\
-    Routing DRC / opens & 0 / 0 & Technology-file rules (\texttt{check\_routes}) \\
+    Routing DRC / opens & 0 hard, 1 soft / 0 & Technology-file rules (\texttt{check\_routes}); the soft violation is a spacing of the clock non-default rule (see below) \\
     Connectivity LVS & 0 shorts, 0 opens & \texttt{check\_lvs} \\
+    Post-layout GLS (zero delay) & 48/48 windows PASS & No SDF, timing checks off \\
     Post-layout GLS (SDF max) & 48/48 windows PASS & \texttt{pred\_out} equal to \texttt{simulate\_asic\_bit\_true}, 0 timing-check violations \\
     Post-layout GLS (SDF min) & 4/4 windows PASS & Hold corner, 0 timing-check violations \\
-    Power, inference window & 198\,$\mu$W (leakage 167\,$\mu$W) & SAIF of one window; 4.77\,$\mu$J per inference \\
+    Power, inference window & 191\,$\mu$W (leakage 162\,$\mu$W) & SAIF of one window; 4.61\,$\mu$J per inference \\
     \bottomrule
 \end{tabularx}
 
 \smallskip
-\noindent The results confirm Section~8.1: at 10\,MHz the folded datapath closes with an internal setup margin of 96.7\,ns (the MAC path takes about 3.2\,ns) and hold is the only closure item. The gate-level test host measured 240\,922 cycles per window (first byte to
-\texttt{valid\_out}), 2 cycles above the budget of Table~\ref{tab:budget} (240\,920), a counting-convention difference of the test host; the end-of-window latency it measured, 2\,567 cycles, equals 2\,544 + 31 $-$ 8 (the 31 cycles are the processing of the 1500th sample, which the budget does not count; the 8 are the last byte transfer, which the host has already counted). These figures are informative and are not the F17 check. Leakage dominates the window power of this generic library; with the clock stopped in IDLE
-(Section~8.3) the application power is the leakage plus 4.77\,$\mu$J per 25\,s window.
+\noindent The results confirm Section~8.1: at 10\,MHz the folded datapath closes with an internal setup margin of 96.8\,ns (the MAC path takes about 3.2\,ns) and hold is the only closure item, closed without margin in the only (typical) corner. \textbf{Cycles.} The RTL takes 240\,920 cycles per window with an ideal host (Table~\ref{tab:budget}); the gate-level test host measured 240\,922 (first byte to \texttt{valid\_out}). The +2 are two IDLE cycles after samples 1 and 2, which trigger no convolution while the test host waits one falling edge after each byte; they were measured by a passive probe (\texttt{doc/ml\_spec/scripts/gls\_probe\_ciclos.sv}). The end-of-window latency measured by the host, 2\,567 cycles, equals 2\,544 + 31 $-$ 8 (the 31 cycles are the processing of the 1500th sample, which the budget does not count; the 8 are the last byte transfer, which the host has already counted). These figures are informative and are not the F17 check. The energy uses the measured 240\,922 cycles. Leakage dominates the window power of this generic library; with the clock stopped in IDLE (Section~8.3) the application power is the leakage plus 4.61\,$\mu$J per 25\,s window.
+
+\noindent\textbf{Soft routing violation.} One soft violation of the clock non-default spacing rule (\texttt{clk\_ndr}), no hard DRC. It was not repaired: rerouting the clock would put the hold slack (+0.4\,ps) at risk, and the library is not a foundry library. The v17 run had none; the change between runs is treated as variation of the flow, which is not bit-reproducible.
+
+\noindent\textbf{Verification limit.} The gate-level testbench compares only \texttt{pred\_out} (one bit per window); bit-level equivalence of the netlist is shown by Formality. A negative control (v17 netlist against the v18 vectors) fails 13 of the 48 windows, those whose decision differs.
 
 \subsection{Deliverables}
-\texttt{hw/af/backend/outputs}: \texttt{afib\_target\_top.gds} (merged with the cell GDS), \texttt{.def}, \texttt{.lef}
+\texttt{hw/af/backend\_v18/outputs}: \texttt{afib\_target\_top.gds} (merged with the cell GDS), \texttt{.def}, \texttt{.lef}
 (abstract), \texttt{.pnr.v} (logical netlist), \texttt{.pnr.pg.v} (PG netlist), \texttt{.sdc}, \texttt{.nominal\_25.spef},
-\texttt{afib\_target\_top.sdf}, and the synthesis netlist and SVF.
+\texttt{afib\_target\_top.sdf}, and the synthesis netlist and SVF. Netlists and SDC files are in git; DEF, GDSII, LEF, SPEF and
+SDF are kept in an archive outside the repository, with the SHA-256 of the archive and of every file in
+\texttt{hw/af/backend\_v18/OUTPUTS\_SHA256.txt}.
 
 \subsection{Implementation Issues}
-Nineteen issues (BE-01 to BE-19) were resolved while bringing the flow up; they are documented with symptom, root cause and
+Nineteen issues (BE-01 to BE-19) were resolved while bringing the flow up (v17 run); the v18 re-run with the same scripts met no new issue. They are documented with symptom, root cause and
 resolution in the backend report and in \texttt{hw/af/backend/doc/ISSUE\_LOG.md}. Those relevant to this specification:
 \begin{itemize}
-    \item \textbf{BE-06} -- The \texttt{AFIB\_ICG\_CELL} hook of \texttt{afib\_clock\_gate} assumes TSMC pin names
+    \item \textbf{BE-06} -- The clock-gate hook \texttt{AFIB\_ICG\_CELL} assumes TSMC pin names
     (\texttt{CP/E/TE/Q}); a library with other pin names needs the technology view used here.
     \item \textbf{BE-15} -- The maximum-fanout design rule must be set in the implementation tool itself; the SDC command is
     ignored by Fusion Compiler. ICG outputs reached a fanout of 140 before the fix.
