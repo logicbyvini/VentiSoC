@@ -1,0 +1,75 @@
+
+
+
+                              Fusion Compiler (TM)
+
+                Version X-2025.06-SP2 for linux64 - Oct 15, 2025
+                           Base build date 9/22/2025
+
+                    Copyright (c) 1988 - 2025 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+ 
+Loading user preference file /home/physicsofsemiconductors/.synopsys_fc_gui/preferences.tcl
+Information: Term was not able to be set up using xterm-256color . Using "xterm" by default instead. (CLE-10)
+# =============================================================================
+# snapshot.tcl - layout screenshots of the final block for the documentation
+#   headless: xvfb-run -a -s "-screen 0 1600x1600x24" fc_shell -f snapshot.tcl
+# =============================================================================
+source [file dirname [info script]]/../common/setup.tcl
+set IMG_DIR $BE_ROOT/doc/img
+/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/doc/img
+file mkdir $IMG_DIR
+open_lib -read $FC_LIB
+Information: Loading library file '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/work/fc/afib_target_top.nlib' (FILE-007)
+Information: Loading library file '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/work/ndm/NangateOpenCellLibrary.ndm' (FILE-007)
+{afib_target_top.nlib}
+open_block -read ${DESIGN}/finish
+NP[]: App option "time.enable_xcaps_stitch" changed to "true"
+Information: User units loaded from library 'NangateOpenCellLibrary' (LNK-040)
+Opening block 'afib_target_top.nlib:afib_target_top/finish.design' in read mode
+{afib_target_top.nlib:afib_target_top/finish.design}
+link_block
+Using libraries: afib_target_top.nlib NangateOpenCellLibrary
+Visiting block afib_target_top.nlib:afib_target_top/finish.design
+Design 'afib_target_top' was successfully linked.
+1
+gui_start
+Fontconfig warning: "/usr/share/fontconfig/conf.avail/05-reset-dirs-sample.conf", line 6: unknown element "reset-dirs"
+set w [gui_get_current_window -types Layout -mru]
+Layout.1
+if {$w eq ""} { set w [gui_create_window -type LayoutWindow] }
+catch {gui_zoom -window $w -full}
+0
+gui_write_window_image -window $w -file $IMG_DIR/layout_full.png -format png
+1
+puts "SNAPSHOT layout_full.png"
+SNAPSHOT layout_full.png
+# Placement view: hide the routing layers, keep cells and the PG ring/mesh.
+if {![catch {gui_set_layout_layer_visibility -window $w -layers [get_layers {metal2 metal3 metal4 metal5 metal6 via*}] -visible false}]} {
+  gui_write_window_image -window $w -file $IMG_DIR/layout_place.png -format png
+  puts "SNAPSHOT layout_place.png"
+}
+Error: unknown option '-layers' (CMD-010)
+Error: unknown option '-visible' (CMD-010)
+Error: extra positional option 'false' (CMD-012)
+gui_stop
+To restart the GUI, type 'gui_start'.
+exit
+Maximum memory usage for this session: 587.69 MB
+Maximum memory usage for this session including child processes: 587.69 MB
+CPU usage for this session:     23 seconds (  0.01 hours)
+Elapsed time for this session:     25 seconds (  0.01 hours)
+Thank you for using Fusion Compiler.

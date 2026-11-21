@@ -1,0 +1,255 @@
+
+
+
+                              Fusion Compiler (TM)
+
+                Version X-2025.06-SP2 for linux64 - Oct 15, 2025
+                           Base build date 9/22/2025
+
+                    Copyright (c) 1988 - 2025 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+ 
+Loading user preference file /home/physicsofsemiconductors/.synopsys_fc_gui/preferences.tcl
+Information: Term was not able to be set up using xterm-256color . Using "xterm" by default instead. (CLE-10)
+# =============================================================================
+# 05_finish.tcl - Stage 6: chip finishing, physical verification, outputs
+#   fillers -> PG reconnect -> DRC / LVS / legality checks -> netlists, DEF,
+#   SPEF, SDC, LEF abstract, GDSII (merged with the Nangate45 cell GDS)
+# =============================================================================
+source [file dirname [info script]]/pnr_common.tcl
+set STAGE finish
+finish
+be_open_stage route $STAGE
+Information: Loading library file '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/work/fc/afib_target_top.nlib' (FILE-007)
+Information: Loading library file '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/work/ndm/NangateOpenCellLibrary.ndm' (FILE-007)
+NP[]: App option "time.enable_xcaps_stitch" changed to "true"
+Information: User units loaded from library 'NangateOpenCellLibrary' (LNK-040)
+Using libraries: afib_target_top.nlib NangateOpenCellLibrary
+Visiting block afib_target_top.nlib:afib_target_top/finish.design
+Design 'afib_target_top' was successfully linked.
+1
+set PNR_OUT $OUT_DIR/pnr
+/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/outputs/pnr
+file mkdir $PNR_OUT
+# ---- Filler cells ---------------------------------------------------------------
+set fillers {}
+foreach f $FILLER_CELLS { lappend fillers */$f }
+create_stdcell_fillers -lib_cells [get_lib_cells $fillers]
+* Disjointed site row process : FALSE
+INFO:: begin filler insertions...
+CHF::NPL_CHKQUERY_PNET checking turned off by default
+master FILLCELL_X32 has site unit
+master FILLCELL_X16 has site unit
+master FILLCELL_X8 has site unit
+master FILLCELL_X4 has site unit
+master FILLCELL_X2 has site unit
+master FILLCELL_X1 has site unit
+ Use site unit (1900)
+CHF: Multi-threading turned off because variant design not supported. 
+PDC app_options settings =========
+	place.legalize.enable_prerouted_net_check: 1
+	place.legalize.num_tracks_for_access_check: 1
+	place.legalize.use_eol_spacing_for_access_check: 0
+	place.legalize.allow_touch_track_for_access_check: 1
+	place.legalize.reduce_conservatism_in_eol_check: 0
+	place.legalize.preroute_shape_merge_distance: 0.0
+	place.legalize.enable_non_preferred_direction_span_check: 0
+
+Layer metal1: cached 0 shapes out of 4093 total shapes.
+Layer metal2: cached 0 shapes out of 17672 total shapes.
+Cached 1068 vias out of 39751 total vias.
+CHF: loading design...
+CHF:: Loading blkInsts from NDM...
+CHF:: Building row/inst relations...
+INFO:: Use fillers in order(1000): FILLCELL_X32 (32 x 1), FILLCELL_X16 (16 x 1), FILLCELL_X8 (8 x 1), FILLCELL_X4 (4 x 1), FILLCELL_X2 (1 x 1), FILLCELL_X1 (1 x 1), 
+	10% complete ...
+	30% complete ...
+	40% complete ...
+	50% complete ...
+	60% complete ...
+	70% complete ...
+	80% complete ...
+	90% complete ...
+Regular Filler Insertion Complete
+CHF:: Create all new fillers...
+... 288 of regular filler FILLCELL_X32 inserted
+... 182 of regular filler FILLCELL_X16 inserted
+... 366 of regular filler FILLCELL_X8 inserted
+... 1025 of regular filler FILLCELL_X4 inserted
+... 6049 of regular filler FILLCELL_X2 inserted
+... 0 of regular filler FILLCELL_X1 inserted
+connect_pg_net -automatic
+Information: Connecting to PG and tie pins in automatic mode. (MV-396)
+****************************************
+Report : Power/Ground Connection Summary
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Sat Nov 21 15:06:38 2026
+****************************************
+P/G net name                  P/G pin count(previous/current)
+--------------------------------------------------------------------------------
+Power net VDD                 3907/11817
+Ground net VSS                3907/11817
+--------------------------------------------------------------------------------
+Information: connections of 15820 power/ground pin(s) are created or changed. (MV-382)
+
+1
+remove_stdcell_fillers_with_violation
+Information: The command 'remove_stdcell_fillers_with_violation' cleared the undo history. (UNDO-016)
+NEX(Warning): extract.rc_techfile_for_diode_mode_26_thickness not set, will igonre it
+Cell Min-Routing-Layer = metal1
+Cell Max-Routing-Layer = metal8
+Information: Option route.detail.force_end_on_preferred_grid will be ignored since none of the layers have preferred grid. (ZRT-703)
+Warning: Port VDD of cell afib_target_top is unplaced.  This may impact routing result. (ZRT-740)
+Warning: Port VSS of cell afib_target_top is unplaced.  This may impact routing result. (ZRT-740)
+Warning: Ignore 2 top cell ports with no pins. (ZRT-027)
+Skipping 4 internal pins that are not physical. Set route.common.verbose_level to > 0 and run routing command to get skipped pin names.
+Info: number of net_type_blockage: 0 
+Information: Via ladder engine would be activated for pattern must join connection in certain commands. Please refer to man-page for the command list. (ZRT-619)
+Via on layer (via1) needs more than one tracks
+Warning: Layer metal1 default pitch 0.140 may be too small to handle up/down via. Note, that minimum requirements are "wire/via-down 0.140" & "wire/via-up 0.170". (ZRT-026)
+Information: When applicable Min-max layer allow_pin_connection mode will allow paths of length 5.47 outside the layer range. (ZRT-707)
+Information: When applicable Min-max layer allow_pin_connection mode will allow paths of length 5.47 outside the layer range on clock nets. (ZRT-718)
+Information: When applicable layer based tapering will taper up to 0.00 in distance from the pin. (ZRT-706)
+Printing options for 'route.common.*'
+common.eco_route_fix_existing_drc                       :	 true                
+common.verbose_level                                    :	 0                   
+
+Printing options for 'route.detail.*'
+detail.antenna                                          :	 false               
+detail.eco_route_use_soft_spacing_for_timing_optimization:	 true                
+detail.save_after_iterations                            :	                     
+detail.timing_driven                                    :	 true                
+
+Printing options for 'route.auto_via_ladder.*'
+
+[Start Removing Filler Cells] Elapsed real time: 0:00:00 
+[Start Removing Filler Cells] Elapsed cpu  time: sys=0:00:00 usr=0:00:00 total=0:00:00
+[Start Removing Filler Cells] Stage (MB): Used    0  Alloctr    0  Proc    0 
+[Start Removing Filler Cells] Total (MB): Used    0  Alloctr    0  Proc 4436 
+
+Begin Filler DRC check ...
+
+Information: Using 8 threads for routing. (ZRT-444)
+Partition 8, Fillers with Violations = 0
+Partition 5, Fillers with Violations = 0
+Partition 9, Fillers with Violations = 0
+Partition 6, Fillers with Violations = 0
+Partition 7, Fillers with Violations = 0
+Partition 4, Fillers with Violations = 0
+Partition 2, Fillers with Violations = 0
+Partition 3, Fillers with Violations = 0
+Partition 1, Fillers with Violations = 0
+[End Removing Filler Cells] Elapsed real time: 0:00:02 
+[End Removing Filler Cells] Elapsed cpu  time: sys=0:00:01 usr=0:00:02 total=0:00:04
+[End Removing Filler Cells] Stage (MB): Used    0  Alloctr    0  Proc  853 
+[End Removing Filler Cells] Total (MB): Used    0  Alloctr    0  Proc 5289 
+Updating the database ...
+Deleted 0 cell instances
+# ---- Physical verification (Fusion Compiler internal checks) -------------------
+redirect -file [be_rpt $STAGE check_routes.rpt]   {check_routes}
+redirect -file [be_rpt $STAGE check_lvs.rpt]      {check_lvs -max_errors 0}
+redirect -file [be_rpt $STAGE check_legality.rpt] {check_legality -verbose}
+redirect -file [be_rpt $STAGE pg_connectivity.rpt] {check_pg_connectivity}
+redirect -file [be_rpt $STAGE pg_drc.rpt]         {check_pg_drc}
+redirect -file [be_rpt $STAGE check_design.rpt]   {check_design -checks {netlist routes legality}}
+# ---- Final QoR --------------------------------------------------------------------
+be_stage_reports $STAGE
+redirect -file [be_rpt $STAGE cell_usage.rpt] {report_reference -nosplit}
+redirect -file [be_rpt $STAGE design.rpt]     {report_design -all}
+be_save_stage $STAGE
+Information: Saving block 'afib_target_top.nlib:afib_target_top/finish.design'
+Saving library 'afib_target_top.nlib'
+1
+# ---- Outputs ----------------------------------------------------------------------
+# Logical netlist (no PG, no physical-only cells): Formality / PrimeTime / GLS.
+# (BE-14: -hierarchy all also wrote empty module stubs of the 43 used library
+#  cells, which shadowed the .db cells in PrimeTime: 0 leaf cells linked.)
+write_verilog -exclude {pg_objects physical_only_cells empty_modules leaf_module_declarations} \
+  $PNR_OUT/$DESIGN.pnr.v
+1
+# Physical netlist with PG connections and fillers: LVS-style hand-off.
+write_verilog -exclude {empty_modules leaf_module_declarations} $PNR_OUT/$DESIGN.pnr.pg.v
+1
+write_def -compress none $PNR_OUT/$DESIGN.def
+****************************************
+Report : Data Mismatches
+Version: X-2025.06-SP2
+Date   : Sat Nov 21 15:07:03 2026
+****************************************
+No mismatches exist on the design.
+Information: Fill shapes with 'active_fill' purpose will be skipped from output DEF. (DEFW-032)
+---------------------------------------
+Number of Written DEF Constructs
+---------------------------------------
+VERSION                        : 1
+DIVIDERCHAR                    : 1
+BUSBITCHARS                    : 1
+DESIGN                         : 1
+UNITS                          : 1
+PROPERTYDEFINITIONS            : 1
+DIEAREA                        : 1
+ROW                            : 88
+TRACKS                         : 20
+VIAS                           : 8
+NONDEFAULTRULES                : 1
+COMPONENTS                     : 11817
+PINS                           : 10
+PINPROPERTIES                  : 8
+SPECIALNETS                    : 728
+NETS                           : 4002
+1
+write_sdc -output $PNR_OUT/$DESIGN.sdc
+Information: The command 'write_sdc' cleared the undo history. (UNDO-016)
+
+Warning: Multiply cell derates are skipped!
+
+Warning: Multiply net derates are skipped!
+1
+write_parasitics -format spef -output $PNR_OUT/$DESIGN
+Information: Design afib_target_top has 4002 nets, 0 global routed, 4000 detail routed. (NEX-024)
+NEX: extract design afib_target_top
+Information: batch extract takes 0.00 seconds, elapse 0.00 seconds (NEX-015)
+Information: The stitching and editing of coupling caps is turned ON for design 'afib_target_top.nlib:afib_target_top/finish.design'. (TIM-125)
+NEX: write corner ID 0 parasitics to /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/outputs/pnr/afib_target_top.nominal_25.spef 
+spefName /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/outputs/pnr/afib_target_top.nominal_25.spef, corner name typ 
+NEX:Warning write_parasitics supports only Ohm and kOhm as user resistance unit not 1MOhm, we force to set it Ohm.Information: SPEF output -mt with 8 threads (NEX-014)
+NEX: write_parasitics command finished
+write_lef -design ${DESIGN}/$STAGE $PNR_OUT/$DESIGN.lef
+Warning: The frame view with non-empty label 'finish' will be written out for block 'afib_target_top'. (LEFW-006)
+Warning: Use defaultWidth 0.07 as the WRONGDIRECTION width for layer 'metal1'. (LEFW-007)
+Warning: Use defaultWidth 0.07 as the WRONGDIRECTION width for layer 'metal2'. (LEFW-007)
+Warning: Use defaultWidth 0.07 as the WRONGDIRECTION width for layer 'metal3'. (LEFW-007)
+Warning: Use defaultWidth 0.14 as the WRONGDIRECTION width for layer 'metal4'. (LEFW-007)
+Warning: Use defaultWidth 0.14 as the WRONGDIRECTION width for layer 'metal5'. (LEFW-007)
+Warning: Use defaultWidth 0.14 as the WRONGDIRECTION width for layer 'metal6'. (LEFW-007)
+Warning: Use defaultWidth 0.4 as the WRONGDIRECTION width for layer 'metal7'. (LEFW-007)
+Warning: Use defaultWidth 0.4 as the WRONGDIRECTION width for layer 'metal8'. (LEFW-007)
+Warning: Use defaultWidth 0.8 as the WRONGDIRECTION width for layer 'metal9'. (LEFW-007)
+Warning: Use defaultWidth 0.8 as the WRONGDIRECTION width for layer 'metal10'. (LEFW-007)
+1
+write_gds -design ${DESIGN}/$STAGE -hierarchy all -long_names \
+  -layer_map $GDS_MAP -keep_data_type \
+  -merge_files [list $CELL_GDS] -lib_cell_view frame \
+  -output_pin all -units 10000 \
+  $PNR_OUT/$DESIGN.gds
+1
+exit
+Maximum memory usage for this session: 1350.62 MB
+Maximum memory usage for this session including child processes: 1350.62 MB
+CPU usage for this session:     67 seconds (  0.02 hours)
+Elapsed time for this session:     45 seconds (  0.01 hours)
+Thank you for using Fusion Compiler.
