@@ -1,0 +1,18 @@
+inicio E8: 2026-11-22T15:17:16-03:00
+denso_f0_s0: melhor época 3/13, S_val 0.9968
+denso_f1_s0: melhor época 22/32, S_val 0.9965
+denso_f2_s0: melhor época 5/15, S_val 0.9920
+denso_f3_s0: melhor época 12/22, S_val 0.9960
+denso_f4_s0: melhor época 12/22, S_val 0.9886
+denso_f0_s1: melhor época 6/16, S_val 0.9977
+denso_f1_s1: melhor época 12/22, S_val 0.9992
+denso_f2_s1: melhor época 7/17, S_val 0.9890
+denso_f3_s1: melhor época 15/25, S_val 0.9962
+denso_f4_s1: melhor época 14/24, S_val 0.9905
+denso_f0_s2: melhor época 19/29, S_val 0.9982
+denso_f1_s2: melhor época 18/28, S_val 0.9965
+denso_f2_s2: melhor época 3/13, S_val 0.9883
+denso_f3_s2: melhor época 7/17, S_val 0.9959
+denso_f4_s2: melhor época 16/26, S_val 0.9899
+fim E8 / inicio E9: 2026-11-22T17:06:42-03:00
+src/roda_fase1.sh: linha 22: printf: 1.0: número inválido
