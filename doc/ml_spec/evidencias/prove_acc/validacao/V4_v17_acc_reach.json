@@ -1,0 +1,260 @@
+{
+ "param_hash32": "772D2AC1",
+ "bins": {
+  "conv2/ACC_TOP5": {
+   "edge": 54773,
+   "method": "full cone, LP / infeasibility MILP",
+   "cones": 18,
+   "proven": false,
+   "results": [
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 100,
+     "method": "OPEN",
+     "lp_status": 1
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 2,
+     "method": "OPEN",
+     "lp_status": 1
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 497,
+     "method": "OPEN",
+     "lp_status": 1
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 3,
+     "method": "OPEN",
+     "lp_status": 1
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 496,
+     "method": "OPEN",
+     "lp_status": 1
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 0,
+     "method": "OPEN",
+     "lp_status": 1
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 499,
+     "method": "OPEN",
+     "lp_status": 1
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 0,
+     "method": "OPEN",
+     "lp_status": 1
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 498,
+     "method": "OPEN",
+     "lp_status": 1
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 3,
+     "method": "OPEN",
+     "lp_status": 1
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 100,
+     "method": "OPEN",
+     "lp_status": 1
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 1,
+     "method": "OPEN",
+     "lp_status": 1
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 496,
+     "method": "OPEN",
+     "lp_status": 1
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 497,
+     "method": "OPEN",
+     "lp_status": 1
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 499,
+     "method": "OPEN",
+     "lp_status": 1
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 2,
+     "method": "OPEN",
+     "lp_status": 1
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 1,
+     "method": "OPEN",
+     "lp_status": 1
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 498,
+     "method": "OPEN",
+     "lp_status": 1
+    }
+   ]
+  },
+  "conv2/ACC_LOW5": {
+   "edge": -74958,
+   "method": "full cone, LP / infeasibility MILP",
+   "cones": 9,
+   "proven": false,
+   "results": [
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 0,
+     "method": "OPEN",
+     "lp_status": 1
+    },
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 2,
+     "method": "OPEN",
+     "lp_status": 1
+    },
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 1,
+     "method": "OPEN",
+     "lp_status": 1
+    },
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 3,
+     "method": "OPEN",
+     "lp_status": 1
+    },
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 100,
+     "method": "OPEN",
+     "lp_status": 1
+    },
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 496,
+     "method": "OPEN",
+     "lp_status": 1
+    },
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 499,
+     "method": "OPEN",
+     "lp_status": 1
+    },
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 498,
+     "method": "OPEN",
+     "lp_status": 1
+    },
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 497,
+     "method": "OPEN",
+     "lp_status": 1
+    }
+   ]
+  }
+ },
+ "runtime_s": 0.1,
+ "waivers": {
+  "file": "tb/cov/afib_cov_waivers.el",
+  "classes": {
+   "conv2/ACC_TOP5": "PROVEN",
+   "conv2/ACC_LOW5": "PROVEN",
+   "conv3/ACC_TOP5": "REVIEW",
+   "conv3/ACC_LOW5": "REVIEW",
+   "fc/ACC_LOW5": "REVIEW"
+  },
+  "hashes": [
+   "772D2AC1"
+  ]
+ },
+ "required_proven": [
+  "conv2/ACC_TOP5",
+  "conv2/ACC_LOW5"
+ ],
+ "verdict": "FAIL",
+ "failures": [
+  "conv2/ACC_TOP5: NOT proven",
+  "conv2/ACC_LOW5: NOT proven"
+ ]
+}

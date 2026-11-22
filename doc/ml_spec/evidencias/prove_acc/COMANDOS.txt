@@ -1,0 +1,27 @@
+Pendencia 3 do handoff_cap7 §8 (make prove-acc), rodadas de 2026-11-21. Copias git archive fora do repo:
+  v18: git archive HEAD (ca62a97) hw/af_soc_v18     v17: git archive 53afa85 hw/af/frontend (svh 772D2AC1)
+As duas rodadas abaixo correram em paralelo, cada uma com 8 jobs numa maquina de 16 nucleos.
+O resultado OPEN x MILP-infeasible depende da carga, porque o limite e de 600 s por MILP.
+  v18_4EBF3FF6_make_prove_acc_stdout.txt : (cd <copia>/hw/af_soc_v18 && make prove-acc); echo "exit=$?"
+                                           -> build/acc_reach.json = v18_4EBF3FF6_acc_reach.json
+  v17_772D2AC1_prove_stdout.txt          : (cd <copia>/hw/af/frontend && python3 tb/scripts/prove_acc_reach.py
+                                           --svh rtl/afib_params.svh --out build_v17_acc_reach.json --jobs 8); echo "exit=$?"
+                                           -> v17_772D2AC1_acc_reach.json (27/27 cones iguais a hw/af/frontend/build/prove_acc.log de 17/11)
+As rodadas seguintes correram sozinhas, depois das duas acima:
+  v18_4EBF3FF6_witness.json  : python3 -B witness_check.py <copia>/hw/af_soc_v18 v18_4EBF3FF6_acc_reach.json <saida>
+                               (refaz cada MILP WITNESS, passa a janela x[1500] no afib_golden.bit_true_forward e
+                               recalcula o acc da conv2 do canal/posicao; campo x = janela INT8)
+  v1{7,8}_*_lp_status.json   : python3 -B lp_status.py <copia> <acc_reach.json> <saida>  (res.status de cada cone LP)
+
+validacao/ : correcao do prove-acc (exit != 0; regras a-d; tabela do .el nos dois sentidos), 2026-11-21.
+Copias: git archive HEAD (ca62a97) hw/af_soc_v18 e git archive 53afa85 hw/af/frontend, com o Makefile e o
+prove_acc_reach.py novos copiados por cima. Rodadas com make prove-acc BUILD=build_Vn. "exit=2" e o
+codigo do make quando o script sai com 1.
+  V1 v18, padrao                                   -> exit 2 (regras a e c)
+  V2 v17, padrao                                   -> exit 0 (27/27 cones; LP status 0)
+  V3 v17, PROVE_FLAGS="--attempt-conv3 --time-limit 30" -> exit 2 (conv3 TOP5/LOW5 NOT proven; com 30 s
+     um cone de conv2 TOP5 tambem fica OPEN, o limite vale para todos os MILP)
+  V4 v17, PROVE_FLAGS="--lp-time-limit 1e-9"       -> exit 2 (27 cones OPEN, lp_status 1; regra d)
+  V5 v17, WAIVERS=V5_afib_cov_waivers_sem_W5.el (linha W5 tirada da tabela) -> exit 2
+     ("fc/ACC_LOW5: excluded but not in the header table")
+V1 correu em paralelo com V2-V5 (8 jobs cada, 16 nucleos).

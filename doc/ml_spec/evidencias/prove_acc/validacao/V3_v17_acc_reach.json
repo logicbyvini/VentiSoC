@@ -1,0 +1,499 @@
+{
+ "param_hash32": "772D2AC1",
+ "bins": {
+  "conv2/ACC_TOP5": {
+   "edge": 54773,
+   "method": "full cone, LP / infeasibility MILP",
+   "cones": 18,
+   "proven": false,
+   "results": [
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 1,
+     "method": "LP",
+     "bound": 47201.0,
+     "lp_status": 0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 0,
+     "method": "LP",
+     "bound": 33739.0,
+     "lp_status": 0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 499,
+     "method": "LP",
+     "bound": 41025.0,
+     "lp_status": 0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 0,
+     "method": "LP",
+     "bound": 47113.0,
+     "lp_status": 0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 1,
+     "method": "LP",
+     "bound": 47113.0,
+     "lp_status": 0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 498,
+     "method": "MILP-infeasible",
+     "lp_bound": 59159.0,
+     "lp_status": 0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 2,
+     "method": "MILP-infeasible",
+     "lp_bound": 58289.0,
+     "lp_status": 0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 2,
+     "method": "MILP-infeasible",
+     "lp_bound": 61679.0,
+     "lp_status": 0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 3,
+     "method": "MILP-infeasible",
+     "lp_bound": 58289.0,
+     "lp_status": 0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 498,
+     "method": "LP",
+     "bound": 52574.0,
+     "lp_status": 0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 499,
+     "method": "LP",
+     "bound": 41525.0,
+     "lp_status": 0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 496,
+     "method": "MILP-infeasible",
+     "lp_bound": 58289.0,
+     "lp_status": 0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 100,
+     "method": "MILP-infeasible",
+     "lp_bound": 58289.0,
+     "lp_status": 0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 497,
+     "method": "MILP-infeasible",
+     "lp_bound": 58289.0,
+     "lp_status": 0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 497,
+     "method": "MILP-infeasible",
+     "lp_bound": 61679.0,
+     "lp_status": 0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 100,
+     "method": "OPEN",
+     "lp_bound": 61679.0,
+     "lp_status": 0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 3,
+     "method": "OPEN",
+     "lp_bound": 61679.0,
+     "lp_status": 0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 496,
+     "method": "OPEN",
+     "lp_bound": 61679.0,
+     "lp_status": 0
+    }
+   ]
+  },
+  "conv2/ACC_LOW5": {
+   "edge": -74958,
+   "method": "full cone, LP / infeasibility MILP",
+   "cones": 9,
+   "proven": true,
+   "results": [
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 0,
+     "method": "LP",
+     "bound": -50652.0,
+     "lp_status": 0
+    },
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 1,
+     "method": "LP",
+     "bound": -64012.0,
+     "lp_status": 0
+    },
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 2,
+     "method": "MILP-infeasible",
+     "lp_bound": -80464.0,
+     "lp_status": 0
+    },
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 497,
+     "method": "MILP-infeasible",
+     "lp_bound": -80464.0,
+     "lp_status": 0
+    },
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 498,
+     "method": "LP",
+     "bound": -54937.0,
+     "lp_status": 0
+    },
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 499,
+     "method": "LP",
+     "bound": -45920.0,
+     "lp_status": 0
+    },
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 3,
+     "method": "MILP-infeasible",
+     "lp_bound": -80464.0,
+     "lp_status": 0
+    },
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 100,
+     "method": "MILP-infeasible",
+     "lp_bound": -80464.0,
+     "lp_status": 0
+    },
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 496,
+     "method": "MILP-infeasible",
+     "lp_bound": -80464.0,
+     "lp_status": 0
+    }
+   ]
+  },
+  "conv3/ACC_TOP5": {
+   "edge": 132784,
+   "method": "tap decomposition",
+   "proven": false,
+   "results": [
+    {
+     "sense": "max",
+     "ch": 0,
+     "edge": 132784,
+     "bias": 650,
+     "method": "tap budgeted infeasibility",
+     "u": [
+      21450,
+      25444,
+      14856,
+      31096,
+      39285
+     ],
+     "proven": false,
+     "open_taps": [
+      0,
+      0,
+      1,
+      1,
+      2,
+      4,
+      4
+     ]
+    },
+    {
+     "sense": "max",
+     "ch": 4,
+     "edge": 132784,
+     "bias": 675,
+     "method": "tap budgeted infeasibility",
+     "u": [
+      19672,
+      38171,
+      20416,
+      34958,
+      14503
+     ],
+     "proven": false,
+     "open_taps": [
+      0,
+      0,
+      1,
+      1,
+      2,
+      3,
+      3,
+      4
+     ]
+    },
+    {
+     "sense": "max",
+     "ch": 8,
+     "edge": 132784,
+     "bias": -1726,
+     "method": "tap budgeted infeasibility",
+     "u": [
+      14204,
+      33526,
+      35425,
+      11615,
+      39736
+     ],
+     "proven": false,
+     "open_taps": [
+      0,
+      0,
+      1,
+      2,
+      3,
+      4,
+      4
+     ]
+    },
+    {
+     "sense": "max",
+     "ch": 9,
+     "edge": 132784,
+     "bias": -2433,
+     "method": "tap budgeted infeasibility",
+     "u": [
+      17137,
+      31433,
+      31009,
+      27024,
+      28610
+     ],
+     "proven": false,
+     "open_taps": [
+      0,
+      0,
+      1,
+      1,
+      2,
+      3,
+      3,
+      4,
+      4
+     ]
+    },
+    {
+     "sense": "max",
+     "ch": 15,
+     "edge": 132784,
+     "bias": -1640,
+     "method": "tap budgeted infeasibility",
+     "u": [
+      32703,
+      32096,
+      36633,
+      11390,
+      21598
+     ],
+     "proven": false,
+     "open_taps": [
+      0,
+      1,
+      2,
+      3
+     ]
+    }
+   ]
+  },
+  "conv3/ACC_LOW5": {
+   "edge": -135933,
+   "method": "tap decomposition",
+   "proven": false,
+   "results": [
+    {
+     "sense": "min",
+     "ch": 0,
+     "edge": -135933,
+     "bias": 650,
+     "method": "tap budgeted infeasibility",
+     "u": [
+      28100,
+      16504,
+      31964,
+      45097,
+      14914
+     ],
+     "proven": false,
+     "open_taps": [
+      2,
+      3,
+      3
+     ]
+    },
+    {
+     "sense": "min",
+     "ch": 2,
+     "edge": -135933,
+     "bias": 4418,
+     "method": "tap dual bounds",
+     "proven": true
+    },
+    {
+     "sense": "min",
+     "ch": 4,
+     "edge": -135933,
+     "bias": 675,
+     "method": "tap budgeted infeasibility",
+     "u": [
+      36734,
+      18658,
+      31062,
+      8568,
+      35641
+     ],
+     "proven": false,
+     "open_taps": [
+      0,
+      1,
+      2,
+      2,
+      3,
+      3,
+      4,
+      4
+     ]
+    },
+    {
+     "sense": "min",
+     "ch": 10,
+     "edge": -135933,
+     "bias": 5852,
+     "method": "tap budgeted infeasibility",
+     "u": [
+      50444,
+      18368,
+      9784,
+      44891,
+      17658
+     ],
+     "proven": false,
+     "open_taps": [
+      0,
+      1,
+      1,
+      2,
+      2,
+      3,
+      4
+     ]
+    }
+   ]
+  }
+ },
+ "runtime_s": 617.6,
+ "waivers": {
+  "file": "tb/cov/afib_cov_waivers.el",
+  "classes": {
+   "conv2/ACC_TOP5": "PROVEN",
+   "conv2/ACC_LOW5": "PROVEN",
+   "conv3/ACC_TOP5": "REVIEW",
+   "conv3/ACC_LOW5": "REVIEW",
+   "fc/ACC_LOW5": "REVIEW"
+  },
+  "hashes": [
+   "772D2AC1"
+  ]
+ },
+ "required_proven": [
+  "conv2/ACC_TOP5",
+  "conv2/ACC_LOW5"
+ ],
+ "verdict": "FAIL",
+ "failures": [
+  "conv2/ACC_TOP5: NOT proven",
+  "conv3/ACC_TOP5: NOT proven",
+  "conv3/ACC_LOW5: NOT proven"
+ ]
+}

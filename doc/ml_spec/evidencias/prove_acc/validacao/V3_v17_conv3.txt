@@ -1,0 +1,218 @@
+python3 tb/scripts/prove_acc_reach.py --svh rtl/afib_params.svh --out build_V3/acc_reach.json \
+  --waivers tb/cov/afib_cov_waivers.el --attempt-conv3 --time-limit 30
+{'L': 2, 'sense': 'max', 'ch': 2, 'pos': 1, 'method': 'LP', 'bound': 47201.0, 'lp_status': 0}
+{'L': 2, 'sense': 'max', 'ch': 2, 'pos': 0, 'method': 'LP', 'bound': 33739.0, 'lp_status': 0}
+{'L': 2, 'sense': 'max', 'ch': 2, 'pos': 499, 'method': 'LP', 'bound': 41025.0, 'lp_status': 0}
+{'L': 2, 'sense': 'max', 'ch': 3, 'pos': 0, 'method': 'LP', 'bound': 47113.0, 'lp_status': 0}
+{'L': 2, 'sense': 'max', 'ch': 3, 'pos': 1, 'method': 'LP', 'bound': 47113.0, 'lp_status': 0}
+{'L': 2, 'sense': 'max', 'ch': 2, 'pos': 498, 'method': 'MILP-infeasible', 'lp_bound': 59159.0, 'lp_status': 0}
+{'L': 2, 'sense': 'max', 'ch': 3, 'pos': 2, 'method': 'MILP-infeasible', 'lp_bound': 58289.0, 'lp_status': 0}
+{'L': 2, 'sense': 'max', 'ch': 2, 'pos': 2, 'method': 'MILP-infeasible', 'lp_bound': 61679.0, 'lp_status': 0}
+{'L': 2, 'sense': 'max', 'ch': 3, 'pos': 3, 'method': 'MILP-infeasible', 'lp_bound': 58289.0, 'lp_status': 0}
+{'L': 2, 'sense': 'max', 'ch': 3, 'pos': 498, 'method': 'LP', 'bound': 52574.0, 'lp_status': 0}
+{'L': 2, 'sense': 'max', 'ch': 3, 'pos': 499, 'method': 'LP', 'bound': 41525.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 2, 'pos': 0, 'method': 'LP', 'bound': -50652.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 2, 'pos': 1, 'method': 'LP', 'bound': -64012.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 2, 'pos': 2, 'method': 'MILP-infeasible', 'lp_bound': -80464.0, 'lp_status': 0}
+{'L': 2, 'sense': 'max', 'ch': 3, 'pos': 496, 'method': 'MILP-infeasible', 'lp_bound': 58289.0, 'lp_status': 0}
+{'L': 2, 'sense': 'max', 'ch': 3, 'pos': 100, 'method': 'MILP-infeasible', 'lp_bound': 58289.0, 'lp_status': 0}
+{'L': 2, 'sense': 'max', 'ch': 3, 'pos': 497, 'method': 'MILP-infeasible', 'lp_bound': 58289.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 2, 'pos': 497, 'method': 'MILP-infeasible', 'lp_bound': -80464.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 2, 'pos': 498, 'method': 'LP', 'bound': -54937.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 2, 'pos': 499, 'method': 'LP', 'bound': -45920.0, 'lp_status': 0}
+{'L': 2, 'sense': 'max', 'ch': 2, 'pos': 497, 'method': 'MILP-infeasible', 'lp_bound': 61679.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 2, 'pos': 3, 'method': 'MILP-infeasible', 'lp_bound': -80464.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 2, 'pos': 100, 'method': 'MILP-infeasible', 'lp_bound': -80464.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 2, 'pos': 496, 'method': 'MILP-infeasible', 'lp_bound': -80464.0, 'lp_status': 0}
+{'L': 2, 'sense': 'max', 'ch': 2, 'pos': 100, 'method': 'OPEN', 'lp_bound': 61679.0, 'lp_status': 0}
+{'L': 2, 'sense': 'max', 'ch': 2, 'pos': 3, 'method': 'OPEN', 'lp_bound': 61679.0, 'lp_status': 0}
+{'L': 2, 'sense': 'max', 'ch': 2, 'pos': 496, 'method': 'OPEN', 'lp_bound': 61679.0, 'lp_status': 0}
+A ('max', 0, 0, 0) 6821.000000000001 22606.0
+A ('max', 0, 1, 0) 8316.0 26797.0
+A ('max', 0, 2, 60) 344.9999999999998 16002.0
+A ('max', 0, 3, 60) 15012.0 32367.0
+A ('max', 0, 1, 60) -313.0 26797.0
+A ('max', 0, 2, 0) -2388.0 16002.0
+A ('max', 0, 0, 60) 1030.0 22606.0
+A ('max', 0, 3, 0) 10939.000000000016 27982.646857264655
+A ('max', 0, 4, 0) 30169.0 40005.0
+A ('max', 4, 1, 0) 4106.0 40437.84335708149
+A ('max', 4, 1, 60) 7423.0 40571.0
+A ('max', 4, 0, 0) 1611.9999999999973 21082.0
+A ('max', 0, 4, 60) 18071.0 40005.0
+A ('max', 4, 0, 60) 162.00000000000045 21082.0
+A ('max', 4, 2, 60) -4386.0 22352.0
+A ('max', 4, 2, 0) None 22256.7009776645
+A ('max', 4, 3, 0) 9348.0 36957.0
+A ('max', 4, 4, 60) -16769.0 15577.0
+A ('max', 4, 3, 60) 7561.0 36957.0
+A ('max', 4, 4, 0) 742.0 15276.545290099648
+A ('max', 8, 0, 0) 13046.0 14224.0
+A ('max', 8, 1, 0) 420.0 33863.187451273814
+A ('max', 8, 0, 60) 6957.0 14224.0
+A ('max', 8, 1, 60) 9315.0 33925.0
+A ('max', 8, 2, 0) 7009.0 35425.452296989984
+A ('max', 8, 3, 0) -5402.0 11684.0
+A ('max', 8, 4, 0) 23429.0 40005.0
+A ('max', 8, 3, 60) 7454.0 11684.0
+A ('max', 8, 2, 60) 10474.0 35836.0
+A ('max', 8, 4, 60) 11168.0 40005.0
+A ('max', 9, 0, 0) 8453.0 18542.0
+A ('max', 9, 0, 60) 7392.0 18542.0
+A ('max', 9, 1, 0) 602.9999999999995 33253.381612075136
+A ('max', 9, 2, 60) 9258.0 34528.0
+A ('max', 9, 1, 60) 20087.0 33269.0
+A ('max', 9, 3, 0) 11156.0 29591.0
+A ('max', 9, 3, 60) 9444.0 29591.0
+A ('max', 9, 4, 0) 16267.0 30607.0
+A ('max', 9, 2, 0) 5498.0 33789.49767001486
+A ('max', 9, 4, 60) 6799.0 30607.0
+A ('max', 15, 0, 60) 7800.0 34377.0
+A ('max', 15, 1, 0) 5904.0 31988.60486071654
+A ('max', 15, 1, 60) 14788.0 33260.0
+A ('max', 15, 0, 0) 4664.0 32226.941671611617
+A ('max', 15, 2, 0) None 39064.0
+A ('max', 15, 3, 0) None 12007.143498610087
+A ('max', 15, 2, 60) 466.0000000000333 39064.0
+A ('max', 15, 3, 60) 1349.0 12065.0
+A ('max', 15, 4, 0) None 22970.0
+A ('min', 0, 0, 0) -2619.0 -25448.459103639543
+A ('max', 15, 4, 60) 1183.0 22970.0
+A ('min', 0, 0, 60) -351.0 -29563.0
+A ('min', 0, 1, 0) None -17182.98915428911
+A ('min', 0, 1, 60) -4638.000000000002 -17185.0
+A ('min', 0, 2, 0) None -33069.0
+A ('min', 0, 2, 60) -12720.0 -33069.0
+A ('min', 0, 3, 0) -5468.0 -47371.0
+A ('min', 0, 3, 60) 7635.0 -47371.0
+A ('min', 0, 4, 0) None -15220.325048785378
+A ('min', 0, 4, 60) -9335.0 -15235.0
+A ('min', 2, 0, 0) None -16580.0
+A ('min', 2, 0, 60) -72.0 -16580.0
+A ('min', 2, 1, 0) None -35243.0
+A ('min', 2, 1, 60) -11484.0 -35243.0
+A ('min', 2, 2, 0) -1447.0 -34417.0
+A ('min', 2, 2, 60) -6073.0 -34417.0
+A ('min', 2, 3, 60) 15322.0 -12813.0
+A ('min', 2, 3, 0) None -12813.0
+A ('min', 2, 4, 0) -6753.0 -32872.331801906745
+A ('min', 2, 4, 60) -689.0 -33417.0
+A ('min', 4, 0, 0) -20684.0 -38583.44799830516
+A ('min', 4, 0, 60) -2263.0000000000005 -38913.0
+A ('min', 4, 1, 0) None -20875.25398790944
+A ('min', 4, 1, 60) -1740.0 -20955.0
+A ('min', 4, 2, 0) -1353.0 -34134.45789760222
+A ('min', 4, 3, 0) None -10493.696784553085
+A ('min', 4, 2, 60) -5520.0 -34530.0
+A ('min', 4, 3, 60) 5943.0 -10538.0
+A ('min', 4, 4, 0) -19400.0 -37846.0
+A ('min', 4, 4, 60) -16201.0 -37846.0
+A ('min', 10, 0, 0) None -51606.0
+A ('min', 10, 1, 0) -5749.0 -18669.0
+A ('min', 10, 2, 0) 2660.0 -10033.0
+A ('min', 10, 1, 60) -4274.0 -18669.0
+A ('min', 10, 0, 60) -1667.0 -51606.0
+A ('min', 10, 2, 60) 637.0 -10033.0
+A ('min', 10, 3, 0) -13063.000001 -45444.71411776786
+A ('min', 10, 3, 60) -4292.0 -45649.0
+A ('min', 10, 4, 0) -1708.0 -17947.0
+A ('min', 10, 4, 60) -3340.0 -17999.0
+B ('max', 0, 3, 0) PROVEN
+B ('max', 0, 3, 60) PROVEN
+B ('max', 0, 2, 0) PROVEN
+B ('max', 0, 0, 60) OPEN
+B ('max', 0, 2, 60) OPEN
+B ('max', 0, 1, 0) OPEN
+B ('max', 0, 4, 0) OPEN
+B ('max', 0, 0, 0) OPEN
+B ('max', 4, 0, 0) OPEN
+B ('max', 0, 1, 60) OPEN
+B ('max', 4, 2, 0) PROVEN
+B ('max', 0, 4, 60) OPEN
+B ('max', 4, 4, 0) PROVEN
+B ('max', 4, 0, 60) OPEN
+B ('max', 4, 1, 60) OPEN
+B ('max', 8, 1, 0) PROVEN
+B ('max', 4, 1, 0) OPEN
+B ('max', 8, 2, 0) PROVEN
+B ('max', 4, 2, 60) OPEN
+B ('max', 4, 3, 0) OPEN
+B ('max', 4, 3, 60) OPEN
+B ('max', 4, 4, 60) OPEN
+B ('max', 8, 0, 0) OPEN
+B ('max', 8, 3, 0) PROVEN
+B ('max', 8, 0, 60) OPEN
+B ('max', 8, 1, 60) OPEN
+B ('max', 8, 2, 60) OPEN
+B ('max', 9, 2, 0) PROVEN
+B ('max', 8, 3, 60) OPEN
+B ('max', 8, 4, 0) OPEN
+B ('max', 8, 4, 60) OPEN
+B ('max', 9, 0, 0) OPEN
+B ('max', 9, 0, 60) OPEN
+B ('max', 15, 0, 0) PROVEN
+B ('max', 9, 1, 0) OPEN
+B ('max', 9, 1, 60) OPEN
+B ('max', 15, 1, 0) PROVEN
+B ('max', 9, 2, 60) OPEN
+B ('max', 9, 3, 0) OPEN
+B ('max', 9, 3, 60) OPEN
+B ('max', 15, 2, 0) PROVEN
+B ('max', 9, 4, 0) OPEN
+B ('max', 9, 4, 60) OPEN
+B ('max', 15, 4, 0) PROVEN
+B ('max', 15, 3, 0) PROVEN
+B ('min', 0, 1, 0) PROVEN
+B ('min', 0, 0, 0) PROVEN
+B ('min', 0, 2, 0) PROVEN
+B ('min', 0, 0, 60) PROVEN
+B ('min', 0, 1, 60) PROVEN
+B ('max', 15, 4, 60) PROVEN
+B ('min', 0, 4, 0) PROVEN
+B ('max', 15, 0, 60) OPEN
+B ('min', 0, 4, 60) PROVEN
+B ('max', 15, 1, 60) OPEN
+B ('min', 4, 0, 0) PROVEN
+B ('min', 4, 1, 0) PROVEN
+B ('max', 15, 2, 60) OPEN
+B ('max', 15, 3, 60) OPEN
+B ('min', 0, 2, 60) OPEN
+B ('min', 0, 3, 0) OPEN
+B ('min', 0, 3, 60) OPEN
+B ('min', 4, 0, 60) OPEN
+B ('min', 10, 0, 0) PROVEN
+B ('min', 4, 1, 60) OPEN
+B ('min', 4, 2, 0) OPEN
+B ('min', 4, 3, 0) OPEN
+B ('min', 4, 2, 60) OPEN
+B ('min', 4, 3, 60) OPEN
+B ('min', 4, 4, 0) OPEN
+B ('min', 10, 3, 0) PROVEN
+B ('min', 4, 4, 60) OPEN
+B ('min', 10, 0, 60) OPEN
+B ('min', 10, 1, 0) OPEN
+B ('min', 10, 1, 60) OPEN
+B ('min', 10, 4, 0) PROVEN
+B ('min', 10, 2, 0) OPEN
+B ('min', 10, 2, 60) OPEN
+B ('min', 10, 3, 60) OPEN
+B ('min', 10, 4, 60) OPEN
+{'sense': 'max', 'ch': 0, 'edge': 132784, 'bias': 650, 'method': 'tap budgeted infeasibility', 'u': [21450, 25444, 14856, 31096, 39285], 'proven': False, 'open_taps': [0, 0, 1, 1, 2, 4, 4]}
+{'sense': 'max', 'ch': 4, 'edge': 132784, 'bias': 675, 'method': 'tap budgeted infeasibility', 'u': [19672, 38171, 20416, 34958, 14503], 'proven': False, 'open_taps': [0, 0, 1, 1, 2, 3, 3, 4]}
+{'sense': 'max', 'ch': 8, 'edge': 132784, 'bias': -1726, 'method': 'tap budgeted infeasibility', 'u': [14204, 33526, 35425, 11615, 39736], 'proven': False, 'open_taps': [0, 0, 1, 2, 3, 4, 4]}
+{'sense': 'max', 'ch': 9, 'edge': 132784, 'bias': -2433, 'method': 'tap budgeted infeasibility', 'u': [17137, 31433, 31009, 27024, 28610], 'proven': False, 'open_taps': [0, 0, 1, 1, 2, 3, 3, 4, 4]}
+{'sense': 'max', 'ch': 15, 'edge': 132784, 'bias': -1640, 'method': 'tap budgeted infeasibility', 'u': [32703, 32096, 36633, 11390, 21598], 'proven': False, 'open_taps': [0, 1, 2, 3]}
+{'sense': 'min', 'ch': 0, 'edge': -135933, 'bias': 650, 'method': 'tap budgeted infeasibility', 'u': [28100, 16504, 31964, 45097, 14914], 'proven': False, 'open_taps': [2, 3, 3]}
+{'sense': 'min', 'ch': 2, 'edge': -135933, 'bias': 4418, 'method': 'tap dual bounds', 'proven': True}
+{'sense': 'min', 'ch': 4, 'edge': -135933, 'bias': 675, 'method': 'tap budgeted infeasibility', 'u': [36734, 18658, 31062, 8568, 35641], 'proven': False, 'open_taps': [0, 1, 2, 2, 3, 3, 4, 4]}
+{'sense': 'min', 'ch': 10, 'edge': -135933, 'bias': 5852, 'method': 'tap budgeted infeasibility', 'u': [50444, 18368, 9784, 44891, 17658], 'proven': False, 'open_taps': [0, 1, 1, 2, 2, 3, 4]}
+conv2/ACC_TOP5   edge +54773: NOT proven [full cone, LP / infeasibility MILP]
+conv2/ACC_LOW5   edge -74958: UNREACHABLE (proven) [full cone, LP / infeasibility MILP]
+conv3/ACC_TOP5   edge +132784: NOT proven [tap decomposition]
+conv3/ACC_LOW5   edge -135933: NOT proven [tap decomposition]
+FAIL: conv2/ACC_TOP5: NOT proven
+FAIL: conv3/ACC_TOP5: NOT proven
+FAIL: conv3/ACC_LOW5: NOT proven
+prove-acc: FAIL (PASS = the PROVEN waivers are proven; not a validation of the coverage number with waivers)
+make: *** [Makefile:129: prove-acc] Error 1
+exit=2

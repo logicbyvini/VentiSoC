@@ -1,0 +1,126 @@
+{
+ "param_hash32": "4EBF3FF6",
+ "results": [
+  {
+   "bin": "conv2/ACC_TOP5",
+   "sense": "max",
+   "ch": 0,
+   "pos": 0,
+   "status": 0,
+   "bound": 29623.0,
+   "bound_json": 29623.0,
+   "edge": 43672,
+   "sound_and_closes": true
+  },
+  {
+   "bin": "conv2/ACC_TOP5",
+   "sense": "max",
+   "ch": 0,
+   "pos": 498,
+   "status": 0,
+   "bound": 36989.0,
+   "bound_json": 36989.0,
+   "edge": 43672,
+   "sound_and_closes": true
+  },
+  {
+   "bin": "conv2/ACC_TOP5",
+   "sense": "max",
+   "ch": 0,
+   "pos": 499,
+   "status": 0,
+   "bound": 26321.0,
+   "bound_json": 26321.0,
+   "edge": 43672,
+   "sound_and_closes": true
+  },
+  {
+   "bin": "conv2/ACC_LOW5",
+   "sense": "min",
+   "ch": 1,
+   "pos": 0,
+   "status": 0,
+   "bound": -36486.0,
+   "bound_json": -36486.0,
+   "edge": -71500,
+   "sound_and_closes": true
+  },
+  {
+   "bin": "conv2/ACC_LOW5",
+   "sense": "min",
+   "ch": 1,
+   "pos": 1,
+   "status": 0,
+   "bound": -59092.0,
+   "bound_json": -59092.0,
+   "edge": -71500,
+   "sound_and_closes": true
+  },
+  {
+   "bin": "conv2/ACC_LOW5",
+   "sense": "min",
+   "ch": 1,
+   "pos": 498,
+   "status": 0,
+   "bound": -70522.0,
+   "bound_json": -70522.0,
+   "edge": -71500,
+   "sound_and_closes": true
+  },
+  {
+   "bin": "conv2/ACC_LOW5",
+   "sense": "min",
+   "ch": 1,
+   "pos": 499,
+   "status": 0,
+   "bound": -57314.0,
+   "bound_json": -57314.0,
+   "edge": -71500,
+   "sound_and_closes": true
+  },
+  {
+   "bin": "conv2/ACC_LOW5",
+   "sense": "min",
+   "ch": 4,
+   "pos": 0,
+   "status": 0,
+   "bound": -33702.0,
+   "bound_json": -33702.0,
+   "edge": -71500,
+   "sound_and_closes": true
+  },
+  {
+   "bin": "conv2/ACC_LOW5",
+   "sense": "min",
+   "ch": 4,
+   "pos": 1,
+   "status": 0,
+   "bound": -50085.0,
+   "bound_json": -50085.0,
+   "edge": -71500,
+   "sound_and_closes": true
+  },
+  {
+   "bin": "conv2/ACC_LOW5",
+   "sense": "min",
+   "ch": 4,
+   "pos": 498,
+   "status": 0,
+   "bound": -65325.0,
+   "bound_json": -65325.0,
+   "edge": -71500,
+   "sound_and_closes": true
+  },
+  {
+   "bin": "conv2/ACC_LOW5",
+   "sense": "min",
+   "ch": 4,
+   "pos": 499,
+   "status": 0,
+   "bound": -58594.0,
+   "bound_json": -58594.0,
+   "edge": -71500,
+   "sound_and_closes": true
+  }
+ ]
+}

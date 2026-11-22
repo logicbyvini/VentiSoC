@@ -1,0 +1,37 @@
+python3 tb/scripts/prove_acc_reach.py --svh rtl/afib_params.svh --out build_V1/acc_reach.json \
+  --waivers tb/cov/afib_cov_waivers.el 
+{'L': 2, 'sense': 'max', 'ch': 0, 'pos': 0, 'method': 'LP', 'bound': 29623.0, 'lp_status': 0}
+{'L': 2, 'sense': 'max', 'ch': 0, 'pos': 498, 'method': 'LP', 'bound': 36989.0, 'lp_status': 0}
+{'L': 2, 'sense': 'max', 'ch': 0, 'pos': 499, 'method': 'LP', 'bound': 26321.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 1, 'pos': 0, 'method': 'LP', 'bound': -36486.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 1, 'pos': 1, 'method': 'LP', 'bound': -59092.0, 'lp_status': 0}
+{'L': 2, 'sense': 'max', 'ch': 0, 'pos': 2, 'method': 'WITNESS', 'lp_bound': 50070.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 1, 'pos': 2, 'method': 'MILP-infeasible', 'lp_bound': -72046.0, 'lp_status': 0}
+{'L': 2, 'sense': 'max', 'ch': 0, 'pos': 496, 'method': 'WITNESS', 'lp_bound': 50070.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 1, 'pos': 3, 'method': 'MILP-infeasible', 'lp_bound': -72046.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 1, 'pos': 498, 'method': 'LP', 'bound': -70522.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 1, 'pos': 499, 'method': 'LP', 'bound': -57314.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 4, 'pos': 0, 'method': 'LP', 'bound': -33702.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 4, 'pos': 1, 'method': 'LP', 'bound': -50085.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 1, 'pos': 100, 'method': 'MILP-infeasible', 'lp_bound': -72046.0, 'lp_status': 0}
+{'L': 2, 'sense': 'max', 'ch': 0, 'pos': 3, 'method': 'WITNESS', 'lp_bound': 50070.0, 'lp_status': 0}
+{'L': 2, 'sense': 'max', 'ch': 0, 'pos': 100, 'method': 'WITNESS', 'lp_bound': 50070.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 1, 'pos': 496, 'method': 'MILP-infeasible', 'lp_bound': -72046.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 1, 'pos': 497, 'method': 'MILP-infeasible', 'lp_bound': -72046.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 4, 'pos': 498, 'method': 'LP', 'bound': -65325.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 4, 'pos': 499, 'method': 'LP', 'bound': -58594.0, 'lp_status': 0}
+{'L': 2, 'sense': 'max', 'ch': 0, 'pos': 497, 'method': 'WITNESS', 'lp_bound': 50070.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 4, 'pos': 100, 'method': 'WITNESS', 'lp_bound': -77898.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 4, 'pos': 496, 'method': 'WITNESS', 'lp_bound': -77898.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 4, 'pos': 3, 'method': 'WITNESS', 'lp_bound': -77898.0, 'lp_status': 0}
+{'L': 2, 'sense': 'max', 'ch': 0, 'pos': 1, 'method': 'OPEN', 'lp_bound': 45498.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 4, 'pos': 2, 'method': 'WITNESS', 'lp_bound': -77898.0, 'lp_status': 0}
+{'L': 2, 'sense': 'min', 'ch': 4, 'pos': 497, 'method': 'OPEN', 'lp_bound': -77898.0, 'lp_status': 0}
+conv2/ACC_TOP5   edge +43672: NOT proven [full cone, LP / infeasibility MILP]
+conv2/ACC_LOW5   edge -71500: NOT proven [full cone, LP / infeasibility MILP]
+FAIL: conv2/ACC_TOP5: NOT proven
+FAIL: conv2/ACC_LOW5: NOT proven
+FAIL: waiver file is for ['772D2AC1'], svh is 4EBF3FF6
+prove-acc: FAIL (PASS = the PROVEN waivers are proven; not a validation of the coverage number with waivers)
+make: *** [Makefile:129: prove-acc] Error 1
+exit=2

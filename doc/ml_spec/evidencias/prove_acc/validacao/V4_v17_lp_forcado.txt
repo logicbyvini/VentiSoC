@@ -1,0 +1,36 @@
+python3 tb/scripts/prove_acc_reach.py --svh rtl/afib_params.svh --out build_V4/acc_reach.json \
+  --waivers tb/cov/afib_cov_waivers.el --lp-time-limit 1e-9
+{'L': 2, 'sense': 'max', 'ch': 2, 'pos': 100, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'max', 'ch': 2, 'pos': 2, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'max', 'ch': 2, 'pos': 497, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'max', 'ch': 2, 'pos': 3, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'max', 'ch': 2, 'pos': 496, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'max', 'ch': 3, 'pos': 0, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'max', 'ch': 2, 'pos': 499, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'max', 'ch': 2, 'pos': 0, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'max', 'ch': 2, 'pos': 498, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'max', 'ch': 3, 'pos': 3, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'max', 'ch': 3, 'pos': 100, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'max', 'ch': 3, 'pos': 1, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'max', 'ch': 3, 'pos': 496, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'max', 'ch': 3, 'pos': 497, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'max', 'ch': 3, 'pos': 499, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'max', 'ch': 3, 'pos': 2, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'max', 'ch': 2, 'pos': 1, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'min', 'ch': 2, 'pos': 0, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'min', 'ch': 2, 'pos': 2, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'min', 'ch': 2, 'pos': 1, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'min', 'ch': 2, 'pos': 3, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'min', 'ch': 2, 'pos': 100, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'min', 'ch': 2, 'pos': 496, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'max', 'ch': 3, 'pos': 498, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'min', 'ch': 2, 'pos': 499, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'min', 'ch': 2, 'pos': 498, 'method': 'OPEN', 'lp_status': 1}
+{'L': 2, 'sense': 'min', 'ch': 2, 'pos': 497, 'method': 'OPEN', 'lp_status': 1}
+conv2/ACC_TOP5   edge +54773: NOT proven [full cone, LP / infeasibility MILP]
+conv2/ACC_LOW5   edge -74958: NOT proven [full cone, LP / infeasibility MILP]
+FAIL: conv2/ACC_TOP5: NOT proven
+FAIL: conv2/ACC_LOW5: NOT proven
+prove-acc: FAIL (PASS = the PROVEN waivers are proven; not a validation of the coverage number with waivers)
+make: *** [Makefile:129: prove-acc] Error 1
+exit=2

@@ -9,7 +9,8 @@
 #   make cov                     URG reports of build/cov.vdb: build/urgReport_raw and build/urgReport (waivers applied)
 #   make verdi                   open waves (compile/sim with DUMP=1)
 #   make verdi-cov               open build/cov.vdb in Verdi with the waivers of build/urgReport
-#   make prove-acc               reachability proofs of the cg_acc 5 % bins (waiver evidence, needs scipy)
+#   make prove-acc               reachability proofs of the cg_acc 5 % bins (waiver evidence, needs scipy;
+#                                exit != 0 if a PROVEN waiver is not proven)
 #
 # Clinical vectors (TP03 / TP05 / TP17): exported by afib_export_ext/export_weights.py from the
 # labeled test split. When CLIN_VEC_DIR exists, `regress` runs CLIN_TESTS against it (TP05 needs the
@@ -120,9 +121,13 @@ verdi-cov:
 
 # Evidence of the cg_acc waivers (tb/env/afib_cov.sv, AFIB-COV-W*): exact MILP / LP bounds of the
 # Conv2 / Conv3 / FC accumulator cones against the 5 % bin edges of afib_cov::acc_bin.
+# Exit != 0 unless every PROVEN waiver of $(WAIVERS) (header table) is proven for this svh (hash).
+# PROVE_FLAGS: extra options, e.g. --attempt-conv3, --require-proven <bins> (override).
+PROVE_FLAGS ?=
 prove-acc:
 	@mkdir -p $(BUILD)
-	$(PYTHON) tb/scripts/prove_acc_reach.py --svh rtl/afib_params.svh --out $(BUILD)/acc_reach.json
+	$(PYTHON) tb/scripts/prove_acc_reach.py --svh rtl/afib_params.svh --out $(BUILD)/acc_reach.json \
+	  $(if $(WAIVERS),--waivers $(WAIVERS)) $(PROVE_FLAGS)
 
 clean:
 	rm -rf $(BUILD) simv* csrc *.log ucli.key vc_hdrs.h DVEfiles verdiLog novas* *.vpd *.fsdb
