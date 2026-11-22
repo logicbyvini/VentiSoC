@@ -284,3 +284,17 @@ Também registrado no cap. 6:
 - Fora do git: `data/raw/` (136 MB, sha256 contra a PhysioNet) e `data/cache/` (318 MB, sha256 no `MANIFEST.sha256`). Push: o autor faz.
 - **Acréscimo (mesma sessão):** saturação conferida. Nos registros da CUDB, os dois trilhos do ADC são atingidos (−2048: 35 662 amostras; +2047: 30 423; os dois em 27 registros), e −2047 só 10 vezes (`ml/vf/target_hw_v2/results/contagens_v2.txt:56-57`).
 - **Trava da D7, obrigatória antes da PARADA 2:** a regra de escolha da precisão do hls4ml na fold4 tem de estar commitada **antes do primeiro acesso ao teste**. Sem esse commit, o teste do csim (17a) não é permitido. O §9 do PROTOCOLO (l. 147) tem uma regra incompleta: falta desempate entre I = 6 e I = 8, falta o que fazer se nenhum W passar e falta definir o S de referência. Pergunta ao autor na PARADA 1.
+- **Acréscimo (mesma sessão, depois da aprovação da PARADA 1):**
+  - `529125d`: decisões da PARADA 1 e regra completa da D7, no PROTOCOLO §12.3:
+    - guarda por classe;
+    - filtro do `target_hw` antigo;
+    - co-primária VFDB = OOF do CV;
+    - teste por sujeito e macro;
+    - NaN descartado;
+    - "10 h" = tempo de relógio.
+  - `eb0c9a4`: C3 independente, 30/30 OK, controle negativo 10/10 (`evidencias/target_hw_v2_c3_independente.txt`).
+  - `ca4273d`: E7 (`train.py`, `prune.py`, `avalia.py`, `roda_fase1.sh`), commitados antes de rodar.
+  - **E8 + E9 em execução** desde 2026-11-22, destacadas com `nohup setsid`:
+    - log em `ml/vf/target_hw_v2/logs/fase1/roda_fase1.log`;
+    - o script retoma do ponto onde parou: basta rodar `bash src/roda_fase1.sh` de novo.
+  - Depois: `python src/avalia.py` → `results/cv_resumo.*` → PARADA 2. **Nenhum acesso ao teste.**
