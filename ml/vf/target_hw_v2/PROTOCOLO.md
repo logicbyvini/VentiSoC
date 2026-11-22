@@ -1,0 +1,208 @@
+# PROTOCOLO — Retreino do modelo de FV para hardware (target_hw_v2)
+
+**Estado: RASCUNHO PARA APROVAÇÃO (Fase 0, 2026-11-21). Nenhum treino foi executado.**
+Itens marcados **[DECISÃO]** dependem do autor. Depois da aprovação, este documento é congelado e
+qualquer mudança vai para o *Registro de mudanças* (§13) com data e motivo.
+
+---
+
+## 1. Achados da auditoria que motivam o protocolo
+
+| # | Achado | Evidência |
+|---|---|---|
+| A1 | **Rótulo da classe FV estava errado.** Modelos antigos rotulavam o registro CUDB inteiro como FV. No CUDB a FV ocupa só o trecho entre `[` e `]`; o início médio é 5:47 ± 2:01 após o começo do registro (documentação PhysioNet/CUDB). O VF_HW antigo lia só as primeiras 35 000 amostras (140 s): **0 de 872 janelas "FV" de treino e 0 de 220 de teste estavam dentro de FV anotada**. No VF_BASE (registro inteiro), só 28,6 % (treino) e 20,8 % (teste) estavam. | `results/audit/old_label_audit.csv`, `src/audit_old_labels.py` |
+| A1b | As 220 janelas de teste reconstruídas batem com o CSV antigo: `sensibilidade_FV` 0,98636… = 217/220 e `precisao_FV` 0,834615… = 217/260. As 202 do VF_BASE batem com o suporte VT/VF de `metrics_report_paper.txt`. Ressalva: os argumentos reais das execuções antigas não foram registrados; a reconstrução assume os padrões do código. | `ml/vf/target_hw/results/performance_metrics_3classes.csv`, `ml/vf/baseline/results/metrics_report_paper.txt` |
+| A2 | Classe Normal antiga = registros MITDB inteiros, também sem consultar anotações (ex.: 106 tem bigeminismo e VT; 230 tem pré-excitação). | `results/audit/annotation_audit.csv` |
+| A3 | Seleção no teste: early stopping, ReduceLROnPlateau e checkpoint usavam `test_loader`. | `ml/vf/target_hw/src/model.py`, linhas 340–445 |
+| A4 | Janela: 1250 amostras no treino; 1000 no HLS (`input_t`), no TorchScript (`export_model.py`) e no RTL (`cnn_top.sv`, AvgPool 40 = 1000/5/5). | arquivos citados |
+| A5 | MITDB/NSTDB (360 Hz) não reamostrados nos baselines; no VF_HW, reamostragem linear sem anti-aliasing. | código antigo |
+| A6 | Procedência quebrada: dois `*_PODADA.pt` homônimos; `OutputDir` do hls4ml de outro projeto; só csynth, sem csim/cosim. | README raiz; `hls4ml_config.yml` |
+| A7 | hls4ml 1.3.0 (ambiente local) **não aceita `AdaptiveAvgPool1d`**; `AvgPool1d(40)` funciona e é o que o RTL implementa. csim (compile + predict) funciona com o GCC 16.2.1 local. | `logs/phase0/smoke_hls4ml.log` |
+| A8 | Não há Vitis HLS nem Vivado na máquina: síntese, timing e cosim não podem ser executados aqui. | `which vitis_hls vivado` |
+| A9 | Downloads conferidos contra `SHA256SUMS.txt` da PhysioNet: 213/213 arquivos `.hea`/`.atr` OK. | §11 |
+
+## 2. Bases de dados (PhysioNet, versão 1.0.0 de cada uma)
+
+| Base | Uso | Fs | Sujeitos | Rótulo usado |
+|---|---|---|---|---|
+| VFDB (`vfdb`) | FV e não-FV | 250 Hz | 22 registros = 22 sujeitos | anotações de ritmo `aux_note` |
+| CUDB (`cudb`) | só FV | 250 Hz | 35 registros = 35 sujeitos | trecho entre `[` e `]` |
+| MITDB (`mitdb`) | não-FV (e FV do 207) | 360 Hz | 48 registros, **47 sujeitos (201 e 202 são o mesmo paciente)** | anotações de ritmo `aux_note` |
+| NSTDB (`nstdb`) | fonte de ruído (bw, em, ma) | 360 Hz | — | — |
+
+Derivação: canal 0 de todos os registros. Registros lidos inteiros (sem truncar em N amostras).
+
+## 3. Definição de classes e janelas
+
+Janela = **1000 amostras a 250 Hz (4 s)**, em todo o fluxo (treino, poda, hls4ml, vetores de teste).
+
+| Classe | Definição |
+|---|---|
+| 0 — não-FV | Ritmo anotado em VFDB/MITDB exceto VT, VF, VFIB, VFL, NOISE, ASYS e trechos sem rótulo. Inclui N, AFIB, AFL, B, T, BI, NOD, SVTA, PM, IVR, etc. |
+| 1 — FV | VFDB `(VF`, `(VFIB`, `(VFL`; MITDB `(VFL`; CUDB entre `[` e `]`. **[DECISÃO D1]** incluir VT (`(VT`)? Proposta: **não** (classe = FV/flutter, coerente com o nome do alvo). Nesse caso as janelas de VT ficam fora do treino e da seleção, e no teste se reporta uma única vez, de forma descritiva, a fração classificada como FV. |
+| 2 — ruído | Janela da classe 0 com ruído NSTDB somado (§4.3), como no artigo de referência (Seção II-B: ruído somado a segmentos não-VT/VF). **[DECISÃO D3]** Proposta: ruído sintético como no artigo, e não ruído puro como nos modelos antigos. |
+
+Regras de pureza:
+- A janela só é aceita se estiver inteiramente dentro de um trecho de uma única classe.
+- Margem de guarda de **2 s** em torno de toda transição de rótulo (inclusive `[`/`]`, porque a PhysioNet descreve o início da FV no CUDB como aproximado).
+- Trechos do CUDB fora de `[...]` são **excluídos**: as anotações "não são definitivas", todos os batimentos estão marcados como normais e a VT precede a FV. **[DECISÃO D2]** confirmar a exclusão.
+
+Disponível antes da margem de guarda (`results/audit/window_counts.csv`): FV 1664 janelas em 42 sujeitos (CUDB 926, VFDB 705, MITDB 33); VT 1287; não-FV 28 603; 104 sujeitos.
+**Risco de atalho:** o CUDB fornece 56 % das janelas de FV e nenhuma de não-FV, então "ser do CUDB" pode substituir "ser FV". Mitigação no §6 (métricas restritas ao VFDB).
+
+## 4. Pré-processamento (idêntico em treino, validação e teste)
+
+1. Leitura do canal 0, registro inteiro.
+2. MITDB e NSTDB: 360 → 250 Hz com `scipy.signal.resample_poly(up=25, down=36)` (FIR polifásico com anti-aliasing). Os índices das anotações são multiplicados por 250/360 e arredondados.
+3. Construção de cada janela a partir do sinal reamostrado bruto, no intervalo [início − 10 s, início + 4 s). Janelas sem 10 s de histórico são descartadas.
+4. (Só classe 2) Ruído somado em todo o intervalo de 14 s **antes** da filtragem (§4.3).
+5. Filtro Butterworth passa-faixa de ordem 4, 0,5–25 Hz, **causal** (`sosfilt`, implementável no host em fluxo contínuo), aplicado aos 14 s. Os 10 s iniciais (transitório) são descartados e as últimas 1000 amostras são mantidas.
+6. Normalização por janela: (x − mediana)/IQR, seguida de 5·tanh(x/5). Janelas com IQR < 1e-4 ou NaN são descartadas. **Nenhuma estatística é ajustada no conjunto de dados**: tudo é por janela, então não há o que vazar.
+7. Passo das janelas: **500 no treino** (sobreposição de 50 % só dentro de registros de treino) e **1000 na validação e no teste** (sem sobreposição). Como a divisão é por sujeito, nenhuma janela atravessa conjuntos.
+
+### 4.3 Classe ruído
+- Fontes: NSTDB `bw`, `em`, `ma` (reamostrados para 250 Hz) e ruído gaussiano branco; o tipo é sorteado com probabilidade uniforme.
+- Cada registro NSTDB é cortado em **6 blocos contíguos no tempo**, um por grupo (teste + 5 dobras). Cada grupo só usa o seu bloco.
+- **SNR medida no sinal filtrado** (os 4 s finais de sinal limpo filtrado × ruído filtrado, separadamente; o filtro é linear), sorteada uniformemente em **[−6, 0] dB**.
+- Por sujeito, 25 % das posições de janela da classe 0 são sorteadas (semente fixa) e convertidas em ruído; essas posições **saem** da classe 0 (sem duplicar a mesma posição em duas classes).
+- As janelas de ruído são geradas **uma vez**, salvas em `data/cache/` e registradas no `MANIFEST.sha256`.
+
+## 5. Divisão por sujeito
+
+Script `src/make_split.py`, semente 20261121:
+- Estratos (base, tem_FV).
+- Ordenação por nº de janelas de FV, com distribuição em serpentina entre 6 grupos.
+- Grupo de teste sorteado.
+
+`data/split_v1.json` é uma **proposta**: depende de D1/D2 e da margem de guarda. Após as decisões, o mesmo script, sem outra mudança, gera `split_v2.json`, que é congelado antes de qualquer treino.
+
+Proposta atual (split_v1):
+
+| Grupo | Sujeitos | c/ FV | Jan. FV | Jan. VT | Jan. não-FV | Maior sujeito (% da FV do grupo) |
+|---|---|---|---|---|---|---|
+| **teste** | 17 | 6 | 253 | 277 | 4465 | vfdb_426 (64 %) |
+| fold0 | 17 | 5 | 366 | 100 | 5116 | vfdb_430 (75 %) |
+| fold1 | 17 | 8 | 346 | 168 | 4496 | vfdb_422 (37 %) |
+| fold2 | 17 | 7 | 229 | 326 | 4572 | cudb_cu07 (35 %) |
+| fold3 | 18 | 8 | 226 | 177 | 4929 | cudb_cu01 (32 %) |
+| fold4 | 18 | 8 | 244 | 239 | 5025 | cudb_cu20 (27 %) |
+
+Teste: cu06, cu14, cu16, cu24, cu28, cu34; mitdb 105, 107, 203, 208, 212, 215, 220; vfdb 426, 427, 607, 615.
+
+Dominância por sujeito (vfdb_426 = 64 % da FV do teste; vfdb_430 = 75 % do fold0) → a sensibilidade **macro por sujeito** é métrica co-primária (§6).
+
+**Validação:** validação cruzada agrupada em 5 dobras sobre os 87 sujeitos não-teste para todas as decisões (§7). A validação simples teria 5–8 sujeitos com FV, pouco demais.
+
+## 6. Métricas (definidas antes dos resultados)
+
+- Decisão: **argmax** dos 3 logits, sem limiar ajustável (é o que firmware e RTL fazem).
+- **Se_FV (janela)**: janelas de FV preditas como FV ÷ janelas de FV.
+- **Se_FV (macro‑sujeito)**: média, entre sujeitos com ≥ 1 janela de FV no conjunto, da sensibilidade de cada sujeito.
+- **Sp_FV**: janelas **não-FV (classe 0 + classe 2)** não preditas como FV ÷ janelas não-FV.
+- **PPV_FV**, F1 macro (3 classes), acurácia balanceada (3 classes), recall de cada classe, matriz de confusão 3×3, AUC FV-vs-resto (softmax).
+- **Escore de seleção S = √(Se_FV macro‑sujeito × Sp_FV).**
+- Relatórios obrigatórios no teste:
+  - tabela por sujeito;
+  - métricas por base;
+  - **verificação de atalho: Se_FV e Sp_FV restritas aos sujeitos do VFDB** (mesmos pacientes nas duas classes);
+  - janelas limpas classificadas como ruído (perda de monitorização);
+  - fração das janelas de VT classificadas como FV (descritivo, se D1 = sem VT).
+- Curvas por época: treino e validação medidos do mesmo jeito (modo `eval`, janelas limpas sem augmentation, argmax, mesma perda). Para a curva, o treino usa as janelas com passo 1000.
+
+## 7. Treino (Fase 1 — modelo denso)
+
+- Arquitetura densa **fixa** (não há busca de arquitetura):
+  - Conv1d(1→16, k11, p5, sem bias) + BN + ReLU + MaxPool(5)
+  - Conv1d(16→32, k7, p3) + BN + ReLU + MaxPool(5)
+  - Conv1d(32→48, k5, p2) + BN + ReLU + **AvgPool1d(40)**
+  - Flatten, Dropout(0,4), Linear(48→3)
+  - É a topologia antiga com o pooling final compatível com hls4ml e RTL.
+- Perda: entropia cruzada. Otimizador AdamW, lr 1e-3, weight decay 1e-3, batch 64, máximo de 60 épocas.
+- ReduceLROnPlateau (fator 0,5, paciência 4) e early stopping (paciência 10), ambos sobre **S na validação da dobra**. Checkpoint = melhor S na validação.
+- Amostragem: `WeightedRandomSampler` com peso ∝ (1/N_classe) × n_(sujeito,classe)^−0,5, renormalizado por classe. Época = nº de janelas de treino.
+- Augmentation (só treino): ganho U(0,85; 1,15) e inversão de polaridade p = 0,5. Ruído e espículas sintéticas **não** entram (confundiriam a classe 2).
+- Sementes: **0, 1, 2**. CV: 5 dobras × 3 sementes. Resultado reportado como média ± desvio padrão (por dobra e global).
+- **Candidato final (denso):**
+  - treino nas dobras 0–3, validação na **fold4**;
+  - fold4 foi fixada pela regra "dobra com menor participação do maior sujeito na FV" (27 %), decidida antes de qualquer resultado;
+  - semente 0;
+  - early stopping e checkpoint pela fold4.
+  - As sementes 1 e 2 na mesma partição são treinadas e reportadas na validação; **não** são escolhidas nem avaliadas no teste. **[DECISÃO D6]**
+
+## 8. Poda (Fase 2)
+
+- Poda **estruturada por filtro, norma L1** (como antes; reduz canais, o que hls4ml e RTL aproveitam).
+- Retenções r ∈ {1,0; 0,75; 0,5; 0,4; 0,3; 0,25; 0,2}, com canais = max(1, ⌊c·r⌋) por camada.
+- Cada modelo denso de cada (dobra, semente) é podado e passa por fine-tuning de até 20 épocas (lr 3e-4, mesma regra de early stopping na dobra de validação).
+- **Regra de escolha:**
+  - menor retenção (menos MACs) com média CV de S ≥ S_denso − 1,0 pp **e** Se_FV macro‑sujeito ≥ denso − 2,0 pp;
+  - desempate: menos MACs, depois menos parâmetros.
+- Custo de cada ponto, analítico, porque não há síntese local: parâmetros, MACs por janela e multiplicadores estimados ≈ Σ_camadas (n_in·k·n_out)/ReuseFactor.
+- Candidato final podado = poda do candidato denso final + fine-tuning com validação na fold4.
+
+## 9. hls4ml (Fase 3)
+
+- hls4ml 1.3.0, backend **Vitis** (o projeto antigo foi gerado no Vitis HLS 2023.2), parte xc7z020clg400-1, `io_stream`, Strategy Resource.
+- OutputDir: `target_hw_v2/hls/<versão>/`.
+- **Precisão:** grade ap_fixed<W,I> com W ∈ {10, 12, 14, 16, 18} e I ∈ {6, 8} (acumuladores `auto`). Escolha na **fold4**: menor W com concordância de argmax HLS×PyTorch ≥ 99,5 % e queda de S ≤ 0,5 pp.
+- **ReuseFactor** não altera a numérica do csim, então não é escolhido por concordância. É escolhido pelo orçamento: o menor RF cuja estimativa de multiplicadores fique ≤ 50 % dos DSPs.
+- csim (`compile` + `predict`): métricas na fold4 e concordância com o PyTorch.
+- Síntese, cosim e timing: **não executáveis aqui** (A8). O projeto é gerado pronto (`build_prj.tcl`) e o README lista os comandos pendentes.
+
+### Orçamento alvo na Zynq-7020 (xc7z020clg400-1) **[DECISÃO D4]**
+
+| Recurso | Disponível | Alvo (≤ 50 %) | Antigo (estimativa csynth) |
+|---|---|---|---|
+| LUT | 53 200 | ≤ 26 600 | 42 073 (79 %) |
+| FF | 106 400 | ≤ 53 200 | 85 855 (80 %) |
+| BRAM_18K | 280 | ≤ 140 | 170 (60 %) |
+| DSP | 220 | ≤ 110 | 57 (25 %) |
+| Relógio | — | **100 MHz (10 ns)** | alvo 5 ns, estimado 7,966 ns |
+| Latência | — | ≤ 1 ms por janela de 4 s | 0,274 ms |
+
+A margem de 50 % deixa espaço para DMA/AXI e para a lógica do PS-PL. 100 MHz é realista: a estimativa antiga não fechou 200 MHz, e 100 MHz é o FCLK padrão da PYNQ-Z2.
+
+## 10. Teste (Fase 4)
+
+- Avaliado **uma vez**, depois de congelados: denso final (s0), podado final (s0) e csim HLS do podado. Mais nenhum.
+- Se o novo modelo for pior que o antigo, isso é resultado.
+- Comparação com os modelos antigos: números **como relatados** nos arquivos antigos, marcados como **não comparáveis** (outros sujeitos, janela de 1250 amostras, rótulo de FV incorreto — A1, seleção no teste — A3). **Não** reavaliar os checkpoints antigos no novo teste: o mitdb_105 (agora no teste) estava no treino do VF_HW antigo. **[DECISÃO D5]**
+
+## 11. Procedência
+
+- Downloads em `data/raw/<base>/` conferidos contra `SHA256SUMS.txt` da PhysioNet antes de usar (feito na Fase 0 para `.hea`/`.atr`; os `.dat` serão conferidos no download).
+- Checkpoints: `weights/<estágio>_<config>_f<val>_s<semente>_<AAAAMMDD>.pt`, sha256 no `MANIFEST.sha256`. Os scripts **recusam sobrescrever**.
+- Logs, `training_history.json`, curvas e saídas do hls4ml ficam em `target_hw_v2/` (`logs/`, `results/`, `hls/`), nunca em `/tmp`.
+- Cache de janelas: `data/cache/windows_<split>.npz` com hash no manifesto.
+- Ambiente: conda `spyder-env` (torch 2.12.1, wfdb 4.3.1, hls4ml 1.3.0, scipy 1.18.1, numpy 2.5.4, scikit-learn 1.9.0), GCC 16.2.1, CPU.
+- `.gitignore` local ignora `data/raw/` e `data/cache/`.
+
+Hashes dos artefatos da Fase 0:
+```
+61dc366e03ec4048f3bd84ad51c47fb3a9276ba6c6abda43437c7b096e55dd10  src/audit_annotations.py
+ab8518c98967f24247b5c2bf619ee823a5a8148c2bf4244db60bea729cbe9f91  src/audit_old_labels.py
+344f9c400ee094a9f679cd587d3f8bf3e553d89154fdd1ef8df9a2210eacb58d  src/audit_window_counts.py
+327fdd75455693273a8f0cdeecb1a040c6b90eaed4748a7d40ac35a5da86496e  src/make_split.py
+e0b859b3f3c675ebb50440570575dd146994d3254a662cc49aca6bc5eb9d32c9  src/smoke_hls4ml.py
+e7c87736af053e5110b9c07d9c08e1d6313bcacbabacaa206d2afa54fb7ab738  results/audit/annotation_audit.csv
+564f0c7fe8c80127a73ea699dff371adffb66ad5b20b1d458ef20fe6dadd6e07  results/audit/annotation_audit.json
+e4a4aa6c01894725901240a2c0649e044c89e131ee3a23d47e7b98484ce7dcc4  results/audit/old_label_audit.csv
+6bd6f0b87f9b870365a1e8271ce9fbc59bedd8baf684623cd890740f53c43a69  results/audit/window_counts.csv
+ff61b05a5b918bbd36109c0fe33fa6698688b81610067288fa3a6439338e2266  data/split_v1.json   (proposta)
+```
+
+## 12. Decisões pendentes
+| ID | Pergunta | Proposta |
+|---|---|---|
+| D1 | VT na classe FV? | Não; VT reportada de forma descritiva no teste |
+| D2 | Excluir CUDB fora de `[...]`? | Sim |
+| D3 | Classe ruído: sintética (artigo) ou ruído puro (modelos antigos)? | Sintética, SNR −6 a 0 dB |
+| D4 | Relógio e orçamento | 100 MHz; ≤ 50 % de cada recurso |
+| D5 | Comparação com os modelos antigos | Números como relatados, marcados como não comparáveis; sem reavaliar os checkpoints antigos |
+| D6 | Sementes 1 e 2 no teste? | Não (só validação) |
+
+## 13. Registro de mudanças
+| Data | Mudança | Motivo |
+|---|---|---|
+| 2026-11-21 | Criação do rascunho | Fase 0 |
+| 2026-11-21 | `logs/phase0/smoke_hls4ml.log` contém só a 2ª execução (com AvgPool1d(40)); a 1ª, com AdaptiveAvgPool1d, falhou com `Exception: Unsupported layer AdaptiveAvgPool1d` e o log foi sobrescrito | registro de procedência |
