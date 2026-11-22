@@ -3,6 +3,7 @@
 # T105 = 6,94 h de relógio ≤ 10 h → 105). Sequencial, 8 threads por rodada (como no cronômetro).
 # Retoma: pula a rodada que já tem resumo.json. Para na primeira falha. Nunca lê o teste.
 # Uso (a partir de ml/vf/target_hw_v2/): nohup setsid bash src/roda_fase1.sh > logs/fase1/roda_fase1.log 2>&1 &
+# (retomada da E9, 2026-11-22: log em logs/fase2/roda_fase2.log, para preservar o log da 1ª execução)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=(conda run --no-capture-output -n spyder-env python -W ignore)
@@ -18,10 +19,10 @@ done
 echo "fim E8 / inicio E9: $(date -Iseconds)"
 for s in 0 1 2; do
   for k in 0 1 2 3 4; do
-    for r in 1.0 0.75 0.5 0.4 0.3 0.25 0.2; do
-      rr=$(printf '%.2f' $r)
+    # lista literal (PROTOCOLO §8, l. 138; src/prune.py:33); sem printf, que depende da locale (pt_BR: vírgula decimal)
+    for rr in 1.00 0.75 0.50 0.40 0.30 0.25 0.20; do
       [[ -f results/fase2/poda_r${rr}_f${k}_s${s}/resumo.json ]] && { echo "pula poda r$rr f$k s$s"; continue; }
-      "${PY[@]}" src/prune.py --val fold$k --seed $s --r $r > logs/fase2/poda_r${rr}_f${k}_s${s}.log 2>&1
+      "${PY[@]}" src/prune.py --val fold$k --seed $s --r $rr > logs/fase2/poda_r${rr}_f${k}_s${s}.log 2>&1
       tail -1 logs/fase2/poda_r${rr}_f${k}_s${s}.log
     done
   done
