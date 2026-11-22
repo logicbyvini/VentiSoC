@@ -1,4 +1,4 @@
-> **Aviso (2026-11-21):** número de 17/11 (v17, `772D2AC1`; hash inferido de `hw/af/frontend/build/acc_reach_smoke.json:2`, arquivo local não versionado, e do svh no commit `53afa85`, pois o log da regressão não grava o hash). Número vigente (v18, `4EBF3FF6`): 95,25 % bruto; 95,97 % só com a ressalva dos waivers. Ver `doc/ml_spec/handoff_cap7.md` §9.
+> **Aviso (2026-11-21):** número de 17/11 (v17, `772D2AC1`; hash inferido de `hw/af/frontend/build/acc_reach_smoke.json:2`, arquivo local não versionado, e do svh no commit `53afa85`, pois o log da regressão não grava o hash). Número vigente (v18, `4EBF3FF6`): 95,25 % bruto. Os waivers abaixo valem só para 772D2AC1. No v18, W1/W2 foram refutados (`doc/ml_spec/evidencias/prove_acc/`) e W3–W5 nunca foram provados; não há número com waivers. Ver `doc/ml_spec/handoff_cap7.md` §9 e §10.
 
 # Functional-coverage waivers — `afib_cov` (vPlan Rev. 2.0, Sections 7 and 8)
 

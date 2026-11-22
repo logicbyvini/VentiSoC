@@ -1,0 +1,67 @@
+Pendencia 3 (§8), item c: bound analitico do acumulador da Conv2, v18
+==============================================================================
+Origem dos parametros
+  AFIB_PARAM_HASH32 = 4EBF3FF6           hw/af_soc_v18/rtl/afib_params.svh:15
+  W_CONV1 [4][1][5]                     hw/af_soc_v18/rtl/afib_params.svh:28-33
+  B_CONV1 [4]                           hw/af_soc_v18/rtl/afib_params.svh:35-37
+  SHIFT_CONV1 = 7                       hw/af_soc_v18/rtl/afib_params.svh:22
+  W_CONV2 [8][4][5]                     hw/af_soc_v18/rtl/afib_params.svh:40-49
+  B_CONV2 [8]                           hw/af_soc_v18/rtl/afib_params.svh:51-53
+  ACC_WIDTH = 21 (RTL)                  hw/af_soc_v18/rtl/afib_pkg.sv:65
+  ACC_LIMIT = 2^(ACC_WIDTH-1) (RTL)     hw/af_soc_v18/rtl/afib_pkg.sv:359
+  AFIB_ACC_MIN/MAX (DPI-C, TB)          hw/af_soc_v18/afib_export_ext/afib_ref_model.c:30-31
+  ACC_MIN/MAX_21B (golden Python)       hw/af_soc_v18/afib_export_ext/afib_golden.py:56-57
+  ACC_MIN/MAX_21B (exportador)          hw/af_soc_v18/afib_export_ext/export_weights.py:89-90
+  canonical_params (campos do hash)     hw/af_soc_v18/afib_export_ext/afib_golden.py:151-166
+  afib_cov::acc_bin (bordas 5 %)        hw/af_soc_v18/tb/env/afib_cov.sv:259
+
+Faixa de entrada
+  Conv1: x em [-128, 127] (amostra INT8 nos pinos).
+  Conv2: x em [0, 127]: saida da Conv1 apos >>> SHIFT_CONV1, sat_int8 (hw/af_soc_v18/rtl/afib_pkg.sv:330)
+         e relu (hw/af_soc_v18/rtl/afib_pkg.sv:344); MaxPool(3) e o padding com zero ficam na mesma faixa.
+
+Conferencias
+  OK    hash do svh = 4EBF3FF6 (esperado 4EBF3FF6, v18)
+  OK    hash recalculado dos parametros do svh = 4EBF3FF6 (afib_golden.params_hash)
+  OK    W_CONV2/B_CONV2 deste parser = os de gen_tb_vectors.parse_svh
+  OK    limites do acumulador iguais nas 4 fontes: [-1048576, 1048575] (2^20)
+  OK    ACC_MIN/MAX e ACC_WIDTH NAO entram em canonical_params -> fora do param_hash32 (ressalva)
+
+Conv1 -> faixa por canal de entrada da Conv2 (refinamento)
+  ch   acc1 lo   acc1 hi   x_max = clamp(hi >>> 7, 0, 127)
+   0    -21577     22283   127
+   1    -34354     34496   127
+   2    -21118     20957   127
+   3    -37585     37640   127
+
+Conv2: intervalo do afib_cov = [-77898, 50070], span 127968
+  borda LOW5: acc <= -71500     borda TOP5: acc >= 43672
+
+  ch   |b|+sum|w|*127   margem p/ 2^20   lo (x<=127)  hi (x<=127)   lo (refin.)  hi (refin.)   cruza LOW5/TOP5
+   0           64357          984219       -11398        50070        -11398        50070      -T / -T (refin.)
+   1           86450          962126       -72046        12663        -72046        12663      L- / L- (refin.)
+   2           78979          969597       -52212        26147        -52212        26147      -- / -- (refin.)
+   3           79446          969130       -54920        22550        -54920        22550      -- / -- (refin.)
+   4          102061          946515       -77898        20654        -77898        20654      L- / L- (refin.)
+   5          103980          944596       -70899        32098        -70899        32098      -- / -- (refin.)
+   6           76769          971807       -39055        36891        -39055        36891      -- / -- (refin.)
+   7           77186          971390       -50703        24608        -50703        24608      -- / -- (refin.)
+
+  pior caso |acc| da Conv2 = 103980  <  2^20 = 1048576  (uso 9.9 %, margem 944596)
+  OK    Conv2 nao estoura 21 bits; vale para o acumulador final e para toda soma parcial (cada soma parcial e sub-soma dos mesmos termos |w|*x)
+  OK    intervalos com sinal bem formados
+  OK    bordas recalculadas = compute_reachable() do afib_cov (mesma formula)
+
+Bins da Conv2 no cg_acc (x_layer_bin), o que este bound justifica
+  hits na regressao v18 (bruto): hw/af/frontend/build/urgReport_raw/grpinfo.txt -> {'LOW5': '0 (nao coberto)', 'NEG': 599014, 'ZERO': 247, 'POS': 643395, 'TOP5': '0 (nao coberto)'}
+  NEG / ZERO / POS : atingidos na regressao; nao sao candidatos a waiver.
+  TOP5             : NAO justificado. Canais cujo bound cruza a borda: [0] (refinado pela Conv1: [0]).
+  LOW5             : NAO justificado. Canais cujo bound cruza a borda: [1, 4] (refinado pela Conv1: [1, 4]).
+  Motivo: as bordas sao 5 % do proprio intervalo (acc_bin), entao o canal que define A_hi/A_lo
+  sempre cruza a borda. Bound por intervalo nao prova inatingibilidade de LOW5/TOP5 por construcao;
+  isso exige o acoplamento entre operandos (MILP do prove-acc) ou estimulo.
+  O bound justifica: (1) ausencia de estouro de 21 bits na Conv2, inclusive somas parciais, ou seja,
+  AFIB_ERR_OVF_CONV2 inatingivel e nenhum valor dando a volta para outro bin; (2) restringir a prova
+  aos canais [0] (TOP5) e [1, 4] (LOW5); os outros canais nao chegam as bordas.
+
+resultado: OK

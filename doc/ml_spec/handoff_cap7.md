@@ -170,3 +170,20 @@ Também registrado no cap. 6:
 3. Pendência 3 do §8 (`make prove-acc` sai com 0 com bins não provados): aberta. **Relevante para ela:** `AFIB_ACC_MIN/MAX` (`afib_ref_model.c:30-31`) e as constantes estruturais do RTL estão fora do `param_hash32` (`afib_golden.py:158-166`). Mudança nos limites do acumulador (conv2 ACC_TOP5/ACC_LOW5) não é detectada pela guarda TP23, só pela comparação de valores.
 4. Pendência 4 do §8 (3a/3b na Tab. 7.2): aberta.
 - Item 6 não iniciado. Push: o autor faz.
+
+## 10. Atualização — pendência 3 do §8 (`make prove-acc` e waivers de cobertura) (2026-11-21, sessão "prove-acc")
+
+- **Aviso sobre os números acima:** o "95,97 % waived" dos §§7 e 9 (l. 110, 140, 147) **não vale para o v18**. Os registros ficam como estão (histórico); a correção está nos documentos vigentes (cap. 7, `lacunas.md`, `rastreabilidade.md`, avisos dos `tb/cov/README.md`). Número de cobertura do v18: **95,25 % bruto**, sem número com waivers.
+- **Waivers W1/W2 (conv2) no v17 (`772D2AC1`): provados no sentido do solver.** O log de 17/11 (`hw/af/frontend/build/prove_acc.log`) fecha 27/27 cones (11 LP, 16 MILP infactível). Foi reproduzido cone a cone numa cópia de `53afa85`. Os 11 LP têm `res.status` = 0 (ótimo; `evidencias/prove_acc/v17_772D2AC1_lp_status.json`). Ressalvas: HiGHS, ponto flutuante, sem certificado exato; o log não grava o hash; o JSON original foi sobrescrito em 21/11 14:03. **W3–W5 nunca foram provados** (só existe o smoke de 5 s).
+- **No v18 (`4EBF3FF6`), W1/W2 são refutados:** 9 testemunhas do MILP, passadas no `afib_golden`, atingem conv2 ACC_TOP5 (5 janelas, até +43 816, borda +43 672) e ACC_LOW5 (4 janelas, até −71 740, borda −71 500) (`evidencias/prove_acc/v18_4EBF3FF6_witness.json`). O `.el` e os READMEs restringiam os waivers a `772D2AC1`, mas eles eram aplicados ao banco do v18.
+- **Bound analítico** (`scripts/conv2_acc_bound.py` → `dados/conv2_acc_bound.txt`): pior caso |acc| da Conv2 = 103 980 < 2^20 (9,9 %), inclusive somas parciais. Justifica ausência de estouro de 21 bits, **não** justifica nenhum bin LOW5/TOP5 (as bordas são 5 % do próprio intervalo). O RTL não tem `ACC_MIN/MAX`: tem `ACC_WIDTH` (`afib_pkg.sv:65`) e `ACC_LIMIT` (`:359`); `AFIB_ACC_MIN/MAX` estão no DPI (`afib_ref_model.c:30-31`) e em cópias Python. Nenhum entra no `param_hash32`.
+- **Não existe bin de overflow** entre os não cobertos dos 95,25 %. O equivalente são as SVA `SVA_ACC_NO_WRAP`/`FM_ACC_NO_WRAP_A`, fora do score de grupos.
+- **Correção do `prove-acc` (`b03715d`):** exit ≠ 0 se (a) um bin tentado não estiver provado, (b) um waiver PROVEN da tabela do cabeçalho do `.el` não for tentado (tabela × exclusões conferidas nos dois sentidos), (c) o hash do `.el` diferir do svh, (d) um LP não terminar ótimo (o cone fica OPEN). **Exit 0 significa "os waivers PROVEN estão provados", e não "o número com waivers é válido"** (W3–W5 são review notes e não são conferidos). Validação: v18 → ≠0; v17 → 0; v17 `--attempt-conv3` → ≠0; LP forçado → ≠0 (`evidencias/prove_acc/validacao/`).
+- **Guarda do `.el` em `make cov`/`verdi-cov` (`438cfbf`):** waivers só com hash igual ao do svh; senão só o relatório bruto, e um `build/urgReport` antigo vai para `urgReport.STALE` (`evidencias/prove_acc/guarda_el/`).
+- **Conferidor:** `scripts/confere_cobertura_docs.py` → `dados/confere_cobertura_docs.txt`. Falha se o número com waivers aparecer fora de `handoff_*.md`, `evidencias/` e `dados/`, e confere os extremos das testemunhas citados nos textos.
+- **Fonte trocada:** `rastreabilidade.md` cita `regress_v18/acc_reach.json` como registro completo; `regress_v18/prove_acc_stdout.txt` é parcial (texto de Makefile colado, 6 de 27 linhas) e não foi reescrito.
+
+### Para a próxima sessão
+1. Teste dirigido das 9 testemunhas no RTL (`afib_acc_witness`, fora da regressão de 57; RTL == M2 e conv2 TOP5/LOW5 atingidos no banco desse teste), depois re-rodada dos 57 (57/57 e Total 95,25 idênticos aos do `06289d0`).
+2. Pendências 2 e 4 do §8: abertas.
+- Item 6 não iniciado. Push: o autor faz.

@@ -1,0 +1,10 @@
+1. Numero de cobertura com waivers do v18
+  OK    nenhuma ocorrencia fora de handoff_*.md, evidencias/ e dados/ (0 encontradas)
+        ocorrencias permitidas (registros, evidencias, dados): 11
+2. Testemunhas do v18 (extremos citados nos textos)
+  OK    hash 4EBF3FF6
+  OK    9 janelas, todas atingem o bin
+  OK    TOP5: 5 janelas, max +43816, borda +43672
+  OK    LOW5: 4 janelas, min -71740, borda -71500
+
+resultado: OK
