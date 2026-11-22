@@ -229,6 +229,37 @@ ff61b05a5b918bbd36109c0fe33fa6698688b81610067288fa3a6439338e2266  data/split_v1.
 - **Ruído (§4.3):** os 6 blocos de cada registro NSTDB são atribuídos na ordem teste, fold0…fold4. Cada janela de ruído toma um trecho de 14 s sorteado dentro do bloco do seu grupo. O gaussiano é N(0, 1) gerado por janela. A conversão de 25 % é sorteada por (sujeito, passo), separadamente nas posições de passo 500 e de passo 1000, com `numpy.random.default_rng(20261121)` mais o grupo, o passo e o sujeito na semente.
 - **VT:** contada em todos os grupos (descritivo); no cache, só as janelas de VT do grupo de teste (passo 1000).
 
+## 12.2 Contagens (E2–E6, 2026-11-22; sem treino) — PARADA 1
+
+Tabelas completas: `results/contagens_v2.txt` (gerado por `doc/ml_spec/scripts/confere_target_hw_v2_contagens.py`;
+conferência em `doc/ml_spec/dados/confere_target_hw_v2_contagens.txt`, resultado OK).
+- **Dados:** 108 `.dat` conferidos contra os `SHA256SUMS.txt` da PhysioNet, 0 falhas (`logs/fase0b/baixa_dat.log`).
+- **Anotações (passo 1000):** FV 1564, VT 1235, não-FV 28 780; 104 sujeitos, 42 com FV (`logs/fase1_contagens/window_counts_v2.log:4`).
+  Sem guarda e sem histórico, o contador v2 reproduz FV 1664 e VT 1287 da Fase 0 (§3). No não-FV, a união de trechos da
+  mesma classe soma janelas (29 168 contra 28 603) e a guarda com o histórico tira 388.
+- **split_v2:** mesmo algoritmo e mesma semente. O grupo de teste **mudou** em relação ao `split_v1` (a serpentina depende
+  das contagens). Teste: cu14, cu16, cu24, cu28, cu29, cu34; mitdb 101, 102, 113, 123, 210, 217, 222; vfdb 426, 427,
+  607, 615. **O mitdb_105 saiu do teste** (foi para a fold4), então a justificativa da D5 citada no §10 ("o mitdb_105,
+  agora no teste") não vale mais. A D5 continua sustentada por A1, A3 e A4. A regra da fold4 escolhe de novo a fold4 (31,1 %).
+- **Teste (passo 1000, após descartes):** 17 sujeitos, 6 com FV; classe 0 = 3350, 1 = 222, 2 = 1117, VT = 265.
+  FV por sujeito: vfdb_426 158, cu16 22, cu29 15, cu24 14, cu34 11, cu28 2.
+- **Achado (D2, co-primária VFDB):** no teste, o subconjunto VFDB tem 4 sujeitos e **só 1 com FV** (vfdb_426, 158 janelas,
+  71 % da FV do teste). A Se_FV restrita à VFDB no teste é a sensibilidade de um único paciente. Nas dobras, o subconjunto
+  VFDB tem 1–2 sujeitos com FV.
+- **Treino do CV (passo 500):** de 39 857 a 41 273 janelas por partição; a classe 1 tem de 1597 a 1902.
+- **Achado (descartes por NaN, regra do §4 passo 6):** todos são de FV da CUDB. O formato 212 da CUDB usa o ADC −2048 (trilho
+  negativo, saturação) como "amostra inválida" do WFDB, e o `wfdb` o converte em NaN. Como o `sosfilt` propaga o NaN, um NaN
+  no histórico de 10 s também descarta a janela. No passo 1000: teste 21 de 243 (9 com NaN nos 4 s, 12 só no histórico);
+  em todas as dobras, de 19 a 65 por dobra. 20 registros da CUDB são afetados.
+- **D10:** 524 janelas não-FV da MITDB (passo 1000) contêm uma anotação `~`; 3 de FV na CUDB e 1 de VT.
+- **Classe 2:** bw 4921, em 4838, gauss 4758, ma 4812 (todos os grupos e passos); SNR em [−6,00; 0,00] dB; bloco NSTDB
+  de 301 s por grupo.
+- **Determinismo:** o teste p1000 e a fold4 p500, reconstruídos em memória, têm o mesmo hash de conteúdo
+  (`logs/fase1_contagens/determinismo.log`). O sha256 dos `.npz` (no `MANIFEST.sha256`) não é reprodutível, por causa da
+  data gravada no zip; o que vale para o determinismo é o hash do conteúdo em `results/contagens_v2.json`.
+- **Cronômetro (regra da poda):** t_treino 10,2 s + t_aval 1,7 s → T₁₀₅ = 6,94 h ≤ 10 h → **rodam os 105 *fine-tunes***
+  (`doc/ml_spec/dados/cronometro_target_hw_v2.txt`).
+
 ## 13. Registro de mudanças
 | Data | Mudança | Motivo |
 |---|---|---|
@@ -239,3 +270,5 @@ ff61b05a5b918bbd36109c0fe33fa6698688b81610067288fa3a6439338e2266  data/split_v1.
 | 2026-11-22 | **Correção do §3/§4:** `audit_window_counts.py` não aplica a guarda de 2 s nem os 10 s de histórico (l. 39-40). Contagens da v2 por `src/window_counts_v2.py` → `results/audit/window_counts_v2.csv`; o `window_counts.csv` da Fase 0 fica intacto | idem |
 | 2026-11-22 | **Correção do §7:** a regra da fold4 ("menor participação do maior sujeito na FV") foi calculada sobre o `split_v1` (§5, l. 88). Ela é reaplicada, sem outra mudança, ao `split_v2`; a dobra resultante é a de validação do candidato final | o `split_v1` era proposta |
 | 2026-11-22 | **Emenda ao §10 (D7):** teste do PyTorch no item 15; teste do csim no item 17a, condicionado ao commit da regra de precisão antes do 1º acesso ao teste | decisão do autor, antes de qualquer acesso ao teste |
+| 2026-11-22 | §12.2: contagens da PARADA 1. Além dos arquivos aprovados, `build_windows.py` grava `results/contagens_v2.json` (contagens e hash do conteúdo); o cronômetro ficou em `doc/ml_spec/scripts/cronometro_target_hw_v2.py` (D8), fora da pasta | registro da E2–E6 |
+| 2026-11-22 | A justificativa da D5 no §10 ("mitdb_105, agora no teste") não vale para o `split_v2` (o mitdb_105 está na fold4). A D5 não muda | consequência do `split_v2` |

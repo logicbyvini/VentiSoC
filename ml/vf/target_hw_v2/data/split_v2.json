@@ -1,0 +1,348 @@
+{
+ "version": "split_v2",
+ "seed": 20261121,
+ "created": "2026-11-22",
+ "rule": "estratos (base, tem_FV); serpentina por n_vf desc.; grupo de teste sorteado",
+ "test": {
+  "subjects": [
+   "cudb_cu14",
+   "cudb_cu16",
+   "cudb_cu24",
+   "cudb_cu28",
+   "cudb_cu29",
+   "cudb_cu34",
+   "mitdb_101",
+   "mitdb_102",
+   "mitdb_113",
+   "mitdb_123",
+   "mitdb_210",
+   "mitdb_217",
+   "mitdb_222",
+   "vfdb_426",
+   "vfdb_427",
+   "vfdb_607",
+   "vfdb_615"
+  ],
+  "records": [
+   "cudb/cu14",
+   "cudb/cu16",
+   "cudb/cu24",
+   "cudb/cu28",
+   "cudb/cu29",
+   "cudb/cu34",
+   "mitdb/101",
+   "mitdb/102",
+   "mitdb/113",
+   "mitdb/123",
+   "mitdb/210",
+   "mitdb/217",
+   "mitdb/222",
+   "vfdb/426",
+   "vfdb/427",
+   "vfdb/607",
+   "vfdb/615"
+  ],
+  "summary": {
+   "n_vf": 243,
+   "n_vt": 265,
+   "n_nonvf": 4467,
+   "n_subjects": 17,
+   "n_subjects_vf": 6,
+   "by_db": {
+    "vfdb": 4,
+    "cudb": 6,
+    "mitdb": 7
+   }
+  }
+ },
+ "folds": [
+  {
+   "name": "fold0",
+   "subjects": [
+    "cudb_cu02",
+    "cudb_cu06",
+    "cudb_cu09",
+    "cudb_cu13",
+    "cudb_cu22",
+    "mitdb_104",
+    "mitdb_107",
+    "mitdb_108",
+    "mitdb_119",
+    "mitdb_201_202",
+    "mitdb_214",
+    "mitdb_221",
+    "mitdb_232",
+    "vfdb_428",
+    "vfdb_430",
+    "vfdb_605",
+    "vfdb_610"
+   ],
+   "records": [
+    "cudb/cu02",
+    "cudb/cu06",
+    "cudb/cu09",
+    "cudb/cu13",
+    "cudb/cu22",
+    "mitdb/104",
+    "mitdb/107",
+    "mitdb/108",
+    "mitdb/119",
+    "mitdb/201",
+    "mitdb/202",
+    "mitdb/214",
+    "mitdb/221",
+    "mitdb/232",
+    "vfdb/428",
+    "vfdb/430",
+    "vfdb/605",
+    "vfdb/610"
+   ],
+   "summary": {
+    "n_vf": 351,
+    "n_vt": 92,
+    "n_nonvf": 5146,
+    "n_subjects": 17,
+    "n_subjects_vf": 5,
+    "by_db": {
+     "vfdb": 4,
+     "cudb": 5,
+     "mitdb": 8
+    }
+   }
+  },
+  {
+   "name": "fold1",
+   "subjects": [
+    "cudb_cu11",
+    "cudb_cu15",
+    "cudb_cu26",
+    "cudb_cu30",
+    "cudb_cu31",
+    "cudb_cu32",
+    "mitdb_100",
+    "mitdb_106",
+    "mitdb_111",
+    "mitdb_207",
+    "mitdb_212",
+    "mitdb_213",
+    "mitdb_228",
+    "mitdb_234",
+    "vfdb_422",
+    "vfdb_423",
+    "vfdb_425"
+   ],
+   "records": [
+    "cudb/cu11",
+    "cudb/cu15",
+    "cudb/cu26",
+    "cudb/cu30",
+    "cudb/cu31",
+    "cudb/cu32",
+    "mitdb/100",
+    "mitdb/106",
+    "mitdb/111",
+    "mitdb/207",
+    "mitdb/212",
+    "mitdb/213",
+    "mitdb/228",
+    "mitdb/234",
+    "vfdb/422",
+    "vfdb/423",
+    "vfdb/425"
+   ],
+   "summary": {
+    "n_vf": 329,
+    "n_vt": 165,
+    "n_nonvf": 4502,
+    "n_subjects": 17,
+    "n_subjects_vf": 8,
+    "by_db": {
+     "vfdb": 3,
+     "cudb": 6,
+     "mitdb": 8
+    }
+   }
+  },
+  {
+   "name": "fold2",
+   "subjects": [
+    "cudb_cu03",
+    "cudb_cu07",
+    "cudb_cu12",
+    "cudb_cu19",
+    "cudb_cu21",
+    "cudb_cu27",
+    "mitdb_109",
+    "mitdb_112",
+    "mitdb_115",
+    "mitdb_118",
+    "mitdb_203",
+    "mitdb_208",
+    "mitdb_209",
+    "mitdb_215",
+    "vfdb_421",
+    "vfdb_424",
+    "vfdb_612"
+   ],
+   "records": [
+    "cudb/cu03",
+    "cudb/cu07",
+    "cudb/cu12",
+    "cudb/cu19",
+    "cudb/cu21",
+    "cudb/cu27",
+    "mitdb/109",
+    "mitdb/112",
+    "mitdb/115",
+    "mitdb/118",
+    "mitdb/203",
+    "mitdb/208",
+    "mitdb/209",
+    "mitdb/215",
+    "vfdb/421",
+    "vfdb/424",
+    "vfdb/612"
+   ],
+   "summary": {
+    "n_vf": 221,
+    "n_vt": 138,
+    "n_nonvf": 4641,
+    "n_subjects": 17,
+    "n_subjects_vf": 7,
+    "by_db": {
+     "vfdb": 3,
+     "cudb": 6,
+     "mitdb": 8
+    }
+   }
+  },
+  {
+   "name": "fold3",
+   "subjects": [
+    "cudb_cu01",
+    "cudb_cu08",
+    "cudb_cu10",
+    "cudb_cu18",
+    "cudb_cu23",
+    "cudb_cu25",
+    "mitdb_103",
+    "mitdb_114",
+    "mitdb_116",
+    "mitdb_124",
+    "mitdb_219",
+    "mitdb_223",
+    "mitdb_230",
+    "mitdb_233",
+    "vfdb_419",
+    "vfdb_602",
+    "vfdb_609",
+    "vfdb_611"
+   ],
+   "records": [
+    "cudb/cu01",
+    "cudb/cu08",
+    "cudb/cu10",
+    "cudb/cu18",
+    "cudb/cu23",
+    "cudb/cu25",
+    "mitdb/103",
+    "mitdb/114",
+    "mitdb/116",
+    "mitdb/124",
+    "mitdb/219",
+    "mitdb/223",
+    "mitdb/230",
+    "mitdb/233",
+    "vfdb/419",
+    "vfdb/602",
+    "vfdb/609",
+    "vfdb/611"
+   ],
+   "summary": {
+    "n_vf": 211,
+    "n_vt": 340,
+    "n_nonvf": 4959,
+    "n_subjects": 18,
+    "n_subjects_vf": 8,
+    "by_db": {
+     "vfdb": 4,
+     "cudb": 6,
+     "mitdb": 8
+    }
+   }
+  },
+  {
+   "name": "fold4",
+   "subjects": [
+    "cudb_cu04",
+    "cudb_cu05",
+    "cudb_cu17",
+    "cudb_cu20",
+    "cudb_cu33",
+    "cudb_cu35",
+    "mitdb_105",
+    "mitdb_117",
+    "mitdb_121",
+    "mitdb_122",
+    "mitdb_200",
+    "mitdb_205",
+    "mitdb_220",
+    "mitdb_231",
+    "vfdb_418",
+    "vfdb_420",
+    "vfdb_429",
+    "vfdb_614"
+   ],
+   "records": [
+    "cudb/cu04",
+    "cudb/cu05",
+    "cudb/cu17",
+    "cudb/cu20",
+    "cudb/cu33",
+    "cudb/cu35",
+    "mitdb/105",
+    "mitdb/117",
+    "mitdb/121",
+    "mitdb/122",
+    "mitdb/200",
+    "mitdb/205",
+    "mitdb/220",
+    "mitdb/231",
+    "vfdb/418",
+    "vfdb/420",
+    "vfdb/429",
+    "vfdb/614"
+   ],
+   "summary": {
+    "n_vf": 209,
+    "n_vt": 235,
+    "n_nonvf": 5065,
+    "n_subjects": 18,
+    "n_subjects_vf": 8,
+    "by_db": {
+     "vfdb": 4,
+     "cudb": 6,
+     "mitdb": 8
+    }
+   }
+  }
+ ],
+ "val_final": {
+  "fold": "fold4",
+  "rule": "menor participa\u00e7\u00e3o do maior sujeito na FV (PROTOCOLO \u00a77, \u00a713)",
+  "share": {
+   "fold0": 0.7664,
+   "fold1": 0.383,
+   "fold2": 0.362,
+   "fold3": 0.3412,
+   "fold4": 0.311
+  },
+  "top_subject": {
+   "fold0": "vfdb_430",
+   "fold1": "vfdb_422",
+   "fold2": "cudb_cu07",
+   "fold3": "cudb_cu01",
+   "fold4": "cudb_cu20"
+  }
+ }
+}

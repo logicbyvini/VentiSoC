@@ -1,0 +1,5 @@
+[FALHA] C5 test_p1000: hash do conteúdo = contagens_v2.json
+[FALHA] C3 fold4_p1000: 5255 janelas, 1 com posição/rótulo inválido
+[FALHA] C3 fold4_p1000: VT só no teste p1000
+teste negativo: 3 falha(s)
+ERROR conda.cli.main_run:execute(127): `conda run python doc/ml_spec/scripts/confere_target_hw_v2_contagens.py --teste-negativo` failed. (See above for error)

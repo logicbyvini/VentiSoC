@@ -1,0 +1,7 @@
+test  {'n_vf': 243, 'n_vt': 265, 'n_nonvf': 4467, 'n_subjects': 17, 'n_subjects_vf': 6, 'by_db': {'vfdb': 4, 'cudb': 6, 'mitdb': 7}}
+fold0 {'n_vf': 351, 'n_vt': 92, 'n_nonvf': 5146, 'n_subjects': 17, 'n_subjects_vf': 5, 'by_db': {'vfdb': 4, 'cudb': 5, 'mitdb': 8}} maior: vfdb_430 76.6%
+fold1 {'n_vf': 329, 'n_vt': 165, 'n_nonvf': 4502, 'n_subjects': 17, 'n_subjects_vf': 8, 'by_db': {'vfdb': 3, 'cudb': 6, 'mitdb': 8}} maior: vfdb_422 38.3%
+fold2 {'n_vf': 221, 'n_vt': 138, 'n_nonvf': 4641, 'n_subjects': 17, 'n_subjects_vf': 7, 'by_db': {'vfdb': 3, 'cudb': 6, 'mitdb': 8}} maior: cudb_cu07 36.2%
+fold3 {'n_vf': 211, 'n_vt': 340, 'n_nonvf': 4959, 'n_subjects': 18, 'n_subjects_vf': 8, 'by_db': {'vfdb': 4, 'cudb': 6, 'mitdb': 8}} maior: cudb_cu01 34.1%
+fold4 {'n_vf': 209, 'n_vt': 235, 'n_nonvf': 5065, 'n_subjects': 18, 'n_subjects_vf': 8, 'by_db': {'vfdb': 4, 'cudb': 6, 'mitdb': 8}} maior: cudb_cu20 31.1%
+val_final: fold4

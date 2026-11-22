@@ -1,0 +1,80 @@
+Conferência do item 15 (E3–E5), gerada por doc/ml_spec/scripts/confere_target_hw_v2_contagens.py
+[OK] C1 sujeitos disjuntos e completos: 104/104
+[OK] C1 registros disjuntos e completos: 105/105
+[OK] C1 resumo de test = soma do CSV {'n_vf': 243, 'n_vt': 265, 'n_nonvf': 4467}
+[OK] C1 resumo de fold0 = soma do CSV {'n_vf': 351, 'n_vt': 92, 'n_nonvf': 5146}
+[OK] C1 resumo de fold1 = soma do CSV {'n_vf': 329, 'n_vt': 165, 'n_nonvf': 4502}
+[OK] C1 resumo de fold2 = soma do CSV {'n_vf': 221, 'n_vt': 138, 'n_nonvf': 4641}
+[OK] C1 resumo de fold3 = soma do CSV {'n_vf': 211, 'n_vt': 340, 'n_nonvf': 4959}
+[OK] C1 resumo de fold4 = soma do CSV {'n_vf': 209, 'n_vt': 235, 'n_nonvf': 5065}
+[OK] C2 sem guarda/histórico: FV 1664 (Fase 0: 1664), VT 1287 (1287)
+     descritivo: não-FV sem guarda, com união de trechos da mesma classe = 29168 (Fase 0, sem união: 28603); com guarda e histórico = 28780
+[OK] C5 test_p1000: hash do conteúdo = contagens_v2.json
+[OK] C5 test_p1000: sha256 = MANIFEST
+[OK] C3 test_p1000: 4954 janelas, 0 com posição/rótulo inválido
+[OK] C3 test_p1000: VT só no teste p1000
+[OK] C4 test_p1000: posições {'vf': 243, 'nonvf': 4467, 'vt': 265} − descartes 21 = 4954 = n 4954
+[OK] C4 test_p1000: classe 2 = round(25 % das posições não-FV) em cada sujeito
+[OK] C5 fold0_p500: hash do conteúdo = contagens_v2.json
+[OK] C5 fold0_p500: sha256 = MANIFEST
+[OK] C3 fold0_p500: 10925 janelas, 0 com posição/rótulo inválido
+[OK] C3 fold0_p500: VT só no teste p1000
+[OK] C4 fold0_p500: posições {'vf': 695, 'nonvf': 10276, 'vt': 0} − descartes 46 = 10925 = n 10925
+[OK] C4 fold0_p500: classe 2 = round(25 % das posições não-FV) em cada sujeito
+[OK] C5 fold0_p1000: hash do conteúdo = contagens_v2.json
+[OK] C5 fold0_p1000: sha256 = MANIFEST
+[OK] C3 fold0_p1000: 5473 janelas, 0 com posição/rótulo inválido
+[OK] C3 fold0_p1000: VT só no teste p1000
+[OK] C4 fold0_p1000: posições {'vf': 351, 'nonvf': 5146, 'vt': 0} − descartes 24 = 5473 = n 5473
+[OK] C4 fold0_p1000: classe 2 = round(25 % das posições não-FV) em cada sujeito
+[OK] C5 fold1_p500: hash do conteúdo = contagens_v2.json
+[OK] C5 fold1_p500: sha256 = MANIFEST
+[OK] C3 fold1_p500: 9509 janelas, 0 com posição/rótulo inválido
+[OK] C3 fold1_p500: VT só no teste p1000
+[OK] C4 fold1_p500: posições {'vf': 648, 'nonvf': 8989, 'vt': 0} − descartes 128 = 9509 = n 9509
+[OK] C4 fold1_p500: classe 2 = round(25 % das posições não-FV) em cada sujeito
+[OK] C5 fold1_p1000: hash do conteúdo = contagens_v2.json
+[OK] C5 fold1_p1000: sha256 = MANIFEST
+[OK] C3 fold1_p1000: 4766 janelas, 0 com posição/rótulo inválido
+[OK] C3 fold1_p1000: VT só no teste p1000
+[OK] C4 fold1_p1000: posições {'vf': 329, 'nonvf': 4502, 'vt': 0} − descartes 65 = 4766 = n 4766
+[OK] C4 fold1_p1000: classe 2 = round(25 % das posições não-FV) em cada sujeito
+[OK] C5 fold2_p500: hash do conteúdo = contagens_v2.json
+[OK] C5 fold2_p500: sha256 = MANIFEST
+[OK] C3 fold2_p500: 9605 janelas, 0 com posição/rótulo inválido
+[OK] C3 fold2_p500: VT só no teste p1000
+[OK] C4 fold2_p500: posições {'vf': 438, 'nonvf': 9261, 'vt': 0} − descartes 94 = 9605 = n 9605
+[OK] C4 fold2_p500: classe 2 = round(25 % das posições não-FV) em cada sujeito
+[OK] C5 fold2_p1000: hash do conteúdo = contagens_v2.json
+[OK] C5 fold2_p1000: sha256 = MANIFEST
+[OK] C3 fold2_p1000: 4818 janelas, 0 com posição/rótulo inválido
+[OK] C3 fold2_p1000: VT só no teste p1000
+[OK] C4 fold2_p1000: posições {'vf': 221, 'nonvf': 4641, 'vt': 0} − descartes 44 = 4818 = n 4818
+[OK] C4 fold2_p1000: classe 2 = round(25 % das posições não-FV) em cada sujeito
+[OK] C5 fold3_p500: hash do conteúdo = contagens_v2.json
+[OK] C5 fold3_p500: sha256 = MANIFEST
+[OK] C3 fold3_p500: 10266 janelas, 0 com posição/rótulo inválido
+[OK] C3 fold3_p500: VT só no teste p1000
+[OK] C4 fold3_p500: posições {'vf': 419, 'nonvf': 9904, 'vt': 0} − descartes 57 = 10266 = n 10266
+[OK] C4 fold3_p500: classe 2 = round(25 % das posições não-FV) em cada sujeito
+[OK] C5 fold3_p1000: hash do conteúdo = contagens_v2.json
+[OK] C5 fold3_p1000: sha256 = MANIFEST
+[OK] C3 fold3_p1000: 5142 janelas, 0 com posição/rótulo inválido
+[OK] C3 fold3_p1000: VT só no teste p1000
+[OK] C4 fold3_p1000: posições {'vf': 211, 'nonvf': 4959, 'vt': 0} − descartes 28 = 5142 = n 5142
+[OK] C4 fold3_p1000: classe 2 = round(25 % das posições não-FV) em cada sujeito
+[OK] C5 fold4_p500: hash do conteúdo = contagens_v2.json
+[OK] C5 fold4_p500: sha256 = MANIFEST
+[OK] C3 fold4_p500: 10477 janelas, 0 com posição/rótulo inválido
+[OK] C3 fold4_p500: VT só no teste p1000
+[OK] C4 fold4_p500: posições {'vf': 408, 'nonvf': 10106, 'vt': 0} − descartes 37 = 10477 = n 10477
+[OK] C4 fold4_p500: classe 2 = round(25 % das posições não-FV) em cada sujeito
+[OK] C5 fold4_p1000: hash do conteúdo = contagens_v2.json
+[OK] C5 fold4_p1000: sha256 = MANIFEST
+[OK] C3 fold4_p1000: 5255 janelas, 0 com posição/rótulo inválido
+[OK] C3 fold4_p1000: VT só no teste p1000
+[OK] C4 fold4_p1000: posições {'vf': 209, 'nonvf': 5065, 'vt': 0} − descartes 19 = 5255 = n 5255
+[OK] C4 fold4_p1000: classe 2 = round(25 % das posições não-FV) em cada sujeito
+[OK] C6 cache: 101 sujeitos, cada um em um só grupo
+
+resultado: OK
