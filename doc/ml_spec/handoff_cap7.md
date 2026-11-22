@@ -298,3 +298,10 @@ Também registrado no cap. 6:
     - log em `ml/vf/target_hw_v2/logs/fase1/roda_fase1.log`;
     - o script retoma do ponto onde parou: basta rodar `bash src/roda_fase1.sh` de novo.
   - Depois: `python src/avalia.py` → `results/cv_resumo.*` → PARADA 2. **Nenhum acesso ao teste.**
+- **Acréscimo (2026-11-22, retomada da E9):**
+  - A 1ª execução do executor completou a E8 (15/15, todas íntegras: sha256 do `.pt` = MANIFEST = `resumo.json`, sha256 do `val_pred.npz` confere) e parou ao entrar na E9, por um `printf '%.2f'` que depende da locale (pt_BR) em `src/roda_fase1.sh:22` (`logs/fase1/roda_fase1.log:18`). Nenhuma poda rodou; não havia rodada parcial.
+  - `066447d`: E8 commitada (resumos, históricos, logs, MANIFEST; `.pt` e `.npz` fora do git).
+  - `c686365`: executor com a lista literal das 7 retenções (iguais às de `PROTOCOLO.md:138` e `src/prune.py:33`), com linha no §13 do PROTOCOLO.
+  - `b738fe7`: `avalia.py` informa a época de parada (melhor/épocas) de cada rodada densa e de poda.
+  - **Limitação registrada (lacunas.md):** o *early stopping*, a escolha do checkpoint e a regra da poda usam S na mesma dobra de validação cujas predições compõem a OOF; a OOF (inclusive a co-primária VFDB) e a comparação entre retenções têm viés otimista. Não corrigido.
+  - E9 relançada com `nohup setsid`, log em `ml/vf/target_hw_v2/logs/fase2/roda_fase2.log`. Para retomar se cair: `bash src/roda_fase1.sh` de novo (pula o que tem `resumo.json`; rodada parcial vai para `_parciais/`, sem apagar). **Nenhum acesso ao teste.**
