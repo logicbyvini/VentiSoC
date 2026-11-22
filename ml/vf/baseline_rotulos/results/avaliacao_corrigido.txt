@@ -1,0 +1,53 @@
+== strict / corrigido  suporte teste [42, 888, 520]  TF 2.21.0  Python 3.12.13
+  acuracia    média 0.9059  σ 0.0055  mín 0.9007  máx 0.9138  por semente 0.9138 0.9048 0.9007 0.9090 0.9014
+  f1_macro    média 0.9082  σ 0.0058  mín 0.8994  máx 0.9149  por semente 0.9149 0.9087 0.8994 0.9117 0.9065
+  recall_0    média 0.8619  σ 0.0106  mín 0.8571  máx 0.8810  por semente 0.8571 0.8571 0.8810 0.8571 0.8571
+  precisao_0  média 0.9850  σ 0.0335  mín 0.9250  máx 1.0000  por semente 1.0000 1.0000 0.9250 1.0000 1.0000
+  recall_1    média 0.8529  σ 0.0092  mín 0.8435  máx 0.8660  por semente 0.8660 0.8514 0.8435 0.8581 0.8457
+  precisao_1  média 0.9958  σ 0.0019  mín 0.9935  máx 0.9987  por semente 0.9961 0.9960 0.9987 0.9935 0.9947
+  recall_2    média 1.0000  σ 0.0000  mín 1.0000  máx 1.0000  por semente 1.0000 1.0000 1.0000 1.0000 1.0000
+  precisao_2  média 0.7969  σ 0.0096  mín 0.7879  máx 0.8100  por semente 0.8100 0.7939 0.7879 0.8037 0.7891
+  recall registro 106   (classe 1, n= 369) média 1.0000  σ 0.0000  por semente 1.0000 1.0000 1.0000 1.0000 1.0000
+  recall registro 108   (classe 1, n= 519) média 0.7484  σ 0.0158  por semente 0.7707 0.7457 0.7322 0.7572 0.7360
+  recall registro cu05  (classe 0, n=  17) média 1.0000  σ 0.0000  por semente 1.0000 1.0000 1.0000 1.0000 1.0000
+  recall registro cu06  (classe 0, n=  25) média 0.7680  σ 0.0179  por semente 0.7600 0.7600 0.8000 0.7600 0.7600
+  recall registro ma    (classe 2, n= 520) média 1.0000  σ 0.0000  por semente 1.0000 1.0000 1.0000 1.0000 1.0000
+  matriz s0: [[36, 3, 3], [0, 769, 119], [0, 0, 520]]
+  matriz s1: [[36, 3, 3], [0, 756, 132], [0, 0, 520]]
+  matriz s2: [[37, 1, 4], [3, 749, 136], [0, 0, 520]]
+  matriz s3: [[36, 5, 1], [0, 762, 126], [0, 0, 520]]
+  matriz s4: [[36, 4, 2], [0, 751, 137], [0, 0, 520]]
+== leakage / corrigido  suporte teste [25, 490, 208]  TF 2.21.0  Python 3.12.13
+  acuracia    média 0.9925  σ 0.0019  mín 0.9917  máx 0.9959  por semente 0.9917 0.9917 0.9917 0.9959 0.9917
+  f1_macro    média 0.9741  σ 0.0066  mín 0.9683  máx 0.9844  por semente 0.9683 0.9683 0.9750 0.9844 0.9743
+  recall_0    média 0.9360  σ 0.0219  mín 0.9200  máx 0.9600  por semente 0.9200 0.9200 0.9600 0.9600 0.9200
+  precisao_0  média 0.9363  σ 0.0209  mín 0.9200  máx 0.9600  por semente 0.9200 0.9200 0.9231 0.9600 0.9583
+  recall_1    média 0.9951  σ 0.0011  mín 0.9939  máx 0.9959  por semente 0.9959 0.9959 0.9939 0.9959 0.9939
+  precisao_1  média 0.9984  σ 0.0009  mín 0.9980  máx 1.0000  por semente 0.9980 0.9980 0.9980 1.0000 0.9980
+  recall_2    média 0.9933  σ 0.0043  mín 0.9904  máx 1.0000  por semente 0.9904 0.9904 0.9904 1.0000 0.9952
+  precisao_2  média 0.9857  σ 0.0033  mín 0.9810  máx 0.9905  por semente 0.9856 0.9856 0.9856 0.9905 0.9810
+  recall registro 105   (classe 1, n= 117) média 0.9983  σ 0.0038  por semente 1.0000 1.0000 1.0000 0.9915 1.0000
+  recall registro ma    (classe 2, n= 119) média 1.0000  σ 0.0000  por semente 1.0000 1.0000 1.0000 1.0000 1.0000
+  recall registro 101   (classe 1, n= 115) média 1.0000  σ 0.0000  por semente 1.0000 1.0000 1.0000 1.0000 1.0000
+  recall registro bw    (classe 2, n=  89) média 0.9843  σ 0.0100  por semente 0.9775 0.9775 0.9775 1.0000 0.9888
+  recall registro 106   (classe 1, n=  76) média 1.0000  σ 0.0000  por semente 1.0000 1.0000 1.0000 1.0000 1.0000
+  recall registro 100   (classe 1, n=  83) média 1.0000  σ 0.0000  por semente 1.0000 1.0000 1.0000 1.0000 1.0000
+  recall registro cu01  (classe 0, n=  12) média 1.0000  σ 0.0000  por semente 1.0000 1.0000 1.0000 1.0000 1.0000
+  recall registro 108   (classe 1, n=  99) média 0.9778  σ 0.0085  por semente 0.9798 0.9798 0.9697 0.9899 0.9697
+  recall registro cu06  (classe 0, n=   8) média 0.8000  σ 0.0685  por semente 0.7500 0.7500 0.8750 0.8750 0.7500
+  recall registro cu05  (classe 0, n=   5) média 1.0000  σ 0.0000  por semente 1.0000 1.0000 1.0000 1.0000 1.0000
+  matriz s0: [[23, 1, 1], [0, 488, 2], [2, 0, 206]]
+  matriz s1: [[23, 1, 1], [0, 488, 2], [2, 0, 206]]
+  matriz s2: [[24, 1, 0], [0, 487, 3], [2, 0, 206]]
+  matriz s3: [[24, 0, 1], [1, 488, 1], [0, 0, 208]]
+  matriz s4: [[23, 1, 1], [0, 487, 3], [1, 0, 207]]
+
+== ANÁLISE POST-HOC (fora do protocolo)
+   IC 95 % de Wilson do recall VT/VF (p = média das 5 sementes; n = janelas de classe 0 no teste).   Supõe janelas independentes: intervalos otimistas. Ver docstring de src/posthoc_ic.py.
+  recall_0 original  strict  p=0.7495 n=202  IC95 [0.6855; 0.8042]
+  recall_0 original  leakage p=0.9901 n=101  IC95 [0.9460; 0.9983]
+  recall_0 corrigido strict  p=0.8619 n= 42  IC95 [0.7272; 0.9360]
+  recall_0 corrigido leakage p=0.9360 n= 25  IC95 [0.7714; 0.9845]
+   Inflação do recall VT/VF (leakage − strict), IC 95 % aproximado de Newcombe (método 10, híbrido de Wilson; supõe independência).
+  inflação recall_0 original  +0.2406  IC95 [+0.1703; +0.3051]  (não contém zero)
+  inflação recall_0 corrigido +0.0741  IC95 [-0.1064; +0.2173]  (contém zero)

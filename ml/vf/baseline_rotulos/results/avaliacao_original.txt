@@ -1,0 +1,49 @@
+== strict / original  suporte teste [202, 1040, 520]  TF 2.21.0  Python 3.12.13
+  acuracia    média 0.9059  σ 0.0250  mín 0.8627  máx 0.9234  por semente 0.9086 0.9120 0.9228 0.9234 0.8627
+  f1_macro    média 0.8782  σ 0.0284  mín 0.8276  máx 0.8940  por semente 0.8855 0.8927 0.8940 0.8910 0.8276
+  recall_0    média 0.7495  σ 0.0397  mín 0.7079  máx 0.7921  por semente 0.7475 0.7871 0.7079 0.7129 0.7921
+  precisao_0  média 0.8564  σ 0.1269  mín 0.6324  máx 0.9470  por semente 0.9096 0.8983 0.9470 0.8944 0.6324
+  recall_1    média 0.8894  σ 0.0486  mín 0.8077  máx 0.9269  por semente 0.8942 0.8923 0.9260 0.9269 0.8077
+  precisao_1  média 0.9502  σ 0.0075  mín 0.9423  máx 0.9587  por semente 0.9499 0.9587 0.9423 0.9432 0.9567
+  recall_2    média 0.9996  σ 0.0009  mín 0.9981  máx 1.0000  por semente 1.0000 1.0000 1.0000 0.9981 1.0000
+  precisao_2  média 0.8578  σ 0.0304  mín 0.8241  máx 0.8964  por semente 0.8428 0.8428 0.8829 0.8964 0.8241
+  recall registro 106   (classe 1, n= 520) média 0.9458  σ 0.0668  por semente 0.9750 0.9673 0.9865 0.9731 0.8269
+  recall registro 108   (classe 1, n= 520) média 0.8331  σ 0.0385  por semente 0.8135 0.8173 0.8654 0.8808 0.7885
+  recall registro cu05  (classe 0, n= 101) média 0.8832  σ 0.0324  por semente 0.8713 0.9010 0.8515 0.8614 0.9307
+  recall registro cu06  (classe 0, n= 101) média 0.6158  σ 0.0502  por semente 0.6238 0.6733 0.5644 0.5644 0.6535
+  recall registro ma    (classe 2, n= 520) média 0.9996  σ 0.0009  por semente 1.0000 1.0000 1.0000 0.9981 1.0000
+  matriz s0: [[151, 49, 2], [15, 930, 95], [0, 0, 520]]
+  matriz s1: [[159, 40, 3], [18, 928, 94], [0, 0, 520]]
+  matriz s2: [[143, 59, 0], [8, 963, 69], [0, 0, 520]]
+  matriz s3: [[144, 57, 1], [17, 964, 59], [0, 1, 519]]
+  matriz s4: [[160, 38, 4], [93, 840, 107], [0, 0, 520]]
+  [§6] acuracia: histórico 0.92; intervalo [0.8577; 0.9284] -> True; |média-h| = 0.0141 vs 2σ = 0.0501 -> True; REPRODUZ
+  [§6] recall_0: histórico 0.70; intervalo [0.7029; 0.7971] -> False; |média-h| = 0.0495 vs 2σ = 0.0794 -> True; REPRODUZ
+== leakage / original  suporte teste [101, 520, 208]  TF 2.21.0  Python 3.12.13
+  acuracia    média 0.9918  σ 0.0038  mín 0.9855  máx 0.9952  por semente 0.9916 0.9940 0.9952 0.9928 0.9855
+  f1_macro    média 0.9882  σ 0.0052  mín 0.9798  máx 0.9927  por semente 0.9873 0.9927 0.9922 0.9890 0.9798
+  recall_0    média 0.9901  σ 0.0121  mín 0.9703  máx 1.0000  por semente 1.0000 1.0000 0.9901 0.9703 0.9901
+  precisao_0  média 0.9638  σ 0.0187  mín 0.9434  máx 0.9806  por semente 0.9439 0.9806 0.9709 0.9800 0.9434
+  recall_1    média 0.9935  σ 0.0032  mín 0.9885  máx 0.9962  por semente 0.9885 0.9962 0.9942 0.9962 0.9923
+  precisao_1  média 0.9942  σ 0.0041  mín 0.9885  máx 0.9981  por semente 0.9981 0.9942 0.9981 0.9923 0.9885
+  recall_2    média 0.9885  σ 0.0134  mín 0.9663  máx 1.0000  por semente 0.9952 0.9856 1.0000 0.9952 0.9663
+  precisao_2  média 1.0000  σ 0.0000  mín 1.0000  máx 1.0000  por semente 1.0000 1.0000 1.0000 1.0000 1.0000
+  recall registro ma    (classe 2, n= 104) média 0.9904  σ 0.0118  por semente 1.0000 0.9904 1.0000 0.9904 0.9712
+  recall registro bw    (classe 2, n= 104) média 0.9865  σ 0.0161  por semente 0.9904 0.9808 1.0000 1.0000 0.9615
+  recall registro 108   (classe 1, n= 107) média 0.9981  σ 0.0042  por semente 0.9907 1.0000 1.0000 1.0000 1.0000
+  recall registro 106   (classe 1, n= 113) média 1.0000  σ 0.0000  por semente 1.0000 1.0000 1.0000 1.0000 1.0000
+  recall registro 105   (classe 1, n=  97) média 0.9670  σ 0.0134  por semente 0.9485 0.9794 0.9691 0.9794 0.9588
+  recall registro 100   (classe 1, n= 106) média 1.0000  σ 0.0000  por semente 1.0000 1.0000 1.0000 1.0000 1.0000
+  recall registro cu02  (classe 0, n=  23) média 1.0000  σ 0.0000  por semente 1.0000 1.0000 1.0000 1.0000 1.0000
+  recall registro 101   (classe 1, n=  97) média 1.0000  σ 0.0000  por semente 1.0000 1.0000 1.0000 1.0000 1.0000
+  recall registro cu05  (classe 0, n=  30) média 0.9867  σ 0.0183  por semente 1.0000 1.0000 1.0000 0.9667 0.9667
+  recall registro cu06  (classe 0, n=  25) média 0.9760  σ 0.0358  por semente 1.0000 1.0000 0.9600 0.9200 1.0000
+  recall registro cu01  (classe 0, n=  23) média 1.0000  σ 0.0000  por semente 1.0000 1.0000 1.0000 1.0000 1.0000
+  matriz s0: [[101, 0, 0], [6, 514, 0], [0, 1, 207]]
+  matriz s1: [[101, 0, 0], [2, 518, 0], [0, 3, 205]]
+  matriz s2: [[100, 1, 0], [3, 517, 0], [0, 0, 208]]
+  matriz s3: [[98, 3, 0], [2, 518, 0], [0, 1, 207]]
+  matriz s4: [[100, 1, 0], [4, 516, 0], [2, 5, 201]]
+  [§6] acuracia: histórico 1.00; intervalo [0.9805; 1.0002] -> True; |média-h| = 0.0082 vs 2σ = 0.0075 -> False; REPRODUZ
+  [§6] recall_0: histórico 0.98; intervalo [0.9653; 1.0050] -> True; |média-h| = 0.0101 vs 2σ = 0.0243 -> True; REPRODUZ
+CRITÉRIO §6: 4/4 -> PASSA
