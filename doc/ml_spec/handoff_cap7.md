@@ -195,3 +195,14 @@ Também registrado no cap. 6:
 2. **Pendência 4 do §8:** 3a/3b na Tab. 7.2.
 - Trabalho futuro (não é pendência): fechar cobertura com o teste dirigido `afib_acc_witness`.
 - Item 6 não iniciado. Push: o autor faz.
+
+## 11. Atualização — pendências 2 e 4 do §8 (2026-11-21, sessão "golden-48-testes")
+
+### Pendência 2 (origem do golden dos 48 testes não clínicos): FECHADA (aprovada pelo autor)
+- **São dois conjuntos de 48.**
+  - **GLS:** 48 janelas **clínicas** congeladas (`ml/af/target_hw/src/tb_vectors`, `211f08f`; 32 balanceadas, as 16 primeiras de cada rótulo, e 16 de fronteira minadas pelos logits v18). O `tb_gls.sv` lê `cp9_pred.hex` (l. 71, 92), não usa DPI nem lê `meta.json`.
+  - **Regressão:** 16 testes × 3 sementes, sem vetor clínico. O esperado vem do svh, via M1 sintético (`gen_tb_vectors.py`, regenerado em `Makefile:66-69`) ou via M2 (DPI-C). A amarração ao v18 é circular. Dependem das 19 janelas sintéticas `smoke_zero_window`, `pad_flush_impulse`, `reset_any_state`, `multi_window` e `param_consistency`. O TP05 `afib_golden_ecg` (clínico) usa as mesmas 48 janelas do GLS.
+- **Origem dos vetores do GLS:** `export_weights.py` (sha256 `d60efdb1…`, igual em `e12525a` e no HEAD), padrões 32/16; `.pth` v18 `3e9f58c3…`; 4EBF3FF6; log `evidencias/export_v18.log:1,44,52-53`. A linha de comando não foi registrada e o AFDB não tem hash. Cópia byte a byte de `staging/v18`; sem mudança desde `211f08f`. Novo: `evidencias/gls_v18_vectors_sha256.txt` (144 arquivos: `in.hex`, `cp9_pred.hex` e `meta.json` das 48 janelas; o `INPUTS_SHA256.txt` do back-end só cobria o manifest e o `expected_outputs.hex`).
+- **Controle negativo:** previsto offline (modelo bit-true com o svh `772D2AC1` de `53afa85` nas entradas v18). Deu os mesmos 13 FAIL do log, janela a janela (win_000–002 e 10 das 16 de fronteira); os logits v17 ≠ v18 nas 48/48. O script e a saída ficaram só no scratchpad da sessão (não versionados).
+- **Texto da limitação** aplicado em `07_matriz.tex` (item "Limite do GLS"), `hw/af/backend_v18/README_v18.md:8` e `lacunas.md` (bloco do item 4).
+- **Registrados em `lacunas.md`, sem corrigir:** hash ausente nos `sim.log` (`VERB=UVM_NONE`); janela `extreme` não gerada no v18 (+50 638 < +99 379; TP07 só DPI, `uvm_warning`); comparação de `cp8_logit` no `tb_gls` (trabalho futuro).
