@@ -517,3 +517,47 @@ class param_consistency extends afib_base_test;
     `uvm_info("TP23", $sformatf("RTL / C header / %0d vector windows: hash %08h", dirs.size(), AFIB_PARAM_HASH32), UVM_LOW)
   endtask
 endclass
+
+// -----------------------------------------------------------------------------
+// afib_acc_witness (directed; NOT part of the V1/V2/V3 regression of 57 runs)
+// The 9 INT8 windows that reach cg_acc conv2 ACC_TOP5 / ACC_LOW5 with the v18
+// parameters (4EBF3FF6): MILP witnesses of tb/scripts/prove_acc_reach.py,
+// re-checked on afib_golden and written as a SEPARATE M1 set by
+// tb/scripts/gen_acc_witness_vectors.py (run with +AFIB_VEC_DIR=<that set>).
+// Checks: the set holds exactly N_ACC_WITNESS windows, all tagged acc_witness;
+// file mode with the M1 == M2 cross-check on (RTL == M1 == M2 per window);
+// all N_ACC_WITNESS windows loaded, compared and passed.
+// -----------------------------------------------------------------------------
+class afib_acc_witness extends afib_base_test;
+  `uvm_component_utils(afib_acc_witness)
+  function new(string name, uvm_component parent); super.new(name, parent); endfunction
+
+  localparam int unsigned N_ACC_WITNESS = 9;
+  string dirs[$];
+
+  virtual function void configure();
+    string all[$];
+    windows(all);
+    windows_with("tag", "acc_witness", dirs);
+    if (all.size() != N_ACC_WITNESS || dirs.size() != N_ACC_WITNESS)
+      `uvm_fatal("ACCW", $sformatf("vector set has %0d windows, %0d tagged acc_witness; expected %0d, all tagged",
+                                   all.size(), dirs.size(), N_ACC_WITNESS))
+    if (!cfg.m2_xcheck)
+      `uvm_fatal("ACCW", "M1 == M2 cross-check disabled (+AFIB_NO_M2_XCHECK): RTL == M2 would not be shown")
+    cfg.min_results = N_ACC_WITNESS;
+  endfunction
+
+  virtual task stimulus();
+    foreach (dirs[i]) run_file_window(dirs[i], GAP_ZERO);
+  endtask
+
+  virtual function void check_phase(uvm_phase phase);
+    super.check_phase(phase);
+    if (env.sb.n_file != N_ACC_WITNESS || env.sb.n_win_pass != N_ACC_WITNESS || env.sb.n_win_fail != 0)
+      `uvm_error("ACCW", $sformatf("file windows %0d, pass %0d, fail %0d; expected %0d / %0d / 0",
+                                   env.sb.n_file, env.sb.n_win_pass, env.sb.n_win_fail, N_ACC_WITNESS, N_ACC_WITNESS))
+    else
+      `uvm_info("ACCW", $sformatf("%0d / %0d witness windows loaded, compared (RTL == M1 == M2) and passed",
+                                  env.sb.n_win_pass, N_ACC_WITNESS), UVM_NONE)
+  endfunction
+endclass

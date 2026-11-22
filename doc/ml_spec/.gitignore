@@ -12,3 +12,6 @@
 # Evidencias de log: pendencia 1 (bug de cache do VCS, 6a1de59): re-rodadas limpas e testes negativos.
 !evidencias/cache_vcs/*/*.log
 !evidencias/cache_vcs/*/runs/*.log
+
+# Evidencias de log: teste dirigido afib_acc_witness (pendencia 3 do §8; fora da regressao de 57).
+!evidencias/acc_witness/*/*.log

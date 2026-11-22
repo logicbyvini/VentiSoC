@@ -1,0 +1,34 @@
+Dashboard
+
+Date: Sat Nov 21 21:31:57 2026
+
+User: physicsofsemiconductors
+
+Version: X-2025.06-SP2
+Command line: urg -dir build/cov.vdb -format both -report build/urgReport_raw
+Number of tests: 1
+
+-------------------------------------------------------------------------------
+Total Coverage Summary 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT GROUP  
+ 61.83  39.11  56.28  81.13  55.56  39.10  93.00  68.61 
+
+
+-------------------------------------------------------------------------------
+Hierarchical coverage data for top-level instances 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT NAME                               
+ 85.90  98.73  91.89  81.28  55.56  94.96  93.00 tb_afib_top                        
+  3.19   5.06   3.03   0.00 --       4.66 --     uvm_custom_install_verdi_recording 
+
+
+-------------------------------------------------------------------------------
+Total Module Definition Coverage Summary 
+SCORE  LINE   COND   TOGGLE FSM    BRANCH ASSERT 
+ 60.70  39.11  56.28  81.13  55.56  39.10  93.00 
+
+
+-------------------------------------------------------------------------------
+Total Groups Coverage Summary 
+SCORE  INST SCORE WEIGHT 
+ 68.61  68.61     1      
+

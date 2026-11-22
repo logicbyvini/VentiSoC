@@ -1,0 +1,10 @@
+  win_000  conv2/ACC_TOP5  ch 0 pos   2  acc2 +43701  edge +43672  OK
+  win_001  conv2/ACC_TOP5  ch 0 pos   3  acc2 +43727  edge +43672  OK
+  win_002  conv2/ACC_TOP5  ch 0 pos 496  acc2 +43727  edge +43672  OK
+  win_003  conv2/ACC_TOP5  ch 0 pos 100  acc2 +43727  edge +43672  OK
+  win_004  conv2/ACC_TOP5  ch 0 pos 497  acc2 +43816  edge +43672  OK
+  win_005  conv2/ACC_LOW5  ch 4 pos   3  acc2 -71740  edge -71500  OK
+  win_006  conv2/ACC_LOW5  ch 4 pos 100  acc2 -71740  edge -71500  OK
+  win_007  conv2/ACC_LOW5  ch 4 pos 496  acc2 -71740  edge -71500  OK
+  win_008  conv2/ACC_LOW5  ch 4 pos   2  acc2 -71502  edge -71500  OK
+[gen_acc_witness_vectors] hash32=4EBF3FF6 | 9 windows -> /tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/bde93e17-e49d-456b-8426-adbbe3e8cf0b/scratchpad/accw/runs/af_soc_v18/hw/af_soc_v18/build/acc_witness_vectors
