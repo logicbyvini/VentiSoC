@@ -252,3 +252,33 @@ Também registrado no cap. 6:
 ### Próxima sessão
 - **FV, item 15** (`target_hw_v2`; ordem: 15 → 14 → 18 → 17a). O PROTOCOLO.md da v2 ainda tem D1–D6 abertas.
 - Item 6 não iniciado. Push: o autor faz.
+
+## 13. Atualização — FV, item 15 (`target_hw_v2`), até a PARADA 1 (2026-11-22, sessão "TCC2-FV-15")
+
+- **Estado: PARADA 1** (contagens prontas, nenhum treino, nenhum script de treino escrito). Aguardando o autor.
+- **Commits:**
+  - `0b5c669`: Fase 0 como estava, com o `.gitignore` local; os 10 hashes do PROTOCOLO conferem;
+  - `6609f40`: decisões D1–D10, regra da poda, interpretações de implementação e correções do §13 (antes de contar);
+  - `0921afa`: E2–E6 (dados, contagens, `split_v2`, cache, cronômetro, conferidor).
+- **Decisões (PROTOCOLO §12.1):**
+  - D1: VT fora do treino; no teste, fração da VT classificada como FV.
+  - D2: CUDB fora de `[...]` excluído; VFDB co-primária; métricas por base.
+  - D3: ruído somado.
+  - D4: só para o 17a.
+  - D5: números antigos como relatados.
+  - D6: s1/s2 do denso no teste, como descritivo.
+  - D7: o 15 termina no PyTorch; a regra de precisão do hls4ml é commitada antes do 1º acesso ao teste.
+  - D8: scripts do experimento em `src/`, conferidores em `doc/ml_spec/scripts/`.
+  - D9: sem `hls/smoke_phase0/`.
+  - D10: `~` ignorado e contado.
+  - Poda: T₁₀₅ = 6,94 h → **105** *fine-tunes* (`dados/cronometro_target_hw_v2.txt`).
+- **Contagens:** PROTOCOLO §12.2 e `ml/vf/target_hw_v2/results/contagens_v2.txt`.
+  - Teste: 17 sujeitos, 6 com FV; 0/1/2/VT = 3350/222/1117/265.
+  - Validação final: fold4.
+- **Achados para o autor decidir (em `lacunas.md`, bloco FV/item 15):**
+  1. a co-primária VFDB do teste tem 1 paciente com FV (vfdb_426, 158 de 222);
+  2. descartes de FV por NaN (saturação −2048) na CUDB, inclusive com NaN só no histórico: 21 de 243 no teste;
+  3. o mitdb_105 saiu do teste: a justificativa da D5 no §10 não vale mais; a D5 continua.
+- **Registrados para corrigir antes da entrega (não corrigidos):** a atribuição do Ruído do item 16 ao Phukan (`07_matriz.tex:277`) e o bloqueio desatualizado do 17a (`07_matriz.tex:248`).
+- **Próximos passos (depois da aprovação da PARADA 1):** E7 (`train.py`, `prune.py`, `avalia.py` commitados antes de rodar), E8 (CV do denso, 15 rodadas), E9 (poda, 105), PARADA 2 antes do teste e E10 (teste único, cap. 7, handoff).
+- Fora do git: `data/raw/` (136 MB, sha256 contra a PhysioNet) e `data/cache/` (318 MB, sha256 no `MANIFEST.sha256`). Push: o autor faz.
