@@ -53,6 +53,8 @@ fold3_p1000  NaN nos 4 s:  16   NaN só no histórico de 10 s:  12
 fold4_p500   NaN nos 4 s:  18   NaN só no histórico de 10 s:  19
 fold4_p1000  NaN nos 4 s:   9   NaN só no histórico de 10 s:  10
    por registro (passo 1000): cudb/cu03 3, cudb/cu06 4, cudb/cu08 4, cudb/cu09 7, cudb/cu10 7, cudb/cu11 21, cudb/cu12 26, cudb/cu13 9, cudb/cu16 3, cudb/cu19 8, cudb/cu20 18, cudb/cu21 7, cudb/cu22 4, cudb/cu23 12, cudb/cu24 1, cudb/cu25 5, cudb/cu26 2, cudb/cu29 17, cudb/cu30 42, cudb/cu35 1
+   CUDB, amostras no ADC −2048 (vira NaN) / +2047 (trilho positivo) / −2047, por registro: cu02 538/178/0, cu03 4/100/0, cu05 52/33/0, cu06 62/63/0, cu08 496/1702/1, cu09 1099/1/0, cu10 453/21/2, cu11 1282/1001/0, cu12 271/346/0, cu13 338/35/4, cu14 14/1015/0, cu16 79/173/0, cu17 683/373/0, cu19 1605/859/0, cu20 1635/927/0, cu21 2146/884/0, cu22 1018/975/0, cu23 2416/1864/0, cu24 2320/2820/2, cu25 150/408/0, cu26 7368/7930/0, cu27 2278/1746/0, cu29 888/432/1, cu30 7443/5487/0, cu31 200/0/0, cu32 14/171/0, cu33 234/93/0, cu35 576/786/0
+   total: −2048 = 35662, +2047 = 30423, −2047 = 10; registros com −2048: 28, com +2047: 27, com os dois: 27
 
 7. D10 (descritivo): janelas (passo 1000, antes de ruído/descartes) com anotação '~': não-FV 524, FV 3, VT 1; por base: vfdb {'til_vf': 0, 'til_vt': 0, 'til_nonvf': 0}, cudb {'til_vf': 3, 'til_vt': 0, 'til_nonvf': 0}, mitdb {'til_vf': 0, 'til_vt': 1, 'til_nonvf': 524}
 

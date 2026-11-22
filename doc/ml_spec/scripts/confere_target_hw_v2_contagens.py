@@ -181,6 +181,18 @@ def main():
         T(f"{key:12s} NaN nos 4 s: {dc[(key, True)]:3d}   NaN só no histórico de 10 s: {dc[(key, False)]:3d}")
     por_reg = Counter(f"{db}/{rec}" for k, db, rec, _, _ in nan_desc if k.endswith("p1000"))
     T("   por registro (passo 1000): " + ", ".join(f"{r} {n}" for r, n in sorted(por_reg.items())))
+    import wfdb
+    trilhos = []
+    for r in rows:
+        if r["db"] != "cudb":
+            continue
+        ds = wfdb.rdrecord(str(wc.RAW / "cudb" / r["record"]), channels=[0], physical=False).d_signal[:, 0]
+        trilhos.append((r["record"], int((ds == -2048).sum()), int((ds == 2047).sum()), int((ds == -2047).sum())))
+    T("   CUDB, amostras no ADC −2048 (vira NaN) / +2047 (trilho positivo) / −2047, por registro: "
+      + ", ".join(f"{a} {n}/{p_}/{m}" for a, n, p_, m in trilhos if n or p_))
+    T(f"   total: −2048 = {sum(t[1] for t in trilhos)}, +2047 = {sum(t[2] for t in trilhos)}, −2047 = {sum(t[3] for t in trilhos)}; "
+      f"registros com −2048: {sum(t[1] > 0 for t in trilhos)}, com +2047: {sum(t[2] > 0 for t in trilhos)}, com os dois: "
+      f"{sum(t[1] > 0 and t[2] > 0 for t in trilhos)}")
     til = {k: sum(int(r[k]) for r in rows) for k in ("til_vf", "til_vt", "til_nonvf")}
     tb = {db: {k: sum(int(r[k]) for r in rows if r["db"] == db) for k in til} for db in DBS}
     T(f"\n7. D10 (descritivo): janelas (passo 1000, antes de ruído/descartes) com anotação '~': não-FV {til['til_nonvf']}, "
