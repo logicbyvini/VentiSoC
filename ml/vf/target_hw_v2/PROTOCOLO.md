@@ -1,6 +1,9 @@
 # PROTOCOLO — Retreino do modelo de FV para hardware (target_hw_v2)
 
 **Estado: RASCUNHO PARA APROVAÇÃO (Fase 0, 2026-11-21). Nenhum treino foi executado.**
+
+**Atualização 2026-11-22 (item 15 da FV):** decisões D1–D10 e regra da poda aprovadas pelo autor (§12.1). Elas prevalecem
+sobre o texto das §§3–10 onde houver conflito. O texto original fica como registro. Contagens em §12.2. Ainda nenhum treino.
 Itens marcados **[DECISÃO]** dependem do autor. Depois da aprovação, este documento é congelado e
 qualquer mudança vai para o *Registro de mudanças* (§13) com data e motivo.
 
@@ -201,8 +204,38 @@ ff61b05a5b918bbd36109c0fe33fa6698688b81610067288fa3a6439338e2266  data/split_v1.
 | D5 | Comparação com os modelos antigos | Números como relatados, marcados como não comparáveis; sem reavaliar os checkpoints antigos |
 | D6 | Sementes 1 e 2 no teste? | Não (só validação) |
 
+## 12.1 Decisões do autor (2026-11-22, sessão "TCC2-FV-15")
+
+| ID | Decisão |
+|---|---|
+| D1 | **VT fora da classe 1**, fora do treino e fora da seleção. No teste final, o modelo roda nas janelas de VT do grupo de teste e se reporta a fração classificada como FV (descritivo; é o comportamento clínico relevante). |
+| D2 | **CUDB fora de `[...]` excluído.** Congelado aqui: (a) Se_FV e Sp_FV restritas aos sujeitos da VFDB são **co-primárias**, reportadas junto com as globais e com o mesmo destaque; (b) métricas por base (CUDB, VFDB, MITDB) no teste; (c) limitação registrada: risco de atalho por base no CUDB (só fornece classe 1). O escore de seleção S (§6) não muda. |
+| D3 | **Classe ruído = ECG da classe 0 + ruído somado** (§4.3), SNR em [−6, 0] dB. |
+| D4 | 100 MHz e ≤ 50 % de cada recurso, **válido só para o item 17a** (Fase 3). Sem Vivado (A8), a conferência é analítica. |
+| D5 | Modelos antigos: números como relatados, marcados como **não comparáveis**; checkpoints antigos não são reavaliados. |
+| D6 | Teste: semente 0 é o número reportado. Sementes 1 e 2 do **denso** (mesma partição, val. fold4) são avaliadas no teste como **descritivo secundário**; nada é escolhido por elas. Podado e csim: só s0. |
+| D7 | **O item 15 termina no PyTorch** (denso e podado). A Fase 3 (hls4ml, precisão, RF, csim) é o item 17a. Emenda ao §10: o teste do PyTorch (denso s0/s1/s2 e podado s0) é avaliado uma vez no item 15; o csim do podado é avaliado no teste uma vez no item 17a. **Condição:** a regra de escolha da precisão do hls4ml na fold4 (§9) é escrita e commitada **antes do primeiro acesso ao teste**. Sem esse commit, o teste do csim não é permitido. |
+| D8 | Código do experimento em `target_hw_v2/src/`; conferidores em `doc/ml_spec/scripts/`. |
+| D9 | `hls/smoke_phase0/` (firmware gerado, regenerável) fica fora do git; o log e o script entram. |
+| D10 | Anotações de qualidade de sinal (`~`) não são consultadas. Registrado como limitação; contagem descritiva das janelas afetadas em §12.2. |
+| Poda | **Regra mecânica:** se o cronômetro da E6 estimar que os 105 *fine-tunes* (7 retenções × 5 dobras × 3 sementes) cabem em **≤ 10 h de CPU**, rodam os 105. Senão, rodam os **35** (semente 0). Aplicada sem nova consulta. Estimador, fixado antes da medição: T₁₀₅ = 105 × 20 épocas × (t_treino + t_aval), com t_treino = 1 época de treino do modelo **denso** (limite superior para os podados) em tensores sintéticos do tamanho da **maior** partição de treino (passo 500) e t_aval = 1 passagem `eval` no treino com passo 1000 + 1 na maior validação com passo 1000, nas threads padrão do torch. Sem desconto por *early stopping*. |
+
+### Interpretações de implementação (fixadas antes das contagens)
+- **Guarda de 2 s (§3):** aplicada em toda fronteira entre trechos de **classes diferentes** (0, 1, VT, excluído). Trechos consecutivos da mesma classe são unidos antes (ex.: `(N` → `(AFIB` não gera guarda; `(N` → `(VT` gera). O início e o fim do registro não são transição; o trecho antes da 1ª anotação de ritmo é "excluído" (sem rótulo), então gera guarda.
+- **Histórico de 10 s (§4, passo 3):** janela que começa em s exige s ≥ 2500 (amostras a 250 Hz) e s + 1000 ≤ comprimento do sinal (MITDB: comprimento reamostrado). A pureza vale só para [s, s + 1000); o histórico pode atravessar trechos.
+- **Posições:** dentro de cada trecho útil [a + 500, b − 500), s = a + 500 + k·passo. Passo 1000 nas contagens da divisão (como na Fase 0) e na val./teste; passo 500 no treino.
+- **CUDB:** classe 1 = [`[`, `]`); `[` sem `]` vai até o fim do registro (como `audit_window_counts.py:57-58`); fora disso, excluído.
+- **Filtro (§4, passo 5):** `scipy.signal.butter(4, [0.5, 25], btype="bandpass", fs=250, output="sos")` (ordem 4 do protótipo passa-baixas, ou seja, 8 polos), `sosfilt` sobre os 14 s.
+- **Ruído (§4.3):** os 6 blocos de cada registro NSTDB são atribuídos na ordem teste, fold0…fold4. Cada janela de ruído toma um trecho de 14 s sorteado dentro do bloco do seu grupo. O gaussiano é N(0, 1) gerado por janela. A conversão de 25 % é sorteada por (sujeito, passo), separadamente nas posições de passo 500 e de passo 1000, com `numpy.random.default_rng(20261121)` mais o grupo, o passo e o sujeito na semente.
+- **VT:** contada em todos os grupos (descritivo); no cache, só as janelas de VT do grupo de teste (passo 1000).
+
 ## 13. Registro de mudanças
 | Data | Mudança | Motivo |
 |---|---|---|
 | 2026-11-21 | Criação do rascunho | Fase 0 |
 | 2026-11-21 | `logs/phase0/smoke_hls4ml.log` contém só a 2ª execução (com AvgPool1d(40)); a 1ª, com AdaptiveAvgPool1d, falhou com `Exception: Unsupported layer AdaptiveAvgPool1d` e o log foi sobrescrito | registro de procedência |
+| 2026-11-22 | Decisões D1–D10 e regra da poda (§12.1), e linha de estado abaixo da l. 3 | aprovação do autor (item 15) |
+| 2026-11-22 | **Correção do §5 (l. 77):** a frase "o mesmo script, sem outra mudança, gera `split_v2.json`" é falsa. `make_split.py` tem a saída e a versão fixas (l. 21, 56), recusa sobrescrever (l. 25-26) e lê o CSV da Fase 0 (l. 27). O `split_v2` é gerado por `src/make_split_v2.py`, cópia com só entrada, saída, versão e regra registrada diferentes (mesma semente, mesmo algoritmo) | fidelidade do registro; os arquivos da Fase 0 (hash no §11) não são alterados |
+| 2026-11-22 | **Correção do §3/§4:** `audit_window_counts.py` não aplica a guarda de 2 s nem os 10 s de histórico (l. 39-40). Contagens da v2 por `src/window_counts_v2.py` → `results/audit/window_counts_v2.csv`; o `window_counts.csv` da Fase 0 fica intacto | idem |
+| 2026-11-22 | **Correção do §7:** a regra da fold4 ("menor participação do maior sujeito na FV") foi calculada sobre o `split_v1` (§5, l. 88). Ela é reaplicada, sem outra mudança, ao `split_v2`; a dobra resultante é a de validação do candidato final | o `split_v1` era proposta |
+| 2026-11-22 | **Emenda ao §10 (D7):** teste do PyTorch no item 15; teste do csim no item 17a, condicionado ao commit da regra de precisão antes do 1º acesso ao teste | decisão do autor, antes de qualquer acesso ao teste |

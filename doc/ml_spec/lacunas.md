@@ -146,6 +146,11 @@
     - Os dados brutos ficam fora do git; o sha256 de cada arquivo está em `evidencias/baseline_rotulos_dados_sha256.txt`.
 - target_hw: seleção no teste; janela 1250 (treino) × 1000 (HLS/RTL); procedência do IP; sem csim/cosim; sem métricas pré-poda.
 - target_hw_v2: em 2026-11-21 só há artefatos da Fase 0 (auditoria, `split_v1.json` proposto, PROTOCOLO.md em rascunho). Nenhum treino.
+- **target_hw_v2 — item 15 (2026-11-22, sessão "TCC2-FV-15"):** Fase 0 commitada como estava (`0b5c669`); decisões D1–D10 e regra da poda no `ml/vf/target_hw_v2/PROTOCOLO.md` §12.1. Registrados, sem corrigir:
+  - **CORRIGIR ANTES DA ENTREGA:** o cap. 7 (`07_matriz.tex:277`) diz que "o rótulo corrigido é a definição de classes do Phukan aplicada às anotações" e, na mesma frase longa, que "Ruído são as janelas da NSTDB". No artigo, a classe ruidosa é ECG não-VT/VF **com ruído somado** (Seção II-B, p. 3; `divergencias_tcc.md:53`; `inventario_fase0.md:111`). Ruído NSTDB puro é a definição do *script* original (`ml/vf/baseline_rotulos/PROTOCOLO.md:50`), mantida por fidelidade. A mesma atribuição aparece em `handoff_cap7.md:232` e no bloco do item 16 acima (registros históricos, não reescritos). Não corrigido nesta sessão (decisão do autor).
+  - **Bloqueio do item 17a desatualizado:** a Tab. 7.6 (`07_matriz.tex:248`) dá "Vitis/Vivado ausentes na máquina atual" como dependência do csim, mas o csim do hls4ml (compile + predict) roda aqui com GCC 16.2.1 (`ml/vf/target_hw_v2/PROTOCOLO.md:20`, A7). Só a síntese e o cosim (17b) precisam do Vitis. Pela D7, o 17a depende do item 15 (podado congelado) e da regra de precisão commitada antes do teste.
+  - **Limitação (D2): atalho por base no CUDB.** Com o CUDB fora de `[...]` excluído, ele só fornece classe 1, então "ser do CUDB" pode substituir "ser FV". Mitigação congelada: Se/Sp restritas à VFDB co-primárias e métricas por base no teste.
+  - **Limitação (D10):** as anotações de qualidade de sinal `~` não são consultadas; a contagem descritiva das janelas afetadas está no PROTOCOLO §12.2.
 - Figura de conferência visual da auditoria (a ser gerada em `ml/vf/target_hw_v2/results/audit/`): ainda não existe.
 - Contagem de parâmetros/MACs de baseline/baseline_leakage: não registrada (calculável por script próprio).
 - **Variante optim_sw: NÃO IMPLEMENTADA.**
