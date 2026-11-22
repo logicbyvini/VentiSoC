@@ -260,6 +260,49 @@ conferência em `doc/ml_spec/dados/confere_target_hw_v2_contagens.txt`, resultad
 - **Cronômetro (regra da poda):** t_treino 10,2 s + t_aval 1,7 s → T₁₀₅ = 6,94 h ≤ 10 h → **rodam os 105 *fine-tunes***
   (`doc/ml_spec/dados/cronometro_target_hw_v2.txt`).
 
+## 12.3 Decisões do autor na PARADA 1 (2026-11-22, antes de qualquer treino e de qualquer resultado)
+
+- **Guarda (1a):** a expressão "toda transição de rótulo" do §3 (l. 47) é interpretada como **toda fronteira entre classes**.
+  VT conta como classe própria: `classe()` devolve `"vt"` para `(VT` (`src/window_counts_v2.py:35-36`), a união só junta
+  trechos da mesma classe (`:81`) e a guarda vale em toda fronteira entre trechos (`:95-96`). Logo VT↔FV e VT↔não-FV têm
+  guarda; `(N`→`(AFIB` não tem.
+- **Filtro (1b):** segue o código antigo do `target_hw`, `butter(order, [low, high], btype="band")` com `order=4`
+  (`ml/vf/target_hw/src/model.py:54,58,101`), ou seja, 8 polos. Fica `butter(4, [0.5, 25], btype="bandpass")`. Diferença
+  mantida: o antigo usa `filtfilt` (fase zero); a v2 é causal (`sosfilt`, §4 passo 5).
+- **Trava da D7: regra completa de escolha da precisão do hls4ml** (Fase 3, item 17a). Commitada antes da E8, ou seja,
+  antes de qualquer resultado da fold4. **Substitui a l. 147 do §9.**
+  1. Grade: `ap_fixed<W,I>`, W ∈ {10, 12, 14, 16, 18}, I ∈ {6, 8}, acumuladores `auto`. Não se acrescentam pontos depois
+     de ver resultados.
+  2. Referência: o checkpoint PyTorch **float** do podado final congelado (s0, validação fold4), avaliado na fold4 (passo
+     1000, mesmas janelas do cache). S_ref = S (§6) desse modelo na fold4; argmax_ref = argmax por janela.
+  3. Critério por ponto (W, I): concordância de argmax csim × argmax_ref na fold4 ≥ 99,5 % **e**
+     S_csim ≥ S_ref − 0,005 (0,5 pp, com S em [0, 1]).
+  4. Escolha: a **menor largura W** entre os pontos que passam (custo menor). Empate no mesmo W (I = 6 e I = 8 passam):
+     maior concordância; persistindo, maior S_csim; persistindo, I = 6.
+  5. Se nenhum ponto passar: o 17a reporta a falha, com a grade inteira na fold4. O csim usa a menor largura testada
+     (W = 10, I pelo desempate do passo 4 sem o critério) **só como descritivo**, e não como modelo aprovado.
+     **Proibido relaxar o critério** ou ampliar a grade.
+  6. O teste do csim (17a) é avaliado uma vez, com o ponto escolhido (ou o descritivo do passo 5).
+- **Co-primária VFDB (3) — altera a D2 (a):** a métrica co-primária restrita à VFDB passa a ser a **VFDB OOF do CV**.
+  Motivo: no teste há só 1 sujeito VFDB com FV (§12.2). Decidido antes de qualquer resultado.
+  - OOF: para cada dobra k, as predições na dobra k (passo 1000) do modelo treinado nas outras 4 com validação em k.
+    Une-se as 5 dobras, com os 7 sujeitos VFDB com FV (1 + 1 + 1 + 2 + 2; `results/contagens_v2.txt:22-31`).
+  - Se_FV e Sp_FV restritas aos sujeitos VFDB, por janela e macro por sujeito. Denso: s0 é o número reportado; s0–s2 dão a
+    média ± dp como descritivo. Podado: retenção escolhida, s0.
+  - Ressalva: o checkpoint de cada dobra é escolhido por S na própria dobra (*early stopping*), então o OOF é levemente
+    otimista. Vale para todas as métricas de CV.
+  - No teste, a VFDB fica como **descritivo por sujeito**.
+  - **Acréscimo obrigatório no teste:** Se_FV e PPV_FV **por sujeito**, e a média por sujeito (macro) ao lado da média
+    por janela. O macro de Se é tomado sobre os sujeitos com ≥ 1 janela de FV; o de PPV, sobre os sujeitos com ≥ 1 janela
+    predita como FV. Limitação: o vfdb_426 tem 71 % das janelas de FV do teste (158/222).
+  - Idem para o descritivo de VT da D1: fração classificada como FV por sujeito, macro e por janela. Limitação: o vfdb_427
+    tem 220 das 265 janelas de VT.
+- **Descartes por NaN (4):** descartar (regra do §4 passo 6). Limitação: todos são de FV da CUDB e removem janelas
+  saturadas (provavelmente FV grosseira), que acontecem na prática clínica.
+- **Poda — esclarecimento da regra (antes de qualquer resultado):** "≤ 10 h de CPU" quer dizer **tempo de relógio**
+  (cabe numa noite). Com T₁₀₅ = 6,94 h, rodam os 105.
+- **C3 independente:** 30 janelas sorteadas e conferidas direto do `.atr`, por um script que não importa `segmentos()`.
+
 ## 13. Registro de mudanças
 | Data | Mudança | Motivo |
 |---|---|---|
@@ -272,3 +315,4 @@ conferência em `doc/ml_spec/dados/confere_target_hw_v2_contagens.txt`, resultad
 | 2026-11-22 | **Emenda ao §10 (D7):** teste do PyTorch no item 15; teste do csim no item 17a, condicionado ao commit da regra de precisão antes do 1º acesso ao teste | decisão do autor, antes de qualquer acesso ao teste |
 | 2026-11-22 | §12.2: contagens da PARADA 1. Além dos arquivos aprovados, `build_windows.py` grava `results/contagens_v2.json` (contagens e hash do conteúdo); o cronômetro ficou em `doc/ml_spec/scripts/cronometro_target_hw_v2.py` (D8), fora da pasta | registro da E2–E6 |
 | 2026-11-22 | A justificativa da D5 no §10 ("mitdb_105, agora no teste") não vale para o `split_v2` (o mitdb_105 está na fold4). A D5 não muda | consequência do `split_v2` |
+| 2026-11-22 | §12.3: decisões da PARADA 1 — guarda por classe (interpretação do §3), filtro do `target_hw` antigo, regra completa da D7 (substitui a l. 147), **co-primária VFDB passa a ser OOF do CV (altera a D2 (a); decidido antes de qualquer resultado, porque o teste tem 1 sujeito VFDB com FV)**, relatórios por sujeito no teste, descartes por NaN mantidos, "10 h de CPU" = tempo de relógio | decisão do autor, antes de qualquer treino |
