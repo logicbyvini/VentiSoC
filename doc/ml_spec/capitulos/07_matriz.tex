@@ -179,14 +179,14 @@ Cada item recebe uma prioridade, em três níveis:
 \end{itemize}
 A classificação foi aprovada pelo autor em 2026-11-21. O escopo do TCC2 inclui FA e FV; a variante \texttt{optim\_sw} (FA e FV) é trabalho futuro. A ordem de execução é:
 \begin{itemize}
-    \item \textbf{FA}: 1 $\rightarrow$ 2 $\rightarrow$ 3 $\rightarrow$ 4;
+    \item \textbf{FA}: 1 $\rightarrow$ 2 $\rightarrow$ 3a $\rightarrow$ 4 $\rightarrow$ 3b;
     \item \textbf{FV}: 16 $\rightarrow$ 15 $\rightarrow$ 14 $\rightarrow$ 18 $\rightarrow$ 17a;
     \item \textbf{por último}: 5 (teste externo, avaliação única com o v18 congelado).
 \end{itemize}
 
 \subsection{Fibrilação atrial}
 
-A Tabela~\ref{ml:tab:mat_pend_fa} lista as 13 pendências da FA. Os itens 1 a 4 formam a convergência ao v18; os itens 1, 3 e 4 estão resolvidos.
+A Tabela~\ref{ml:tab:mat_pend_fa} lista as 14 pendências da FA. Os itens 1 a 4 formam a convergência ao v18; os itens 1, 3a, 3b e 4 estão resolvidos.
 
 {\footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -203,12 +203,13 @@ A Tabela~\ref{ml:tab:mat_pend_fa} lista as 13 pendências da FA. Os itens 1 a 4 
 \endhead
 \bottomrule
 \endfoot
-        1 & Decidir o \textit{flush}: \textbf{resolvido} (2026-11-21), especificação $\rightarrow$ 2/2/2 (rev.~1.4), RTL inalterado; 2/0/1 é otimização futura & D5 resolvido; libera os itens 3 e 4 & Resolvido (era bloqueante) \\
+        1 & Decidir o \textit{flush}: \textbf{resolvido} (2026-11-21), especificação $\rightarrow$ 2/2/2 (rev.~1.4), RTL inalterado; 2/0/1 é otimização futura & D5 resolvido; libera os itens 3a e 4 & Resolvido (era bloqueante) \\
         2 & Especificação: trocar as métricas v17b pelas do v18 & Cap.~\ref{ml:chap:fa_int8} & Bloqueia o TCC \\
-        3 & RTL de \textit{tape-out} e regressão UVM com os parâmetros do v18 (\texttt{4EBF3FF6}) & \textbf{Resolvido} (2026-11-21): \textit{commits} \texttt{6a873be}, \texttt{211f08f}, \texttt{17030b5}, \texttt{6a1de59}, \texttt{063dba4}; pendências de cobertura em \nolinkurl{lacunas.md} & Resolvido (era bloqueante) \\
+        3a & RTL de \textit{tape-out} e regressão UVM com os parâmetros do v18 (\texttt{4EBF3FF6}) & \textbf{Resolvido} (2026-11-21): \textit{commits} \texttt{6a873be}, \texttt{211f08f}, \texttt{17030b5}, \texttt{6a1de59}, \texttt{063dba4} & Resolvido (era bloqueante) \\
+        3b & Verificação complementar do item 3a: cache do VCS, \texttt{prove-acc} e \textit{waivers} de cobertura, origem do \textit{golden} dos 48 testes não clínicos & \textbf{Resolvido} (2026-11-21): \nolinkurl{handoff_cap7.md}, §§9--11; \nolinkurl{lacunas.md} & Resolvido \\
         4 & \textit{Back-end} em v18 (síntese, P\&R, STA, GLS, potência) & \textbf{Resolvido} (2026-11-21): \nolinkurl{hw/af/backend_v18}, Tab.~\ref{ml:tab:mat_backend}; \textit{hold} fechado sem margem, sem ECO & Resolvido (era bloqueante) \\
-        5 & Teste externo do v18 congelado (LTAFDB principal; NSRDB para Sp; FP32 e INT8) & Avaliação única, só com o v18 congelado, depois dos itens 1 a 3; pré-registro datado; \nolinkurl{lacunas.md} & Bloqueia o TCC \\
-        6 & Repetir os 78/78 da especificação com os parâmetros congelados do v18 & Item 3 & Desejável antes da defesa \\
+        5 & Teste externo do v18 congelado (LTAFDB principal; NSRDB para Sp; FP32 e INT8) & Avaliação única, só com o v18 congelado, depois do item 3b; pré-registro datado; \nolinkurl{lacunas.md} & Bloqueia o TCC \\
+        6 & Repetir os 78/78 da especificação com os parâmetros congelados do v18 & Item 3a & Desejável antes da defesa \\
         7 & Simular o extremo da FC (limite de 21~bits) & Gerador de estímulo que alcance o extremo & Desejável antes da defesa \\
         8 & Rebaselinar o vPlan contra a especificação Rev.~1.4 e criar item de latência por janela (240\,920 ciclos; fim de janela 2\,544) & D5, D11 & Desejável antes da defesa \\
         9 & Variante \texttt{baseline} de FA (replicação do AFibri-Net sem vazamento) & Cap.~\ref{ml:chap:fa_referencia} & Desejável antes da defesa \\

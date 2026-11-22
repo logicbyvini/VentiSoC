@@ -206,3 +206,14 @@ Também registrado no cap. 6:
 - **Controle negativo:** previsto offline (modelo bit-true com o svh `772D2AC1` de `53afa85` nas entradas v18). Deu os mesmos 13 FAIL do log, janela a janela (win_000–002 e 10 das 16 de fronteira); os logits v17 ≠ v18 nas 48/48. O script e a saída ficaram só no scratchpad da sessão (não versionados).
 - **Texto da limitação** aplicado em `07_matriz.tex` (item "Limite do GLS"), `hw/af/backend_v18/README_v18.md:8` e `lacunas.md` (bloco do item 4).
 - **Registrados em `lacunas.md`, sem corrigir:** hash ausente nos `sim.log` (`VERB=UVM_NONE`); janela `extreme` não gerada no v18 (+50 638 < +99 379; TP07 só DPI, `uvm_warning`); comparação de `cp8_logit` no `tb_gls` (trabalho futuro).
+
+### Pendência 4 (3a/3b na tabela das pendências da FA): FECHADA
+- A tabela é a **Tab. 7.5** (`ml:tab:mat_pend_fa`, Seção 7.2); a Tab. 7.2 do PDF é a de custo. Os outros itens não foram renumerados (mesmo padrão do 17a/17b da FV).
+- `07_matriz.tex`: item 3 → **3a** (RTL e regressão v18, Resolvido, os mesmos commits) + **3b** (verificação complementar: cache do VCS §9, `prove-acc`/waivers §10, origem do golden §11; Resolvido). "14 pendências"; "itens 1, 3a, 3b e 4 resolvidos"; ordem FA 1 → 2 → 3a → 4 → 3b; item 1 "libera os itens 3a e 4"; item 5 "depois do item 3b"; item 6 "Item 3a".
+- `lacunas.md`: a decisão está registrada no bloco "Cap. 7 — prioridades"; as linhas antigas ficam como registro.
+- Conferido: 2 compilações com `pdflatex`, só as 4 referências indefinidas conhecidas (`fv_auditoria` ×3, `fv_target_hw`), 0 overfull; `confere_cobertura_docs.py` OK e `confere_backend_docs.py` com 0 divergências; tabela conferida em PNG.
+
+### Estado e próxima sessão
+- **Item 3 (3a e 3b) fechado.** Todas as pendências do §8 estão fechadas (1: §9; 2 e 4: aqui; 3: §10).
+- **Próxima sessão: FV, item 16** (ordem da FV: 16 → 15 → 14 → 18 → 17a).
+- Item 6 não iniciado. Não tocado: `ml/vf/target_hw_v2/`. Push: o autor faz.

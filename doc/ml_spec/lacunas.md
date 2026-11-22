@@ -156,4 +156,5 @@ Escopo do TCC2: FA e FV; `optim_sw` (FA e FV) é trabalho futuro. Numeração da
 - **Desejável antes da defesa:** 6, 7, 8, 9, 17b (cosim), 19, 20.
 - **Trabalho futuro:** 10, 11, 12, 13, 21.
 - **Ordem de execução:** FA 1 → 2 → 3 → 4; FV 16 → 15 → 14 → 18 → 17a; por último 5.
+- **Revisão de 2026-11-21 (decisão do autor; handoff_cap7 §11):** o item 3 foi separado em **3a** (RTL de tape-out e regressão v18, resolvido) e **3b** (verificação complementar: cache do VCS, `prove-acc`/waivers e origem do golden dos 48 testes não clínicos, resolvido), sem renumerar os outros itens: são 14 pendências de FA. Nova ordem da FA: 1 → 2 → 3a → 4 → 3b. O item 5 vem depois do 3b e o item 6 depende do 3a. As linhas acima ficam como registro da decisão original.
 - **Lacunas novas registradas no Cap. 7:** parâmetros e MACs da FV não registrados (item 18); nenhum script de FV calcula AUC nem especificidade da FV.
