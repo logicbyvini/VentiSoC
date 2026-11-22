@@ -221,3 +221,34 @@ Também registrado no cap. 6:
 - **Item 3 (3a e 3b) fechado.** Todas as pendências do §8 estão fechadas (1: §9; 2 e 4: aqui; 3: §10).
 - **Próxima sessão: FV, item 16** (ordem da FV: 16 → 15 → 14 → 18 → 17a).
 - Item 6 não iniciado. Não tocado: `ml/vf/target_hw_v2/`. Push: o autor faz.
+
+## 12. Atualização — FV, item 16 (revalidação de baseline e baseline_leakage) (2026-11-22, sessão "fv-item16")
+
+- **Feito.** `ml/vf/baseline_rotulos/` (`PROTOCOLO.md`; cópias dos dois scripts com rótulo por janela, `DIFF_original.md`). Commits:
+  - `ca503b9`: desenho congelado (protocolo, scripts, contagens);
+  - `32eb93b`: `avalia.py` e `roda_treinos.sh`, escritos depois de `ca503b9` e antes do controle;
+  - `9a0c84a`: resultados.
+- **Decisões do autor (D16-1 a D16-8, no PROTOCOLO §2):**
+  - o rótulo corrigido é a definição do Phukan aplicada às anotações, não o protocolo da v2, e por isso a dependência do item 15 cai;
+  - `(VT` conta em todos os registros;
+  - mesmos registros do original;
+  - 5 sementes com determinismo;
+  - `original_filtrado` não roda, porque a correção é pura exclusão;
+  - `(N` do CUDB excluído;
+  - aux da classe 0 = `(VT`/`(VFL`/`(VF`/`(VFIB`, com a convenção WFDB;
+  - critério do §6 com ±0,005, ddof = 1 e 4/4; split do leakage com `random_state=42`.
+- **Resultados** (Tab. `ml:tab:mat_fv_baselines`; `lacunas.md`, bloco FV):
+  - o controle reproduz o histórico (4/4; a acurácia do leakage só reproduz dentro do arredondamento);
+  - corrigido: strict acc 0,906, recall VT/VF 0,862; leakage 0,993 e 0,936;
+  - inflação da acurácia +0,086 → +0,087; inflação do recall VT/VF +0,24 → +0,07, com IC 95 % de −0,11 a +0,22 (*post-hoc*);
+  - no strict corrigido, o erro se concentra no 108 (Normal → Ruído).
+- **Limitação principal:** o treino de VT/VF tem 72 das 74 janelas do cu01, e o teste tem 2 pacientes.
+- **Determinismo:** 1 rodada repetida, idêntica (`evidencias/baseline_rotulos_determinismo.txt`).
+- **Fora do git:** `data/` (sha256 em `evidencias/baseline_rotulos_dados_sha256.txt`), `logs/` e os `.h5`.
+- Não tocados: `ml/vf/target_hw_v2/`, os scripts e resultados originais dos baselines e os números congelados da FA.
+- **Cap. 7:** a tabela nova `ml:tab:mat_fv_baselines` (Tab. 7.7) e o parágrafo da revalidação ficam depois da Tab. 7.6, na Seção 7.2.2. Se entrassem depois da "Nota sobre as métricas de teste", renumerariam as Tabs. 7.2–7.6, que são citadas pelo número em `confere_backend_docs.py`, `rastreabilidade.md`, `lacunas.md`, nos handoffs e no `PROTOCOLO.md` congelado. As células de baseline/FV da Tab. 7.1 apontam para a 7.7.
+- **Compilação:** 2 passadas, 0 *overfull*, 3 referências indefinidas (`fv_auditoria` ×2 e `fv_target_hw`; uma `fv_auditoria` saiu com a célula "revalidação pendente"). Os 2 conferidores deram OK. Registrado, sem corrigir: a Tab. 7.5 (longtable) deixa um cabeçalho repetido sem linhas no topo da p. 65. Isso já acontecia no HEAD anterior (`9a0c84a`, compilado de uma cópia `git archive`).
+
+### Próxima sessão
+- **FV, item 15** (`target_hw_v2`; ordem: 15 → 14 → 18 → 17a). O PROTOCOLO.md da v2 ainda tem D1–D6 abertas.
+- Item 6 não iniciado. Push: o autor faz.

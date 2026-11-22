@@ -37,9 +37,9 @@ A Tabela~\ref{ml:tab:mat_qualidade} traz as métricas de teste. As métricas de 
         \textbf{Variante} & \textbf{Caso} & \textbf{Resultado} & \textbf{Fonte e estado} \\
         \midrule
         \texttt{baseline} & FA & Não implementada & Tabela~\ref{ml:tab:variantes} \\
-        \texttt{baseline} & FV & Pacientes separados; 1762 janelas de teste; acurácia 0,92; \textit{recall} VT/VF 0,70, Normal 0,92, Ruído 1,00 & \nolinkurl{ml/vf/baseline/results/metrics_report_paper.txt}. \textbf{Rótulo inválido}; revalidação pendente (Cap.~\ref{ml:chap:fv_auditoria}) \\
+        \texttt{baseline} & FV & Pacientes separados; 1762 janelas de teste; acurácia 0,92; \textit{recall} VT/VF 0,70, Normal 0,92, Ruído 1,00 & \nolinkurl{ml/vf/baseline/results/metrics_report_paper.txt}. \textbf{Rótulo inválido} (registro histórico). Revalidação com rótulo corrigido: Tab.~\ref{ml:tab:mat_fv_baselines} \\
         \texttt{baseline\_}\allowbreak\texttt{leakage} & FA & Não se aplica & Tabela~\ref{ml:tab:variantes} \\
-        \texttt{baseline\_}\allowbreak\texttt{leakage} & FV & Divisão por janela; 829 janelas de teste; acurácia 1,00; \textit{recall} VT/VF 0,98 & \nolinkurl{ml/vf/baseline_leakage/results/metrics_report_leakage.txt}. \textbf{Rótulo inválido}; mede a inflação por vazamento só de modo qualitativo \\
+        \texttt{baseline\_}\allowbreak\texttt{leakage} & FV & Divisão por janela; 829 janelas de teste; acurácia 1,00; \textit{recall} VT/VF 0,98 & \nolinkurl{ml/vf/baseline_leakage/results/metrics_report_leakage.txt}. \textbf{Rótulo inválido} (registro histórico). Revalidação com rótulo corrigido: Tab.~\ref{ml:tab:mat_fv_baselines} \\
         \texttt{optim\_sw} & FA & Não implementada & Tabela~\ref{ml:tab:variantes} \\
         \texttt{optim\_sw} & FV & Não implementada & Tabela~\ref{ml:tab:variantes} \\
         \midrule
@@ -244,7 +244,7 @@ A Tabela~\ref{ml:tab:mat_pend_fv} lista as 9 pendências da FV e as transversais
 \endfoot
         14 & Revisar no TCC os resultados de FV (89,90 / 91,34 / 85,76; RF 176; 1250 $\times$ 1000) sem arquivo de origem & \nolinkurl{divergencias_tcc.md}, itens 1, 2, 8 e 22 & Bloqueia o TCC \\
         15 & \texttt{target\_hw\_v2}: treino com protocolo pré-registrado e avaliação de teste & \nolinkurl{ml/vf/target_hw_v2/PROTOCOLO.md} (rascunho) & Bloqueia o TCC \\
-        16 & Revalidar \texttt{baseline} e \texttt{baseline\_leakage} com rótulos corrigidos & Item 15 (rotulagem) & Bloqueia o TCC \\
+        16 & Revalidar \texttt{baseline} e \texttt{baseline\_leakage} com rótulos corrigidos & \textbf{Resolvido} (2026-11-22): \nolinkurl{ml/vf/baseline_rotulos} (\nolinkurl{PROTOCOLO.md}), Tab.~\ref{ml:tab:mat_fv_baselines}. Não depende mais do item~15 & Resolvido (era bloqueante) \\
         17a & Simulação C do HLS (csim): concordância ponto-fixo $\times$ PyTorch, com RF e entrada coerentes com o modelo & Vitis/Vivado ausentes na máquina atual & Bloqueia o TCC \\
         17b & Cosimulação do HLS (cosim) e nova síntese & Item 17a & Desejável antes da defesa \\
         18 & Contar parâmetros e MACs de \texttt{baseline}, \texttt{baseline\_leakage} e \texttt{target\_hw} (antes e depois da poda) & \textit{Script} próprio; também fecha a falta de métricas pré-poda & Bloqueia o TCC \\
@@ -254,6 +254,34 @@ A Tabela~\ref{ml:tab:mat_pend_fv} lista as 9 pendências da FV e as transversais
         
 \end{longtable}
 }
+
+O item~16 dependia do item~15 porque se supunha que o rótulo corrigido viria do protocolo da \texttt{target\_hw\_v2}. A revalidação usa a definição do próprio artigo replicado (VT/VF, Normal e Ruído), que não depende das decisões pendentes da v2 (classe FV sem VT, janela de 1000 amostras, reamostragem).
+
+\begin{table}[htpb]
+    \centering
+    \caption{\textit{Baselines} de FV revalidados (item~16): média $\pm$ desvio padrão em 5 sementes, no teste de cada modo. Entre colchetes, IC 95\,\% de Wilson do \textit{recall} VT/VF (análise \textit{post-hoc}, fora do protocolo; supõe janelas independentes, por isso otimista). Fonte: \nolinkurl{ml/vf/baseline_rotulos/results/avaliacao_original.txt} e \nolinkurl{avaliacao_corrigido.txt}.}
+    \label{ml:tab:mat_fv_baselines}
+    \footnotesize
+    \begin{tabular}{llrlll}
+        \toprule
+        \textbf{Rótulo} & \textbf{Modo} & \textbf{$n$ VT/VF} & \textbf{Acurácia} & \textbf{\textit{Recall} VT/VF [IC 95\,\%]} & \textbf{F1 macro} \\
+        \midrule
+        original & \textit{strict} & 202 & 0,906 $\pm$ 0,025 & 0,750 $\pm$ 0,040 [0,686; 0,804] & 0,878 $\pm$ 0,028 \\
+        original & \textit{leakage} & 101 & 0,992 $\pm$ 0,004 & 0,990 $\pm$ 0,012 [0,946; 0,998] & 0,988 $\pm$ 0,005 \\
+        corrigido & \textit{strict} & 42 & 0,906 $\pm$ 0,006 & 0,862 $\pm$ 0,011 [0,727; 0,936] & 0,908 $\pm$ 0,006 \\
+        corrigido & \textit{leakage} & 25 & 0,993 $\pm$ 0,002 & 0,936 $\pm$ 0,022 [0,771; 0,985] & 0,974 $\pm$ 0,007 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\noindent\textbf{Revalidação dos \textit{baselines} de FV.} Os dois \textit{baselines} foram treinados de novo em \nolinkurl{ml/vf/baseline_rotulos} (item~16), com 5 sementes por configuração e o desenho congelado antes do treino (\nolinkurl{PROTOCOLO.md}; critério do §6 implementado em \texttt{32eb93b}, sem diferença). O rótulo corrigido é a definição de classes do Phukan aplicada às anotações, nos mesmos registros, e não o protocolo da \texttt{target\_hw\_v2}. VT/VF é a janela inteira dentro de \mbox{\texttt{[ ]}} do CUDB ou de um trecho de ritmo \texttt{(VT}, \texttt{(VFL}, \texttt{(VF} ou \texttt{(VFIB}. Os trechos seguem a convenção WFDB: o ritmo vale até a próxima anotação, e o último trecho vai até o fim do registro. Normal é a janela inteira dentro de \texttt{(N} da MITDB, e Ruído são as janelas da NSTDB. A falta de reamostragem de 360 para 250~Hz da MITDB e da NSTDB foi mantida de propósito, por fidelidade aos \textit{scripts} originais. Não é uma correção.
+
+O controle, com o rótulo original, reproduz o histórico pelo critério congelado (4/4). A acurácia do \textit{leakage} (0,992 $\pm$ 0,004) só reproduz o 1,00 publicado dentro do arredondamento de duas casas. A correção é pura exclusão de janelas: nenhuma janela troca de rótulo. Toda a diferença entre original e corrigido é, portanto, efeito do conjunto de janelas, inclusive a subida do \textit{recall} VT/VF do \textit{strict} de 0,75 para 0,86. Ela não indica melhora do modelo.
+
+A classe VT/VF é cerca de 3\,\% do teste (42 de 1450 janelas no \textit{strict} corrigido). Por isso a acurácia reflete quase só Normal e Ruído: a inflação da acurácia mede o vazamento nessas classes, e a do \textit{recall} VT/VF, na classe de interesse. A inflação da acurácia pela divisão aleatória não muda (+0,086 com o rótulo original, +0,087 com o corrigido). A do \textit{recall} VT/VF cai de +0,24 (IC 95\,\% de +0,17 a +0,31) para +0,07. Com 42 e 25 janelas de VT/VF no teste, porém, o valor corrigido não se distingue de zero (IC 95\,\% de $-$0,11 a +0,22; análise \textit{post-hoc}, Wilson/Newcombe, supondo janelas independentes, o que deixa o intervalo otimista).
+
+No \textit{strict} corrigido, o erro se concentra no registro 108: \textit{recall} Normal de 0,748 $\pm$ 0,016, com quase todas as janelas erradas classificadas como Ruído (119 a 137 por semente). O registro 106 tem \textit{recall} 1,000. \textbf{Limitação principal:} 72 das 74 janelas de treino da classe VT/VF vêm de um único paciente (cu01), e o teste tem dois pacientes: cu05 com \textit{recall} 1,000 ($n = 17$) e cu06 com 0,768 $\pm$ 0,018 ($n = 25$).
+
 
 \FloatBarrier
 \section{Limites de leitura da matriz}\label{ml:sec:mat_limites}

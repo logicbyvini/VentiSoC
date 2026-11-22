@@ -370,3 +370,20 @@ Fonte de todos os números do artigo: ref/ml_models/af/AFibri-Net_A_Lightweight_
 | n0 (Makefile 6a1de59^): 0/57 TP23; n0c (Makefile HEAD): 57/57 | evidencias/cache_vcs/n0/regress.log; n0c/regress.log | — |
 | Campos do hash: format, shift1–3, SHIFT_GAP, w1–3, b1–3, w_fc, b_fc; fora: ACC_MIN/MAX, tag, constantes do RTL | hw/af/frontend/afib_export_ext/afib_golden.py:158-166; afib_ref_model.c:30-31 | TP23 compara só o `#define` |
 | Comandos exatos das rodadas | scripts/cache_vcs_rodadas.sh; comparação: scripts/cache_vcs_compara.py | — |
+
+## Item 16 — revalidação dos baselines de FV (2026-11-22)
+
+| Afirmação | Fonte | Local |
+|---|---|---|
+| Desenho congelado antes do treino: D16-1 a D16-8, critério do §6 | ml/vf/baseline_rotulos/PROTOCOLO.md (commit ca503b9) | §2, §6 |
+| `avalia.py` implementa o §6 sem diferença | ml/vf/baseline_rotulos/src/avalia.py (commit 32eb93b) | l. 15–16, 25, 46–49, 53, 57 |
+| Regra do rótulo: `[ ]`, `(VT`/`(VFL`/`(VF`/`(VFIB`, `(N` da MITDB; convenção WFDB | ml/vf/baseline_rotulos/src/rotulos.py | l. 64–66, 77–79; PROTOCOLO.md §3 |
+| Contagens: original 202/1040/520 e 101/520/208 (= histórico); corrigido strict teste 42/888/520 (VT/VF 42/1450 = 2,9 %), leakage teste 25/490/208; treino strict VT/VF 74 (cu01 72, cu02 2); 0 janelas com rótulo trocado | ml/vf/baseline_rotulos/results/contagens/resumo.txt | conf 1–4 |
+| Controle: critério do §6 4/4; acurácia do leakage só pelo intervalo (máx + 0,005 = 1,0002) | ml/vf/baseline_rotulos/results/avaliacao_original.txt | linhas `[§6]`, `CRITÉRIO §6` |
+| Original: strict acc 0,906 ± 0,025, recall VT/VF 0,750 ± 0,040, F1 0,878 ± 0,028; leakage 0,992 ± 0,004, 0,990 ± 0,012, 0,988 ± 0,005 | ml/vf/baseline_rotulos/results/avaliacao_original.txt | linhas `acuracia`, `recall_0`, `f1_macro` |
+| Corrigido: strict acc 0,906 ± 0,006, recall VT/VF 0,862 ± 0,011, F1 0,908 ± 0,006; leakage 0,993 ± 0,002, 0,936 ± 0,022, 0,974 ± 0,007 | ml/vf/baseline_rotulos/results/avaliacao_corrigido.txt | idem |
+| Strict corrigido: 108 recall 0,748 ± 0,016 (erros quase todos → Ruído, 119–137 por semente); 106 1,000; cu05 1,000 (n = 17); cu06 0,768 ± 0,018 (n = 25) | ml/vf/baseline_rotulos/results/avaliacao_corrigido.txt | linhas `recall registro`, `matriz s0`–`s4` |
+| ICs de Wilson do recall VT/VF e inflação (Newcombe): original +0,241 [+0,170; +0,305]; corrigido +0,074 [−0,106; +0,217] | ml/vf/baseline_rotulos/results/avaliacao_corrigido.txt (bloco post-hoc); src/posthoc_ic.py | bloco `ANÁLISE POST-HOC` |
+| Inflação da acurácia +0,086 (original) e +0,087 (corrigido) | diferenças das médias de acurácia nos dois arquivos de avaliação | — |
+| Determinismo (seed 0, corrigido, strict): resultado.json idêntico | evidencias/baseline_rotulos_determinismo.txt | sha256 8ecc9f14… |
+| Dados brutos conferidos contra SHA256SUMS.txt da PhysioNet (31/31) | evidencias/baseline_rotulos_dados_sha256.txt | cabeçalho |

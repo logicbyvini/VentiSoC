@@ -129,7 +129,21 @@
   - por isso uma diferença como a de 995 ciclos (flush) não seria detectada por nenhum teste do vPlan (e a SVA F17 do RTL usa `MAX_EOW_CYC`, que já embute o flush 2/2/2).
 
 ## FV
-- **Rótulo de FV inválido** em baseline, baseline_leakage, target_hw e no resultado do TCC (auditoria). A revalidação de baseline e baseline_leakage com rótulos corrigidos está pendente.
+- **Rótulo de FV inválido** em baseline, baseline_leakage, target_hw e no resultado do TCC (auditoria).
+- **baseline e baseline_leakage revalidados em 2026-11-22 (item 16):** `ml/vf/baseline_rotulos/` (`PROTOCOLO.md`). Commits: `ca503b9` (desenho congelado), `32eb93b` (`avalia.py`, que implementa o §6 sem diferença), `9a0c84a` (resultados). Tabela `ml:tab:mat_fv_baselines` no cap. 7.
+  - **Regra do rótulo corrigido** (definição do Phukan aplicada às anotações, não o protocolo da v2):
+    - VT/VF: janela inteira dentro de `[ ]` do CUDB ou de um trecho de ritmo `(VT`, `(VFL`, `(VF` ou `(VFIB`. Os trechos seguem a convenção WFDB: o ritmo vale até a próxima anotação de ritmo, e o último trecho vai até o fim do registro (`src/rotulos.py:64-66`).
+    - Normal: janela inteira dentro de `(N` da MITDB.
+    - Ruído: NSTDB.
+    - Janelas parciais, sem rótulo ou em outro ritmo ficam de fora.
+  - A correção é pura exclusão: nenhuma janela troca de rótulo. Toda a diferença entre original e corrigido é efeito do conjunto.
+  - Registrados, sem corrigir:
+    - **Limitação principal:** 72 das 74 janelas de treino de VT/VF do strict corrigido são do cu01. O teste tem 2 pacientes: cu05 com 1,000 (n = 17) e cu06 com 0,768 (n = 25).
+    - A falta de reamostragem 360 → 250 Hz da MITDB e da NSTDB (A5) foi mantida de propósito, por fidelidade. Não é uma correção.
+    - As 69 janelas `(N` do cu02 ficaram excluídas: no Phukan, a classe Normal só vem da MITDB.
+    - Os ICs de Wilson/Newcombe são *post-hoc*, fora do protocolo, e otimistas (janelas não independentes).
+    - Determinismo verificado em 1 das 20 rodadas (seed 0, corrigido, strict): `resultado.json` idêntico bit a bit (`evidencias/baseline_rotulos_determinismo.txt`). O `.h5` não foi comparado.
+    - Os dados brutos ficam fora do git; o sha256 de cada arquivo está em `evidencias/baseline_rotulos_dados_sha256.txt`.
 - target_hw: seleção no teste; janela 1250 (treino) × 1000 (HLS/RTL); procedência do IP; sem csim/cosim; sem métricas pré-poda.
 - target_hw_v2: em 2026-11-21 só há artefatos da Fase 0 (auditoria, `split_v1.json` proposto, PROTOCOLO.md em rascunho). Nenhum treino.
 - Figura de conferência visual da auditoria (a ser gerada em `ml/vf/target_hw_v2/results/audit/`): ainda não existe.

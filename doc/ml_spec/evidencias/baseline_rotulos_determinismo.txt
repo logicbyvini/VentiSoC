@@ -1,0 +1,20 @@
+# Item 16 da FV (ml/vf/baseline_rotulos): verificação de determinismo, 2026-11-22.
+# Uma semente rodada de novo fora de results/; nada em results/ foi substituído.
+
+Configuração: --rotulo corrigido --seed 0, modo strict (src/train.py)
+src/: o de ca503b9 (train.py e rotulos.py sem diff contra ca503b9; os scripts dos 20 treinos são os mesmos)
+Ambiente: conda spyder-env, Python 3.12.13, TensorFlow 2.21.0, CPU
+
+Comando (cópia de src/ num diretório temporário, data/ por link simbólico para os mesmos dados conferidos):
+  S=<diretório temporário>; B=ml/vf/baseline_rotulos
+  mkdir -p $S && cp -r $B/src $S/src && ln -s $B/data $S/data
+  cd $S && ~/.conda/envs/spyder-env/bin/python src/train.py --rotulo corrigido --seed 0
+  cmp $S/results/train/corrigido/s0/resultado.json $B/results/train/corrigido/s0/resultado.json
+
+sha256 do resultado.json:
+  original (results/train/corrigido/s0/, commit 9a0c84a): 8ecc9f14b5859a921f76ca0989bc42849f1f3c6580c5d886d15fe29938439ff8
+  rodada repetida:                                         8ecc9f14b5859a921f76ca0989bc42849f1f3c6580c5d886d15fe29938439ff8
+
+Resultado: idêntico bit a bit (inclui métricas, matriz, recall por registro e o histórico de perda/acurácia de
+todas as 32 épocas). metrics_report_paper.txt e confusion_matrix_paper.png também idênticos (cmp).
+Limite: só 1 das 20 rodadas foi repetida; o .h5 não foi comparado.
