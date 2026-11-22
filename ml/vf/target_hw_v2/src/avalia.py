@@ -12,7 +12,10 @@ Lê results/fase1/denso_f<k>_s<s>/ e results/fase2/poda_r<r>_f<k>_s<s>/ (resumo.
      (r determina canais, MACs e parâmetros, então o desempate do §8 é automático.)
      Se nenhuma retenção passar: o candidato final do hardware é o DENSO (sem poda), e isso é reportado como falha
      da regra (regra fixada antes da E9, PROTOCOLO §13).
-  4. Candidatos congelados: denso f4 s0 (final), denso f4 s1/s2 (D6, descritivo), poda r* f4 s0 (podado final),
+  4. Época de parada de cada rodada (densa e de poda): melhor_epoca (checkpoint) / épocas rodadas (early stopping).
+     Limitação registrada (lacunas.md, 2026-11-22): o early stopping, o checkpoint e a regra da poda usam S na mesma
+     dobra cujas predições compõem a OOF; OOF e comparação entre retenções têm viés otimista.
+  5. Candidatos congelados: denso f4 s0 (final), denso f4 s1/s2 (D6, descritivo), poda r* f4 s0 (podado final),
      com sha256 do MANIFEST; OOF VFDB do podado r*, s0.
 Saída: results/cv_resumo.json e results/cv_resumo.txt (recusa sobrescrever).
 Uso: python src/avalia.py [--parcial] [--raiz DIR]   (--parcial: só mostra o que já terminou, não grava nada)
@@ -130,6 +133,20 @@ def main():
         T.append("\nCandidatos congelados (validação fold4):")
         for k, v in R["candidatos"].items():
             T.append(f"  {k:13s} {v['ckpt']}  sha256 {v['sha256']}  S_val {v['S_val_fold4']:.4f}")
+    R["epocas"] = {"denso": {f"denso_f{f[-1]}_s{s}": {"melhor_epoca": v["melhor_epoca"], "epocas": v["epocas"]}
+                             for (f, s), v in sorted(ok_d.items(), key=lambda x: (x[0][1], x[0][0]))},
+                   "poda": {f"poda_r{r:.2f}_f{f[-1]}_s{s}": {"melhor_epoca": v["melhor_epoca"], "epocas": v["epocas"]}
+                            for (r, f, s), v in sorted(feitas.items(), key=lambda x: (x[0][2], x[0][1], -x[0][0]))}}
+    T.append("\nÉpoca de parada (melhor_epoca/épocas; máx. 60 no denso, 20 na poda):")
+    for s in (0, 1, 2):
+        lin = [f"f{f[-1]} {ok_d[(f, s)]['melhor_epoca']}/{ok_d[(f, s)]['epocas']}" for f in FOLDS if (f, s) in ok_d]
+        if lin:
+            T.append(f"  denso s{s}: " + "; ".join(lin))
+    for s in sem_p:
+        for f in FOLDS:
+            lin = [f"r{r:.2f} {feitas[(r, f, s)]['melhor_epoca']}/{feitas[(r, f, s)]['epocas']}" for r in RETENCOES if (r, f, s) in feitas]
+            if lin:
+                T.append(f"  poda s{s} {f}: " + "; ".join(lin))
     print("\n".join(T))
     if a.parcial:
         return
