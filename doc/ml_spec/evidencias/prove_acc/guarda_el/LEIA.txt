@@ -1,0 +1,8 @@
+Teste da guarda do .el de waivers nos alvos cov/verdi-cov (Makefile do frontend e do af_soc_v18), 2026-11-21.
+Copias: git archive b03715d hw/af_soc_v18 e git archive 53afa85 hw/af/frontend, com o Makefile novo por cima.
+Banco: copia de hw/af/frontend/build/cov.vdb (regressao v18, 21/11 13:52) nas duas copias. Nao existe banco
+v17; a copia v17 testa so a logica da guarda (svh 772D2AC1 = hash do .el), nao um numero v17.
+  G1 (svh 4EBF3FF6; build/urgReport antigo pre-criado com MARCA.txt): so urgReport_raw, mensagem
+     WAIVERS GUARD, urgReport -> urgReport.STALE (MARCA.txt preservada), verdi-cov sem -elfile; exit 0.
+  G2 (svh 772D2AC1): urgReport_raw e urgReport, verdi-cov com -elfile; exit 0.
+Comandos: make cov; make -n verdi-cov; ls build.

@@ -106,18 +106,35 @@ regress: comp
 # Two reports of the same merged database: raw (no exclusions) and sign-off (reviewed waivers of
 # tb/cov/afib_cov_waivers.el applied; every waiver carries ID, reason, evidence, reviewer).
 WAIVERS ?= tb/cov/afib_cov_waivers.el
+# Guard: the waivers are applied only when every "hash XXXXXXXX" of $(WAIVERS) equals AFIB_PARAM_HASH32
+# of rtl/afib_params.svh. Otherwise only the raw report is written and a previous build/urgReport is
+# moved to build/urgReport.STALE, so no old waived report is left behind.
+SVH_HASH   = $(shell sed -n "s/.*AFIB_PARAM_HASH32 *= *32'h\([0-9A-Fa-f_]*\).*/\1/p" rtl/afib_params.svh | tr -d _ | tr a-f A-F)
+EL_HASHES  = $(if $(WAIVERS),$(shell grep -o 'hash [0-9A-Fa-f]\{8\}' $(WAIVERS) | cut -d' ' -f2 | tr a-f A-F | sort -u))
+WAIVERS_OK = $(if $(and $(WAIVERS),$(SVH_HASH),$(EL_HASHES)),$(if $(filter-out $(SVH_HASH),$(EL_HASHES)),,1))
 cov:
 	urg -dir $(BUILD)/cov.vdb -format both -report $(BUILD)/urgReport_raw
+ifeq ($(WAIVERS_OK),1)
 	urg -dir $(BUILD)/cov.vdb -elfile $(WAIVERS) -format both -report $(BUILD)/urgReport
+else
+	@echo "WAIVERS GUARD: '$(WAIVERS)' is for [$(EL_HASHES)], svh is $(SVH_HASH): waivers NOT applied, only the raw report"
+	@if [ -d $(BUILD)/urgReport ]; then rm -rf $(BUILD)/urgReport.STALE; mv $(BUILD)/urgReport $(BUILD)/urgReport.STALE; \
+	  echo "WAIVERS GUARD: previous $(BUILD)/urgReport moved to $(BUILD)/urgReport.STALE"; fi
+endif
 	@echo "raw    : $$(grep -A2 'Total Groups Coverage Summary' $(BUILD)/urgReport_raw/dashboard.txt | tail -1)"
+ifeq ($(WAIVERS_OK),1)
 	@echo "waived : $$(grep -A2 'Total Groups Coverage Summary' $(BUILD)/urgReport/dashboard.txt | tail -1)"
+endif
 
 verdi:
 	verdi -ssf $(RUN_DIR)/afib_waves.fsdb &
 
-# Same waivers as build/urgReport (WAIVERS= to open the raw database).
+# Same waivers and same hash guard as build/urgReport (WAIVERS= to open the raw database).
 verdi-cov:
-	verdi -cov -covdir $(BUILD)/cov.vdb $(if $(WAIVERS),-elfile $(WAIVERS)) &
+ifneq ($(WAIVERS_OK),1)
+	@echo "WAIVERS GUARD: '$(WAIVERS)' is for [$(EL_HASHES)], svh is $(SVH_HASH): opening the raw database"
+endif
+	verdi -cov -covdir $(BUILD)/cov.vdb $(if $(WAIVERS_OK),-elfile $(WAIVERS)) &
 
 # Evidence of the cg_acc waivers (tb/env/afib_cov.sv, AFIB-COV-W*): exact MILP / LP bounds of the
 # Conv2 / Conv3 / FC accumulator cones against the 5 % bin edges of afib_cov::acc_bin.
