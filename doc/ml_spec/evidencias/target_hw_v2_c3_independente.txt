@@ -1,0 +1,48 @@
+Conferência C3 independente (item 15), gerada por doc/ml_spec/scripts/confere_c3_independente_v2.py
+semente 20261122; 10 janelas por rótulo nas dobras; teste não lido; X não carregado
+
+grupo  passo registro     sujeito           início  y  classes em [s−500, s+1500)  resultado
+fold0    500 mitdb/104    mitdb_104         154525  0  naoFV                      OK
+fold0    500 mitdb/221    mitdb_221         272371  0  naoFV                      OK
+fold0    500 vfdb/610     vfdb_610          351346  0  naoFV                      OK
+fold1    500 mitdb/100    mitdb_100          63512  0  naoFV                      OK
+fold2    500 mitdb/208    mitdb_208         167506  0  naoFV                      OK
+fold2   1000 mitdb/115    mitdb_115         104531  0  naoFV                      OK
+fold3    500 mitdb/103    mitdb_103         406515  0  naoFV                      OK
+fold3    500 mitdb/116    mitdb_116         110121  0  naoFV                      OK
+fold4    500 mitdb/121    mitdb_121         344525  0  naoFV                      OK
+fold4   1000 vfdb/418     vfdb_418          459923  0  naoFV                      OK
+fold0    500 vfdb/430     vfdb_430          510794  1  FV                         OK
+fold0   1000 vfdb/430     vfdb_430          221717  1  FV                         OK
+fold0   1000 vfdb/430     vfdb_430          265717  1  FV                         OK
+fold1   1000 vfdb/422     vfdb_422          473288  1  FV                         OK
+fold2    500 cudb/cu07    cudb_cu07          64502  1  FV                         OK
+fold3    500 cudb/cu01    cudb_cu01         102546  1  FV                         OK
+fold3    500 cudb/cu01    cudb_cu01         105546  1  FV                         OK
+fold4    500 cudb/cu04    cudb_cu04          84640  1  FV                         OK
+fold4    500 cudb/cu33    cudb_cu33         112752  1  FV                         OK
+fold4    500 vfdb/429     vfdb_429          504778  1  FV                         OK
+fold0    500 mitdb/108    mitdb_108         436016  2  naoFV                      OK
+fold0    500 mitdb/119    mitdb_119         200522  2  naoFV                      OK
+fold0    500 mitdb/119    mitdb_119         229522  2  naoFV                      OK
+fold0    500 mitdb/119    mitdb_119         284522  2  naoFV                      OK
+fold1   1000 mitdb/100    mitdb_100          78512  2  naoFV                      OK
+fold1   1000 mitdb/212    mitdb_212         269587  2  naoFV                      OK
+fold2    500 mitdb/118    mitdb_118         164009  2  naoFV                      OK
+fold3    500 mitdb/124    mitdb_124          45069  2  naoFV                      OK
+fold3    500 mitdb/223    mitdb_223         338048  2  naoFV                      OK
+fold3    500 mitdb/223    mitdb_223         356548  2  naoFV                      OK
+
+Controle negativo (s = fronteira de classe − 400; deve FALHAR):
+cudb/cu23    fronteira  109207 (FV→excl) s= 108807 classes FV,excl              FALHOU (esperado)
+cudb/cu09    fronteira   74128 (FV→excl) s=  73728 classes FV,excl              FALHOU (esperado)
+cudb/cu22    fronteira  112022 (FV→excl) s= 111622 classes FV,excl              FALHOU (esperado)
+mitdb/223    fronteira  187303 (VT→naoFV) s= 186903 classes VT,naoFV             FALHOU (esperado)
+vfdb/428     fronteira  430711 (naoFV→VT) s= 430311 classes VT,naoFV             FALHOU (esperado)
+cudb/cu27    fronteira  118705 (FV→excl) s= 118305 classes FV,excl              FALHOU (esperado)
+cudb/cu06    fronteira   77047 (FV→excl) s=  76647 classes FV,excl              FALHOU (esperado)
+mitdb/200    fronteira  283392 (naoFV→VT) s= 282992 classes VT,naoFV             FALHOU (esperado)
+mitdb/223    fronteira  144568 (naoFV→VT) s= 144168 classes VT,naoFV             FALHOU (esperado)
+cudb/cu27    fronteira  118705 (FV→excl) s= 118305 classes FV,excl              FALHOU (esperado)
+
+resultado: OK — 30 janelas conferidas, controle negativo 10/10 falhou como esperado
