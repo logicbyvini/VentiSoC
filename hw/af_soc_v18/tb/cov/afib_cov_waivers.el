@@ -1,4 +1,7 @@
 // =============================================================================
+// Válido só para 772D2AC1. No v18, W1/W2 foram refutados (RTL: afib_acc_witness,
+// 16bf0d8) e W3–W5 nunca foram provados; ver doc/ml_spec/handoff_cap7.md §10.
+// -----------------------------------------------------------------------------
 // afib_cov_waivers.el - functional-coverage waivers (vPlan Rev. 2.0 Section 8, waiver policy)
 //
 // Applied by `make cov` (build/urgReport); build/urgReport_raw is the same

@@ -25,3 +25,9 @@ codigo do make quando o script sai com 1.
   V5 v17, WAIVERS=V5_afib_cov_waivers_sem_W5.el (linha W5 tirada da tabela) -> exit 2
      ("fc/ACC_LOW5: excluded but not in the header table")
 V1 correu em paralelo com V2-V5 (8 jobs cada, 16 nucleos).
+
+Fechamento (2026-11-21): comentario no topo do afib_cov_waivers.el (frontend e af_soc_v18, sha256 1c81bb56...).
+Copias: git archive de769bc hw/af_soc_v18 e git archive 53afa85 hw/af/frontend, com o .el comentado (e, no v17,
+o Makefile e o prove_acc_reach.py atuais) copiados por cima; make prove-acc PROVE_FLAGS="--jobs 8", em paralelo.
+  V1c v18 -> exit 2 (regras a e c; mesmas falhas do V1)      validacao/V1c_v18_el_comentado.txt
+  V2c v17 -> exit 0 (27/27 cones, PASS)                       validacao/V2c_v17_el_comentado.txt

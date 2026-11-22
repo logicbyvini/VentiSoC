@@ -6,3 +6,6 @@ v17; a copia v17 testa so a logica da guarda (svh 772D2AC1 = hash do .el), nao u
      WAIVERS GUARD, urgReport -> urgReport.STALE (MARCA.txt preservada), verdi-cov sem -elfile; exit 0.
   G2 (svh 772D2AC1): urgReport_raw e urgReport, verdi-cov com -elfile; exit 0.
 Comandos: make cov; make -n verdi-cov; ls build.
+Fechamento (2026-11-21), com o comentario no topo do .el (mesmas copias e banco, .el comentado por cima):
+  G1c (v18): so urgReport_raw, mensagem WAIVERS GUARD, urgReport -> .STALE; exit 0.
+  G2c (v17): urgReport_raw e urgReport; a saida do urg com -elfile e identica a do G2 (o comentario nao muda nada).

@@ -185,9 +185,13 @@ Também registrado no cap. 6:
 
 - **Testemunhas no RTL (`16bf0d8`):** teste dirigido `afib_acc_witness`, fora da regressão de 57, com conjunto M1 separado (`tb/scripts/gen_acc_witness_vectors.py`). Nas duas árvores: TP23 RTL == M2 == 4ebf3ff6; 9/9 janelas carregadas e PASS (RTL == M1 == M2), CP1–CP9 sem erro; no banco de cobertura do próprio teste, conv2 ACC_TOP5 = 5 e ACC_LOW5 = 4 hits (`evidencias/acc_witness/`). **Os bins são atingíveis também no RTL.** Sem merge com o banco da regressão.
 - **Re-rodada dos 57 depois do teste (`16bf0d8`):** 57/57 nas duas árvores; pares, placares por run e linha Total (GROUP 95,25) idênticos aos do `06289d0`; o relatório waived não é mais gerado (guarda) (`evidencias/regress_57_16bf0d8/`).
-- **Estado da pendência 3:** exit code, guarda e textos resolvidos; W1/W2 deixam de ser waivers no v18 (bins atingíveis), mas o `.el` não foi alterado (decisão pendente do autor: retirar W1/W2 do `.el` ou incluir o teste dirigido no fechamento de cobertura).
+- **Pendência 3: FECHADA (decisões do autor, 2026-11-21).**
+  - **W1/W2 ficam no `.el`** (histórico do v17). Comentário no topo de `tb/cov/afib_cov_waivers.el` (frontend e `af_soc_v18`, idênticos): válido só para `772D2AC1`; no v18 W1/W2 refutados (RTL: `afib_acc_witness`, `16bf0d8`) e W3–W5 nunca provados. A guarda (`438cfbf`) continua impedindo a aplicação ao v18. Conferido com o comentário, em cópias `git archive` (`evidencias/prove_acc/validacao/`, `guarda_el/`): `make prove-acc` v18 → 2 e v17 → 0; `make cov` v18 → só o bruto e `.STALE`, v17 → os dois relatórios (saída do urg igual à anterior).
+  - **`afib_acc_witness` fica fora do fechamento de cobertura.** O número de cobertura do v18 continua sendo 95,25 % bruto, da regressão de 57. Fechar cobertura por teste dirigido (merge do banco do teste, ou o teste na regressão) fica como trabalho futuro.
+  - Cap. 7 (`07_matriz.tex`, Tab. de equivalência): acrescentado que os bins também são atingidos no RTL pelo teste dirigido, que as janelas são testemunhas do *solver* (entradas adversariais, não ECG) e que o teste não entra no 95,25 %.
 
 ### Para a próxima sessão
-1. Decidir o destino de W1/W2 no `.el` e se `afib_acc_witness` entra no fechamento de cobertura (hoje não entra; o 95,25 % fica como está).
-2. Pendências 2 e 4 do §8: abertas.
+1. **Pendência 2 do §8:** origem do golden dos 48 testes não clínicos (19 janelas sintéticas da regressão 57/57). **Ponto cego registrado na §9:** as 19 janelas são regeneradas do `rtl/afib_params.svh`, então as 48 execuções sintéticas acompanham qualquer svh coerente; só os 9 runs com ECG e os *hashes* amarram a rodada ao v18.
+2. **Pendência 4 do §8:** 3a/3b na Tab. 7.2.
+- Trabalho futuro (não é pendência): fechar cobertura com o teste dirigido `afib_acc_witness`.
 - Item 6 não iniciado. Push: o autor faz.
