@@ -1,0 +1,9 @@
+Re-rodada da regressao de 57 depois do teste dirigido afib_acc_witness (16bf0d8), 2026-11-21.
+Comandos: S=<dir> JOBS=6 bash doc/ml_spec/scripts/cache_vcs_rodadas.sh fe_rerun (e soc_rerun), em paralelo;
+copias git archive do HEAD 16bf0d8 (HEAD.txt). Comparacao com doc/ml_spec/evidencias/cache_vcs/{fe,soc}_rerun (06289d0):
+  regress.log : 57/57 nas duas arvores; os 57 pares (teste, semente, vetores) identicos (caminho absoluto normalizado).
+  runs/       : por run, placar do scoreboard (amostras, janelas pass/fail, CP1-CP9 compared/err), UVM_ERROR/FATAL
+                e TEST PASSED identicos nos 57 + 57 runs.
+  urg (frontend): linha Total (dashboard.txt:14) identica, GROUP 95,25. O relatorio waived nao e mais gerado:
+                a guarda do .el (438cfbf) disparou (make_stdout.log), como esperado.
+afib_acc_witness nao esta nos 57 (V1/V2/V3_TESTS inalterados).

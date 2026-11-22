@@ -183,7 +183,11 @@ Também registrado no cap. 6:
 - **Conferidor:** `scripts/confere_cobertura_docs.py` → `dados/confere_cobertura_docs.txt`. Falha se o número com waivers aparecer fora de `handoff_*.md`, `evidencias/` e `dados/`, e confere os extremos das testemunhas citados nos textos.
 - **Fonte trocada:** `rastreabilidade.md` cita `regress_v18/acc_reach.json` como registro completo; `regress_v18/prove_acc_stdout.txt` é parcial (texto de Makefile colado, 6 de 27 linhas) e não foi reescrito.
 
+- **Testemunhas no RTL (`16bf0d8`):** teste dirigido `afib_acc_witness`, fora da regressão de 57, com conjunto M1 separado (`tb/scripts/gen_acc_witness_vectors.py`). Nas duas árvores: TP23 RTL == M2 == 4ebf3ff6; 9/9 janelas carregadas e PASS (RTL == M1 == M2), CP1–CP9 sem erro; no banco de cobertura do próprio teste, conv2 ACC_TOP5 = 5 e ACC_LOW5 = 4 hits (`evidencias/acc_witness/`). **Os bins são atingíveis também no RTL.** Sem merge com o banco da regressão.
+- **Re-rodada dos 57 depois do teste (`16bf0d8`):** 57/57 nas duas árvores; pares, placares por run e linha Total (GROUP 95,25) idênticos aos do `06289d0`; o relatório waived não é mais gerado (guarda) (`evidencias/regress_57_16bf0d8/`).
+- **Estado da pendência 3:** exit code, guarda e textos resolvidos; W1/W2 deixam de ser waivers no v18 (bins atingíveis), mas o `.el` não foi alterado (decisão pendente do autor: retirar W1/W2 do `.el` ou incluir o teste dirigido no fechamento de cobertura).
+
 ### Para a próxima sessão
-1. Teste dirigido das 9 testemunhas no RTL (`afib_acc_witness`, fora da regressão de 57; RTL == M2 e conv2 TOP5/LOW5 atingidos no banco desse teste), depois re-rodada dos 57 (57/57 e Total 95,25 idênticos aos do `06289d0`).
+1. Decidir o destino de W1/W2 no `.el` e se `afib_acc_witness` entra no fechamento de cobertura (hoje não entra; o 95,25 % fica como está).
 2. Pendências 2 e 4 do §8: abertas.
 - Item 6 não iniciado. Push: o autor faz.

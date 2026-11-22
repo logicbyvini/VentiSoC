@@ -15,3 +15,7 @@
 
 # Evidencias de log: teste dirigido afib_acc_witness (pendencia 3 do §8; fora da regressao de 57).
 !evidencias/acc_witness/*/*.log
+
+# Evidencias de log: re-rodada dos 57 apos o teste afib_acc_witness (16bf0d8).
+!evidencias/regress_57_16bf0d8/*/*.log
+!evidencias/regress_57_16bf0d8/*/runs/*.log
