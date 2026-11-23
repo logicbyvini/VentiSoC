@@ -312,3 +312,12 @@ Também registrado no cap. 6:
   - Candidatos congelados (`cv_resumo.txt:32-35`): denso f4 s0/s1/s2 e `weights/poda_r0.40_f4_s0_20261122.pt` (S_val 0,9793).
   - Achados para o autor (lacunas.md, 2026-11-23). Nenhum foi corrigido.
   - Próximo: script de avaliação do teste (E10) proposto na PARADA 2, para aprovação antes do único acesso ao teste. **Nenhum acesso ao teste até lá.**
+- **Acréscimo (2026-11-23): PARADA 2 aprovada; E10 (teste único) executada. Parado antes do cap. 7.**
+  - `35416a2`: verificação (lacunas) de que a VT não entrou no S do CV (dobras sem rótulo 3; S sem AUC).
+  - `e629c2a`: `src/avalia_teste.py`, commitado antes de rodar. Fumaça no scratchpad, com teste sintético da fold3: OK. Aborta com S adulterado em 2e-6, recusa reexecução e para sem métricas com o hash adulterado.
+  - `6c01ec2`: resultado. Teste aberto uma vez em 2026-11-23T02:22:07 (`ml/vf/target_hw_v2/results/fase4/TESTE_ABERTO.txt`). Pré-voo com |ΔS| = 0 nos 4 modelos; hash de conteúdo e contagens conferem (`results/fase4/teste_resumo.txt:4-10`).
+  - Números (`results/fase4/teste_resumo.txt`):
+    - denso s0: S 0,9898, Se_macro 0,9882, Sp 0,9915 (l. 13);
+    - podado r = 0,40: S 0,9765, Se_macro 0,9628, Sp 0,9904 (l. 52);
+    - IC 95 % e diferença pareada nas l. 65-67. A diferença em S é [−0,0360; −0,0001].
+  - **Próximo (não iniciado):** cap. 7 (`07_matriz.tex:49, 246`) com pdflatex e conferência visual, lacunas, fechamento do handoff. **O teste não pode ser reaberto**: `results/fase4/` existe e o script recusa.
