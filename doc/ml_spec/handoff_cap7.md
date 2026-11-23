@@ -305,3 +305,10 @@ Também registrado no cap. 6:
   - `b738fe7`: `avalia.py` informa a época de parada (melhor/épocas) de cada rodada densa e de poda.
   - **Limitação registrada (lacunas.md):** o *early stopping*, a escolha do checkpoint e a regra da poda usam S na mesma dobra de validação cujas predições compõem a OOF; a OOF (inclusive a co-primária VFDB) e a comparação entre retenções têm viés otimista. Não corrigido.
   - E9 relançada com `nohup setsid`, log em `ml/vf/target_hw_v2/logs/fase2/roda_fase2.log`. Para retomar se cair: `bash src/roda_fase1.sh` de novo (pula o que tem `resumo.json`; rodada parcial vai para `_parciais/`, sem apagar). **Nenhum acesso ao teste.**
+- **Acréscimo (2026-11-23): E9 concluída — PARADA 2.**
+  - `0f6235c`: 105/105 *fine-tunes* (íntegros: sha256 do `.pt` = MANIFEST = `resumo.json`; `val_pred.npz` confere; log termina normalmente), `results/cv_resumo.{json,txt}`. E9 de 20:29:43 a 01:16:37 (`logs/fase2/roda_fase2.log`).
+  - Regra da poda: S_ref 0,9941, Se_ref 0,9943; passam r ∈ {1,0; 0,75; 0,5; 0,4}; **escolhida r = 0,40**, canais (6, 12, 19), 1875 parâmetros, 212 457 MACs (`results/cv_resumo.txt:24,28`).
+  - Co-primária VFDB OOF: denso s0 Se_macro 0,9984, Sp 0,9743; podado r = 0,40 s0 Se_macro 0,9979, Sp 0,9600 (`cv_resumo.txt:15,29`).
+  - Candidatos congelados (`cv_resumo.txt:32-35`): denso f4 s0/s1/s2 e `weights/poda_r0.40_f4_s0_20261122.pt` (S_val 0,9793).
+  - Achados para o autor (lacunas.md, 2026-11-23). Nenhum foi corrigido.
+  - Próximo: script de avaliação do teste (E10) proposto na PARADA 2, para aprovação antes do único acesso ao teste. **Nenhum acesso ao teste até lá.**
