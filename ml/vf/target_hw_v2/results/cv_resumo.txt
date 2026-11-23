@@ -1,0 +1,55 @@
+Resumo do CV (item 15). Denso: 15/15 rodadas.
+  denso S               0.9941 ± 0.0039 (n=15)
+  denso se_fv_macro     0.9943 ± 0.0061 (n=15)
+  denso se_fv_janela    0.9894 ± 0.0105 (n=15)
+  denso sp_fv           0.9939 ± 0.0044 (n=15)
+  denso ppv_fv          0.8751 ± 0.0907 (n=15)
+  denso f1_macro        0.9417 ± 0.0188 (n=15)
+  denso acc_balanceada  0.9736 ± 0.0074 (n=15)
+  denso auc_fv          0.9995 ± 0.0005 (n=15)
+  fold0: S 0.9976 ± 0.0007; Se_macro 0.9975; Sp 0.9977
+  fold1: S 0.9974 ± 0.0016; Se_macro 0.9969; Sp 0.9979
+  fold2: S 0.9898 ± 0.0020; Se_macro 0.9849; Sp 0.9947
+  fold3: S 0.9960 ± 0.0002; Se_macro 1.0000; Sp 0.9920
+  fold4: S 0.9897 ± 0.0010; Se_macro 0.9920; Sp 0.9874
+  CO-PRIMÁRIA VFDB OOF, denso s0: Se_janela 0.9940, Se_macro 0.9984 (7 sujeitos), Sp 0.9743 (n_FV=498, n_nãoFV=6119)
+    por sujeito: vfdb_418 1.000, vfdb_419 1.000, vfdb_422 1.000, vfdb_424 1.000, vfdb_429 1.000, vfdb_430 0.989, vfdb_609 1.000
+    s0–s2 (descritivo): Se_janela 0.9926 ± 0.0023, Se_macro 0.9970 ± 0.0025, Sp 0.9776 ± 0.0040
+  OOF global, denso s0: S 0.9939, Se_macro 0.9952, Se_janela 0.9921, Sp 0.9926
+
+Poda: 105 fine-tunes concluídos; sementes [0, 1, 2].
+  r=1.00 canais (16, 32, 48) params 11859 MACs 1200144: S 0.9943 ± 0.0036, Se_macro 0.9947 (n=15)
+  r=0.75 canais (12, 24, 36) params 6783 MACs 708108: S 0.9927 ± 0.0051, Se_macro 0.9927 (n=15)
+  r=0.50 canais (8, 16, 24) params 3115 MACs 344072: S 0.9922 ± 0.0059, Se_macro 0.9930 (n=15)
+  r=0.40 canais (6, 12, 19) params 1875 MACs 212457: S 0.9906 ± 0.0068, Se_macro 0.9932 (n=15)
+  r=0.30 canais (4, 9, 14) params 1048 MACs 119642: S 0.9832 ± 0.0162, Se_macro 0.9870 (n=15)
+  r=0.25 canais (4, 8, 12) params 855 MACs 108036: S 0.9803 ± 0.0129, Se_macro 0.9817 (n=15)
+  r=0.20 canais (3, 6, 9) params 510 MACs 69027: S 0.9706 ± 0.0193, Se_macro 0.9708 (n=15)
+  regra: S_ref 0.9941 (limiar 0.9841), Se_ref 0.9943 (limiar 0.9743); passam [1.0, 0.75, 0.5, 0.4]; escolhida 0.4
+  CO-PRIMÁRIA VFDB OOF, podado r=0.40 s0: Se_janela 0.9920, Se_macro 0.9979, Sp 0.9600
+
+Candidatos congelados (validação fold4):
+  denso_final   weights/denso_c16-32-48_f4_s0_20261122.pt  sha256 c861d465f6710508cf74c35e5b123f7f75818719c998d3a0aa55c8f830f393ca  S_val 0.9886
+  denso_s1      weights/denso_c16-32-48_f4_s1_20261122.pt  sha256 ad08ac808171f0314c97ef967920f99c5d7feac784e73dd3907b77dcf4c93bdf  S_val 0.9905
+  denso_s2      weights/denso_c16-32-48_f4_s2_20261122.pt  sha256 888163f04867a052248bc9a308801ecf31b1c20d18bfd7c412c51449ff5004a4  S_val 0.9899
+  podado_final  weights/poda_r0.40_f4_s0_20261122.pt  sha256 ce58ca8edc4f1ac669079ee03ac106d99476dd3da37680e66a4f674c42a77201  S_val 0.9793
+
+Época de parada (melhor_epoca/épocas; máx. 60 no denso, 20 na poda):
+  denso s0: f0 3/13; f1 22/32; f2 5/15; f3 12/22; f4 12/22
+  denso s1: f0 6/16; f1 12/22; f2 7/17; f3 15/25; f4 14/24
+  denso s2: f0 19/29; f1 18/28; f2 3/13; f3 7/17; f4 16/26
+  poda s0 fold0: r1.00 5/15; r0.75 11/20; r0.50 17/20; r0.40 10/20; r0.30 20/20; r0.25 16/20; r0.20 13/20
+  poda s0 fold1: r1.00 8/18; r0.75 11/20; r0.50 15/20; r0.40 17/20; r0.30 16/20; r0.25 11/20; r0.20 16/20
+  poda s0 fold2: r1.00 6/16; r0.75 17/20; r0.50 17/20; r0.40 17/20; r0.30 20/20; r0.25 1/11; r0.20 5/15
+  poda s0 fold3: r1.00 4/14; r0.75 2/12; r0.50 7/17; r0.40 16/20; r0.30 17/20; r0.25 7/17; r0.20 20/20
+  poda s0 fold4: r1.00 3/13; r0.75 3/13; r0.50 19/20; r0.40 18/20; r0.30 15/20; r0.25 19/20; r0.20 10/20
+  poda s1 fold0: r1.00 19/20; r0.75 9/19; r0.50 19/20; r0.40 15/20; r0.30 15/20; r0.25 20/20; r0.20 5/15
+  poda s1 fold1: r1.00 12/20; r0.75 16/20; r0.50 5/15; r0.40 12/20; r0.30 17/20; r0.25 17/20; r0.20 3/13
+  poda s1 fold2: r1.00 3/13; r0.75 3/13; r0.50 7/17; r0.40 19/20; r0.30 4/14; r0.25 12/20; r0.20 9/19
+  poda s1 fold3: r1.00 6/16; r0.75 6/16; r0.50 14/20; r0.40 17/20; r0.30 17/20; r0.25 5/15; r0.20 13/20
+  poda s1 fold4: r1.00 14/20; r0.75 18/20; r0.50 9/19; r0.40 20/20; r0.30 10/20; r0.25 17/20; r0.20 17/20
+  poda s2 fold0: r1.00 6/16; r0.75 7/17; r0.50 13/20; r0.40 18/20; r0.30 17/20; r0.25 15/20; r0.20 16/20
+  poda s2 fold1: r1.00 11/20; r0.75 7/17; r0.50 14/20; r0.40 11/20; r0.30 17/20; r0.25 7/17; r0.20 14/20
+  poda s2 fold2: r1.00 4/14; r0.75 3/13; r0.50 20/20; r0.40 20/20; r0.30 20/20; r0.25 8/18; r0.20 3/13
+  poda s2 fold3: r1.00 6/16; r0.75 6/16; r0.50 10/20; r0.40 10/20; r0.30 5/15; r0.25 20/20; r0.20 20/20
+  poda s2 fold4: r1.00 4/14; r0.75 5/15; r0.50 8/18; r0.40 9/19; r0.30 20/20; r0.25 16/20; r0.20 12/20
