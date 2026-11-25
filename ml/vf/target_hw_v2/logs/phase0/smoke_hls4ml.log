@@ -1,0 +1,22 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795236544.963077   66810 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795236550.061082   66810 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+Interpreting Model ...
+Topology:
+Layer name: _0, layer type: Conv1D, input shape: [[None, 1, 1000]]
+Layer name: _1, layer type: BatchNormalization, input shape: [[None, 4, 1000]]
+Layer name: _2, layer type: Activation, input shape: [[None, 4, 1000]]
+Layer name: _3, layer type: MaxPooling1D, input shape: [[None, 4, 1000]]
+Layer name: _4, layer type: Conv1D, input shape: [[None, 4, 200]]
+Layer name: _5, layer type: BatchNormalization, input shape: [[None, 4, 200]]
+Layer name: _6, layer type: Activation, input shape: [[None, 4, 200]]
+Layer name: _7, layer type: MaxPooling1D, input shape: [[None, 4, 200]]
+Layer name: _8, layer type: Conv1D, input shape: [[None, 4, 40]]
+Layer name: _9, layer type: BatchNormalization, input shape: [[None, 4, 40]]
+Layer name: _10, layer type: Activation, input shape: [[None, 4, 40]]
+Layer name: _11, layer type: AveragePooling1D, input shape: [[None, 4, 40]]
+Layer name: _12, layer type: Reshape, input shape: [[None, 4, 1]]
+Layer name: _13, layer type: Dense, input shape: [[None, np.int64(4)]]
+max|diff| 0.0025401338934898376 argmax iguais 8 /8

@@ -1,13 +1,13 @@
 {
   "format_version": 1,
-  "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC",
-  "param_sha256": "772d2ac1788eacc0a8bb4e3acdfc240d5fcbeb2895e6f6ef2bc8555a647dd66c",
-  "param_hash32": "772D2AC1",
+  "version_tag": "v18_DualLead_ApplesToApples",
+  "param_sha256": "4ebf3ff6db856f8b0b3cff2577dd2ddd44fee649adfe0eb5ebc149cce3e62821",
+  "param_hash32": "4EBF3FF6",
   "scale_x": 0.052806531350443685,
   "shifts": [
-    8,
     7,
-    8,
+    7,
+    6,
     6
   ],
   "consumed_conv_positions": [
@@ -43,30 +43,30 @@
       "test_index": 0,
       "tag": "balanced",
       "label": 1,
-      "pred": 0,
-      "logit": -28,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "pred": 1,
+      "logit": 9591,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_001",
       "test_index": 1,
       "tag": "balanced",
       "label": 1,
-      "pred": 0,
-      "logit": -1072,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "pred": 1,
+      "logit": 13481,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_002",
       "test_index": 2,
       "tag": "balanced",
       "label": 1,
-      "pred": 0,
-      "logit": -186,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "pred": 1,
+      "logit": 7640,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_003",
@@ -74,9 +74,9 @@
       "tag": "balanced",
       "label": 1,
       "pred": 1,
-      "logit": 710,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": 5081,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_004",
@@ -84,9 +84,9 @@
       "tag": "balanced",
       "label": 1,
       "pred": 1,
-      "logit": 1506,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": 11436,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_005",
@@ -94,9 +94,9 @@
       "tag": "balanced",
       "label": 1,
       "pred": 1,
-      "logit": 1903,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": 10396,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_006",
@@ -104,9 +104,9 @@
       "tag": "balanced",
       "label": 1,
       "pred": 1,
-      "logit": 3503,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": 14915,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_007",
@@ -114,9 +114,9 @@
       "tag": "balanced",
       "label": 1,
       "pred": 1,
-      "logit": 1401,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": 6801,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_008",
@@ -124,9 +124,9 @@
       "tag": "balanced",
       "label": 1,
       "pred": 1,
-      "logit": 3440,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": 9257,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_009",
@@ -134,9 +134,9 @@
       "tag": "balanced",
       "label": 1,
       "pred": 1,
-      "logit": 2152,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": 8733,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_010",
@@ -144,9 +144,9 @@
       "tag": "balanced",
       "label": 1,
       "pred": 1,
-      "logit": 3104,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": 11476,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_011",
@@ -154,9 +154,9 @@
       "tag": "balanced",
       "label": 1,
       "pred": 1,
-      "logit": 3283,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": 6752,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_012",
@@ -164,9 +164,9 @@
       "tag": "balanced",
       "label": 1,
       "pred": 1,
-      "logit": 1788,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": 5561,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_013",
@@ -174,9 +174,9 @@
       "tag": "balanced",
       "label": 1,
       "pred": 1,
-      "logit": 1631,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": 5567,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_014",
@@ -184,9 +184,9 @@
       "tag": "balanced",
       "label": 1,
       "pred": 1,
-      "logit": 1914,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": 8308,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_015",
@@ -194,9 +194,9 @@
       "tag": "balanced",
       "label": 1,
       "pred": 1,
-      "logit": 1973,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": 6181,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_016",
@@ -204,9 +204,9 @@
       "tag": "balanced",
       "label": 0,
       "pred": 0,
-      "logit": -4293,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": -8582,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_017",
@@ -214,9 +214,9 @@
       "tag": "balanced",
       "label": 0,
       "pred": 0,
-      "logit": -4544,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": -10096,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_018",
@@ -224,9 +224,9 @@
       "tag": "balanced",
       "label": 0,
       "pred": 0,
-      "logit": -4753,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": -3283,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_019",
@@ -234,9 +234,9 @@
       "tag": "balanced",
       "label": 0,
       "pred": 0,
-      "logit": -4440,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": -7997,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_020",
@@ -244,9 +244,9 @@
       "tag": "balanced",
       "label": 0,
       "pred": 0,
-      "logit": -5318,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": -11283,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_021",
@@ -254,9 +254,9 @@
       "tag": "balanced",
       "label": 0,
       "pred": 0,
-      "logit": -4580,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": -4975,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_022",
@@ -264,9 +264,9 @@
       "tag": "balanced",
       "label": 0,
       "pred": 0,
-      "logit": -4491,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": -6982,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_023",
@@ -274,9 +274,9 @@
       "tag": "balanced",
       "label": 0,
       "pred": 0,
-      "logit": -4084,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": -7405,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_024",
@@ -284,9 +284,9 @@
       "tag": "balanced",
       "label": 0,
       "pred": 0,
-      "logit": -4489,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": -7947,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_025",
@@ -294,9 +294,9 @@
       "tag": "balanced",
       "label": 0,
       "pred": 0,
-      "logit": -4224,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": -8158,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_026",
@@ -304,9 +304,9 @@
       "tag": "balanced",
       "label": 0,
       "pred": 0,
-      "logit": -3610,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": -9723,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_027",
@@ -314,9 +314,9 @@
       "tag": "balanced",
       "label": 0,
       "pred": 0,
-      "logit": -4034,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": -7249,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_028",
@@ -324,9 +324,9 @@
       "tag": "balanced",
       "label": 0,
       "pred": 0,
-      "logit": -4155,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": -9220,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_029",
@@ -334,9 +334,9 @@
       "tag": "balanced",
       "label": 0,
       "pred": 0,
-      "logit": -2843,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": -8583,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_030",
@@ -344,9 +344,9 @@
       "tag": "balanced",
       "label": 0,
       "pred": 0,
-      "logit": -3475,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": -9163,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_031",
@@ -354,169 +354,169 @@
       "tag": "balanced",
       "label": 0,
       "pred": 0,
-      "logit": -5278,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": -11678,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_032",
-      "test_index": 962,
+      "test_index": 2772,
       "tag": "boundary",
-      "label": 0,
+      "label": 1,
       "pred": 1,
-      "logit": 0,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "logit": 2,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     },
     {
       "window": "win_033",
-      "test_index": 2474,
-      "tag": "boundary",
-      "label": 1,
-      "pred": 0,
-      "logit": -1,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
-    },
-    {
-      "window": "win_034",
-      "test_index": 989,
-      "tag": "boundary",
-      "label": 0,
-      "pred": 1,
-      "logit": 0,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
-    },
-    {
-      "window": "win_035",
-      "test_index": 5083,
-      "tag": "boundary",
-      "label": 0,
-      "pred": 0,
-      "logit": -3,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
-    },
-    {
-      "window": "win_036",
-      "test_index": 5072,
-      "tag": "boundary",
-      "label": 0,
-      "pred": 1,
-      "logit": 3,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
-    },
-    {
-      "window": "win_037",
-      "test_index": 5070,
-      "tag": "boundary",
-      "label": 0,
-      "pred": 0,
-      "logit": -4,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
-    },
-    {
-      "window": "win_038",
-      "test_index": 1235,
-      "tag": "boundary",
-      "label": 1,
-      "pred": 1,
-      "logit": 4,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
-    },
-    {
-      "window": "win_039",
-      "test_index": 1911,
-      "tag": "boundary",
-      "label": 0,
-      "pred": 0,
-      "logit": -7,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
-    },
-    {
-      "window": "win_040",
-      "test_index": 1610,
-      "tag": "boundary",
-      "label": 1,
-      "pred": 1,
-      "logit": 4,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
-    },
-    {
-      "window": "win_041",
-      "test_index": 4885,
-      "tag": "boundary",
-      "label": 0,
-      "pred": 0,
-      "logit": -10,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
-    },
-    {
-      "window": "win_042",
-      "test_index": 2925,
-      "tag": "boundary",
-      "label": 1,
-      "pred": 1,
-      "logit": 4,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
-    },
-    {
-      "window": "win_043",
-      "test_index": 4955,
-      "tag": "boundary",
-      "label": 0,
-      "pred": 0,
-      "logit": -12,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
-    },
-    {
-      "window": "win_044",
-      "test_index": 4087,
-      "tag": "boundary",
-      "label": 1,
-      "pred": 1,
-      "logit": 4,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
-    },
-    {
-      "window": "win_045",
-      "test_index": 5555,
-      "tag": "boundary",
-      "label": 1,
-      "pred": 0,
-      "logit": -12,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
-    },
-    {
-      "window": "win_046",
-      "test_index": 3947,
-      "tag": "boundary",
-      "label": 1,
-      "pred": 1,
-      "logit": 5,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
-    },
-    {
-      "window": "win_047",
-      "test_index": 1003,
+      "test_index": 5090,
       "tag": "boundary",
       "label": 0,
       "pred": 0,
       "logit": -15,
-      "param_hash32": "772D2AC1",
-      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_034",
+      "test_index": 4775,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 1,
+      "logit": 13,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_035",
+      "test_index": 4765,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 0,
+      "logit": -31,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_036",
+      "test_index": 5079,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 1,
+      "logit": 25,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_037",
+      "test_index": 4785,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 0,
+      "logit": -34,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_038",
+      "test_index": 2963,
+      "tag": "boundary",
+      "label": 1,
+      "pred": 1,
+      "logit": 27,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_039",
+      "test_index": 5120,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 0,
+      "logit": -43,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_040",
+      "test_index": 3359,
+      "tag": "boundary",
+      "label": 1,
+      "pred": 1,
+      "logit": 32,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_041",
+      "test_index": 2847,
+      "tag": "boundary",
+      "label": 1,
+      "pred": 0,
+      "logit": -48,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_042",
+      "test_index": 4768,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 1,
+      "logit": 64,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_043",
+      "test_index": 3361,
+      "tag": "boundary",
+      "label": 1,
+      "pred": 0,
+      "logit": -49,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_044",
+      "test_index": 3294,
+      "tag": "boundary",
+      "label": 1,
+      "pred": 1,
+      "logit": 68,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_045",
+      "test_index": 4810,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 0,
+      "logit": -55,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_046",
+      "test_index": 3676,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 1,
+      "logit": 70,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_047",
+      "test_index": 4990,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 0,
+      "logit": -55,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
     }
   ]
 }

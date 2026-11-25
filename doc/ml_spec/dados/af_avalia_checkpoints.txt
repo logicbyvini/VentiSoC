@@ -1,0 +1,123 @@
+Iniciando extração DSP inter-paciente (Apenas AFDB)
+[PhysioNet] Todos os 23 registros do AFDB já estão íntegros no disco.
+Extraindo treino (15 pacientes):
+   Paciente 04908:  117 AFib |  800 Normal
+   Paciente 04936:  800 AFib |  240 Normal
+   Paciente 05091:    0 AFib |  800 Normal
+   Paciente 05261:   14 AFib |  800 Normal
+   Paciente 06426:  800 AFib |   36 Normal
+   Paciente 06453:   10 AFib |  800 Normal
+   Paciente 07162:  800 AFib |    0 Normal
+   Paciente 07859:  800 AFib |    0 Normal
+   Paciente 07879:  800 AFib |  582 Normal
+   Paciente 07910:  230 AFib |  800 Normal
+   Paciente 08215:  800 AFib |  282 Normal
+   Paciente 08378:  304 AFib |  800 Normal
+   Paciente 08405:  800 AFib |  408 Normal
+   Paciente 08434:   55 AFib |  800 Normal
+   Paciente 08455:  800 AFib |  452 Normal
+
+Extraindo validação (3 pacientes para guiar o Early Stopping):
+   Paciente 04015:    6 AFib |  800 Normal
+   Paciente 04043:  243 AFib |  800 Normal
+   Paciente 04126:   49 AFib |  800 Normal
+
+Extraindo teste (5 pacientes inéditos trancados no cofre):
+   Paciente 04048:    7 AFib | 1000 Normal
+   Paciente 04746:  779 AFib |  684 Normal
+   Paciente 05121:  908 AFib |  520 Normal
+   Paciente 06995:  689 AFib |  775 Normal
+   Paciente 08219:  276 AFib | 1000 Normal
+# pesos KL: AFib 1.007 | Normal 0.994; janelas treino/val/teste 14730/2698/6638
+
+=== v18_DualLead_ApplesToApples
+ τ = +0.1495 (prob 0.537)
+ Split     Loss     Acc  BalAcc     AUC   (z >= 0)
+ Train   0.1219   97.39   97.37   99.52
+   Val   0.2836   85.25   90.97   97.30
+  Test   0.2601   87.98   89.04   95.64
+
+Per-patient VALIDATION (threshold z >= +0.149)
+  Record  nAFib  nNorm     AUC    Sens    Spec     Acc
+   04015      6    800  100.00  100.00   94.62   94.67
+   04043    243    800   91.93   97.94   66.00   73.44
+   04126     49    800  100.00  100.00   97.12   97.29
+
+
+Per-patient TEST (threshold z >= +0.149)
+  Record  nAFib  nNorm     AUC    Sens    Spec     Acc
+   04048      7   1000   99.60  100.00   94.90   94.94
+   04746    779    684  100.00   99.23  100.00   99.59
+   05121    908    520   97.23   82.16   96.73   87.46
+   06995    689    775   97.17  100.00   34.58   65.37
+   08219    276   1000   99.50   94.93   98.50   97.73
+
+
+=== v18b_DualLead_FlipBalance
+ τ = +0.2925 (prob 0.573)
+ Split     Loss     Acc  BalAcc     AUC   (z >= 0)
+ Train   0.1112   97.43   97.36   99.62
+   Val   0.4738   69.98   82.83   96.26
+  Test   0.2943   85.69   87.03   93.47
+
+Per-patient VALIDATION (threshold z >= +0.293)
+  Record  nAFib  nNorm     AUC    Sens    Spec     Acc
+   04015      6    800   99.98  100.00   95.50   95.53
+   04043    243    800   87.51   98.35   14.38   33.94
+   04126     49    800  100.00  100.00   99.25   99.29
+
+
+Per-patient TEST (threshold z >= +0.293)
+  Record  nAFib  nNorm     AUC    Sens    Spec     Acc
+   04048      7   1000   99.34  100.00   95.30   95.33
+   04746    779    684  100.00   99.10  100.00   99.52
+   05121    908    520   97.74   75.88   97.31   83.68
+   06995    689    775   96.94  100.00   14.97   54.99
+   08219    276   1000   99.55   94.57   99.30   98.28
+
+
+=== v17b_TapeOutCandidate
+ τ = +0.2697 (prob 0.567)
+ Split     Loss     Acc  BalAcc     AUC   (z >= 0)
+ Train   0.0585   98.78   98.76   99.83
+   Val   1.7394   62.49   78.92   78.93
+  Test   0.2377   85.42   87.21   97.08
+
+Per-patient VALIDATION (threshold z >= +0.270)
+  Record  nAFib  nNorm     AUC    Sens    Spec     Acc
+   04015      6    800   99.85  100.00   90.00   90.07
+   04043    243    800   43.45  100.00    0.12   23.39
+   04126     49    800   99.89  100.00   94.12   94.46
+
+
+Per-patient TEST (threshold z >= +0.270)
+  Record  nAFib  nNorm     AUC    Sens    Spec     Acc
+   04048      7   1000   99.71  100.00   83.20   83.32
+   04746    779    684   99.47   98.97  100.00   99.45
+   05121    908    520   96.20   90.53   96.73   92.79
+   06995    689    775   98.01  100.00   33.94   65.03
+   08219    276   1000   98.75   94.93   96.10   95.85
+
+
+=== v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC
+ τ = +0.2405 (prob 0.560)
+ Split     Loss     Acc  BalAcc     AUC   (z >= 0)
+ Train   0.4307   84.52   84.10   95.38
+   Val   0.7019   61.45   77.45   77.59
+  Test   0.4757   71.36   72.38   82.85
+
+Per-patient VALIDATION (threshold z >= +0.240)
+  Record  nAFib  nNorm     AUC    Sens    Spec     Acc
+   04015      6    800   97.54   83.33   98.50   98.39
+   04043    243    800   43.18   99.59    0.12   23.30
+   04126     49    800   98.35   46.94   99.12   96.11
+
+
+Per-patient TEST (threshold z >= +0.240)
+  Record  nAFib  nNorm     AUC    Sens    Spec     Acc
+   04048      7   1000   97.56   85.71   97.50   97.42
+   04746    779    684   94.32   96.92   62.43   80.79
+   05121    908    520   92.53   12.56   98.65   43.91
+   06995    689    775   85.31   87.08   66.45   76.16
+   08219    276   1000   91.34    7.61   97.90   78.37
+

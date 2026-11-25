@@ -1,0 +1,13 @@
+
+afib_cosim mode: SIMULATION/quick (SYSINFO sim=1), 4 windows, 1000000 baud
+=== afib_cosim: NEORV32 + AFib accelerator (AXI4-Stream) ===
+model v18_DualLead_ApplesToApples, param hash 4ebf3ff6, clock 50000000 Hz
+id patient label expected logit got err hw_cycles cpu_cycles status
+0 06995 1 1 +8859 1 0 242419 242562 OK
+1 06995 0 1 +1577 1 0 242419 242562 OK
+2 04048 1 1 +9591 1 0 242419 242562 OK
+3 04048 0 0 -5831 0 0 242419 242562 OK
+--- summary ---
+windows 4, match 4, mismatch 0, framing/timeout errors 0
+clinical (got vs label): 3/4
+RESULT: PASS

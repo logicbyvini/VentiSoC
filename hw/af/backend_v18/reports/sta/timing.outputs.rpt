@@ -1,0 +1,104 @@
+****************************************
+Report : timing
+	-path_type full_clock_expanded
+	-delay_type max
+	-slack_lesser_than 1000.000
+	-max_paths 5
+	-sort_by slack
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Sat Nov 21 15:13:31 2026
+****************************************
+
+
+  Startpoint: u_out_reg/pred_q_reg
+               (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: pred_out (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                                   Incr       Path
+  ------------------------------------------------------------------------------
+  clock clk (rise edge)                                  0.000      0.000
+  clock source latency                                   0.000      0.000
+  clk (in)                                               0.000 &    0.000 r
+  ZCTSBUF_703_2802/Z (CLKBUF_X1)                         0.095 &    0.095 r
+  u_out_reg/pred_q_reg/CK (DFFR_X1)                      0.001 &    0.096 r
+  u_out_reg/pred_q_reg/Q (DFFR_X1)                       0.179 &    0.275 r
+  pred_out (out)                                         0.007 &    0.282 r
+  data arrival time                                                 0.282
+
+  clock clk (fall edge)                                 50.000     50.000
+  clock network delay (propagated)                       0.000     50.000
+  clock reconvergence pessimism                          0.000     50.000
+  clock uncertainty                                     -0.200     49.800
+  output external delay                                 -5.000     44.800
+  data required time                                               44.800
+  ------------------------------------------------------------------------------
+  data required time                                               44.800
+  data arrival time                                                -0.282
+  ------------------------------------------------------------------------------
+  slack (MET)                                                      44.518
+
+
+  Startpoint: u_out_reg/valid_q_reg
+               (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: valid_out (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                                   Incr       Path
+  ------------------------------------------------------------------------------
+  clock clk (rise edge)                                  0.000      0.000
+  clock source latency                                   0.000      0.000
+  clk (in)                                               0.000 &    0.000 r
+  ZCTSBUF_703_2802/Z (CLKBUF_X1)                         0.095 &    0.095 r
+  u_out_reg/valid_q_reg/CK (DFFR_X1)                     0.001 &    0.096 r
+  u_out_reg/valid_q_reg/Q (DFFR_X1)                      0.178 &    0.274 r
+  valid_out (out)                                        0.006 &    0.281 r
+  data arrival time                                                 0.281
+
+  clock clk (fall edge)                                 50.000     50.000
+  clock network delay (propagated)                       0.000     50.000
+  clock reconvergence pessimism                          0.000     50.000
+  clock uncertainty                                     -0.200     49.800
+  output external delay                                 -5.000     44.800
+  data required time                                               44.800
+  ------------------------------------------------------------------------------
+  data required time                                               44.800
+  data arrival time                                                -0.281
+  ------------------------------------------------------------------------------
+  slack (MET)                                                      44.519
+
+
+  Startpoint: u_out_reg/busy_q_reg
+               (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: busy (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                                   Incr       Path
+  ------------------------------------------------------------------------------
+  clock clk (rise edge)                                  0.000      0.000
+  clock source latency                                   0.000      0.000
+  clk (in)                                               0.000 &    0.000 r
+  ZCTSBUF_703_2802/Z (CLKBUF_X1)                         0.095 &    0.095 r
+  u_out_reg/busy_q_reg/CK (DFFR_X1)                      0.001 &    0.096 r
+  u_out_reg/busy_q_reg/Q (DFFR_X1)                       0.177 &    0.273 r
+  busy (out)                                             0.007 &    0.280 r
+  data arrival time                                                 0.280
+
+  clock clk (fall edge)                                 50.000     50.000
+  clock network delay (propagated)                       0.000     50.000
+  clock reconvergence pessimism                          0.000     50.000
+  clock uncertainty                                     -0.200     49.800
+  output external delay                                 -5.000     44.800
+  data required time                                               44.800
+  ------------------------------------------------------------------------------
+  data required time                                               44.800
+  data arrival time                                                -0.280
+  ------------------------------------------------------------------------------
+  slack (MET)                                                      44.520
+
+
+1

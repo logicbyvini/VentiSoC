@@ -1,0 +1,118 @@
+Command: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/build/simv +UVM_TESTNAME=afib_smoke_ecg_window +ntb_random_seed=2 +UVM_VERBOSITY=UVM_NONE +AFIB_VEC_DIR=/home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/src/tb_vectors -cm line+cond+fsm+tgl+branch+assert -cm_dir /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/build/cov.vdb -cm_name afib_smoke_ecg_window_2 -l sim.log
+Chronologic VCS simulator copyright 1991-2025
+Contains Synopsys proprietary information.
+Compiler version X-2025.06-SP2_Full64; Runtime version X-2025.06-SP2_Full64;  Nov 21 13:36 2026
+UVM_INFO /opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_root.svh(446) @ 0: reporter [UVM/RELNOTES] 
+  ***********       IMPORTANT RELEASE NOTES         ************
+
+  This implementation of the UVM Library deviates from the 1800.2-2020
+  standard.  See the DEVIATIONS.md file contained in the release
+  for more details.
+
+----------------------------------------------------------------
+Accellera:1800.2-2020:UVM:1.1.Synopsys
+
+All copyright owners for this kit are listed in NOTICE.txt
+All Rights Reserved Worldwide
+----------------------------------------------------------------
+
+      (Specify +UVM_NO_RELNOTES to turn off this notice)
+
+UVM_INFO ./tb/env/afib_cov.sv(369) @ 49337150000: uvm_test_top.env.cov [COV_REPORT] 
+  ---------------- AFIB FUNCTIONAL COVERAGE ----------------
+  cg_input      :  70.00 %
+  cg_fsm        :  75.00 %
+  cg_acc        :  71.67 %
+  cg_requant    :  82.22 %
+  cg_pool       : 100.00 %
+  cg_boundary   : 100.00 %
+  cg_gap        :  29.17 %
+  cg_classifier :  63.33 %
+  cg_protocol   :  16.67 %
+  cg_power      :  66.67 %
+  (per-test numbers; sign-off coverage is the merged regression database)
+  ----------------------------------------------------------
+UVM_INFO ./tb/env/afib_scoreboard.sv(359) @ 49337150000: uvm_test_top.env.sb [SB_REPORT] 
+  ---------------- AFIB SCOREBOARD ----------------
+  accepted samples     : 3000
+  windows pass / fail  : 2 / 0  (file 2, dpi 0)
+  windows aborted      : 0 (full 0)
+  CP0 ok / err         : 3000 / 0
+  CP1 compared / err    : 12000 / 0
+  CP2 compared / err    : 4000 / 0
+  CP3 compared / err    : 7968 / 0
+  CP4 compared / err    : 2656 / 0
+  CP5 compared / err    : 5280 / 0
+  CP6 compared / err    : 1760 / 0
+  CP7 compared / err    : 32 / 0
+  CP8 compared / err    : 2 / 0
+  CP9 compared / err    : 2 / 0
+  discarded conv outs  : 64 (SPEC-18, not compared)
+  max busy per sample  : 855 cycles (bound 855)
+  max busy end-of-win  : 2575 cycles (bound 5535)
+  ------------------------------------------------
+UVM_INFO ./tb/test/afib_base_test.sv(153) @ 49337150000: uvm_test_top [RESULT] ** TEST PASSED ** afib_smoke_ecg_window
+UVM_INFO /opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_report_server.svh(904) @ 49337150000: reporter [UVM/REPORT/SERVER] 
+--- UVM Report Summary ---
+
+** Report counts by severity
+UVM_INFO :    4
+UVM_WARNING :    0
+UVM_ERROR :    0
+UVM_FATAL :    0
+** Report counts by id
+[COV_REPORT]     1
+[RESULT]     1
+[SB_REPORT]     1
+[UVM/RELNOTES]     1
+
+$finish called from file "/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_root.svh", line 584.
+$finish at simulation time          49337150000
+"./rtl/fsm.sv", 466: tb_afib_top.dut.u_fsm.FSM_IDLE_SHIFT_C, 493371 attempts, 3000 match
+"./rtl/fsm.sv", 467: tb_afib_top.dut.u_fsm.FSM_SHIFT_MAC_C, 493371 attempts, 2996 match
+"./rtl/fsm.sv", 468: tb_afib_top.dut.u_fsm.FSM_SHIFT_IDLE_C, 493371 attempts, 4 match
+"./rtl/fsm.sv", 469: tb_afib_top.dut.u_fsm.FSM_SHIFT_STALL_C, 493371 attempts, 0 match
+"./rtl/fsm.sv", 470: tb_afib_top.dut.u_fsm.FSM_MAC_PROC_C, 493371 attempts, 25314 match
+"./rtl/fsm.sv", 471: tb_afib_top.dut.u_fsm.FSM_PROC_MAC_C, 493371 attempts, 22306 match
+"./rtl/fsm.sv", 472: tb_afib_top.dut.u_fsm.FSM_PROC_IDLE_C, 493371 attempts, 2994 match
+"./rtl/fsm.sv", 473: tb_afib_top.dut.u_fsm.FSM_PROC_FLUSH_C, 493371 attempts, 12 match
+"./rtl/fsm.sv", 474: tb_afib_top.dut.u_fsm.FSM_FLUSH_MAC_C, 493371 attempts, 12 match
+"./rtl/fsm.sv", 475: tb_afib_top.dut.u_fsm.FSM_PROC_TX_C, 493371 attempts, 2 match
+"./rtl/fsm.sv", 476: tb_afib_top.dut.u_fsm.FSM_TX_IDLE_C, 493371 attempts, 2 match
+"./rtl/fsm.sv", 477: tb_afib_top.dut.u_fsm.FSM_CASCADE_L3_C, 493371 attempts, 328 match
+"./rtl/fsm.sv", 479: tb_afib_top.dut.u_fsm.FSM_VALID_BUSY_C, 493371 attempts, 0 match
+"./tb/afib_dv_bind.sv", 201: tb_afib_top.dut.u_dv_bind.SVA_BUSY_IDLE_C, 493371 attempts, 2 match
+"./tb/afib_dv_bind.sv", 205: tb_afib_top.dut.u_dv_bind.SVA_IDLE_WAKE_C, 493371 attempts, 3000 match
+"./tb/afib_dv_bind.sv", 210: tb_afib_top.dut.u_dv_bind.SVA_SHIFT_ENTRY_C, 493371 attempts, 3000 match
+"./tb/afib_dv_bind.sv", 215: tb_afib_top.dut.u_dv_bind.SVA_DESER_STABLE_C, 493371 attempts, 0 match
+"./tb/afib_dv_bind.sv", 220: tb_afib_top.dut.u_dv_bind.SVA_NO_CNT_CHG_BUSY_C, 493371 attempts, 0 match
+"./tb/afib_dv_bind.sv", 228: tb_afib_top.dut.u_dv_bind.SVA_SHIFT_LEN_C, 493371 attempts, 3000 match
+"./tb/afib_dv_bind.sv", 233: tb_afib_top.dut.u_dv_bind.SVA_SHIFT_LEN_STALL_C, 493371 attempts, 0 match
+"./tb/afib_dv_bind.sv", 239: tb_afib_top.dut.u_dv_bind.SVA_MAC_DEPTH_C, 493371 attempts, 5312 match
+"./tb/afib_dv_bind.sv", 243: tb_afib_top.dut.u_dv_bind.SVA_ACC_CLR_C, 493371 attempts, 25306 match
+"./tb/afib_dv_bind.sv", 248: tb_afib_top.dut.u_dv_bind.SVA_ACC_IDLE_ZERO_C, 493371 attempts, 3000 match
+"./tb/afib_dv_bind.sv", 257: tb_afib_top.dut.u_dv_bind.SVA_ACC_NO_WRAP_C, 493371 attempts, 145905 match
+"./tb/afib_dv_bind.sv", 263: tb_afib_top.dut.u_dv_bind.SVA_REQ_SAT_C, 493371 attempts, 0 match
+"./tb/afib_dv_bind.sv", 267: tb_afib_top.dut.u_dv_bind.SVA_RELU_C, 493371 attempts, 152 match
+"./tb/afib_dv_bind.sv", 276: tb_afib_top.dut.u_dv_bind.SVA_VALID_OUT_PULSE_C, 493371 attempts, 2 match
+"./tb/afib_dv_bind.sv", 280: tb_afib_top.dut.u_dv_bind.SVA_PRED_QUAL_C, 493371 attempts, 1 match
+"./tb/afib_dv_bind.sv", 285: tb_afib_top.dut.u_dv_bind.SVA_ONE_PER_WIN_C, 493371 attempts, 2 match
+"./tb/afib_dv_bind.sv", 294: tb_afib_top.dut.u_dv_bind.SVA_RST_VALUES_C, 493371 attempts, 5 match
+"./tb/afib_dv_bind.sv", 298: tb_afib_top.dut.u_dv_bind.SVA_OUT_KNOWN_C, 493371 attempts, 478840 match
+"./tb/afib_dv_bind.sv", 303: tb_afib_top.dut.u_dv_bind.SVA_CG_IDLE_C, 493371 attempts, 14525 match
+"./tb/afib_dv_bind.sv", 308: tb_afib_top.dut.u_dv_bind.SVA_CG_GATED_C, 493371 attempts, 3000 match
+"./tb/afib_dv_bind.sv", 313: tb_afib_top.dut.u_dv_bind.SVA_SAMPLE_LAT_C, 493371 attempts, 328 match
+"./tb/afib_dv_bind.sv", 314: tb_afib_top.dut.u_dv_bind.SVA_SAMPLE_LAT_EOW_C, 493371 attempts, 2 match
+"./rtl/out_reg.sv", 93: tb_afib_top.dut.u_out_reg.OR_PRED_AFIB_C, 493371 attempts, 1 match
+"./rtl/out_reg.sv", 94: tb_afib_top.dut.u_out_reg.OR_PRED_NORMAL_C, 493371 attempts, 1 match
+"./rtl/folded_mac.sv", 294: tb_afib_top.dut.u_folded_mac.FM_SAT_POS_C, 478840 attempts, 0 match
+"./rtl/folded_mac.sv", 295: tb_afib_top.dut.u_folded_mac.FM_RELU_NEG_C, 478840 attempts, 12875 match
+"./rtl/folded_mac.sv", 296: tb_afib_top.dut.u_folded_mac.FM_POOL3_C, 478840 attempts, 1760 match
+
+---------------------------------------------------------------------------
+VCS Coverage Metrics: during simulation line, cond, FSM, branch, tgl was monitored
+---------------------------------------------------------------------------
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 49337150000 ps
+CPU Time:     24.530 seconds;       Data structure size:   0.6Mb
+Sat Nov 21 13:37:23 2026

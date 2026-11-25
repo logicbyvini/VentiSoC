@@ -1,0 +1,107 @@
+ Info: Initializing timer in CLOCK_SYN_REPORT_MODE
+Information: The value of option cts.compile.enable_cell_relocation has been overridden to "leaf_only" to support latency-driven placement. (CTS-973)
+****************************************
+Report : clock qor
+        -type local_skew
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Wed Nov 18 04:31:10 2026
+****************************************
+
+Attributes
+===========
+M Master Clock
+G Generated Clock
+& Internal Generated Clock
+U User Defined Skew Group
+D Default Skew Group
+* Generated Clock Balanced Separately
+
+=============================================
+==== Local Skew Reporting for Corner typ ====
+=============================================
+
+========================================== Summary Table for Corner typ ==========================================
+Clock /                               Attrs     Sinks    Global       Max    Local Skew   Max Setup    Max Hold
+Skew Group                                                 Skew   Latency    Pair Count  Local Skew  Local Skew
+------------------------------------------------------------------------------------------------------------------
+### Mode: func, Scenario: func_typ
+clk                                     M,D       942      0.11      0.23        126114        0.08        0.11
+------------------------------------------------------------------------------------------------------------------
+All Clocks                                        942      0.11      0.23                      0.08        0.11
+
+
+  r = latency reported is for a rising edge triggered event at the sink
+  f = latency reported is for a falling edge triggered event at the sink
+
+
+Showing 5 largest and 5 smallest datapoints per clock / skew group (L=largest, S=smallest)
+================================================= Details Table for Corner typ =================================================
+Clock /                                Launch Sink    Capture Sink      Launch     Capture        Late       Early       Local
+Skew Group                             Name           Name             Latency     Latency      Offset      Offset        Skew
+--------------------------------------------------------------------------------------------------------------------------------
+### Mode: func, Scenario: func_typ
+clk
+                                   L   u_folded_mac/acc_q_reg[20]/CK
+                                                      u_out_reg/pred_q_reg/CK
+                                                                          0.19 r      0.12 r        --          --        0.08
+                                   L   u_fsm/smp_cnt_q_reg[1]/CK
+                                                      u_fsm/state_q_reg[2]/CK
+                                                                          0.19 r      0.12 r        --          --        0.07
+                                   L   u_fsm/smp_cnt_q_reg[3]/CK
+                                                      u_fsm/state_q_reg[2]/CK
+                                                                          0.19 r      0.12 r        --          --        0.07
+                                   L   u_fsm/smp_cnt_q_reg[0]/CK
+                                                      u_fsm/state_q_reg[2]/CK
+                                                                          0.19 r      0.12 r        --          --        0.07
+                                   L   u_fsm/smp_cnt_q_reg[5]/CK
+                                                      u_fsm/state_q_reg[2]/CK
+                                                                          0.19 r      0.12 r        --          --        0.07
+                                   S   u_fsm/state_q_reg[2]/CK
+                                                      u_shift_reg/lb1_q_reg[3][5]/CK
+                                                                          0.12 r      0.23 r        --          --       -0.11
+                                   S   u_fsm/state_q_reg[2]/CK
+                                                      u_shift_reg/lb1_q_reg[2][3]/CK
+                                                                          0.12 r      0.23 r        --          --       -0.11
+                                   S   u_fsm/state_q_reg[2]/CK
+                                                      u_shift_reg/lb1_q_reg[3][6]/CK
+                                                                          0.12 r      0.23 r        --          --       -0.11
+                                   S   u_fsm/state_q_reg[2]/CK
+                                                      u_shift_reg/lb1_q_reg[3][2]/CK
+                                                                          0.12 r      0.23 r        --          --       -0.11
+                                   S   u_fsm/state_q_reg[2]/CK
+                                                      u_shift_reg/lb1_q_reg[3][1]/CK
+                                                                          0.12 r      0.23 r        --          --       -0.11
+                               (H) L   u_fsm/state_q_reg[2]/CK
+                                                      u_shift_reg/lb1_q_reg[3][5]/CK
+                                                                          0.12 r      0.23 r        --          --        0.11
+                               (H) L   u_fsm/state_q_reg[2]/CK
+                                                      u_shift_reg/lb1_q_reg[2][0]/CK
+                                                                          0.12 r      0.23 r        --          --        0.11
+                               (H) L   u_fsm/state_q_reg[2]/CK
+                                                      u_shift_reg/lb1_q_reg[2][1]/CK
+                                                                          0.12 r      0.23 r        --          --        0.11
+                               (H) L   u_fsm/state_q_reg[2]/CK
+                                                      u_shift_reg/lb1_q_reg[3][2]/CK
+                                                                          0.12 r      0.23 r        --          --        0.11
+                               (H) L   u_fsm/state_q_reg[2]/CK
+                                                      u_shift_reg/lb1_q_reg[3][3]/CK
+                                                                          0.12 r      0.23 r        --          --        0.11
+                               (H) S   u_folded_mac/acc_q_reg[20]/CK
+                                                      u_out_reg/pred_q_reg/CK
+                                                                          0.19 r      0.12 r        --          --       -0.08
+                               (H) S   u_fsm/smp_cnt_q_reg[1]/CK
+                                                      u_fsm/state_q_reg[2]/CK
+                                                                          0.19 r      0.12 r        --          --       -0.07
+                               (H) S   u_fsm/smp_cnt_q_reg[3]/CK
+                                                      u_fsm/state_q_reg[2]/CK
+                                                                          0.19 r      0.12 r        --          --       -0.07
+                               (H) S   u_fsm/smp_cnt_q_reg[5]/CK
+                                                      u_fsm/state_q_reg[2]/CK
+                                                                          0.19 r      0.12 r        --          --       -0.07
+                               (H) S   u_fsm/smp_cnt_q_reg[7]/CK
+                                                      u_fsm/state_q_reg[2]/CK
+                                                                          0.19 r      0.12 r        --          --       -0.07
+
+
+1

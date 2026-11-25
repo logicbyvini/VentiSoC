@@ -1,0 +1,10 @@
+{
+  "window": "win_019",
+  "test_index": 10,
+  "tag": "balanced",
+  "label": 0,
+  "pred": 0,
+  "logit": -4440,
+  "param_hash32": "772D2AC1",
+  "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+}

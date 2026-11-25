@@ -1,0 +1,1887 @@
+
+****** Vivado v2023.2 (64-bit)
+  **** SW Build 4029153 on Fri Oct 13 20:13:54 MDT 2023
+  **** IP Build 4028589 on Sat Oct 14 00:45:43 MDT 2023
+  **** SharedData Build 4025554 on Tue Oct 10 17:18:54 MDT 2023
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2023 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source scripts/build.tcl
+# set root [file normalize [file join [file dirname [info script]] ..]]
+# source [file join $root scripts sources.tcl]
+## proc neorv32_files {root} {
+##   set fh [open [file join $root rtl neorv32 file_list.f] r]
+##   set lst {}
+##   foreach f [split [read $fh] "\n"] {
+##     set f [string trim $f]
+##     if {$f ne ""} { lappend lst [file join $root rtl neorv32 $f] }
+##   }
+##   close $fh
+##   return $lst
+## }
+## proc afib_sv_files {root} {
+##   set d [file join $root rtl afib]
+##   return [list [file join $d afib_pkg.sv] [file join $d afib_clock_gate.sv] [file join $d shift_reg.sv] \
+##                [file join $d folded_mac.sv] [file join $d fsm.sv] [file join $d out_reg.sv] \
+##                [file join $d afib_target_top.sv] [file join $d afib_axis_wrapper.sv]]
+## }
+## proc afib_v_files {root} {
+##   set d [file join $root rtl afib]
+##   return [list [file join $d afib_axis_top.v] [file join $d afib_fpga_icg.v]]
+## }
+## set AFIB_DEFINES {AFIB_ICG_CELL=afib_fpga_icg}
+## set PART xc7a35tcpg236-1
+# set out [file join $root build impl]
+# set rpt [file join $root reports]
+# file mkdir $out
+# file mkdir $rpt
+# set status_file [file join $rpt build_status.txt]
+# proc write_status {f v} { set fh [open $f w]; puts $fh $v; close $fh }
+# write_status $status_file FAIL
+# set_part $PART
+INFO: [Coretcl 2-1500] The part has been set to 'xc7a35tcpg236-1' for the current project only. Run set_part -help for more details. To evaluate different speed grades in the current design, use the set_speed_grade command, or use the open_checkpoint -part command to change the part used by an existing checkpoint design.
+set_part: Time (s): cpu = 00:00:10 ; elapsed = 00:00:10 . Memory (MB): peak = 1489.957 ; gain = 9.926 ; free physical = 556 ; free virtual = 15320
+# read_vhdl -library neorv32 [neorv32_files $root]
+# read_vhdl [file join $root rtl soc_top.vhd]
+# read_verilog -sv [afib_sv_files $root]
+# read_verilog [afib_v_files $root]
+# read_xdc [file join $root constraints basys3.xdc]
+# synth_design -top soc_top -part $PART -include_dirs [list [file join $root rtl afib]] \
+#              -verilog_define $AFIB_DEFINES
+Command: synth_design -top soc_top -part xc7a35tcpg236-1 -include_dirs <bundle>/rtl/afib -verilog_define AFIB_ICG_CELL=afib_fpga_icg
+Starting synth_design
+Attempting to get a license for feature 'Synthesis' and/or device 'xc7a35t'
+INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7a35t'
+INFO: [Device 21-403] Loading part xc7a35tcpg236-1
+INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 4 processes.
+INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
+INFO: [Synth 8-7075] Helper process launched with PID 175441
+---------------------------------------------------------------------------------
+Starting RTL Elaboration : Time (s): cpu = 00:00:05 ; elapsed = 00:00:06 . Memory (MB): peak = 2224.203 ; gain = 402.602 ; free physical = 503 ; free virtual = 14253
+---------------------------------------------------------------------------------
+INFO: [Synth 8-638] synthesizing module 'soc_top' [<bundle>/rtl/soc_top.vhd:42]
+	Parameter CLKFBOUT_MULT_F bound to: 10.000000 - type: double 
+	Parameter CLKIN1_PERIOD bound to: 10.000000 - type: double 
+	Parameter CLKOUT0_DIVIDE_F bound to: 20.000000 - type: double 
+	Parameter DIVCLK_DIVIDE bound to: 1 - type: integer 
+INFO: [Synth 8-113] binding component instance 'u_mmcm' to cell 'MMCME2_BASE' [<bundle>/rtl/soc_top.vhd:77]
+INFO: [Synth 8-113] binding component instance 'u_bufg_fb' to cell 'BUFG' [<bundle>/rtl/soc_top.vhd:94]
+INFO: [Synth 8-113] binding component instance 'u_bufg_sys' to cell 'BUFG' [<bundle>/rtl/soc_top.vhd:95]
+INFO: [Synth 8-638] synthesizing module 'neorv32_top' [<bundle>/rtl/neorv32/neorv32_top.vhd:306]
+	Parameter CLOCK_FREQUENCY bound to: 50000000 - type: integer 
+	Parameter BOOT_MODE_SELECT bound to: 2 - type: integer 
+	Parameter RISCV_ISA_C bound to: 1 - type: bool 
+	Parameter RISCV_ISA_M bound to: 1 - type: bool 
+	Parameter RISCV_ISA_Zicntr bound to: 1 - type: bool 
+	Parameter IMEM_EN bound to: 1 - type: bool 
+	Parameter IMEM_SIZE bound to: 65536 - type: integer 
+	Parameter DMEM_EN bound to: 1 - type: bool 
+	Parameter DMEM_SIZE bound to: 16384 - type: integer 
+	Parameter IO_GPIO_NUM bound to: 16 - type: integer 
+	Parameter IO_UART0_EN bound to: 1 - type: bool 
+	Parameter IO_UART0_RX_FIFO bound to: 1 - type: integer 
+	Parameter IO_UART0_TX_FIFO bound to: 16 - type: integer 
+	Parameter IO_SLINK_EN bound to: 1 - type: bool 
+	Parameter IO_SLINK_RX_FIFO bound to: 4 - type: integer 
+	Parameter IO_SLINK_TX_FIFO bound to: 4 - type: integer 
+INFO: [Synth 8-638] synthesizing module 'neorv32_sys_reset' [<bundle>/rtl/neorv32/neorv32_sys.vhd:34]
+INFO: [Synth 8-256] done synthesizing module 'neorv32_sys_reset' (0#1) [<bundle>/rtl/neorv32/neorv32_sys.vhd:34]
+INFO: [Synth 8-638] synthesizing module 'neorv32_sys_clock' [<bundle>/rtl/neorv32/neorv32_sys.vhd:105]
+INFO: [Synth 8-256] done synthesizing module 'neorv32_sys_clock' (0#1) [<bundle>/rtl/neorv32/neorv32_sys.vhd:105]
+INFO: [Synth 8-638] synthesizing module 'neorv32_core_complex' [<bundle>/rtl/neorv32/neorv32_core_complex.vhd:107]
+	Parameter HART_ID bound to: 0 - type: integer 
+	Parameter VENDOR_ID bound to: 32'b00000000000000000000000000000000 
+	Parameter BOOT_ADDR bound to: 32'b00000000000000000000000000000000 
+	Parameter DEBUG_PARK_ADDR bound to: 32'b11111111111111111111111100000100 
+	Parameter DEBUG_EXC_ADDR bound to: 32'b11111111111111111111111100000000 
+	Parameter TRACE_PORT_EN bound to: 0 - type: bool 
+	Parameter TRACE_SIMLOG_EN bound to: 0 - type: bool 
+	Parameter RISCV_ISA_C bound to: 1 - type: bool 
+	Parameter RISCV_ISA_E bound to: 0 - type: bool 
+	Parameter RISCV_ISA_M bound to: 1 - type: bool 
+	Parameter RISCV_ISA_U bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zaamo bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zalrsc bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zba bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zbb bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zbc bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zbkb bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zbkc bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zbkx bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zbs bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zcb bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zcmop bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zfinx bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zibi bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zicntr bound to: 1 - type: bool 
+	Parameter RISCV_ISA_Zicond bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zihpm bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zimop bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zknd bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zkne bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zknh bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zksed bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zksh bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zmmul bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Sdext bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Sdtrig bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Smcntrpmf bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Smpmp bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Xcfu bound to: 0 - type: bool 
+	Parameter CPU_CONSTT_BR_EN bound to: 0 - type: bool 
+	Parameter CPU_FAST_MUL_EN bound to: 0 - type: bool 
+	Parameter CPU_FAST_MUL_REGS bound to: 1 - type: integer 
+	Parameter CPU_FAST_SHIFT_EN bound to: 0 - type: bool 
+	Parameter CPU_RF_ARCH_SEL bound to: 0 - type: integer 
+	Parameter PMP_NUM_REGIONS bound to: 0 - type: integer 
+	Parameter PMP_MIN_GRANULARITY bound to: 4 - type: integer 
+	Parameter PMP_TOR_MODE_EN bound to: 0 - type: bool 
+	Parameter PMP_NAP_MODE_EN bound to: 0 - type: bool 
+	Parameter HPM_NUM_CNTS bound to: 0 - type: integer 
+	Parameter HPM_CNT_WIDTH bound to: 64 - type: integer 
+	Parameter NUM_HW_TRIGGERS bound to: 0 - type: integer 
+	Parameter ICACHE_EN bound to: 0 - type: bool 
+	Parameter ICACHE_NUM_BLOCKS bound to: 4 - type: integer 
+	Parameter DCACHE_EN bound to: 0 - type: bool 
+	Parameter DCACHE_NUM_BLOCKS bound to: 4 - type: integer 
+	Parameter CACHE_BLOCK_SIZE bound to: 64 - type: integer 
+	Parameter CACHE_BURSTS_EN bound to: 0 - type: bool 
+	Parameter CACHE_UC_BASE bound to: 4'b1111 
+	Parameter REGSTAGE_EN bound to: 0 - type: bool 
+INFO: [Synth 8-638] synthesizing module 'neorv32_cpu' [<bundle>/rtl/neorv32/neorv32_cpu.vhd:106]
+	Parameter HART_ID bound to: 0 - type: integer 
+	Parameter VENDOR_ID bound to: 32'b00000000000000000000000000000000 
+	Parameter BOOT_ADDR bound to: 32'b00000000000000000000000000000000 
+	Parameter DEBUG_PARK_ADDR bound to: 32'b11111111111111111111111100000100 
+	Parameter DEBUG_EXC_ADDR bound to: 32'b11111111111111111111111100000000 
+	Parameter TRACE_PORT_EN bound to: 0 - type: bool 
+	Parameter TRACE_SIMLOG_EN bound to: 0 - type: bool 
+	Parameter RISCV_ISA_C bound to: 1 - type: bool 
+	Parameter RISCV_ISA_E bound to: 0 - type: bool 
+	Parameter RISCV_ISA_M bound to: 1 - type: bool 
+	Parameter RISCV_ISA_U bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zaamo bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zalrsc bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zba bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zbb bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zbc bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zbkb bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zbkc bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zbkx bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zbs bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zcb bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zcmop bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zfinx bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zibi bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zicntr bound to: 1 - type: bool 
+	Parameter RISCV_ISA_Zicond bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zihpm bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zimop bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zknd bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zkne bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zknh bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zksed bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zksh bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zmmul bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Sdext bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Sdtrig bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Smcntrpmf bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Smpmp bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Xcfu bound to: 0 - type: bool 
+	Parameter CPU_CONSTT_BR_EN bound to: 0 - type: bool 
+	Parameter CPU_FAST_MUL_EN bound to: 0 - type: bool 
+	Parameter CPU_FAST_MUL_REGS bound to: 1 - type: integer 
+	Parameter CPU_FAST_SHIFT_EN bound to: 0 - type: bool 
+	Parameter CPU_RF_ARCH_SEL bound to: 0 - type: integer 
+	Parameter PMP_NUM_REGIONS bound to: 0 - type: integer 
+	Parameter PMP_MIN_GRANULARITY bound to: 4 - type: integer 
+	Parameter PMP_TOR_MODE_EN bound to: 0 - type: bool 
+	Parameter PMP_NAP_MODE_EN bound to: 0 - type: bool 
+	Parameter HPM_NUM_CNTS bound to: 0 - type: integer 
+	Parameter HPM_CNT_WIDTH bound to: 64 - type: integer 
+	Parameter NUM_HW_TRIGGERS bound to: 0 - type: integer 
+INFO: [Synth 8-638] synthesizing module 'neorv32_cpu_frontend' [<bundle>/rtl/neorv32/neorv32_cpu_frontend.vhd:46]
+	Parameter HART_ID bound to: 0 - type: integer 
+	Parameter RISCV_C bound to: 1 - type: bool 
+	Parameter RISCV_ZCB bound to: 0 - type: bool 
+	Parameter RISCV_ZCMOP bound to: 0 - type: bool 
+INFO: [Synth 8-638] synthesizing module 'neorv32_prim_fifo' [<bundle>/rtl/neorv32/neorv32_prim.vhd:43]
+	Parameter AWIDTH bound to: 1 - type: integer 
+	Parameter DWIDTH bound to: 17 - type: integer 
+	Parameter OUTGATE bound to: 0 - type: bool 
+	Parameter ASYNCRD bound to: 1 - type: bool 
+INFO: [Synth 8-256] done synthesizing module 'neorv32_prim_fifo' (0#1) [<bundle>/rtl/neorv32/neorv32_prim.vhd:43]
+INFO: [Synth 8-638] synthesizing module 'neorv32_cpu_decompressor' [<bundle>/rtl/neorv32/neorv32_cpu_decompressor.vhd:33]
+	Parameter ZCB_EN bound to: 0 - type: bool 
+	Parameter ZCMOP_EN bound to: 0 - type: bool 
+INFO: [Synth 8-256] done synthesizing module 'neorv32_cpu_decompressor' (0#1) [<bundle>/rtl/neorv32/neorv32_cpu_decompressor.vhd:33]
+INFO: [Synth 8-256] done synthesizing module 'neorv32_cpu_frontend' (0#1) [<bundle>/rtl/neorv32/neorv32_cpu_frontend.vhd:46]
+INFO: [Synth 8-638] synthesizing module 'neorv32_cpu_control' [<bundle>/rtl/neorv32/neorv32_cpu_control.vhd:93]
+	Parameter HART_ID bound to: 0 - type: integer 
+	Parameter VENDOR_ID bound to: 32'b00000000000000000000000000000000 
+	Parameter BOOT_ADDR bound to: 32'b00000000000000000000000000000000 
+	Parameter DEBUG_PARK_ADDR bound to: 32'b11111111111111111111111100000100 
+	Parameter DEBUG_EXC_ADDR bound to: 32'b11111111111111111111111100000000 
+	Parameter RISCV_ISA_A bound to: 0 - type: bool 
+	Parameter RISCV_ISA_B bound to: 0 - type: bool 
+	Parameter RISCV_ISA_C bound to: 1 - type: bool 
+	Parameter RISCV_ISA_E bound to: 0 - type: bool 
+	Parameter RISCV_ISA_M bound to: 1 - type: bool 
+	Parameter RISCV_ISA_U bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zaamo bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zalrsc bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zba bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zbb bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zbc bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zbkb bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zbkc bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zbkx bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zbs bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zcb bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zcmop bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zfinx bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zibi bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zicntr bound to: 1 - type: bool 
+	Parameter RISCV_ISA_Zicond bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zihpm bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zimop bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zkn bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zknd bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zkne bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zknh bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zks bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zksed bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zksh bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zkt bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zmmul bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Sdext bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Sdtrig bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Smcntrpmf bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Smpmp bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Xcfu bound to: 0 - type: bool 
+	Parameter CPU_CONSTT_BR_EN bound to: 0 - type: bool 
+INFO: [Synth 8-256] done synthesizing module 'neorv32_cpu_control' (0#1) [<bundle>/rtl/neorv32/neorv32_cpu_control.vhd:93]
+INFO: [Synth 8-638] synthesizing module 'neorv32_cpu_counters' [<bundle>/rtl/neorv32/neorv32_cpu_counters.vhd:44]
+	Parameter ZICNTR_EN bound to: 1 - type: bool 
+	Parameter ZIHPM_EN bound to: 0 - type: bool 
+	Parameter SMCNTRPMF_EN bound to: 0 - type: bool 
+	Parameter UMODE_EN bound to: 0 - type: bool 
+	Parameter HPM_NUM bound to: 0 - type: integer 
+	Parameter HPM_WIDTH bound to: 64 - type: integer 
+INFO: [Synth 8-638] synthesizing module 'neorv32_prim_cnt' [<bundle>/rtl/neorv32/neorv32_prim.vhd:450]
+	Parameter CWIDTH bound to: 64 - type: integer 
+INFO: [Synth 8-256] done synthesizing module 'neorv32_prim_cnt' (0#1) [<bundle>/rtl/neorv32/neorv32_prim.vhd:450]
+INFO: [Synth 8-256] done synthesizing module 'neorv32_cpu_counters' (0#1) [<bundle>/rtl/neorv32/neorv32_cpu_counters.vhd:44]
+	Parameter AWIDTH bound to: 5 - type: integer 
+	Parameter ARCHSEL bound to: 0 - type: integer 
+INFO: [Synth 8-3491] module 'neorv32_cpu_regfile' declared at '<bundle>/rtl/neorv32/neorv32_cpu_regfile.vhd:27' bound to instance 'cpu_regfile_inst' of component 'neorv32_cpu_regfile' [<bundle>/rtl/neorv32/neorv32_cpu.vhd:407]
+INFO: [Synth 8-638] synthesizing module 'neorv32_cpu_regfile' [<bundle>/rtl/neorv32/neorv32_cpu_regfile.vhd:50]
+	Parameter AWIDTH bound to: 5 - type: integer 
+	Parameter ARCHSEL bound to: 0 - type: integer 
+INFO: [Synth 8-256] done synthesizing module 'neorv32_cpu_regfile' (0#1) [<bundle>/rtl/neorv32/neorv32_cpu_regfile.vhd:50]
+INFO: [Synth 8-638] synthesizing module 'neorv32_cpu_alu' [<bundle>/rtl/neorv32/neorv32_cpu_alu.vhd:62]
+	Parameter RISCV_ISA_M bound to: 1 - type: bool 
+	Parameter RISCV_ISA_Zba bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zbb bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zbc bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zbkb bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zbkc bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zbkx bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zbs bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zfinx bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zibi bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zicond bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zknd bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zkne bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zknh bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zksed bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zksh bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Zmmul bound to: 0 - type: bool 
+	Parameter RISCV_ISA_Xcfu bound to: 0 - type: bool 
+	Parameter FAST_MUL_EN bound to: 0 - type: bool 
+	Parameter FAST_MUL_REGS bound to: 1 - type: integer 
+	Parameter FAST_SHIFT_EN bound to: 0 - type: bool 
+INFO: [Synth 8-226] default block is never used [<bundle>/rtl/neorv32/neorv32_cpu_alu.vhd:117]
+INFO: [Synth 8-638] synthesizing module 'neorv32_cpu_alu_shifter' [<bundle>/rtl/neorv32/neorv32_cpu_alu_shifter.vhd:39]
+	Parameter FAST_SHIFT_EN bound to: 0 - type: bool 
+INFO: [Synth 8-256] done synthesizing module 'neorv32_cpu_alu_shifter' (0#1) [<bundle>/rtl/neorv32/neorv32_cpu_alu_shifter.vhd:39]
+INFO: [Synth 8-638] synthesizing module 'neorv32_cpu_alu_muldiv' [<bundle>/rtl/neorv32/neorv32_cpu_alu_muldiv.vhd:43]
+	Parameter FAST_MUL_EN bound to: 0 - type: bool 
+	Parameter FAST_MUL_REGS bound to: 1 - type: integer 
+	Parameter DIVISION_EN bound to: 1 - type: bool 
+INFO: [Synth 8-256] done synthesizing module 'neorv32_cpu_alu_muldiv' (0#1) [<bundle>/rtl/neorv32/neorv32_cpu_alu_muldiv.vhd:43]
+INFO: [Synth 8-256] done synthesizing module 'neorv32_cpu_alu' (0#1) [<bundle>/rtl/neorv32/neorv32_cpu_alu.vhd:62]
+INFO: [Synth 8-638] synthesizing module 'neorv32_cpu_lsu' [<bundle>/rtl/neorv32/neorv32_cpu_lsu.vhd:42]
+	Parameter HART_ID bound to: 0 - type: integer 
+	Parameter AMO_EN bound to: 0 - type: bool 
+INFO: [Synth 8-226] default block is never used [<bundle>/rtl/neorv32/neorv32_cpu_lsu.vhd:151]
+INFO: [Synth 8-256] done synthesizing module 'neorv32_cpu_lsu' (0#1) [<bundle>/rtl/neorv32/neorv32_cpu_lsu.vhd:42]
+INFO: [Synth 8-256] done synthesizing module 'neorv32_cpu' (0#1) [<bundle>/rtl/neorv32/neorv32_cpu.vhd:106]
+INFO: [Synth 8-638] synthesizing module 'neorv32_bus_switch' [<bundle>/rtl/neorv32/neorv32_bus.vhd:35]
+	Parameter ROUND_ROBIN_EN bound to: 0 - type: bool 
+	Parameter A_READ_ONLY bound to: 0 - type: bool 
+	Parameter B_READ_ONLY bound to: 1 - type: bool 
+INFO: [Synth 8-256] done synthesizing module 'neorv32_bus_switch' (0#1) [<bundle>/rtl/neorv32/neorv32_bus.vhd:35]
+INFO: [Synth 8-256] done synthesizing module 'neorv32_core_complex' (0#1) [<bundle>/rtl/neorv32/neorv32_core_complex.vhd:107]
+INFO: [Synth 8-638] synthesizing module 'neorv32_bus_gateway' [<bundle>/rtl/neorv32/neorv32_bus.vhd:292]
+	Parameter A_EN bound to: 1 - type: bool 
+	Parameter A_BASE bound to: 32'b00000000000000000000000000000000 
+	Parameter A_SIZE bound to: 65536 - type: integer 
+	Parameter A_TMO bound to: 16 - type: integer 
+	Parameter B_EN bound to: 1 - type: bool 
+	Parameter B_BASE bound to: 32'b10000000000000000000000000000000 
+	Parameter B_SIZE bound to: 16384 - type: integer 
+	Parameter B_TMO bound to: 16 - type: integer 
+	Parameter C_EN bound to: 0 - type: bool 
+	Parameter C_BASE bound to: 32'b11100000000000000000000000000000 
+	Parameter C_SIZE bound to: 268435456 - type: integer 
+	Parameter C_TMO bound to: 2048 - type: integer 
+	Parameter D_EN bound to: 1 - type: bool 
+	Parameter D_BASE bound to: 32'b11111111111000000000000000000000 
+	Parameter D_SIZE bound to: 2097152 - type: integer 
+	Parameter D_TMO bound to: 16 - type: integer 
+	Parameter X_EN bound to: 0 - type: bool 
+	Parameter X_TMO bound to: 2048 - type: integer 
+INFO: [Synth 8-256] done synthesizing module 'neorv32_bus_gateway' (0#1) [<bundle>/rtl/neorv32/neorv32_bus.vhd:292]
+	Parameter AWIDTH bound to: 16 - type: integer 
+	Parameter INITROM bound to: 1 - type: bool 
+	Parameter OUTREG bound to: 0 - type: bool 
+INFO: [Synth 8-3491] module 'neorv32_imem' declared at '<bundle>/rtl/neorv32/neorv32_imem.vhd:19' bound to instance 'imem_inst' of component 'neorv32_imem' [<bundle>/rtl/neorv32/neorv32_top.vhd:827]
+INFO: [Synth 8-638] synthesizing module 'neorv32_imem' [<bundle>/rtl/neorv32/neorv32_imem.vhd:41]
+	Parameter AWIDTH bound to: 16 - type: integer 
+	Parameter INITROM bound to: 1 - type: bool 
+	Parameter OUTREG bound to: 0 - type: bool 
+	Parameter AWIDTH bound to: 16 - type: integer 
+	Parameter OUTREG bound to: 0 - type: bool 
+INFO: [Synth 8-3491] module 'neorv32_imem_rom' declared at '<bundle>/rtl/neorv32/neorv32_imem.vhd:138' bound to instance 'imem_rom_inst' of component 'neorv32_imem_rom' [<bundle>/rtl/neorv32/neorv32_imem.vhd:68]
+INFO: [Synth 8-638] synthesizing module 'neorv32_imem_rom' [<bundle>/rtl/neorv32/neorv32_imem.vhd:151]
+	Parameter AWIDTH bound to: 16 - type: integer 
+	Parameter OUTREG bound to: 0 - type: bool 
+INFO: [Synth 8-256] done synthesizing module 'neorv32_imem_rom' (0#1) [<bundle>/rtl/neorv32/neorv32_imem.vhd:151]
+INFO: [Synth 8-256] done synthesizing module 'neorv32_imem' (0#1) [<bundle>/rtl/neorv32/neorv32_imem.vhd:41]
+	Parameter AWIDTH bound to: 14 - type: integer 
+	Parameter OUTREG bound to: 0 - type: bool 
+INFO: [Synth 8-3491] module 'neorv32_dmem' declared at '<bundle>/rtl/neorv32/neorv32_dmem.vhd:19' bound to instance 'dmem_inst' of component 'neorv32_dmem' [<bundle>/rtl/neorv32/neorv32_top.vhd:856]
+INFO: [Synth 8-638] synthesizing module 'neorv32_dmem' [<bundle>/rtl/neorv32/neorv32_dmem.vhd:40]
+	Parameter AWIDTH bound to: 14 - type: integer 
+	Parameter OUTREG bound to: 0 - type: bool 
+INFO: [Synth 8-638] synthesizing module 'neorv32_prim_spram' [<bundle>/rtl/neorv32/neorv32_prim.vhd:219]
+	Parameter AWIDTH bound to: 12 - type: integer 
+	Parameter DWIDTH bound to: 8 - type: integer 
+	Parameter OUTREG bound to: 0 - type: bool 
+INFO: [Synth 8-256] done synthesizing module 'neorv32_prim_spram' (0#1) [<bundle>/rtl/neorv32/neorv32_prim.vhd:219]
+INFO: [Synth 8-256] done synthesizing module 'neorv32_dmem' (0#1) [<bundle>/rtl/neorv32/neorv32_dmem.vhd:40]
+INFO: [Synth 8-638] synthesizing module 'neorv32_bus_io_switch' [<bundle>/rtl/neorv32/neorv32_bus.vhd:585]
+	Parameter DEV_SIZE bound to: 65536 - type: integer 
+	Parameter DEV_00_EN bound to: 0 - type: bool 
+	Parameter DEV_00_BASE bound to: 32'b11111111111000000000000000000000 
+	Parameter DEV_01_EN bound to: 0 - type: bool 
+	Parameter DEV_01_BASE bound to: 0 - type: integer 
+	Parameter DEV_02_EN bound to: 0 - type: bool 
+	Parameter DEV_02_BASE bound to: 0 - type: integer 
+	Parameter DEV_03_EN bound to: 0 - type: bool 
+	Parameter DEV_03_BASE bound to: 0 - type: integer 
+	Parameter DEV_04_EN bound to: 0 - type: bool 
+	Parameter DEV_04_BASE bound to: 0 - type: integer 
+	Parameter DEV_05_EN bound to: 0 - type: bool 
+	Parameter DEV_05_BASE bound to: 0 - type: integer 
+	Parameter DEV_06_EN bound to: 0 - type: bool 
+	Parameter DEV_06_BASE bound to: 0 - type: integer 
+	Parameter DEV_07_EN bound to: 0 - type: bool 
+	Parameter DEV_07_BASE bound to: 0 - type: integer 
+	Parameter DEV_08_EN bound to: 0 - type: bool 
+	Parameter DEV_08_BASE bound to: 0 - type: integer 
+	Parameter DEV_09_EN bound to: 0 - type: bool 
+	Parameter DEV_09_BASE bound to: 0 - type: integer 
+	Parameter DEV_10_EN bound to: 0 - type: bool 
+	Parameter DEV_10_BASE bound to: 32'b11111111111010100000000000000000 
+	Parameter DEV_11_EN bound to: 0 - type: bool 
+	Parameter DEV_11_BASE bound to: 32'b11111111111010110000000000000000 
+	Parameter DEV_12_EN bound to: 1 - type: bool 
+	Parameter DEV_12_BASE bound to: 32'b11111111111011000000000000000000 
+	Parameter DEV_13_EN bound to: 0 - type: bool 
+	Parameter DEV_13_BASE bound to: 32'b11111111111011010000000000000000 
+	Parameter DEV_14_EN bound to: 0 - type: bool 
+	Parameter DEV_14_BASE bound to: 0 - type: integer 
+	Parameter DEV_15_EN bound to: 0 - type: bool 
+	Parameter DEV_15_BASE bound to: 32'b11111111111011110000000000000000 
+	Parameter DEV_16_EN bound to: 0 - type: bool 
+	Parameter DEV_16_BASE bound to: 32'b11111111111100000000000000000000 
+	Parameter DEV_17_EN bound to: 0 - type: bool 
+	Parameter DEV_17_BASE bound to: 32'b11111111111100010000000000000000 
+	Parameter DEV_18_EN bound to: 0 - type: bool 
+	Parameter DEV_18_BASE bound to: 32'b11111111111100100000000000000000 
+	Parameter DEV_19_EN bound to: 0 - type: bool 
+	Parameter DEV_19_BASE bound to: 32'b11111111111100110000000000000000 
+	Parameter DEV_20_EN bound to: 0 - type: bool 
+	Parameter DEV_20_BASE bound to: 32'b11111111111101000000000000000000 
+	Parameter DEV_21_EN bound to: 1 - type: bool 
+	Parameter DEV_21_BASE bound to: 32'b11111111111101010000000000000000 
+	Parameter DEV_22_EN bound to: 0 - type: bool 
+	Parameter DEV_22_BASE bound to: 32'b11111111111101100000000000000000 
+	Parameter DEV_23_EN bound to: 0 - type: bool 
+	Parameter DEV_23_BASE bound to: 32'b11111111111101110000000000000000 
+	Parameter DEV_24_EN bound to: 0 - type: bool 
+	Parameter DEV_24_BASE bound to: 32'b11111111111110000000000000000000 
+	Parameter DEV_25_EN bound to: 0 - type: bool 
+	Parameter DEV_25_BASE bound to: 32'b11111111111110010000000000000000 
+	Parameter DEV_26_EN bound to: 0 - type: bool 
+	Parameter DEV_26_BASE bound to: 32'b11111111111110100000000000000000 
+	Parameter DEV_27_EN bound to: 0 - type: bool 
+	Parameter DEV_27_BASE bound to: 32'b11111111111110110000000000000000 
+	Parameter DEV_28_EN bound to: 1 - type: bool 
+	Parameter DEV_28_BASE bound to: 32'b11111111111111000000000000000000 
+	Parameter DEV_29_EN bound to: 0 - type: bool 
+	Parameter DEV_29_BASE bound to: 32'b11111111111111010000000000000000 
+	Parameter DEV_30_EN bound to: 1 - type: bool 
+	Parameter DEV_30_BASE bound to: 32'b11111111111111100000000000000000 
+	Parameter DEV_31_EN bound to: 0 - type: bool 
+	Parameter DEV_31_BASE bound to: 32'b11111111111111110000000000000000 
+INFO: [Synth 8-638] synthesizing module 'neorv32_bus_reg' [<bundle>/rtl/neorv32/neorv32_bus.vhd:185]
+INFO: [Synth 8-256] done synthesizing module 'neorv32_bus_reg' (0#1) [<bundle>/rtl/neorv32/neorv32_bus.vhd:185]
+INFO: [Synth 8-256] done synthesizing module 'neorv32_bus_io_switch' (0#1) [<bundle>/rtl/neorv32/neorv32_bus.vhd:585]
+INFO: [Synth 8-638] synthesizing module 'neorv32_gpio' [<bundle>/rtl/neorv32/neorv32_gpio.vhd:34]
+	Parameter GPIO_NUM bound to: 16 - type: integer 
+	Parameter GPIO_DIR bound to: 0 - type: bool 
+INFO: [Synth 8-226] default block is never used [<bundle>/rtl/neorv32/neorv32_gpio.vhd:164]
+INFO: [Synth 8-226] default block is never used [<bundle>/rtl/neorv32/neorv32_gpio.vhd:164]
+INFO: [Synth 8-226] default block is never used [<bundle>/rtl/neorv32/neorv32_gpio.vhd:164]
+INFO: [Synth 8-226] default block is never used [<bundle>/rtl/neorv32/neorv32_gpio.vhd:164]
+INFO: [Synth 8-226] default block is never used [<bundle>/rtl/neorv32/neorv32_gpio.vhd:164]
+INFO: [Synth 8-226] default block is never used [<bundle>/rtl/neorv32/neorv32_gpio.vhd:164]
+INFO: [Synth 8-226] default block is never used [<bundle>/rtl/neorv32/neorv32_gpio.vhd:164]
+INFO: [Synth 8-226] default block is never used [<bundle>/rtl/neorv32/neorv32_gpio.vhd:164]
+INFO: [Synth 8-226] default block is never used [<bundle>/rtl/neorv32/neorv32_gpio.vhd:164]
+INFO: [Synth 8-226] default block is never used [<bundle>/rtl/neorv32/neorv32_gpio.vhd:164]
+INFO: [Synth 8-226] default block is never used [<bundle>/rtl/neorv32/neorv32_gpio.vhd:164]
+INFO: [Synth 8-226] default block is never used [<bundle>/rtl/neorv32/neorv32_gpio.vhd:164]
+INFO: [Synth 8-226] default block is never used [<bundle>/rtl/neorv32/neorv32_gpio.vhd:164]
+INFO: [Synth 8-226] default block is never used [<bundle>/rtl/neorv32/neorv32_gpio.vhd:164]
+INFO: [Synth 8-226] default block is never used [<bundle>/rtl/neorv32/neorv32_gpio.vhd:164]
+INFO: [Synth 8-226] default block is never used [<bundle>/rtl/neorv32/neorv32_gpio.vhd:164]
+INFO: [Synth 8-256] done synthesizing module 'neorv32_gpio' (0#1) [<bundle>/rtl/neorv32/neorv32_gpio.vhd:34]
+INFO: [Synth 8-638] synthesizing module 'neorv32_uart' [<bundle>/rtl/neorv32/neorv32_uart.vhd:45]
+	Parameter UART_RX_FIFO bound to: 1 - type: integer 
+	Parameter UART_TX_FIFO bound to: 16 - type: integer 
+INFO: [Synth 8-638] synthesizing module 'neorv32_prim_fifo__parameterized0' [<bundle>/rtl/neorv32/neorv32_prim.vhd:43]
+	Parameter AWIDTH bound to: 4 - type: integer 
+	Parameter DWIDTH bound to: 8 - type: integer 
+	Parameter OUTGATE bound to: 0 - type: bool 
+	Parameter ASYNCRD bound to: 0 - type: bool 
+INFO: [Synth 8-256] done synthesizing module 'neorv32_prim_fifo__parameterized0' (0#1) [<bundle>/rtl/neorv32/neorv32_prim.vhd:43]
+INFO: [Synth 8-638] synthesizing module 'neorv32_prim_fifo__parameterized1' [<bundle>/rtl/neorv32/neorv32_prim.vhd:43]
+	Parameter AWIDTH bound to: 0 - type: integer 
+	Parameter DWIDTH bound to: 8 - type: integer 
+	Parameter OUTGATE bound to: 0 - type: bool 
+	Parameter ASYNCRD bound to: 0 - type: bool 
+INFO: [Synth 8-256] done synthesizing module 'neorv32_prim_fifo__parameterized1' (0#1) [<bundle>/rtl/neorv32/neorv32_prim.vhd:43]
+INFO: [Synth 8-256] done synthesizing module 'neorv32_uart' (0#1) [<bundle>/rtl/neorv32/neorv32_uart.vhd:45]
+INFO: [Synth 8-638] synthesizing module 'neorv32_slink' [<bundle>/rtl/neorv32/neorv32_slink.vhd:45]
+	Parameter SLINK_RX_FIFO bound to: 4 - type: integer 
+	Parameter SLINK_TX_FIFO bound to: 4 - type: integer 
+INFO: [Synth 8-638] synthesizing module 'neorv32_prim_fifo__parameterized2' [<bundle>/rtl/neorv32/neorv32_prim.vhd:43]
+	Parameter AWIDTH bound to: 2 - type: integer 
+	Parameter DWIDTH bound to: 37 - type: integer 
+	Parameter OUTGATE bound to: 0 - type: bool 
+	Parameter ASYNCRD bound to: 0 - type: bool 
+INFO: [Synth 8-256] done synthesizing module 'neorv32_prim_fifo__parameterized2' (0#1) [<bundle>/rtl/neorv32/neorv32_prim.vhd:43]
+INFO: [Synth 8-256] done synthesizing module 'neorv32_slink' (0#1) [<bundle>/rtl/neorv32/neorv32_slink.vhd:45]
+INFO: [Synth 8-638] synthesizing module 'neorv32_sysinfo' [<bundle>/rtl/neorv32/neorv32_sysinfo.vhd:69]
+	Parameter BUS_TMO_INT bound to: 16 - type: integer 
+	Parameter BUS_TMO_EXT bound to: 2048 - type: integer 
+	Parameter NUM_HARTS bound to: 1 - type: integer 
+	Parameter CLOCK_FREQUENCY bound to: 50000000 - type: integer 
+	Parameter BOOT_MODE_SELECT bound to: 2 - type: integer 
+	Parameter INT_BOOTLOADER_EN bound to: 0 - type: bool 
+	Parameter IMEM_EN bound to: 1 - type: bool 
+	Parameter IMEM_ROM bound to: 1 - type: bool 
+	Parameter IMEM_SIZE bound to: 65536 - type: integer 
+	Parameter DMEM_EN bound to: 1 - type: bool 
+	Parameter DMEM_SIZE bound to: 16384 - type: integer 
+	Parameter ICACHE_EN bound to: 0 - type: bool 
+	Parameter ICACHE_NUM_BLOCKS bound to: 4 - type: integer 
+	Parameter DCACHE_EN bound to: 0 - type: bool 
+	Parameter DCACHE_NUM_BLOCKS bound to: 4 - type: integer 
+	Parameter CACHE_BLOCK_SIZE bound to: 64 - type: integer 
+	Parameter CACHE_BURSTS_EN bound to: 0 - type: bool 
+	Parameter CACHE_UC_BASE bound to: 4'b1111 
+	Parameter SMC_EN bound to: 0 - type: bool 
+	Parameter XBUS_EN bound to: 0 - type: bool 
+	Parameter OCD_EN bound to: 0 - type: bool 
+	Parameter OCD_AUTH bound to: 0 - type: bool 
+	Parameter IO_GPIO_EN bound to: 1 - type: bool 
+	Parameter IO_CLINT_EN bound to: 0 - type: bool 
+	Parameter IO_UART0_EN bound to: 1 - type: bool 
+	Parameter IO_UART1_EN bound to: 0 - type: bool 
+	Parameter IO_SPI_EN bound to: 0 - type: bool 
+	Parameter IO_SDI_EN bound to: 0 - type: bool 
+	Parameter IO_TWI_EN bound to: 0 - type: bool 
+	Parameter IO_TWD_EN bound to: 0 - type: bool 
+	Parameter IO_PWM_EN bound to: 0 - type: bool 
+	Parameter IO_WDT_EN bound to: 0 - type: bool 
+	Parameter IO_TRNG_EN bound to: 0 - type: bool 
+	Parameter IO_CFS_EN bound to: 0 - type: bool 
+	Parameter IO_NEOLED_EN bound to: 0 - type: bool 
+	Parameter IO_GPTMR_EN bound to: 0 - type: bool 
+	Parameter IO_ONEWIRE_EN bound to: 0 - type: bool 
+	Parameter IO_DMA_EN bound to: 0 - type: bool 
+	Parameter IO_SLINK_EN bound to: 1 - type: bool 
+	Parameter IO_TRACEBUF_EN bound to: 0 - type: bool 
+INFO: [Synth 8-256] done synthesizing module 'neorv32_sysinfo' (0#1) [<bundle>/rtl/neorv32/neorv32_sysinfo.vhd:69]
+INFO: [Synth 8-256] done synthesizing module 'neorv32_top' (0#1) [<bundle>/rtl/neorv32/neorv32_top.vhd:306]
+INFO: [Synth 8-3491] module 'afib_axis_top' declared at '<bundle>/rtl/afib/afib_axis_top.v:13' bound to instance 'u_afib' of component 'afib_axis_top' [<bundle>/rtl/soc_top.vhd:157]
+INFO: [Synth 8-6157] synthesizing module 'afib_axis_top' [<bundle>/rtl/afib/afib_axis_top.v:13]
+INFO: [Synth 8-6157] synthesizing module 'afib_axis_wrapper' [<bundle>/rtl/afib/afib_axis_wrapper.sv:44]
+INFO: [Synth 8-6157] synthesizing module 'afib_target_top' [<bundle>/rtl/afib/afib_target_top.sv:86]
+INFO: [Synth 8-6157] synthesizing module 'fsm' [<bundle>/rtl/afib/fsm.sv:97]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [<bundle>/rtl/afib/afib_pkg.sv:233]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [<bundle>/rtl/afib/fsm.sv:255]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [<bundle>/rtl/afib/afib_pkg.sv:246]
+INFO: [Synth 8-6155] done synthesizing module 'fsm' (0#1) [<bundle>/rtl/afib/fsm.sv:97]
+INFO: [Synth 8-6157] synthesizing module 'afib_clock_gate' [<bundle>/rtl/afib/afib_clock_gate.sv:34]
+INFO: [Synth 8-6157] synthesizing module 'afib_fpga_icg' [<bundle>/rtl/afib/afib_fpga_icg.v:15]
+INFO: [Synth 8-6157] synthesizing module 'BUFGCE' [<home>/Xilinx/Vivado/2023.2/scripts/rt/data/unisim_comp.v:1961]
+INFO: [Synth 8-6155] done synthesizing module 'BUFGCE' (0#1) [<home>/Xilinx/Vivado/2023.2/scripts/rt/data/unisim_comp.v:1961]
+INFO: [Synth 8-6155] done synthesizing module 'afib_fpga_icg' (0#1) [<bundle>/rtl/afib/afib_fpga_icg.v:15]
+INFO: [Synth 8-6155] done synthesizing module 'afib_clock_gate' (0#1) [<bundle>/rtl/afib/afib_clock_gate.sv:34]
+INFO: [Synth 8-6157] synthesizing module 'shift_reg' [<bundle>/rtl/afib/shift_reg.sv:60]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [<bundle>/rtl/afib/shift_reg.sv:161]
+INFO: [Synth 8-6155] done synthesizing module 'shift_reg' (0#1) [<bundle>/rtl/afib/shift_reg.sv:60]
+INFO: [Synth 8-6157] synthesizing module 'folded_mac' [<bundle>/rtl/afib/folded_mac.sv:78]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [<bundle>/rtl/afib/afib_pkg.sv:276]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [<bundle>/rtl/afib/afib_pkg.sv:290]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [<bundle>/rtl/afib/afib_pkg.sv:317]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [<bundle>/rtl/afib/folded_mac.sv:171]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [<bundle>/rtl/afib/folded_mac.sv:186]
+INFO: [Synth 8-6155] done synthesizing module 'folded_mac' (0#1) [<bundle>/rtl/afib/folded_mac.sv:78]
+INFO: [Synth 8-6157] synthesizing module 'out_reg' [<bundle>/rtl/afib/out_reg.sv:47]
+INFO: [Synth 8-6155] done synthesizing module 'out_reg' (0#1) [<bundle>/rtl/afib/out_reg.sv:47]
+INFO: [Synth 8-6155] done synthesizing module 'afib_target_top' (0#1) [<bundle>/rtl/afib/afib_target_top.sv:86]
+INFO: [Synth 8-6155] done synthesizing module 'afib_axis_wrapper' (0#1) [<bundle>/rtl/afib/afib_axis_wrapper.sv:44]
+INFO: [Synth 8-6155] done synthesizing module 'afib_axis_top' (0#1) [<bundle>/rtl/afib/afib_axis_top.v:13]
+INFO: [Synth 8-256] done synthesizing module 'soc_top' (0#1) [<bundle>/rtl/soc_top.vhd:42]
+WARNING: [Synth 8-6014] Unused sequential element ctrl_reg[if_ready] was removed.  [<bundle>/rtl/neorv32/neorv32_cpu_control.vhd:199]
+WARNING: [Synth 8-6014] Unused sequential element ctrl_reg[pc_cur] was removed.  [<bundle>/rtl/neorv32/neorv32_cpu_control.vhd:199]
+WARNING: [Synth 8-6014] Unused sequential element ctrl_reg[pc_nxt] was removed.  [<bundle>/rtl/neorv32/neorv32_cpu_control.vhd:199]
+WARNING: [Synth 8-6014] Unused sequential element ctrl_reg[rf_rs1] was removed.  [<bundle>/rtl/neorv32/neorv32_cpu_control.vhd:199]
+WARNING: [Synth 8-6014] Unused sequential element ctrl_reg[rf_rs2] was removed.  [<bundle>/rtl/neorv32/neorv32_cpu_control.vhd:199]
+WARNING: [Synth 8-6014] Unused sequential element ctrl_reg[rf_rd] was removed.  [<bundle>/rtl/neorv32/neorv32_cpu_control.vhd:199]
+WARNING: [Synth 8-6014] Unused sequential element ctrl_reg[lsu_mo_en] was removed.  [<bundle>/rtl/neorv32/neorv32_cpu_control.vhd:199]
+WARNING: [Synth 8-6014] Unused sequential element ctrl_reg[lsu_mi_en] was removed.  [<bundle>/rtl/neorv32/neorv32_cpu_control.vhd:199]
+WARNING: [Synth 8-6014] Unused sequential element ctrl_reg[lsu_priv] was removed.  [<bundle>/rtl/neorv32/neorv32_cpu_control.vhd:199]
+WARNING: [Synth 8-6014] Unused sequential element ctrl_reg[csr_wdata] was removed.  [<bundle>/rtl/neorv32/neorv32_cpu_control.vhd:199]
+WARNING: [Synth 8-6014] Unused sequential element ctrl_reg[cnt_event] was removed.  [<bundle>/rtl/neorv32/neorv32_cpu_control.vhd:199]
+WARNING: [Synth 8-6014] Unused sequential element ctrl_reg[ir_funct3] was removed.  [<bundle>/rtl/neorv32/neorv32_cpu_control.vhd:199]
+WARNING: [Synth 8-6014] Unused sequential element ctrl_reg[ir_funct12] was removed.  [<bundle>/rtl/neorv32/neorv32_cpu_control.vhd:199]
+WARNING: [Synth 8-6014] Unused sequential element ctrl_reg[ir_opcode] was removed.  [<bundle>/rtl/neorv32/neorv32_cpu_control.vhd:199]
+WARNING: [Synth 8-6014] Unused sequential element ctrl_reg[ir_rvc] was removed.  [<bundle>/rtl/neorv32/neorv32_cpu_control.vhd:199]
+WARNING: [Synth 8-6014] Unused sequential element ctrl_reg[cpu_exec] was removed.  [<bundle>/rtl/neorv32/neorv32_cpu_control.vhd:199]
+WARNING: [Synth 8-6014] Unused sequential element ctrl_reg[cpu_priv] was removed.  [<bundle>/rtl/neorv32/neorv32_cpu_control.vhd:199]
+WARNING: [Synth 8-6014] Unused sequential element ctrl_reg[cpu_trap] was removed.  [<bundle>/rtl/neorv32/neorv32_cpu_control.vhd:199]
+WARNING: [Synth 8-6014] Unused sequential element ctrl_reg[cpu_sync_exc] was removed.  [<bundle>/rtl/neorv32/neorv32_cpu_control.vhd:199]
+WARNING: [Synth 8-6014] Unused sequential element ctrl_reg[cpu_debug] was removed.  [<bundle>/rtl/neorv32/neorv32_cpu_control.vhd:199]
+WARNING: [Synth 8-6014] Unused sequential element csr_reg[mcounteren] was removed.  [<bundle>/rtl/neorv32/neorv32_cpu_control.vhd:1165]
+WARNING: [Synth 8-6014] Unused sequential element csr_reg[dpc] was removed.  [<bundle>/rtl/neorv32/neorv32_cpu_control.vhd:1165]
+WARNING: [Synth 8-6014] Unused sequential element csr_reg[dscratch0] was removed.  [<bundle>/rtl/neorv32/neorv32_cpu_control.vhd:1165]
+WARNING: [Synth 8-6014] Unused sequential element wrack_reg was removed.  [<bundle>/rtl/neorv32/neorv32_imem.vhd:108]
+WARNING: [Synth 8-3936] Found unconnected internal register 'rdack_reg' and it is trimmed from '2' to '1' bits. [<bundle>/rtl/neorv32/neorv32_imem.vhd:109]
+WARNING: [Synth 8-3936] Found unconnected internal register 'rdack_reg' and it is trimmed from '2' to '1' bits. [<bundle>/rtl/neorv32/neorv32_dmem.vhd:76]
+WARNING: [Synth 8-7129] Port acc_i[19] in module out_reg is either unconnected or has no load
+WARNING: [Synth 8-7129] Port acc_i[18] in module out_reg is either unconnected or has no load
+WARNING: [Synth 8-7129] Port acc_i[17] in module out_reg is either unconnected or has no load
+WARNING: [Synth 8-7129] Port acc_i[16] in module out_reg is either unconnected or has no load
+WARNING: [Synth 8-7129] Port acc_i[15] in module out_reg is either unconnected or has no load
+WARNING: [Synth 8-7129] Port acc_i[14] in module out_reg is either unconnected or has no load
+WARNING: [Synth 8-7129] Port acc_i[13] in module out_reg is either unconnected or has no load
+WARNING: [Synth 8-7129] Port acc_i[12] in module out_reg is either unconnected or has no load
+WARNING: [Synth 8-7129] Port acc_i[11] in module out_reg is either unconnected or has no load
+WARNING: [Synth 8-7129] Port acc_i[10] in module out_reg is either unconnected or has no load
+WARNING: [Synth 8-7129] Port acc_i[9] in module out_reg is either unconnected or has no load
+WARNING: [Synth 8-7129] Port acc_i[8] in module out_reg is either unconnected or has no load
+WARNING: [Synth 8-7129] Port acc_i[7] in module out_reg is either unconnected or has no load
+WARNING: [Synth 8-7129] Port acc_i[6] in module out_reg is either unconnected or has no load
+WARNING: [Synth 8-7129] Port acc_i[5] in module out_reg is either unconnected or has no load
+WARNING: [Synth 8-7129] Port acc_i[4] in module out_reg is either unconnected or has no load
+WARNING: [Synth 8-7129] Port acc_i[3] in module out_reg is either unconnected or has no load
+WARNING: [Synth 8-7129] Port acc_i[2] in module out_reg is either unconnected or has no load
+WARNING: [Synth 8-7129] Port acc_i[1] in module out_reg is either unconnected or has no load
+WARNING: [Synth 8-7129] Port acc_i[0] in module out_reg is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cnt_idx_i[oc][3] in module shift_reg is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cnt_idx_i[oc][2] in module shift_reg is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cnt_idx_i[oc][1] in module shift_reg is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cnt_idx_i[oc][0] in module shift_reg is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cnt_idx_i[ic][3] in module shift_reg is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[meta][4] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[meta][3] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[meta][2] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[meta][1] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[meta][0] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][31] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][30] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][29] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][28] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][27] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][26] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][25] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][24] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][23] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][22] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][21] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][20] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][19] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][18] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][17] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][16] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][15] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][14] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][13] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][12] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][11] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][10] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][9] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][8] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][7] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][6] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][5] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][4] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][1] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][0] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[ben][3] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[ben][2] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[ben][1] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[ben][0] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[amo] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[amoop][3] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[amoop][2] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[amoop][1] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[amoop][0] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[burst] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[lock] in module neorv32_sysinfo is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[meta][4] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[meta][3] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[meta][2] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[meta][1] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[meta][0] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][31] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][30] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][29] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][28] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][27] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][26] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][25] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][24] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][23] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][22] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][21] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][20] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][19] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][18] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][17] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][16] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][15] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][14] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][13] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][12] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][11] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][10] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][9] in module neorv32_slink is either unconnected or has no load
+WARNING: [Synth 8-7129] Port bus_req_i[addr][8] in module neorv32_slink is either unconnected or has no load
+INFO: [Common 17-14] Message 'Synth 8-7129' appears 100 times and further instances of the messages will be disabled. Use the Tcl command set_msg_config to change the current settings.
+---------------------------------------------------------------------------------
+Finished RTL Elaboration : Time (s): cpu = 00:00:11 ; elapsed = 00:00:12 . Memory (MB): peak = 2404.141 ; gain = 582.539 ; free physical = 461 ; free virtual = 13919
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:11 ; elapsed = 00:00:12 . Memory (MB): peak = 2418.984 ; gain = 597.383 ; free physical = 428 ; free virtual = 13887
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:11 ; elapsed = 00:00:12 . Memory (MB): peak = 2418.984 ; gain = 597.383 ; free physical = 428 ; free virtual = 13887
+---------------------------------------------------------------------------------
+Netlist sorting complete. Time (s): cpu = 00:00:00.11 ; elapsed = 00:00:00.11 . Memory (MB): peak = 2421.953 ; gain = 0.000 ; free physical = 418 ; free virtual = 13880
+WARNING: [Netlist 29-345] The value of SIM_DEVICE on instance 'u_afib/u_wrapper/u_core/u_dp_cg/u_icg/u_bufgce' of type 'BUFGCE' is 'ULTRASCALE'; it is being changed to match the current FPGA architecture, '7SERIES'. For functional simulation to match hardware behavior, the value of SIM_DEVICE should be changed in the source netlist. 
+INFO: [Netlist 29-17] Analyzing 2 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-570] Preparing netlist for logic optimization
+
+Processing XDC Constraints
+Initializing timing engine
+Parsing XDC File [<bundle>/constraints/basys3.xdc]
+Finished Parsing XDC File [<bundle>/constraints/basys3.xdc]
+INFO: [Project 1-236] Implementation specific constraints were found while reading constraint file [<bundle>/constraints/basys3.xdc]. These constraints will be ignored for synthesis but will be used in implementation. Impacted constraints are listed in the file [.Xil/soc_top_propImpl.xdc].
+Resolution: To avoid this warning, move constraints listed in [.Xil/soc_top_propImpl.xdc] to another XDC file and exclude this new file from synthesis with the used_in_synthesis property (File Properties dialog in GUI) and re-run elaboration/synthesis.
+INFO: [Timing 38-2] Deriving generated clocks
+Completed Processing XDC Constraints
+
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2556.734 ; gain = 0.000 ; free physical = 419 ; free virtual = 13566
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 2 instances were transformed.
+  BUFGCE => BUFGCTRL: 1 instance 
+  MMCME2_BASE => MMCME2_ADV: 1 instance 
+
+Constraint Validation Runtime : Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.02 . Memory (MB): peak = 2556.770 ; gain = 0.000 ; free physical = 419 ; free virtual = 13565
+---------------------------------------------------------------------------------
+Finished Constraint Validation : Time (s): cpu = 00:00:22 ; elapsed = 00:00:23 . Memory (MB): peak = 2556.770 ; gain = 735.168 ; free physical = 1082 ; free virtual = 14061
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Loading Part and Timing Information
+---------------------------------------------------------------------------------
+Loading part: xc7a35tcpg236-1
+---------------------------------------------------------------------------------
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:23 ; elapsed = 00:00:23 . Memory (MB): peak = 2556.770 ; gain = 735.168 ; free physical = 1081 ; free virtual = 14061
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying 'set_property' XDC Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:23 ; elapsed = 00:00:23 . Memory (MB): peak = 2556.770 ; gain = 735.168 ; free physical = 1081 ; free virtual = 14061
+---------------------------------------------------------------------------------
+INFO: [Synth 8-802] inferred FSM for state register 'fetch_reg[state]' in module 'neorv32_cpu_frontend'
+INFO: [Synth 8-802] inferred FSM for state register 'exec_reg[state]' in module 'neorv32_cpu_control'
+INFO: [Synth 8-802] inferred FSM for state register 'ctrl_reg[state]' in module 'neorv32_cpu_alu_muldiv'
+INFO: [Synth 8-802] inferred FSM for state register 'state_reg' in module 'neorv32_bus_switch'
+INFO: [Synth 8-802] inferred FSM for state register 'keeper_reg[state]' in module 'neorv32_bus_gateway'
+INFO: [Synth 8-802] inferred FSM for state register 'st_q_reg' in module 'afib_axis_wrapper'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+               s_restart |                              001 |                               00
+               s_request |                              010 |                               01
+               s_pending |                              100 |                               10
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'fetch_reg[state]' using encoding 'one-hot' in module 'neorv32_cpu_frontend'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+               s_restart |                             0001 |                             0000
+              s_dispatch |                             0011 |                             0001
+            s_trap_enter |                             1000 |                             0010
+               s_execute |                             0010 |                             0100
+              s_alu_wait |                             0100 |                             0101
+               s_mem_req |                             0101 |                             0111
+               s_mem_rsp |                             1001 |                             1000
+                s_branch |                             0110 |                             0110
+                s_system |                             0111 |                             1001
+             s_trap_exit |                             0000 |                             0011
+                  iSTATE |                             1010 |                             1010
+*
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'exec_reg[state]' using encoding 'sequential' in module 'neorv32_cpu_control'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                  s_idle |                              001 |                               00
+                  s_busy |                              010 |                               01
+                  s_done |                              100 |                               11
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'ctrl_reg[state]' using encoding 'one-hot' in module 'neorv32_cpu_alu_muldiv'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                  s_idle |                               00 |                               00
+                s_busy_a |                               01 |                               01
+                s_busy_b |                               10 |                               10
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'state_reg' using encoding 'sequential' in module 'neorv32_bus_switch'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                  s_idle |                               00 |                               00
+                  s_busy |                               01 |                               01
+                 s_error |                               10 |                               10
+                  iSTATE |                               11 |                               11
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'keeper_reg[state]' using encoding 'sequential' in module 'neorv32_bus_gateway'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                   S_RST |                              000 |                              000
+                  S_IDLE |                              001 |                              001
+                S_RESYNC |                              010 |                              101
+                 S_CHECK |                              011 |                              010
+                  S_SEND |                              100 |                              011
+               S_WAITRES |                              101 |                              100
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'st_q_reg' using encoding 'sequential' in module 'afib_axis_wrapper'
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:29 ; elapsed = 00:00:29 . Memory (MB): peak = 2556.770 ; gain = 735.168 ; free physical = 1105 ; free virtual = 14087
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start RTL Component Statistics 
+---------------------------------------------------------------------------------
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input   33 Bit       Adders := 2     
+	   3 Input   33 Bit       Adders := 2     
+	   2 Input   32 Bit       Adders := 5     
+	   3 Input   32 Bit       Adders := 1     
+	   2 Input   30 Bit       Adders := 1     
+	   2 Input   24 Bit       Adders := 1     
+	   2 Input   13 Bit       Adders := 1     
+	   2 Input   12 Bit       Adders := 1     
+	   2 Input   11 Bit       Adders := 1     
+	   2 Input   10 Bit       Adders := 3     
+	   2 Input    9 Bit       Adders := 1     
+	   2 Input    5 Bit       Adders := 6     
+	   3 Input    5 Bit       Adders := 1     
+	   2 Input    4 Bit       Adders := 5     
+	   3 Input    3 Bit       Adders := 2     
+	   2 Input    3 Bit       Adders := 6     
+	   3 Input    2 Bit       Adders := 2     
+	   2 Input    2 Bit       Adders := 11    
+	   2 Input    1 Bit       Adders := 2     
+	   3 Input    1 Bit       Adders := 1     
++---XORs : 
+	   2 Input     32 Bit         XORs := 1     
+	   2 Input      1 Bit         XORs := 6     
++---Registers : 
+	               64 Bit    Registers := 3     
+	               37 Bit    Registers := 2     
+	               32 Bit    Registers := 28    
+	               24 Bit    Registers := 1     
+	               21 Bit    Registers := 1     
+	               20 Bit    Registers := 2     
+	               16 Bit    Registers := 10    
+	               13 Bit    Registers := 16    
+	               12 Bit    Registers := 4     
+	               11 Bit    Registers := 1     
+	               10 Bit    Registers := 4     
+	                9 Bit    Registers := 3     
+	                8 Bit    Registers := 12    
+	                7 Bit    Registers := 88    
+	                6 Bit    Registers := 1     
+	                5 Bit    Registers := 7     
+	                4 Bit    Registers := 12    
+	                3 Bit    Registers := 8     
+	                2 Bit    Registers := 13    
+	                1 Bit    Registers := 103   
++---RAMs : 
+	              32K Bit	(4096 X 8 bit)          RAMs := 4     
+	             1024 Bit	(32 X 32 bit)          RAMs := 1     
+	              148 Bit	(4 X 37 bit)          RAMs := 2     
+	              128 Bit	(16 X 8 bit)          RAMs := 1     
+	               34 Bit	(2 X 17 bit)          RAMs := 2     
++---ROMs : 
+	                    ROMs := 1     
++---Muxes : 
+	   2 Input   64 Bit        Muxes := 4     
+	   2 Input   33 Bit        Muxes := 2     
+	   2 Input   32 Bit        Muxes := 62    
+	   3 Input   32 Bit        Muxes := 3     
+	   4 Input   32 Bit        Muxes := 3     
+	   5 Input   32 Bit        Muxes := 1     
+	   6 Input   32 Bit        Muxes := 2     
+	  14 Input   32 Bit        Muxes := 1     
+	  11 Input   32 Bit        Muxes := 3     
+	   2 Input   24 Bit        Muxes := 3     
+	   6 Input   24 Bit        Muxes := 1     
+	   2 Input   21 Bit        Muxes := 4     
+	   2 Input   16 Bit        Muxes := 2     
+	   6 Input   16 Bit        Muxes := 1     
+	   4 Input   14 Bit        Muxes := 1     
+	   8 Input   13 Bit        Muxes := 1     
+	   2 Input   12 Bit        Muxes := 1     
+	   4 Input   12 Bit        Muxes := 1     
+	   7 Input   11 Bit        Muxes := 2     
+	   2 Input   10 Bit        Muxes := 6     
+	   4 Input   10 Bit        Muxes := 1     
+	   2 Input    9 Bit        Muxes := 4     
+	   2 Input    8 Bit        Muxes := 9     
+	   4 Input    8 Bit        Muxes := 6     
+	   8 Input    8 Bit        Muxes := 6     
+	  11 Input    8 Bit        Muxes := 5     
+	  19 Input    8 Bit        Muxes := 1     
+	   3 Input    8 Bit        Muxes := 1     
+	   2 Input    7 Bit        Muxes := 123   
+	   4 Input    7 Bit        Muxes := 31    
+	   8 Input    7 Bit        Muxes := 9     
+	   2 Input    6 Bit        Muxes := 1     
+	   2 Input    5 Bit        Muxes := 8     
+	   3 Input    5 Bit        Muxes := 1     
+	   6 Input    5 Bit        Muxes := 1     
+	   2 Input    4 Bit        Muxes := 22    
+	  20 Input    4 Bit        Muxes := 1     
+	  11 Input    4 Bit        Muxes := 1     
+	   9 Input    4 Bit        Muxes := 1     
+	   5 Input    4 Bit        Muxes := 1     
+	   4 Input    4 Bit        Muxes := 2     
+	   7 Input    4 Bit        Muxes := 2     
+	   6 Input    4 Bit        Muxes := 1     
+	   3 Input    3 Bit        Muxes := 3     
+	   2 Input    3 Bit        Muxes := 71    
+	   7 Input    3 Bit        Muxes := 4     
+	   4 Input    3 Bit        Muxes := 5     
+	   6 Input    3 Bit        Muxes := 2     
+	  11 Input    3 Bit        Muxes := 1     
+	   2 Input    2 Bit        Muxes := 15    
+	   9 Input    2 Bit        Muxes := 1     
+	   3 Input    2 Bit        Muxes := 5     
+	   7 Input    2 Bit        Muxes := 6     
+	   6 Input    2 Bit        Muxes := 1     
+	   2 Input    1 Bit        Muxes := 208   
+	   6 Input    1 Bit        Muxes := 30    
+	   3 Input    1 Bit        Muxes := 12    
+	   8 Input    1 Bit        Muxes := 1     
+	   9 Input    1 Bit        Muxes := 9     
+	  10 Input    1 Bit        Muxes := 2     
+	   4 Input    1 Bit        Muxes := 20    
+	  13 Input    1 Bit        Muxes := 4     
+	  11 Input    1 Bit        Muxes := 25    
+	   7 Input    1 Bit        Muxes := 19    
+	   5 Input    1 Bit        Muxes := 16    
+---------------------------------------------------------------------------------
+Finished RTL Component Statistics 
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Part Resource Summary
+---------------------------------------------------------------------------------
+Part Resources:
+DSPs: 90 (col length:60)
+BRAMs: 100 (col length: RAMB18 60 RAMB36 30)
+---------------------------------------------------------------------------------
+Finished Part Resource Summary
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Cross Boundary and Area Optimization
+---------------------------------------------------------------------------------
+WARNING: [Synth 8-7080] Parallel synthesis criteria is not met
+---------------------------------------------------------------------------------
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:01:51 ; elapsed = 00:01:53 . Memory (MB): peak = 2556.770 ; gain = 735.168 ; free physical = 498 ; free virtual = 14104
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+
+ROM: Preliminary Mapping Report
++------------+-----------------------------------------------------------------------+---------------+----------------+
+|Module Name | RTL Object                                                            | Depth x Width | Implemented As | 
++------------+-----------------------------------------------------------------------+---------------+----------------+
+|neorv32_top | memory_system.imem_enabled.imem_inst/imem_rom.imem_rom_inst/rdata_reg | 16384x32      | Block RAM      | 
++------------+-----------------------------------------------------------------------+---------------+----------------+
+
+
+Block RAM: Preliminary Mapping Report (see note below)
++-------------------------------------------------------+--------------------------------------------------------------------------------------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+|Module Name                                            | RTL Object                                                                                 | PORT A (Depth x Width) | W | R | PORT B (Depth x Width) | W | R | Ports driving FF | RAMB18 | RAMB36 | 
++-------------------------------------------------------+--------------------------------------------------------------------------------------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+|\u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst  | cpu_regfile_inst/arch_sram_sync.regfile_reg                                                | 32 x 32(READ_FIRST)    | W | R | 32 x 32(WRITE_FIRST)   |   | R | Port A and B     | 0      | 1      | 
+|soc_top                                                | u_cpu/memory_system.dmem_enabled.dmem_inst/dmem_ram_gen[0].dmem_ram/memory_large.spram_reg | 4 K x 8(READ_FIRST)    | W | R |                        |   |   | Port A           | 0      | 1      | 
+|soc_top                                                | u_cpu/memory_system.dmem_enabled.dmem_inst/dmem_ram_gen[1].dmem_ram/memory_large.spram_reg | 4 K x 8(READ_FIRST)    | W | R |                        |   |   | Port A           | 0      | 1      | 
+|soc_top                                                | u_cpu/memory_system.dmem_enabled.dmem_inst/dmem_ram_gen[2].dmem_ram/memory_large.spram_reg | 4 K x 8(READ_FIRST)    | W | R |                        |   |   | Port A           | 0      | 1      | 
+|soc_top                                                | u_cpu/memory_system.dmem_enabled.dmem_inst/dmem_ram_gen[3].dmem_ram/memory_large.spram_reg | 4 K x 8(READ_FIRST)    | W | R |                        |   |   | Port A           | 0      | 1      | 
++-------------------------------------------------------+--------------------------------------------------------------------------------------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+
+Note: The table above is a preliminary report that shows the Block RAMs at the current stage of the synthesis flow. Some Block RAMs may be reimplemented as non Block RAM primitives later in the synthesis flow. Multiple instantiated Block RAMs are reported only once. 
+
+Distributed RAM: Preliminary Mapping Report (see note below)
++-------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------+-----------+----------------------+-------------+
+|Module Name                                                              | RTL Object                                                                                         | Inference | Size (Depth x Width) | Primitives  | 
++-------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------+-----------+----------------------+-------------+
+|\u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst /cpu_frontend_inst | prefetch_buffer[0].ipb_inst/memory_large.memory_large_async_read.fifo_reg                          | Implied   | 2 x 17               | RAM32M x 3  | 
+|\u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst /cpu_frontend_inst | prefetch_buffer[1].ipb_inst/memory_large.memory_large_async_read.fifo_reg                          | Implied   | 2 x 17               | RAM32M x 3  | 
+|soc_top                                                                  | u_cpu/io_system.uart0_enabled.uart0_inst/tx_fifo_inst/memory_large.memory_large_sync_read.fifo_reg | Implied   | 16 x 8               | RAM32M x 2  | 
+|soc_top                                                                  | u_cpu/io_system.slink_enabled.slink_inst/tx_fifo_inst/memory_large.memory_large_sync_read.fifo_reg | Implied   | 4 x 37               | RAM32M x 7  | 
+|soc_top                                                                  | u_cpu/io_system.slink_enabled.slink_inst/rx_fifo_inst/memory_large.memory_large_sync_read.fifo_reg | Implied   | 4 x 37               | RAM32M x 7  | 
++-------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------+-----------+----------------------+-------------+
+
+Note: The table above is a preliminary report that shows the Distributed RAMs at the current stage of the synthesis flow. Some Distributed RAMs may be reimplemented as non Distributed RAM primitives later in the synthesis flow. Multiple instantiated RAMs are reported only once.
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying XDC Timing Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Applying XDC Timing Constraints : Time (s): cpu = 00:02:10 ; elapsed = 00:02:12 . Memory (MB): peak = 2556.770 ; gain = 735.168 ; free physical = 520 ; free virtual = 14131
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Timing Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Timing Optimization : Time (s): cpu = 00:02:32 ; elapsed = 00:02:34 . Memory (MB): peak = 2556.770 ; gain = 735.168 ; free physical = 472 ; free virtual = 14084
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+
+Block RAM: Final Mapping Report
++-------------------------------------------------------+--------------------------------------------------------------------------------------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+|Module Name                                            | RTL Object                                                                                 | PORT A (Depth x Width) | W | R | PORT B (Depth x Width) | W | R | Ports driving FF | RAMB18 | RAMB36 | 
++-------------------------------------------------------+--------------------------------------------------------------------------------------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+|\u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst  | cpu_regfile_inst/arch_sram_sync.regfile_reg                                                | 32 x 32(READ_FIRST)    | W | R | 32 x 32(WRITE_FIRST)   |   | R | Port A and B     | 0      | 1      | 
+|soc_top                                                | u_cpu/memory_system.dmem_enabled.dmem_inst/dmem_ram_gen[0].dmem_ram/memory_large.spram_reg | 4 K x 8(READ_FIRST)    | W | R |                        |   |   | Port A           | 0      | 1      | 
+|soc_top                                                | u_cpu/memory_system.dmem_enabled.dmem_inst/dmem_ram_gen[1].dmem_ram/memory_large.spram_reg | 4 K x 8(READ_FIRST)    | W | R |                        |   |   | Port A           | 0      | 1      | 
+|soc_top                                                | u_cpu/memory_system.dmem_enabled.dmem_inst/dmem_ram_gen[2].dmem_ram/memory_large.spram_reg | 4 K x 8(READ_FIRST)    | W | R |                        |   |   | Port A           | 0      | 1      | 
+|soc_top                                                | u_cpu/memory_system.dmem_enabled.dmem_inst/dmem_ram_gen[3].dmem_ram/memory_large.spram_reg | 4 K x 8(READ_FIRST)    | W | R |                        |   |   | Port A           | 0      | 1      | 
++-------------------------------------------------------+--------------------------------------------------------------------------------------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+
+
+Distributed RAM: Final Mapping Report
++-------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------+-----------+----------------------+-------------+
+|Module Name                                                              | RTL Object                                                                                         | Inference | Size (Depth x Width) | Primitives  | 
++-------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------+-----------+----------------------+-------------+
+|\u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst /cpu_frontend_inst | prefetch_buffer[0].ipb_inst/memory_large.memory_large_async_read.fifo_reg                          | Implied   | 2 x 17               | RAM32M x 3  | 
+|\u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst /cpu_frontend_inst | prefetch_buffer[1].ipb_inst/memory_large.memory_large_async_read.fifo_reg                          | Implied   | 2 x 17               | RAM32M x 3  | 
+|soc_top                                                                  | u_cpu/io_system.uart0_enabled.uart0_inst/tx_fifo_inst/memory_large.memory_large_sync_read.fifo_reg | Implied   | 16 x 8               | RAM32M x 2  | 
+|soc_top                                                                  | u_cpu/io_system.slink_enabled.slink_inst/tx_fifo_inst/memory_large.memory_large_sync_read.fifo_reg | Implied   | 4 x 37               | RAM32M x 7  | 
+|soc_top                                                                  | u_cpu/io_system.slink_enabled.slink_inst/rx_fifo_inst/memory_large.memory_large_sync_read.fifo_reg | Implied   | 4 x 37               | RAM32M x 7  | 
++-------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------+-----------+----------------------+-------------+
+
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Technology Mapping
+---------------------------------------------------------------------------------
+INFO: [Synth 8-7052] The timing for the instance u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_cpu/memory_system.dmem_enabled.dmem_inst/dmem_ram_gen[0].dmem_ram/memory_large.spram_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_cpu/memory_system.dmem_enabled.dmem_inst/dmem_ram_gen[1].dmem_ram/memory_large.spram_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_cpu/memory_system.dmem_enabled.dmem_inst/dmem_ram_gen[2].dmem_ram/memory_large.spram_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_cpu/memory_system.dmem_enabled.dmem_inst/dmem_ram_gen[3].dmem_ram/memory_large.spram_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_cpu/memory_system.imem_enabled.imem_inst/imem_rom.imem_rom_inst/rdata_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_cpu/memory_system.imem_enabled.imem_inst/imem_rom.imem_rom_inst/rdata_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_cpu/memory_system.imem_enabled.imem_inst/imem_rom.imem_rom_inst/rdata_reg_2 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_cpu/memory_system.imem_enabled.imem_inst/imem_rom.imem_rom_inst/rdata_reg_3 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_cpu/memory_system.imem_enabled.imem_inst/imem_rom.imem_rom_inst/rdata_reg_4 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_cpu/memory_system.imem_enabled.imem_inst/imem_rom.imem_rom_inst/rdata_reg_5 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_cpu/memory_system.imem_enabled.imem_inst/imem_rom.imem_rom_inst/rdata_reg_6 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_cpu/memory_system.imem_enabled.imem_inst/imem_rom.imem_rom_inst/rdata_reg_7 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_cpu/memory_system.imem_enabled.imem_inst/imem_rom.imem_rom_inst/rdata_reg_8 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_cpu/memory_system.imem_enabled.imem_inst/imem_rom.imem_rom_inst/rdata_reg_9 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_cpu/memory_system.imem_enabled.imem_inst/imem_rom.imem_rom_inst/rdata_reg_10 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_cpu/memory_system.imem_enabled.imem_inst/imem_rom.imem_rom_inst/rdata_reg_11 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_cpu/memory_system.imem_enabled.imem_inst/imem_rom.imem_rom_inst/rdata_reg_12 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_cpu/memory_system.imem_enabled.imem_inst/imem_rom.imem_rom_inst/rdata_reg_13 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_cpu/memory_system.imem_enabled.imem_inst/imem_rom.imem_rom_inst/rdata_reg_14 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance u_cpu/memory_system.imem_enabled.imem_inst/imem_rom.imem_rom_inst/rdata_reg_15 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+---------------------------------------------------------------------------------
+Finished Technology Mapping : Time (s): cpu = 00:02:37 ; elapsed = 00:02:40 . Memory (MB): peak = 2556.770 ; gain = 735.168 ; free physical = 443 ; free virtual = 14057
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished IO Insertion : Time (s): cpu = 00:02:49 ; elapsed = 00:02:52 . Memory (MB): peak = 2556.770 ; gain = 735.168 ; free physical = 504 ; free virtual = 14120
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Instances
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Instances : Time (s): cpu = 00:02:49 ; elapsed = 00:02:52 . Memory (MB): peak = 2556.770 ; gain = 735.168 ; free physical = 504 ; free virtual = 14120
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Rebuilding User Hierarchy
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:02:51 ; elapsed = 00:02:54 . Memory (MB): peak = 2556.770 ; gain = 735.168 ; free physical = 504 ; free virtual = 14120
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Ports
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Ports : Time (s): cpu = 00:02:51 ; elapsed = 00:02:54 . Memory (MB): peak = 2556.770 ; gain = 735.168 ; free physical = 504 ; free virtual = 14120
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:02:52 ; elapsed = 00:02:55 . Memory (MB): peak = 2556.770 ; gain = 735.168 ; free physical = 504 ; free virtual = 14120
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Nets
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Nets : Time (s): cpu = 00:02:52 ; elapsed = 00:02:55 . Memory (MB): peak = 2556.770 ; gain = 735.168 ; free physical = 504 ; free virtual = 14120
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Writing Synthesis Report
+---------------------------------------------------------------------------------
+
+Report BlackBoxes: 
++-+--------------+----------+
+| |BlackBox name |Instances |
++-+--------------+----------+
++-+--------------+----------+
+
+Report Cell Usage: 
++------+------------+------+
+|      |Cell        |Count |
++------+------------+------+
+|1     |BUFG        |     2|
+|2     |BUFGCE      |     1|
+|3     |CARRY4      |   139|
+|4     |LUT1        |    41|
+|5     |LUT2        |   583|
+|6     |LUT3        |   388|
+|7     |LUT4        |   521|
+|8     |LUT5        |   711|
+|9     |LUT6        |  1472|
+|10    |MMCME2_BASE |     1|
+|11    |MUXF7       |   117|
+|12    |MUXF8       |    38|
+|13    |RAM32M      |    18|
+|14    |RAM32X1D    |     3|
+|15    |RAMB36E1    |    21|
+|33    |FDCE        |  1988|
+|34    |FDPE        |    19|
+|35    |FDRE        |   447|
+|36    |IBUF        |    19|
+|37    |OBUF        |    17|
++------+------------+------+
+---------------------------------------------------------------------------------
+Finished Writing Synthesis Report : Time (s): cpu = 00:02:52 ; elapsed = 00:02:55 . Memory (MB): peak = 2556.770 ; gain = 735.168 ; free physical = 504 ; free virtual = 14120
+---------------------------------------------------------------------------------
+Synthesis finished with 0 errors, 0 critical warnings and 1242 warnings.
+Synthesis Optimization Runtime : Time (s): cpu = 00:02:48 ; elapsed = 00:02:52 . Memory (MB): peak = 2556.770 ; gain = 597.383 ; free physical = 504 ; free virtual = 14120
+Synthesis Optimization Complete : Time (s): cpu = 00:02:52 ; elapsed = 00:02:55 . Memory (MB): peak = 2556.770 ; gain = 735.168 ; free physical = 504 ; free virtual = 14120
+INFO: [Project 1-571] Translating synthesized netlist
+Netlist sorting complete. Time (s): cpu = 00:00:00.25 ; elapsed = 00:00:00.25 . Memory (MB): peak = 2556.770 ; gain = 0.000 ; free physical = 790 ; free virtual = 14409
+WARNING: [Netlist 29-345] The value of SIM_DEVICE on instance 'u_afib/u_wrapper/u_core/u_dp_cg/u_icg/u_bufgce' of type 'BUFGCE' is 'ULTRASCALE'; it is being changed to match the current FPGA architecture, '7SERIES'. For functional simulation to match hardware behavior, the value of SIM_DEVICE should be changed in the source netlist. 
+INFO: [Netlist 29-17] Analyzing 338 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-570] Preparing netlist for logic optimization
+Parsing XDC File [<bundle>/constraints/basys3.xdc]
+Finished Parsing XDC File [<bundle>/constraints/basys3.xdc]
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2620.766 ; gain = 0.000 ; free physical = 782 ; free virtual = 14400
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 23 instances were transformed.
+  BUFGCE => BUFGCTRL: 1 instance 
+  MMCME2_BASE => MMCME2_ADV: 1 instance 
+  RAM32M => RAM32M (RAMD32(x6), RAMS32(x2)): 18 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 3 instances
+
+Synth Design complete | Checksum: 28da6f62
+INFO: [Common 17-83] Releasing license: Synthesis
+172 Infos, 129 Warnings, 0 Critical Warnings and 0 Errors encountered.
+synth_design completed successfully
+synth_design: Time (s): cpu = 00:03:08 ; elapsed = 00:03:07 . Memory (MB): peak = 2620.801 ; gain = 1130.844 ; free physical = 782 ; free virtual = 14400
+INFO: [Common 17-2834] synth_design peak Physical Memory [PSS] (MB): overall = 1825.546; main = 1500.375; forked = 342.519
+INFO: [Common 17-2834] synth_design peak Virtual Memory [VSS] (MB): overall = 4166.566; main = 2620.770; forked = 1641.844
+# write_checkpoint -force [file join $out post_synth.dcp]
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Wrote PlaceDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2652.781 ; gain = 0.000 ; free physical = 782 ; free virtual = 14400
+Wrote PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2652.781 ; gain = 0.000 ; free physical = 782 ; free virtual = 14400
+Writing XDEF routing.
+Write ShapeDB Complete: Time (s): cpu = 00:00:00.04 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2652.781 ; gain = 0.000 ; free physical = 782 ; free virtual = 14401
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Wrote RouteStorage: Time (s): cpu = 00:00:00.07 ; elapsed = 00:00:00.02 . Memory (MB): peak = 2652.781 ; gain = 0.000 ; free physical = 782 ; free virtual = 14401
+Wrote Netlist Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2652.781 ; gain = 0.000 ; free physical = 782 ; free virtual = 14401
+Wrote Device Cache: Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2652.781 ; gain = 0.000 ; free physical = 782 ; free virtual = 14401
+Write Physdb Complete: Time (s): cpu = 00:00:00.11 ; elapsed = 00:00:00.03 . Memory (MB): peak = 2652.781 ; gain = 0.000 ; free physical = 782 ; free virtual = 14401
+INFO: [Common 17-1381] The checkpoint '<bundle>/build/impl/post_synth.dcp' has been generated.
+# report_utilization -file [file join $rpt utilization_synth.rpt]
+# opt_design
+Command: opt_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7a35t'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7a35t'
+Running DRC as a precondition to command opt_design
+
+Starting DRC Task
+INFO: [DRC 23-27] Running DRC with 8 threads
+INFO: [Project 1-461] DRC finished with 0 Errors
+INFO: [Project 1-462] Please refer to the DRC report (report_drc) for more information.
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:01 . Memory (MB): peak = 2684.797 ; gain = 32.016 ; free physical = 783 ; free virtual = 14403
+
+Starting Cache Timing Information Task
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Timing 38-2] Deriving generated clocks
+Ending Cache Timing Information Task | Checksum: 196727a1b
+
+Time (s): cpu = 00:00:04 ; elapsed = 00:00:03 . Memory (MB): peak = 2732.609 ; gain = 47.812 ; free physical = 748 ; free virtual = 14376
+
+Starting Logic Optimization Task
+
+Phase 1 Initialization
+
+Phase 1.1 Core Generation And Design Setup
+Phase 1.1 Core Generation And Design Setup | Checksum: 196727a1b
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2978.578 ; gain = 0.000 ; free physical = 479 ; free virtual = 14112
+
+Phase 1.2 Setup Constraints And Sort Netlist
+Phase 1.2 Setup Constraints And Sort Netlist | Checksum: 196727a1b
+
+Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2978.578 ; gain = 0.000 ; free physical = 479 ; free virtual = 14112
+Phase 1 Initialization | Checksum: 196727a1b
+
+Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2978.578 ; gain = 0.000 ; free physical = 479 ; free virtual = 14112
+
+Phase 2 Timer Update And Timing Data Collection
+
+Phase 2.1 Timer Update
+Phase 2.1 Timer Update | Checksum: 196727a1b
+
+Time (s): cpu = 00:00:00.44 ; elapsed = 00:00:00.11 . Memory (MB): peak = 2978.578 ; gain = 0.000 ; free physical = 479 ; free virtual = 14112
+
+Phase 2.2 Timing Data Collection
+Phase 2.2 Timing Data Collection | Checksum: 196727a1b
+
+Time (s): cpu = 00:00:00.45 ; elapsed = 00:00:00.12 . Memory (MB): peak = 2978.578 ; gain = 0.000 ; free physical = 479 ; free virtual = 14112
+Phase 2 Timer Update And Timing Data Collection | Checksum: 196727a1b
+
+Time (s): cpu = 00:00:00.45 ; elapsed = 00:00:00.12 . Memory (MB): peak = 2978.578 ; gain = 0.000 ; free physical = 479 ; free virtual = 14112
+
+Phase 3 Retarget
+INFO: [Opt 31-1566] Pulled 2 inverters resulting in an inversion of 16 pins
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+INFO: [Opt 31-49] Retargeted 0 cell(s).
+Phase 3 Retarget | Checksum: 1cf850074
+
+Time (s): cpu = 00:00:00.72 ; elapsed = 00:00:00.25 . Memory (MB): peak = 2978.578 ; gain = 0.000 ; free physical = 479 ; free virtual = 14112
+Retarget | Checksum: 1cf850074
+INFO: [Opt 31-389] Phase Retarget created 0 cells and removed 3 cells
+INFO: [Opt 31-1021] In phase Retarget, 1 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 4 Constant propagation
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Phase 4 Constant propagation | Checksum: 22a66cb7f
+
+Time (s): cpu = 00:00:00.79 ; elapsed = 00:00:00.32 . Memory (MB): peak = 2978.578 ; gain = 0.000 ; free physical = 479 ; free virtual = 14111
+Constant propagation | Checksum: 22a66cb7f
+INFO: [Opt 31-389] Phase Constant propagation created 0 cells and removed 0 cells
+
+Phase 5 Sweep
+Phase 5 Sweep | Checksum: 1d70eec4f
+
+Time (s): cpu = 00:00:00.87 ; elapsed = 00:00:00.4 . Memory (MB): peak = 2978.578 ; gain = 0.000 ; free physical = 479 ; free virtual = 14111
+Sweep | Checksum: 1d70eec4f
+INFO: [Opt 31-389] Phase Sweep created 16 cells and removed 0 cells
+
+Phase 6 BUFG optimization
+Phase 6 BUFG optimization | Checksum: 1d70eec4f
+
+Time (s): cpu = 00:00:00.96 ; elapsed = 00:00:00.45 . Memory (MB): peak = 3010.594 ; gain = 32.016 ; free physical = 470 ; free virtual = 14103
+BUFG optimization | Checksum: 1d70eec4f
+INFO: [Opt 31-662] Phase BUFG optimization created 0 cells of which 0 are BUFGs and removed 0 cells.
+
+Phase 7 Shift Register Optimization
+INFO: [Opt 31-1064] SRL Remap converted 0 SRLs to 0 registers and converted 0 registers of register chains to 0 SRLs
+Phase 7 Shift Register Optimization | Checksum: 1d70eec4f
+
+Time (s): cpu = 00:00:00.97 ; elapsed = 00:00:00.46 . Memory (MB): peak = 3010.594 ; gain = 32.016 ; free physical = 470 ; free virtual = 14103
+Shift Register Optimization | Checksum: 1d70eec4f
+INFO: [Opt 31-389] Phase Shift Register Optimization created 0 cells and removed 0 cells
+
+Phase 8 Post Processing Netlist
+Phase 8 Post Processing Netlist | Checksum: 220646fe6
+
+Time (s): cpu = 00:00:00.99 ; elapsed = 00:00:00.49 . Memory (MB): peak = 3010.594 ; gain = 32.016 ; free physical = 470 ; free virtual = 14103
+Post Processing Netlist | Checksum: 220646fe6
+INFO: [Opt 31-389] Phase Post Processing Netlist created 0 cells and removed 0 cells
+
+Phase 9 Finalization
+
+Phase 9.1 Finalizing Design Cores and Updating Shapes
+Phase 9.1 Finalizing Design Cores and Updating Shapes | Checksum: 24f21288a
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.59 . Memory (MB): peak = 3010.594 ; gain = 32.016 ; free physical = 470 ; free virtual = 14103
+
+Phase 9.2 Verifying Netlist Connectivity
+
+Starting Connectivity Check Task
+
+Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00.01 . Memory (MB): peak = 3010.594 ; gain = 0.000 ; free physical = 470 ; free virtual = 14103
+Phase 9.2 Verifying Netlist Connectivity | Checksum: 24f21288a
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.6 . Memory (MB): peak = 3010.594 ; gain = 32.016 ; free physical = 470 ; free virtual = 14103
+Phase 9 Finalization | Checksum: 24f21288a
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.6 . Memory (MB): peak = 3010.594 ; gain = 32.016 ; free physical = 470 ; free virtual = 14103
+Opt_design Change Summary
+=========================
+
+
+-------------------------------------------------------------------------------------------------------------------------
+|  Phase                        |  #Cells created  |  #Cells Removed  |  #Constrained objects preventing optimizations  |
+-------------------------------------------------------------------------------------------------------------------------
+|  Retarget                     |               0  |               3  |                                              1  |
+|  Constant propagation         |               0  |               0  |                                              0  |
+|  Sweep                        |              16  |               0  |                                              0  |
+|  BUFG optimization            |               0  |               0  |                                              0  |
+|  Shift Register Optimization  |               0  |               0  |                                              0  |
+|  Post Processing Netlist      |               0  |               0  |                                              0  |
+-------------------------------------------------------------------------------------------------------------------------
+
+
+Ending Logic Optimization Task | Checksum: 24f21288a
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.6 . Memory (MB): peak = 3010.594 ; gain = 32.016 ; free physical = 470 ; free virtual = 14103
+INFO: [Constraints 18-11670] Building netlist checker database with flags, 0x8
+Done building netlist checker database: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 3010.594 ; gain = 0.000 ; free physical = 470 ; free virtual = 14103
+
+Starting Power Optimization Task
+INFO: [Pwropt 34-132] Skipping clock gating for clocks with a period < 2.00 ns.
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Running Vector-less Activity Propagation...
+
+Finished Running Vector-less Activity Propagation
+INFO: [Pwropt 34-9] Applying IDT optimizations ...
+INFO: [Pwropt 34-10] Applying ODC optimizations ...
+
+
+Starting PowerOpt Patch Enables Task
+INFO: [Pwropt 34-162] WRITE_MODE attribute of 0 BRAM(s) out of a total of 21 has been updated to save power. Run report_power_opt to get a complete listing of the BRAMs updated.
+INFO: [Pwropt 34-201] Structural ODC has moved 0 WE to EN ports
+Number of BRAM Ports augmented: 0 newly gated: 0 Total Ports: 42
+Ending PowerOpt Patch Enables Task | Checksum: 24f21288a
+
+Time (s): cpu = 00:00:00.12 ; elapsed = 00:00:00.12 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 430 ; free virtual = 14065
+Ending Power Optimization Task | Checksum: 24f21288a
+
+Time (s): cpu = 00:00:05 ; elapsed = 00:00:03 . Memory (MB): peak = 3186.648 ; gain = 176.055 ; free physical = 430 ; free virtual = 14065
+
+Starting Final Cleanup Task
+Ending Final Cleanup Task | Checksum: 24f21288a
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 430 ; free virtual = 14065
+
+Starting Netlist Obfuscation Task
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 430 ; free virtual = 14065
+Ending Netlist Obfuscation Task | Checksum: 24f21288a
+
+Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 430 ; free virtual = 14065
+INFO: [Common 17-83] Releasing license: Implementation
+26 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+opt_design completed successfully
+opt_design: Time (s): cpu = 00:00:20 ; elapsed = 00:00:16 . Memory (MB): peak = 3186.648 ; gain = 533.867 ; free physical = 430 ; free virtual = 14065
+# place_design
+Command: place_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7a35t'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7a35t'
+INFO: [Common 17-83] Releasing license: Implementation
+INFO: [DRC 23-27] Running DRC with 8 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+Running DRC as a precondition to command place_design
+INFO: [DRC 23-27] Running DRC with 8 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors, 21 Warnings
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+INFO: [Place 30-611] Multithreading enabled for place_design using a maximum of 8 CPUs
+
+Starting Placer Task
+
+Phase 1 Placer Initialization
+
+Phase 1.1 Placer Initialization Netlist Sorting
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 430 ; free virtual = 14064
+Phase 1.1 Placer Initialization Netlist Sorting | Checksum: 1a2dea269
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 430 ; free virtual = 14064
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 430 ; free virtual = 14064
+
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device | Checksum: 14898129d
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:00.69 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 431 ; free virtual = 14065
+
+Phase 1.3 Build Placer Netlist Model
+Phase 1.3 Build Placer Netlist Model | Checksum: 19d255fed
+
+Time (s): cpu = 00:00:06 ; elapsed = 00:00:02 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 431 ; free virtual = 14065
+
+Phase 1.4 Constrain Clocks/Macros
+Phase 1.4 Constrain Clocks/Macros | Checksum: 19d255fed
+
+Time (s): cpu = 00:00:06 ; elapsed = 00:00:02 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 431 ; free virtual = 14065
+Phase 1 Placer Initialization | Checksum: 19d255fed
+
+Time (s): cpu = 00:00:06 ; elapsed = 00:00:02 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 431 ; free virtual = 14065
+
+Phase 2 Global Placement
+
+Phase 2.1 Floorplanning
+Phase 2.1 Floorplanning | Checksum: 1996224f3
+
+Time (s): cpu = 00:00:11 ; elapsed = 00:00:03 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 426 ; free virtual = 14061
+
+Phase 2.2 Update Timing before SLR Path Opt
+Phase 2.2 Update Timing before SLR Path Opt | Checksum: 1739a2917
+
+Time (s): cpu = 00:00:15 ; elapsed = 00:00:04 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 460 ; free virtual = 14094
+
+Phase 2.3 Post-Processing in Floorplanning
+Phase 2.3 Post-Processing in Floorplanning | Checksum: 1739a2917
+
+Time (s): cpu = 00:00:15 ; elapsed = 00:00:04 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 460 ; free virtual = 14094
+
+Phase 2.4 Global Placement Core
+
+Phase 2.4.1 UpdateTiming Before Physical Synthesis
+Phase 2.4.1 UpdateTiming Before Physical Synthesis | Checksum: 19e7a311e
+
+Time (s): cpu = 00:00:45 ; elapsed = 00:00:10 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 453 ; free virtual = 14088
+
+Phase 2.4.2 Physical Synthesis In Placer
+INFO: [Physopt 32-1035] Found 0 LUTNM shape to break, 68 LUT instances to create LUTNM shape
+INFO: [Physopt 32-1044] Break lutnm for timing: one critical 0, two critical 0, total 0, new lutff created 0
+INFO: [Physopt 32-1138] End 1 Pass. Optimized 23 nets or LUTs. Breaked 0 LUT, combined 23 existing LUTs and moved 0 existing LUT
+INFO: [Physopt 32-65] No nets found for high-fanout optimization.
+INFO: [Physopt 32-232] Optimized 0 net. Created 0 new instance.
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-670] No setup violation found.  DSP Register Optimization was not performed.
+INFO: [Physopt 32-670] No setup violation found.  Shift Register to Pipeline Optimization was not performed.
+INFO: [Physopt 32-670] No setup violation found.  Shift Register Optimization was not performed.
+INFO: [Physopt 32-670] No setup violation found.  BRAM Register Optimization was not performed.
+INFO: [Physopt 32-670] No setup violation found.  URAM Register Optimization was not performed.
+INFO: [Physopt 32-949] No candidate nets found for dynamic/static region interface net replication
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 453 ; free virtual = 14088
+
+Summary of Physical Synthesis Optimizations
+============================================
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+|  Optimization                                     |  Added Cells  |  Removed Cells  |  Optimized Cells/Nets  |  Dont Touch  |  Iterations  |  Elapsed   |
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+|  LUT Combining                                    |            0  |             23  |                    23  |           0  |           1  |  00:00:00  |
+|  Retime                                           |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Very High Fanout                                 |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  DSP Register                                     |            0  |              0  |                     0  |           0  |           0  |  00:00:00  |
+|  Shift Register to Pipeline                       |            0  |              0  |                     0  |           0  |           0  |  00:00:00  |
+|  Shift Register                                   |            0  |              0  |                     0  |           0  |           0  |  00:00:00  |
+|  BRAM Register                                    |            0  |              0  |                     0  |           0  |           0  |  00:00:00  |
+|  URAM Register                                    |            0  |              0  |                     0  |           0  |           0  |  00:00:00  |
+|  Dynamic/Static Region Interface Net Replication  |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Total                                            |            0  |             23  |                    23  |           0  |           4  |  00:00:00  |
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+Phase 2.4.2 Physical Synthesis In Placer | Checksum: 162a8859e
+
+Time (s): cpu = 00:00:47 ; elapsed = 00:00:11 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 453 ; free virtual = 14088
+Phase 2.4 Global Placement Core | Checksum: 1804a4ff7
+
+Time (s): cpu = 00:00:48 ; elapsed = 00:00:11 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 454 ; free virtual = 14088
+Phase 2 Global Placement | Checksum: 1804a4ff7
+
+Time (s): cpu = 00:00:48 ; elapsed = 00:00:11 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 454 ; free virtual = 14088
+
+Phase 3 Detail Placement
+
+Phase 3.1 Commit Multi Column Macros
+Phase 3.1 Commit Multi Column Macros | Checksum: 1de1813d5
+
+Time (s): cpu = 00:00:50 ; elapsed = 00:00:12 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 454 ; free virtual = 14088
+
+Phase 3.2 Commit Most Macros & LUTRAMs
+Phase 3.2 Commit Most Macros & LUTRAMs | Checksum: 1318251ae
+
+Time (s): cpu = 00:00:52 ; elapsed = 00:00:12 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 453 ; free virtual = 14088
+
+Phase 3.3 Area Swap Optimization
+Phase 3.3 Area Swap Optimization | Checksum: 1e18ae7ea
+
+Time (s): cpu = 00:00:53 ; elapsed = 00:00:12 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 453 ; free virtual = 14088
+
+Phase 3.4 Pipeline Register Optimization
+Phase 3.4 Pipeline Register Optimization | Checksum: 1ca6d577a
+
+Time (s): cpu = 00:00:53 ; elapsed = 00:00:12 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 453 ; free virtual = 14088
+
+Phase 3.5 Small Shape Detail Placement
+Phase 3.5 Small Shape Detail Placement | Checksum: 9b4690a6
+
+Time (s): cpu = 00:00:55 ; elapsed = 00:00:14 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 453 ; free virtual = 14087
+
+Phase 3.6 Re-assign LUT pins
+Phase 3.6 Re-assign LUT pins | Checksum: a2fe2873
+
+Time (s): cpu = 00:00:55 ; elapsed = 00:00:15 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 452 ; free virtual = 14087
+
+Phase 3.7 Pipeline Register Optimization
+Phase 3.7 Pipeline Register Optimization | Checksum: 12a5d35f0
+
+Time (s): cpu = 00:00:56 ; elapsed = 00:00:15 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 452 ; free virtual = 14087
+Phase 3 Detail Placement | Checksum: 12a5d35f0
+
+Time (s): cpu = 00:00:56 ; elapsed = 00:00:15 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 452 ; free virtual = 14087
+
+Phase 4 Post Placement Optimization and Clean-Up
+
+Phase 4.1 Post Commit Optimization
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+
+Phase 4.1.1 Post Placement Optimization
+Post Placement Optimization Initialization | Checksum: 75fb951c
+
+Phase 4.1.1.1 BUFG Insertion
+
+Starting Physical Synthesis Task
+
+Phase 1 Physical Synthesis Initialization
+INFO: [Physopt 32-721] Multithreading enabled for phys_opt_design using a maximum of 8 CPUs
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=7.652 | TNS=0.000 |
+Phase 1 Physical Synthesis Initialization | Checksum: 11c91c9eb
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:00.8 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 449 ; free virtual = 14083
+INFO: [Place 46-56] BUFG insertion identified 0 candidate nets. Inserted BUFG: 0, Replicated BUFG Driver: 0, Skipped due to Placement/Routing Conflicts: 0, Skipped due to Timing Degradation: 0, Skipped due to netlist editing failed: 0.
+Ending Physical Synthesis Task | Checksum: 11c91c9eb
+
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:01 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 448 ; free virtual = 14082
+Phase 4.1.1.1 BUFG Insertion | Checksum: 75fb951c
+
+Time (s): cpu = 00:01:09 ; elapsed = 00:00:18 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 448 ; free virtual = 14082
+
+Phase 4.1.1.2 Post Placement Timing Optimization
+INFO: [Place 30-746] Post Placement Timing Summary WNS=7.652. For the most accurate timing information please run report_timing.
+Phase 4.1.1.2 Post Placement Timing Optimization | Checksum: 103d46302
+
+Time (s): cpu = 00:01:09 ; elapsed = 00:00:19 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 448 ; free virtual = 14082
+
+Time (s): cpu = 00:01:09 ; elapsed = 00:00:19 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 448 ; free virtual = 14082
+Phase 4.1 Post Commit Optimization | Checksum: 103d46302
+
+Time (s): cpu = 00:01:09 ; elapsed = 00:00:19 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 448 ; free virtual = 14082
+
+Phase 4.2 Post Placement Cleanup
+Phase 4.2 Post Placement Cleanup | Checksum: 103d46302
+
+Time (s): cpu = 00:01:10 ; elapsed = 00:00:19 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 448 ; free virtual = 14082
+
+Phase 4.3 Placer Reporting
+
+Phase 4.3.1 Print Estimated Congestion
+INFO: [Place 30-612] Post-Placement Estimated Congestion 
+ ____________________________________________________
+|           | Global Congestion | Short Congestion  |
+| Direction | Region Size       | Region Size       |
+|___________|___________________|___________________|
+|      North|                1x1|                1x1|
+|___________|___________________|___________________|
+|      South|                1x1|                1x1|
+|___________|___________________|___________________|
+|       East|                1x1|                1x1|
+|___________|___________________|___________________|
+|       West|                1x1|                1x1|
+|___________|___________________|___________________|
+
+Phase 4.3.1 Print Estimated Congestion | Checksum: 103d46302
+
+Time (s): cpu = 00:01:10 ; elapsed = 00:00:19 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 448 ; free virtual = 14082
+Phase 4.3 Placer Reporting | Checksum: 103d46302
+
+Time (s): cpu = 00:01:10 ; elapsed = 00:00:19 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 449 ; free virtual = 14083
+
+Phase 4.4 Final Placement Cleanup
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 449 ; free virtual = 14083
+
+Time (s): cpu = 00:01:10 ; elapsed = 00:00:19 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 449 ; free virtual = 14083
+Phase 4 Post Placement Optimization and Clean-Up | Checksum: 1143e9c0d
+
+Time (s): cpu = 00:01:10 ; elapsed = 00:00:19 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 448 ; free virtual = 14082
+Ending Placer Task | Checksum: 80b97cd5
+
+Time (s): cpu = 00:01:10 ; elapsed = 00:00:19 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 451 ; free virtual = 14085
+29 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+place_design completed successfully
+place_design: Time (s): cpu = 00:01:12 ; elapsed = 00:00:20 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 451 ; free virtual = 14085
+# phys_opt_design
+Command: phys_opt_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7a35t'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7a35t'
+
+Starting Initial Update Timing Task
+
+Time (s): cpu = 00:00:09 ; elapsed = 00:00:02 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 453 ; free virtual = 14087
+INFO: [Vivado_Tcl 4-383] Design worst setup slack (WNS) is greater than or equal to 0.000 ns. Skipping all physical synthesis optimizations.
+INFO: [Vivado_Tcl 4-232] No setup violation found. The netlist was not modified.
+INFO: [Common 17-83] Releasing license: Implementation
+4 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+phys_opt_design completed successfully
+# route_design
+Command: route_design
+Attempting to get a license for feature 'Implementation' and/or device 'xc7a35t'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7a35t'
+Running DRC as a precondition to command route_design
+INFO: [DRC 23-27] Running DRC with 8 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+
+
+Starting Routing Task
+INFO: [Route 35-254] Multithreading enabled for route_design using a maximum of 8 CPUs
+
+Phase 1 Build RT Design
+Checksum: PlaceDB: 6c450095 ConstDB: 0 ShapeSum: 14747c40 RouteDB: 0
+Post Restoration Checksum: NetGraph: 18ac44e7 | NumContArr: 9f627ee5 | Constraints: c2a8fa9d | Timing: c2a8fa9d
+Phase 1 Build RT Design | Checksum: 23d60b906
+
+Time (s): cpu = 00:01:03 ; elapsed = 00:00:54 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 300 ; free virtual = 13943
+
+Phase 2 Router Initialization
+
+Phase 2.1 Fix Topology Constraints
+Phase 2.1 Fix Topology Constraints | Checksum: 23d60b906
+
+Time (s): cpu = 00:01:04 ; elapsed = 00:00:54 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 300 ; free virtual = 13943
+
+Phase 2.2 Pre Route Cleanup
+Phase 2.2 Pre Route Cleanup | Checksum: 23d60b906
+
+Time (s): cpu = 00:01:04 ; elapsed = 00:00:54 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 300 ; free virtual = 13943
+ Number of Nodes with overlaps = 0
+
+Phase 2.3 Update Timing
+Phase 2.3 Update Timing | Checksum: 226b8d779
+
+Time (s): cpu = 00:01:18 ; elapsed = 00:00:59 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 308 ; free virtual = 13952
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=6.896  | TNS=0.000  | WHS=-0.159 | THS=-42.581|
+
+
+Router Utilization Summary
+  Global Vertical Routing Utilization    = 0 %
+  Global Horizontal Routing Utilization  = 0 %
+  Routable Net Status*
+  *Does not include unroutable nets such as driverless and loadless.
+  Run report_route_status for detailed report.
+  Number of Failed Nets               = 4990
+    (Failed Nets is the sum of unrouted and partially routed nets)
+  Number of Unrouted Nets             = 4990
+  Number of Partially Routed Nets     = 0
+  Number of Node Overlaps             = 0
+
+Phase 2 Router Initialization | Checksum: 224ec2306
+
+Time (s): cpu = 00:01:25 ; elapsed = 00:01:01 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 313 ; free virtual = 13959
+
+Phase 3 Initial Routing
+
+Phase 3.1 Global Routing
+Phase 3.1 Global Routing | Checksum: 224ec2306
+
+Time (s): cpu = 00:01:25 ; elapsed = 00:01:01 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 313 ; free virtual = 13959
+
+Phase 3.2 Initial Net Routing
+Phase 3.2 Initial Net Routing | Checksum: 232e383ae
+
+Time (s): cpu = 00:01:34 ; elapsed = 00:01:03 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 307 ; free virtual = 13953
+Phase 3 Initial Routing | Checksum: 232e383ae
+
+Time (s): cpu = 00:01:34 ; elapsed = 00:01:03 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 307 ; free virtual = 13953
+
+Phase 4 Rip-up And Reroute
+
+Phase 4.1 Global Iteration 0
+ Number of Nodes with overlaps = 623
+ Number of Nodes with overlaps = 21
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=6.841  | TNS=0.000  | WHS=N/A    | THS=N/A    |
+
+Phase 4.1 Global Iteration 0 | Checksum: 2a18d6300
+
+Time (s): cpu = 00:01:45 ; elapsed = 00:01:10 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 391 ; free virtual = 14037
+
+Phase 4.2 Global Iteration 1
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=6.841  | TNS=0.000  | WHS=N/A    | THS=N/A    |
+
+Phase 4.2 Global Iteration 1 | Checksum: 2784ea239
+
+Time (s): cpu = 00:01:46 ; elapsed = 00:01:10 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 375 ; free virtual = 14021
+Phase 4 Rip-up And Reroute | Checksum: 2784ea239
+
+Time (s): cpu = 00:01:46 ; elapsed = 00:01:10 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 375 ; free virtual = 14021
+
+Phase 5 Delay and Skew Optimization
+
+Phase 5.1 Delay CleanUp
+
+Phase 5.1.1 Update Timing
+Phase 5.1.1 Update Timing | Checksum: 2a191bc47
+
+Time (s): cpu = 00:01:47 ; elapsed = 00:01:10 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 359 ; free virtual = 14005
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=6.841  | TNS=0.000  | WHS=N/A    | THS=N/A    |
+
+Phase 5.1 Delay CleanUp | Checksum: 2a191bc47
+
+Time (s): cpu = 00:01:47 ; elapsed = 00:01:10 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 359 ; free virtual = 14005
+
+Phase 5.2 Clock Skew Optimization
+Phase 5.2 Clock Skew Optimization | Checksum: 2a191bc47
+
+Time (s): cpu = 00:01:47 ; elapsed = 00:01:10 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 359 ; free virtual = 14005
+Phase 5 Delay and Skew Optimization | Checksum: 2a191bc47
+
+Time (s): cpu = 00:01:47 ; elapsed = 00:01:10 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 359 ; free virtual = 14005
+
+Phase 6 Post Hold Fix
+
+Phase 6.1 Hold Fix Iter
+
+Phase 6.1.1 Update Timing
+Phase 6.1.1 Update Timing | Checksum: 1fa06b52a
+
+Time (s): cpu = 00:01:48 ; elapsed = 00:01:10 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 366 ; free virtual = 14013
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=6.841  | TNS=0.000  | WHS=0.055  | THS=0.000  |
+
+Phase 6.1 Hold Fix Iter | Checksum: 1dc15e26e
+
+Time (s): cpu = 00:01:48 ; elapsed = 00:01:10 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 366 ; free virtual = 14013
+Phase 6 Post Hold Fix | Checksum: 1dc15e26e
+
+Time (s): cpu = 00:01:48 ; elapsed = 00:01:10 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 366 ; free virtual = 14013
+
+Phase 7 Route finalize
+
+Router Utilization Summary
+  Global Vertical Routing Utilization    = 1.51001 %
+  Global Horizontal Routing Utilization  = 2.02264 %
+  Routable Net Status*
+  *Does not include unroutable nets such as driverless and loadless.
+  Run report_route_status for detailed report.
+  Number of Failed Nets               = 0
+    (Failed Nets is the sum of unrouted and partially routed nets)
+  Number of Unrouted Nets             = 0
+  Number of Partially Routed Nets     = 0
+  Number of Node Overlaps             = 0
+
+Phase 7 Route finalize | Checksum: 1dc15e26e
+
+Time (s): cpu = 00:01:48 ; elapsed = 00:01:11 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 366 ; free virtual = 14013
+
+Phase 8 Verifying routed nets
+
+ Verification completed successfully
+Phase 8 Verifying routed nets | Checksum: 1dc15e26e
+
+Time (s): cpu = 00:01:48 ; elapsed = 00:01:11 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 366 ; free virtual = 14012
+
+Phase 9 Depositing Routes
+Phase 9 Depositing Routes | Checksum: 1d115f7df
+
+Time (s): cpu = 00:01:49 ; elapsed = 00:01:11 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 370 ; free virtual = 14016
+
+Phase 10 Post Router Timing
+INFO: [Route 35-57] Estimated Timing Summary | WNS=6.841  | TNS=0.000  | WHS=0.055  | THS=0.000  |
+
+INFO: [Route 35-327] The final timing numbers are based on the router estimated timing analysis. For a complete and accurate timing signoff, please run report_timing_summary.
+Phase 10 Post Router Timing | Checksum: 1d115f7df
+
+Time (s): cpu = 00:01:50 ; elapsed = 00:01:11 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 370 ; free virtual = 14016
+INFO: [Route 35-16] Router Completed Successfully
+
+Phase 11 Post-Route Event Processing
+Phase 11 Post-Route Event Processing | Checksum: 9fbc8a82
+
+Time (s): cpu = 00:01:51 ; elapsed = 00:01:11 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 373 ; free virtual = 14019
+Ending Routing Task | Checksum: 9fbc8a82
+
+Time (s): cpu = 00:01:51 ; elapsed = 00:01:12 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 375 ; free virtual = 14021
+
+Routing Is Done.
+INFO: [Common 17-83] Releasing license: Implementation
+14 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+route_design completed successfully
+route_design: Time (s): cpu = 00:01:57 ; elapsed = 00:01:14 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 375 ; free virtual = 14021
+# write_checkpoint -force [file join $out post_route.dcp]
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Write ShapeDB Complete: Time (s): cpu = 00:00:00.08 ; elapsed = 00:00:00.02 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 374 ; free virtual = 14021
+Wrote PlaceDB: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.37 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 367 ; free virtual = 14019
+Wrote PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 367 ; free virtual = 14019
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Wrote RouteStorage: Time (s): cpu = 00:00:00.15 ; elapsed = 00:00:00.08 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 367 ; free virtual = 14020
+Wrote Netlist Cache: Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00.01 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 367 ; free virtual = 14021
+Wrote Device Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 367 ; free virtual = 14021
+Write Physdb Complete: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.47 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 367 ; free virtual = 14021
+INFO: [Common 17-1381] The checkpoint '<bundle>/build/impl/post_route.dcp' has been generated.
+# report_utilization -file [file join $rpt utilization_impl.rpt]
+# report_utilization -hierarchical -hierarchical_depth 2 -file [file join $rpt utilization_hier.rpt]
+# report_timing_summary -max_paths 10 -report_unconstrained -file [file join $rpt timing_summary.rpt]
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 8 CPUs
+# report_clock_utilization -file [file join $rpt clock_utilization.rpt]
+# report_drc -file [file join $rpt drc.rpt]
+Command: report_drc -file <bundle>/reports/drc.rpt
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1704] No user IP repositories specified
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository '<home>/Xilinx/Vivado/2023.2/data/ip'.
+INFO: [DRC 23-27] Running DRC with 8 threads
+INFO: [Vivado_Tcl 2-168] The results of DRC are in file <bundle>/reports/drc.rpt.
+report_drc completed successfully
+# report_methodology -file [file join $rpt methodology.rpt]
+Command: report_methodology -file <bundle>/reports/methodology.rpt
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [DRC 23-133] Running Methodology with 8 threads
+INFO: [Vivado_Tcl 2-1520] The results of Report Methodology are in file <bundle>/reports/methodology.rpt.
+report_methodology completed successfully
+report_methodology: Time (s): cpu = 00:00:19 ; elapsed = 00:00:06 . Memory (MB): peak = 3186.648 ; gain = 0.000 ; free physical = 435 ; free virtual = 14087
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+# set wns [get_property SLACK [get_timing_paths -max_paths 1 -nworst 1 -setup]]
+# set whs [get_property SLACK [get_timing_paths -max_paths 1 -nworst 1 -hold]]
+# puts "BUILD: WNS = $wns ns, WHS = $whs ns"
+BUILD: WNS = 6.841 ns, WHS = 0.055 ns
+# if {$wns eq "" || $whs eq "" || $wns < 0 || $whs < 0} {
+#   puts "BUILD RESULT: FAIL (timing not met, see reports/timing_summary.rpt)"
+#   exit 1
+# }
+# write_bitstream -force [file join $out soc_top.bit]
+Command: write_bitstream -force <bundle>/build/impl/soc_top.bit
+Attempting to get a license for feature 'Implementation' and/or device 'xc7a35t'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xc7a35t'
+Running DRC as a precondition to command write_bitstream
+INFO: [IP_Flow 19-1839] IP Catalog is up to date.
+INFO: [DRC 23-27] Running DRC with 8 threads
+WARNING: [DRC CHECK-3] Report rule limit reached: REQP-1839 rule limit reached: 20 violations have been found.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg has an input control pin u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg/ADDRARDADDR[8] (net: u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/ADDRARDADDR[3]) which is driven by a register (u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_control_inst/ctrl_reg[rf_wb_en]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg has an input control pin u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg/ADDRARDADDR[8] (net: u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/ADDRARDADDR[3]) which is driven by a register (u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_control_inst/ctrl_reg[rf_zero]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg has an input control pin u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg/ADDRARDADDR[8] (net: u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/ADDRARDADDR[3]) which is driven by a register (u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_control_inst/exc_buf_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg has an input control pin u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg/ADDRARDADDR[8] (net: u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/ADDRARDADDR[3]) which is driven by a register (u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_control_inst/exc_buf_reg[1]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg has an input control pin u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg/ADDRARDADDR[8] (net: u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/ADDRARDADDR[3]) which is driven by a register (u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_control_inst/exc_buf_reg[5]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg has an input control pin u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg/ADDRARDADDR[8] (net: u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/ADDRARDADDR[3]) which is driven by a register (u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_control_inst/exc_buf_reg[6]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg has an input control pin u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg/ADDRARDADDR[8] (net: u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/ADDRARDADDR[3]) which is driven by a register (u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_control_inst/exc_buf_reg[7]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg has an input control pin u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg/ADDRARDADDR[8] (net: u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/ADDRARDADDR[3]) which is driven by a register (u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_control_inst/exc_buf_reg[8]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg has an input control pin u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg/ADDRARDADDR[9] (net: u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/ADDRARDADDR[4]) which is driven by a register (u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_control_inst/ctrl_reg[rf_wb_en]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg has an input control pin u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg/ADDRARDADDR[9] (net: u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/ADDRARDADDR[4]) which is driven by a register (u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_control_inst/ctrl_reg[rf_zero]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg has an input control pin u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg/ADDRARDADDR[9] (net: u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/ADDRARDADDR[4]) which is driven by a register (u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_control_inst/exc_buf_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg has an input control pin u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg/ADDRARDADDR[9] (net: u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/ADDRARDADDR[4]) which is driven by a register (u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_control_inst/exc_buf_reg[1]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg has an input control pin u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg/ADDRARDADDR[9] (net: u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/ADDRARDADDR[4]) which is driven by a register (u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_control_inst/exc_buf_reg[3]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg has an input control pin u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg/ADDRARDADDR[9] (net: u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/ADDRARDADDR[4]) which is driven by a register (u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_control_inst/exc_buf_reg[4]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg has an input control pin u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg/ADDRARDADDR[9] (net: u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/ADDRARDADDR[4]) which is driven by a register (u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_control_inst/exc_buf_reg[5]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg has an input control pin u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg/ADDRARDADDR[9] (net: u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/ADDRARDADDR[4]) which is driven by a register (u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_control_inst/exc_buf_reg[6]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg has an input control pin u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg/ADDRARDADDR[9] (net: u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/ADDRARDADDR[4]) which is driven by a register (u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_control_inst/exc_buf_reg[7]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg has an input control pin u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg/ADDRARDADDR[9] (net: u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/ADDRARDADDR[4]) which is driven by a register (u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_control_inst/exc_buf_reg[8]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg has an input control pin u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg/ADDRARDADDR[9] (net: u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/ADDRARDADDR[4]) which is driven by a register (u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_control_inst/exec_reg[ir][11]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+WARNING: [DRC REQP-1839] RAMB36 async control check: The RAMB36E1 u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg has an input control pin u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/arch_sram_sync.regfile_reg/ADDRARDADDR[9] (net: u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_regfile_inst/ADDRARDADDR[4]) which is driven by a register (u_cpu/core_complex_gen[0].core_complex_inst/cpu_inst/cpu_control_inst/exec_reg[ir][19]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+INFO: [Vivado 12-3199] DRC finished with 0 Errors, 21 Warnings
+INFO: [Vivado 12-3200] Please refer to the DRC report (report_drc) for more information.
+INFO: [Designutils 20-2272] Running write_bitstream with 8 threads.
+Loading data files...
+Loading site data...
+Loading route data...
+Processing options...
+Creating bitmap...
+Creating bitstream...
+Bitstream compression saved 10919968 bits.
+Writing bitstream <bundle>/build/impl/soc_top.bit...
+INFO: [Vivado 12-1842] Bitgen Completed Successfully.
+INFO: [Project 1-1876] WebTalk data collection is mandatory when using a ULT device. To see the specific WebTalk data collected for your design, open the usage_statistics_webtalk.html or usage_statistics_webtalk.xml file in the implementation directory.
+INFO: [Common 17-83] Releasing license: Implementation
+9 Infos, 21 Warnings, 0 Critical Warnings and 0 Errors encountered.
+write_bitstream completed successfully
+write_bitstream: Time (s): cpu = 00:00:38 ; elapsed = 00:00:35 . Memory (MB): peak = 3316.199 ; gain = 129.551 ; free physical = 208 ; free virtual = 13864
+# write_status $status_file PASS
+# puts "BUILD RESULT: PASS -> build/impl/soc_top.bit"
+BUILD RESULT: PASS -> build/impl/soc_top.bit
+INFO: [Common 17-206] Exiting Vivado at Sat Nov 21 03:06:49 2026...

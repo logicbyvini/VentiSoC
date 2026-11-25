@@ -1,0 +1,41 @@
+Command: /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/work/run_gls_min/./simv_gls +VEC_DIR=/home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/src/tb_vectors +NWIN=4 -l /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/work/logs/gls_min_sim.log
+Chronologic VCS simulator copyright 1991-2025
+Contains Synopsys proprietary information.
+Compiler version X-2025.06-SP2_Full64; Runtime version X-2025.06-SP2_Full64;  Nov 21 16:07 2026
+Doing SDF annotation ...... Done
+GLS INFO  win_000: 250 samples sent, t=3712800000
+GLS INFO  win_000: 500 samples sent, t=7744000000
+GLS INFO  win_000: 750 samples sent, t=11792000000
+GLS INFO  win_000: 1000 samples sent, t=15823200000
+GLS INFO  win_000: 1250 samples sent, t=19788800000
+GLS INFO  win_000: 1500 samples sent, t=23836800000
+GLS PASS win_000: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_001: 250 samples sent, t=27805100000
+GLS INFO  win_001: 500 samples sent, t=31836300000
+GLS INFO  win_001: 750 samples sent, t=35884300000
+GLS INFO  win_001: 1000 samples sent, t=39915500000
+GLS INFO  win_001: 1250 samples sent, t=43881100000
+GLS INFO  win_001: 1500 samples sent, t=47929100000
+GLS PASS win_001: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_002: 250 samples sent, t=51897400000
+GLS INFO  win_002: 500 samples sent, t=55928600000
+GLS INFO  win_002: 750 samples sent, t=59976600000
+GLS INFO  win_002: 1000 samples sent, t=64007800000
+GLS INFO  win_002: 1250 samples sent, t=67973400000
+GLS INFO  win_002: 1500 samples sent, t=72021400000
+GLS PASS win_002: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS INFO  win_003: 250 samples sent, t=75989700000
+GLS INFO  win_003: 500 samples sent, t=80020900000
+GLS INFO  win_003: 750 samples sent, t=84068900000
+GLS INFO  win_003: 1000 samples sent, t=88100100000
+GLS INFO  win_003: 1250 samples sent, t=92065700000
+GLS INFO  win_003: 1500 samples sent, t=96113700000
+GLS PASS win_003: pred_out=1  window=240922 cycles  end-of-window latency=2567 cycles
+GLS SUMMARY: 4 windows, 4 PASS, 0 FAIL
+GLS RESULT: PASSED
+$finish called from file "/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/scripts/gls/tb_gls.sv", line 125.
+$finish at simulation time          96370500000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 96370500000 ps
+CPU Time:    149.470 seconds;       Data structure size:   1.8Mb
+Sat Nov 21 16:10:05 2026

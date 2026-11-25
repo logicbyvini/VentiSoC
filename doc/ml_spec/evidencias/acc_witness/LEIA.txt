@@ -1,0 +1,11 @@
+Teste dirigido afib_acc_witness (pendencia 3 do handoff_cap7 §8), 2026-11-21. Fora da regressao de 57 e do 95,25 %.
+Rodada: S=<dir> OVERLAY=1 bash doc/ml_spec/scripts/acc_witness_rodada.sh <frontend|af_soc_v18>
+  copia git archive de faf1e10 (HEAD.txt) + afib_tests.sv e gen_acc_witness_vectors.py da arvore de trabalho
+  (OVERLAY=1; os dois arquivos entram no commit seguinte sem mudanca). Build e cov.vdb proprios da copia.
+Resultado (as duas arvores iguais):
+  gen_witness.log : as 9 janelas re-conferidas no afib_golden (5 TOP5 ch0, 4 LOW5 ch4) -> manifest.json
+  sim.log         : TP23 RTL == M2 == 4ebf3ff6; [ACCW] 9 / 9 carregadas, comparadas (RTL == M1 == M2) e PASS;
+                    CP1-CP9 com 0 erros; UVM_ERROR 0, UVM_FATAL 0; TEST PASSED
+  urg_grpinfo_raw : conv2 auto_ACC_TOP5 = 5, auto_ACC_LOW5 = 4 (um hit por janela); Total do banco deste
+                    teste 68,61 % (so este teste; nao se soma a nenhum outro numero)
+  cov_stdout.log  : guarda do .el disparou (waivers 772D2AC1, svh 4EBF3FF6): so o relatorio bruto

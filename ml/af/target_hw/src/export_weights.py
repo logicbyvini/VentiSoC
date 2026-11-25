@@ -77,7 +77,7 @@ Group: Hardware & Calibration Constants
     NUM_TB_VECTORS (int): Number of balanced test windows exported for UVM (`32`).
     NUM_BOUNDARY_VECTORS (int): Extra windows with the smallest |logit| (`16`, vPlan TP17).
 """
-VERSION_TAG = "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+VERSION_TAG = "v17b_TapeOutCandidate"
 TARGET_FS = 60
 WINDOW_SEC = 25
 
@@ -459,15 +459,27 @@ def main():
         4. Writes `afib_params.svh` and evaluates bit-true agreement on `X_test`.
         5. Exports hexadecimal UVM/NEORV32 test vectors.
     """
+    global VERSION_TAG
     parser = argparse.ArgumentParser(description="AFib_ASIC PTQ export and verification artifacts")
     parser.add_argument("--num-vectors", type=int, default=NUM_TB_VECTORS, help="balanced windows (half per class)")
     parser.add_argument("--num-boundary", type=int, default=NUM_BOUNDARY_VECTORS, help="windows with smallest |logit|")
+    parser.add_argument("--version-tag", default=None,
+                        help=f"experiment tag under ../weights/ (default: VERSION_TAG = {VERSION_TAG})")
+    parser.add_argument("--out-dir", default=None,
+                        help="directory for afib_params.svh/.h and tb_vectors/ (default: this script's folder)")
     args = parser.parse_args()
 
+    # Optional overrides; without arguments the behaviour is unchanged. VERSION_TAG is a module
+    # global read by write_svh_header / export_uvm_test_vectors, so it is rebound here.
+    if args.version_tag:
+        VERSION_TAG = args.version_tag
+
     current_dir = os.path.dirname(os.path.abspath(__file__))
+    out_dir = os.path.abspath(args.out_dir) if args.out_dir else current_dir
+    os.makedirs(out_dir, exist_ok=True)
     weights_path = os.path.abspath(os.path.join(current_dir, "..", "weights", VERSION_TAG, "afib_golden_model.pth"))
-    svh_out_path = os.path.join(current_dir, "afib_params.svh")
-    tb_vec_dir = os.path.join(current_dir, "tb_vectors")
+    svh_out_path = os.path.join(out_dir, "afib_params.svh")
+    tb_vec_dir = os.path.join(out_dir, "tb_vectors")
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"1. Carregando Golden Model FP32: {weights_path}")

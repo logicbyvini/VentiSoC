@@ -1,0 +1,35 @@
+****************************************
+Report : area
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Sat Nov 21 14:53:51 2026
+****************************************
+
+Number of ports:                           10
+Number of nets:                          3833
+Number of cells:                         3736
+Number of combinational cells:           2737
+Number of sequential cells:               999
+Number of macros/black boxes:               0
+Number of buf/inv:                        285
+Number of references:                      42
+
+Combinational area:                   3233.23
+Buf/Inv area:                          170.51
+Noncombinational area:                5240.73
+Macro/Black Box area:                    0.00
+
+Total cell area:                      8473.96
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area                  Local cell area
+                                  -------------------------------------------------------------
+Hierarchical cell                 Absolute      Percent  Combi-       Noncombi-    Black-
+                                  Total         Total    national     national     boxes         Design
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+afib_target_top                        8473.96    100.0      3233.23      5240.73          0.00  afib_target_top
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+Total                                                        3233.23      5240.73          0.00
+1

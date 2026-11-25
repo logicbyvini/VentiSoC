@@ -1,0 +1,374 @@
+****************************************
+Report : timing
+        -path_type full
+        -delay_type min
+        -max_paths 10
+        -report_by design
+        -transition_time
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Sat Nov 21 15:06:16 2026
+****************************************
+Information: Timer using 'SI, Timing Window Analysis'. (TIM-050)
+
+  Startpoint: u_folded_mac/trk2_q_reg[1][1] (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_shift_reg/lb3_q_reg[1][4][1] (rising edge-triggered flip-flop clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: clk
+  Path Type: min
+
+  Point                                           Trans      Incr      Path  
+  ----------------------------------------------------------------------------------
+  clock clk (rise edge)                                      0.00      0.00
+  clock network delay (propagated)                           0.14      0.14
+
+  u_folded_mac/trk2_q_reg[1][1]/CK (DFFR_X1)       0.03      0.00      0.14 r
+  u_folded_mac/trk2_q_reg[1][1]/Q (DFFR_X1)        0.01      0.10      0.24 f
+  ctmi_20198/ZN (AND2_X1)                          0.01      0.03      0.27 f
+  u_shift_reg/lb3_q_reg[1][4][1]/D (DFFR_X1)       0.01      0.00      0.27 f
+  data arrival time                                                    0.27
+
+  clock clk (rise edge)                                      0.00      0.00
+  clock network delay (propagated)                           0.21      0.21
+  u_shift_reg/lb3_q_reg[1][4][1]/CK (DFFR_X1)      0.02      0.00      0.21 r
+  clock uncertainty                                          0.05      0.26
+  library hold time                                          0.01      0.27
+  data required time                                                   0.27
+  ----------------------------------------------------------------------------------
+  data required time                                                   0.27
+  data arrival time                                                   -0.27
+  ----------------------------------------------------------------------------------
+  slack (MET)                                                          0.00
+
+
+
+  Startpoint: u_folded_mac/trk2_q_reg[1][0] (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_shift_reg/lb3_q_reg[1][4][0] (rising edge-triggered flip-flop clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: clk
+  Path Type: min
+
+  Point                                           Trans      Incr      Path  
+  ----------------------------------------------------------------------------------
+  clock clk (rise edge)                                      0.00      0.00
+  clock network delay (propagated)                           0.14      0.14
+
+  u_folded_mac/trk2_q_reg[1][0]/CK (DFFR_X1)       0.03      0.00      0.14 r
+  u_folded_mac/trk2_q_reg[1][0]/Q (DFFR_X1)        0.01      0.10      0.24 f
+  ctmi_20199/ZN (AND2_X1)                          0.01      0.03      0.27 f
+  u_shift_reg/lb3_q_reg[1][4][0]/D (DFFR_X1)       0.01      0.00      0.27 f
+  data arrival time                                                    0.27
+
+  clock clk (rise edge)                                      0.00      0.00
+  clock network delay (propagated)                           0.21      0.21
+  u_shift_reg/lb3_q_reg[1][4][0]/CK (DFFR_X1)      0.02      0.00      0.21 r
+  clock uncertainty                                          0.05      0.26
+  library hold time                                          0.01      0.27
+  data required time                                                   0.27
+  ----------------------------------------------------------------------------------
+  data required time                                                   0.27
+  data arrival time                                                   -0.27
+  ----------------------------------------------------------------------------------
+  slack (MET)                                                          0.00
+
+
+
+  Startpoint: u_folded_mac/trk2_q_reg[5][1] (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_shift_reg/lb3_q_reg[5][4][1] (rising edge-triggered flip-flop clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: clk
+  Path Type: min
+
+  Point                                           Trans      Incr      Path  
+  ----------------------------------------------------------------------------------
+  clock clk (rise edge)                                      0.00      0.00
+  clock network delay (propagated)                           0.14      0.14
+
+  u_folded_mac/trk2_q_reg[5][1]/CK (DFFR_X1)       0.03      0.00      0.14 r
+  u_folded_mac/trk2_q_reg[5][1]/Q (DFFR_X1)        0.01      0.10      0.24 f
+  ctmi_20058/ZN (AND2_X1)                          0.01      0.03      0.27 f
+  u_shift_reg/lb3_q_reg[5][4][1]/D (DFFR_X1)       0.01      0.00      0.27 f
+  data arrival time                                                    0.27
+
+  clock clk (rise edge)                                      0.00      0.00
+  clock network delay (propagated)                           0.21      0.21
+  u_shift_reg/lb3_q_reg[5][4][1]/CK (DFFR_X1)      0.02      0.00      0.21 r
+  clock uncertainty                                          0.05      0.26
+  library hold time                                          0.01      0.27
+  data required time                                                   0.27
+  ----------------------------------------------------------------------------------
+  data required time                                                   0.27
+  data arrival time                                                   -0.27
+  ----------------------------------------------------------------------------------
+  slack (MET)                                                          0.00
+
+
+
+  Startpoint: rst_sync_q_reg[0] (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: rst_sync_q_reg[1] (rising edge-triggered flip-flop clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: clk
+  Path Type: min
+
+  Point                                           Trans      Incr      Path  
+  ----------------------------------------------------------------------------------
+  clock clk (rise edge)                                      0.00      0.00
+  clock network delay (propagated)                           0.10      0.10
+
+  rst_sync_q_reg[0]/CK (DFFR_X1)                   0.07      0.00      0.10 r
+  rst_sync_q_reg[0]/Q (DFFR_X1)                    0.01      0.10      0.20 f
+  rst_sync_q_reg[1]/D (DFFR_X1)                    0.01      0.00      0.20 f
+  data arrival time                                                    0.20
+
+  clock clk (rise edge)                                      0.00      0.00
+  clock network delay (propagated)                           0.14      0.14
+  rst_sync_q_reg[1]/CK (DFFR_X1)                   0.00      0.00      0.14 r
+  clock uncertainty                                          0.05      0.19
+  library hold time                                          0.00      0.19
+  data required time                                                   0.19
+  ----------------------------------------------------------------------------------
+  data required time                                                   0.19
+  data arrival time                                                   -0.20
+  ----------------------------------------------------------------------------------
+  slack (MET)                                                          0.00
+
+
+
+  Startpoint: u_folded_mac/trk2_q_reg[5][4] (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_shift_reg/lb3_q_reg[5][4][4] (rising edge-triggered flip-flop clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: clk
+  Path Type: min
+
+  Point                                           Trans      Incr      Path  
+  ----------------------------------------------------------------------------------
+  clock clk (rise edge)                                      0.00      0.00
+  clock network delay (propagated)                           0.14      0.14
+
+  u_folded_mac/trk2_q_reg[5][4]/CK (DFFR_X1)       0.03      0.00      0.14 r
+  u_folded_mac/trk2_q_reg[5][4]/Q (DFFR_X1)        0.01      0.10      0.24 f
+  ctmi_20055/ZN (AND2_X1)                          0.01      0.03      0.27 f
+  u_shift_reg/lb3_q_reg[5][4][4]/D (DFFR_X1)       0.01      0.00      0.27 f
+  data arrival time                                                    0.27
+
+  clock clk (rise edge)                                      0.00      0.00
+  clock network delay (propagated)                           0.21      0.21
+  u_shift_reg/lb3_q_reg[5][4][4]/CK (DFFR_X1)      0.02      0.00      0.21 r
+  clock uncertainty                                          0.05      0.26
+  library hold time                                          0.01      0.27
+  data required time                                                   0.27
+  ----------------------------------------------------------------------------------
+  data required time                                                   0.27
+  data arrival time                                                   -0.27
+  ----------------------------------------------------------------------------------
+  slack (MET)                                                          0.00
+
+
+
+  Startpoint: rst_sync_q_reg[1] (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_folded_mac/acc_q_reg[5] (removal check against rising-edge clock clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: clk
+  Path Type: min
+
+  Point                                           Trans      Incr      Path  
+  ----------------------------------------------------------------------------------
+  clock clk (rise edge)                                      0.00      0.00
+  clock network delay (propagated)                           0.14      0.14
+
+  rst_sync_q_reg[1]/CK (DFFR_X1)                   0.00      0.00      0.14 r
+  rst_sync_q_reg[1]/Q (DFFR_X1)                    0.01      0.10      0.24 r
+  copt_h_inst_2880/Z (CLKBUF_X1)                   0.01      0.03      0.27 r
+  copt_h_inst_2879/Z (CLKBUF_X1)                   0.01      0.03      0.29 r
+  copt_h_inst_2877/Z (CLKBUF_X1)                   0.01      0.03      0.32 r
+  copt_h_inst_2876/Z (CLKBUF_X1)                   0.01      0.03      0.35 r
+  copt_h_inst_2875/Z (CLKBUF_X1)                   0.01      0.03      0.37 r
+  copt_h_inst_2874/Z (CLKBUF_X1)                   0.01      0.03      0.40 r
+  copt_h_inst_2873/Z (CLKBUF_X1)                   0.01      0.03      0.42 r
+  copt_h_inst_2872/Z (CLKBUF_X1)                   0.01      0.03      0.45 r
+  copt_h_inst_2871/Z (CLKBUF_X1)                   0.10      0.12      0.57 r
+  u_folded_mac/acc_q_reg[5]/RN (DFFR_X1)           0.10      0.00      0.58 r
+  data arrival time                                                    0.58
+
+  clock clk (rise edge)                                      0.00      0.00
+  clock network delay (propagated)                           0.21      0.21
+  u_folded_mac/acc_q_reg[5]/CK (DFFR_X1)           0.07      0.00      0.21 r
+  clock uncertainty                                          0.05      0.26
+  library hold time                                          0.32      0.57
+  data required time                                                   0.57
+  ----------------------------------------------------------------------------------
+  data required time                                                   0.57
+  data arrival time                                                   -0.58
+  ----------------------------------------------------------------------------------
+  slack (MET)                                                          0.00
+
+
+
+  Startpoint: u_folded_mac/trk2_q_reg[5][0] (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_shift_reg/lb3_q_reg[5][4][0] (rising edge-triggered flip-flop clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: clk
+  Path Type: min
+
+  Point                                           Trans      Incr      Path  
+  ----------------------------------------------------------------------------------
+  clock clk (rise edge)                                      0.00      0.00
+  clock network delay (propagated)                           0.14      0.14
+
+  u_folded_mac/trk2_q_reg[5][0]/CK (DFFR_X1)       0.03      0.00      0.14 r
+  u_folded_mac/trk2_q_reg[5][0]/Q (DFFR_X1)        0.01      0.10      0.24 f
+  ctmi_20059/ZN (AND2_X1)                          0.01      0.03      0.27 f
+  u_shift_reg/lb3_q_reg[5][4][0]/D (DFFR_X1)       0.01      0.00      0.27 f
+  data arrival time                                                    0.27
+
+  clock clk (rise edge)                                      0.00      0.00
+  clock network delay (propagated)                           0.21      0.21
+  u_shift_reg/lb3_q_reg[5][4][0]/CK (DFFR_X1)      0.02      0.00      0.21 r
+  clock uncertainty                                          0.05      0.26
+  library hold time                                          0.01      0.27
+  data required time                                                   0.27
+  ----------------------------------------------------------------------------------
+  data required time                                                   0.27
+  data arrival time                                                   -0.27
+  ----------------------------------------------------------------------------------
+  slack (MET)                                                          0.00
+
+
+
+  Startpoint: rst_sync_q_reg[1] (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_folded_mac/acc_q_reg[3] (removal check against rising-edge clock clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: clk
+  Path Type: min
+
+  Point                                           Trans      Incr      Path  
+  ----------------------------------------------------------------------------------
+  clock clk (rise edge)                                      0.00      0.00
+  clock network delay (propagated)                           0.14      0.14
+
+  rst_sync_q_reg[1]/CK (DFFR_X1)                   0.00      0.00      0.14 r
+  rst_sync_q_reg[1]/Q (DFFR_X1)                    0.01      0.10      0.24 r
+  copt_h_inst_2880/Z (CLKBUF_X1)                   0.01      0.03      0.27 r
+  copt_h_inst_2879/Z (CLKBUF_X1)                   0.01      0.03      0.29 r
+  copt_h_inst_2877/Z (CLKBUF_X1)                   0.01      0.03      0.32 r
+  copt_h_inst_2876/Z (CLKBUF_X1)                   0.01      0.03      0.35 r
+  copt_h_inst_2875/Z (CLKBUF_X1)                   0.01      0.03      0.37 r
+  copt_h_inst_2874/Z (CLKBUF_X1)                   0.01      0.03      0.40 r
+  copt_h_inst_2873/Z (CLKBUF_X1)                   0.01      0.03      0.42 r
+  copt_h_inst_2872/Z (CLKBUF_X1)                   0.01      0.03      0.45 r
+  copt_h_inst_2871/Z (CLKBUF_X1)                   0.10      0.12      0.57 r
+  u_folded_mac/acc_q_reg[3]/RN (DFFR_X1)           0.10      0.00      0.58 r
+  data arrival time                                                    0.58
+
+  clock clk (rise edge)                                      0.00      0.00
+  clock network delay (propagated)                           0.21      0.21
+  u_folded_mac/acc_q_reg[3]/CK (DFFR_X1)           0.07      0.00      0.21 r
+  clock uncertainty                                          0.05      0.26
+  library hold time                                          0.32      0.57
+  data required time                                                   0.57
+  ----------------------------------------------------------------------------------
+  data required time                                                   0.57
+  data arrival time                                                   -0.58
+  ----------------------------------------------------------------------------------
+  slack (MET)                                                          0.00
+
+
+
+  Startpoint: rst_sync_q_reg[1] (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_folded_mac/acc_q_reg[1] (removal check against rising-edge clock clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: clk
+  Path Type: min
+
+  Point                                           Trans      Incr      Path  
+  ----------------------------------------------------------------------------------
+  clock clk (rise edge)                                      0.00      0.00
+  clock network delay (propagated)                           0.14      0.14
+
+  rst_sync_q_reg[1]/CK (DFFR_X1)                   0.00      0.00      0.14 r
+  rst_sync_q_reg[1]/Q (DFFR_X1)                    0.01      0.10      0.24 r
+  copt_h_inst_2880/Z (CLKBUF_X1)                   0.01      0.03      0.27 r
+  copt_h_inst_2879/Z (CLKBUF_X1)                   0.01      0.03      0.29 r
+  copt_h_inst_2877/Z (CLKBUF_X1)                   0.01      0.03      0.32 r
+  copt_h_inst_2876/Z (CLKBUF_X1)                   0.01      0.03      0.35 r
+  copt_h_inst_2875/Z (CLKBUF_X1)                   0.01      0.03      0.37 r
+  copt_h_inst_2874/Z (CLKBUF_X1)                   0.01      0.03      0.40 r
+  copt_h_inst_2873/Z (CLKBUF_X1)                   0.01      0.03      0.42 r
+  copt_h_inst_2872/Z (CLKBUF_X1)                   0.01      0.03      0.45 r
+  copt_h_inst_2871/Z (CLKBUF_X1)                   0.10      0.12      0.57 r
+  u_folded_mac/acc_q_reg[1]/RN (DFFR_X1)           0.10      0.00      0.58 r
+  data arrival time                                                    0.58
+
+  clock clk (rise edge)                                      0.00      0.00
+  clock network delay (propagated)                           0.21      0.21
+  u_folded_mac/acc_q_reg[1]/CK (DFFR_X1)           0.07      0.00      0.21 r
+  clock uncertainty                                          0.05      0.26
+  library hold time                                          0.32      0.57
+  data required time                                                   0.57
+  ----------------------------------------------------------------------------------
+  data required time                                                   0.57
+  data arrival time                                                   -0.58
+  ----------------------------------------------------------------------------------
+  slack (MET)                                                          0.00
+
+
+
+  Startpoint: rst_sync_q_reg[1] (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_folded_mac/acc_q_reg[2] (removal check against rising-edge clock clocked by clk)
+  Mode: func
+  Corner: typ
+  Scenario: func_typ
+  Path Group: clk
+  Path Type: min
+
+  Point                                           Trans      Incr      Path  
+  ----------------------------------------------------------------------------------
+  clock clk (rise edge)                                      0.00      0.00
+  clock network delay (propagated)                           0.14      0.14
+
+  rst_sync_q_reg[1]/CK (DFFR_X1)                   0.00      0.00      0.14 r
+  rst_sync_q_reg[1]/Q (DFFR_X1)                    0.01      0.10      0.24 r
+  copt_h_inst_2880/Z (CLKBUF_X1)                   0.01      0.03      0.27 r
+  copt_h_inst_2879/Z (CLKBUF_X1)                   0.01      0.03      0.29 r
+  copt_h_inst_2877/Z (CLKBUF_X1)                   0.01      0.03      0.32 r
+  copt_h_inst_2876/Z (CLKBUF_X1)                   0.01      0.03      0.35 r
+  copt_h_inst_2875/Z (CLKBUF_X1)                   0.01      0.03      0.37 r
+  copt_h_inst_2874/Z (CLKBUF_X1)                   0.01      0.03      0.40 r
+  copt_h_inst_2873/Z (CLKBUF_X1)                   0.01      0.03      0.42 r
+  copt_h_inst_2872/Z (CLKBUF_X1)                   0.01      0.03      0.45 r
+  copt_h_inst_2871/Z (CLKBUF_X1)                   0.10      0.12      0.57 r
+  u_folded_mac/acc_q_reg[2]/RN (DFFR_X1)           0.10      0.01      0.58 r
+  data arrival time                                                    0.58
+
+  clock clk (rise edge)                                      0.00      0.00
+  clock network delay (propagated)                           0.21      0.21
+  u_folded_mac/acc_q_reg[2]/CK (DFFR_X1)           0.07      0.00      0.21 r
+  clock uncertainty                                          0.05      0.26
+  library hold time                                          0.32      0.57
+  data required time                                                   0.57
+  ----------------------------------------------------------------------------------
+  data required time                                                   0.57
+  data arrival time                                                   -0.58
+  ----------------------------------------------------------------------------------
+  slack (MET)                                                          0.00
+
+
+1

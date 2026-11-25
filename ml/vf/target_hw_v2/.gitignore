@@ -1,0 +1,10 @@
+# A raiz ignora **/data/ (l. 33) e **/logs/ (l. 46); reincluídos aqui (handoff_cap7 §13, item 15).
+!data/
+!logs/
+# a raiz também ignora *.log (l. 161)
+!logs/**/*.log
+data/raw/
+data/cache/
+__pycache__/
+# D9: firmware gerado pelo smoke do hls4ml (regenerável por src/smoke_hls4ml.py; log em logs/phase0/)
+hls/smoke_phase0/

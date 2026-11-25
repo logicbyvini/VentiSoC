@@ -181,3 +181,44 @@ ref/**/*.pdf
 .#*
 .vscode/
 .idea/
+
+# FPGA prototype af_v18: build artefacts of the RTL copy
+hw/af_soc_v18/build/
+hw/af_soc_v18/fpga/sim_vcs/
+hw/af_soc_v18/regress_v18.out
+hw/af_soc_v18/archive/
+hw/af_soc_v18/verdiLog/
+hw/af_soc_v18/*.vpd
+# ...but keep the bundle reports and the staging export log
+!sw/af_v18/reports/
+!sw/af_v18/reports/**
+!ml/af/target_hw/staging/v18/export_ecg_vectors.log
+# AFib v18 / v18b training evidence (other versions stay ignored)
+!ml/af/target_hw/metrics/
+ml/af/target_hw/metrics/*
+!ml/af/target_hw/metrics/v18_DualLead_ApplesToApples/
+!ml/af/target_hw/metrics/v18b_DualLead_FlipBalance/
+!ml/af/target_hw/images/
+ml/af/target_hw/images/*
+!ml/af/target_hw/images/v18_DualLead_ApplesToApples/
+!ml/af/target_hw/images/v18b_DualLead_FlipBalance/
+!ml/af/target_hw/train_v18.log
+!ml/af/target_hw/train_v18b.log
+# ml_spec evidence: export logs cited by doc/ml_spec (chapter 6)
+!doc/ml_spec/evidencias/export_v18.log
+!doc/ml_spec/analises/v17_reexport/export_v17.log
+!doc/ml_spec/analises/v17b_reexport/export_v17b.log
+
+# AFib backend flow (hw/af/backend): run artefacts and tool-generated files stay out
+hw/af/backend/work/
+hw/af/backend/outputs/
+hw/af/backend/*.svf
+hw/af/backend/lm_output.txt
+hw/af/backend/fc_output.txt
+# Nangate45 kit: Synopsys-format binaries (regenerable from the open ITF/lib)
+hw/af/backend/tech/nangate45/db/*.db
+hw/af/backend/tech/nangate45/tlup/*.nxtgrd
+hw/af/backend/tech/nangate45/tlup/*.tlup
+# ...but keep the backend signoff reports (cited by spec_af sec. 11 and af_backend)
+!hw/af/backend/reports/
+!hw/af/backend/reports/**

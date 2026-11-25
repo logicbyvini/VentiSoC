@@ -1,0 +1,409 @@
+% =============================================================================
+% Capítulo ML-5 — FA target_hw: processo iterativo v1 -> v18 e escolha do modelo
+% Fontes: doc/ml_docs/af_training_rca/*.md; ml/af/target_hw/metrics/*/medical_metrics.txt e training_history.json;
+% dados/af_iteracoes.csv, af_seed_sweep.csv, af_fc_por_paciente.csv, af_avalia_checkpoints.txt;
+% analises/v17_reexport, v17b_reexport; transcript ae7c9a0b (linhas 0-based). Rastreabilidade: "Capítulo 5".
+% =============================================================================
+\chapter{Fibrilação Atrial \texttt{target\_hw}: Processo Iterativo e Escolha do Modelo}\label{ml:chap:fa_iteracoes}
+
+Este capítulo reconstrói, a partir dos arquivos disponíveis, o caminho do modelo de FA da primeira versão (v1) até o modelo final (v18). Para cada trecho, informa-se o que está documentado, o que foi medido e o que não pode ser afirmado. A Seção~\ref{ml:sec:fa_escolha} descreve o critério de escolha do v18 e o fato de o conjunto de teste já ter sido consultado quando a decisão foi tomada.
+
+\section{Fontes e limites da reconstrução}\label{ml:sec:fa_it_fontes}
+
+As fontes, em ordem de força, são:
+\begin{enumerate}
+    \item \textbf{medições refeitas nesta documentação}, com \textit{scripts} próprios em \nolinkurl{doc/ml_spec/scripts/} sobre os \textit{checkpoints} existentes. São eles a extração de métricas, a reexportação INT8 do v17 e do v17b, a avaliação de quatro \textit{checkpoints} no protocolo do v18 e a frequência cardíaca por paciente;
+    \item \textbf{relatórios gravados pelo treinamento}: \nolinkurl{metrics/<tag>/medical_metrics.txt}, para v03--v18, e \nolinkurl{training_history.json}, só para v18 e v18b;
+    \item \textbf{registros de análise de causa raiz} (RCA) AF-ML-RCA-001 a 003, em \nolinkurl{doc/ml_docs/af_training_rca/};
+    \item \textbf{o transcript da sessão de treinamento do v18}, de 2026-11-20. Os números de linha citados são contados a partir de zero (linha $N$ corresponde à linha $N+1$ de um editor);
+    \item \textbf{relato do autor}, identificado como tal, quando não há arquivo.
+\end{enumerate}
+
+Três limites valem para todo o capítulo:
+\begin{itemize}
+    \item \textbf{O código de v02 a v17 não foi preservado.} Só existem os \textit{checkpoints} e os relatórios de métricas. O que mudou entre versões sem RCA é conhecido apenas pelo nome da \textit{tag}.
+    \item \textbf{O conjunto de teste mudou até a v06}: 6464 janelas na v03, 9064 na v04--v05 e 6638 a partir da v06. Os pacientes de teste estão fixos desde a v09 (comentário de \texttt{TEST\_RECORDS} em \texttt{dsp\_pipeline.py}). Só versões com o mesmo conjunto podem ser comparadas diretamente.
+    \item \textbf{O teste foi consultado a cada iteração} (forma 5 de vazamento, Seção~\ref{ml:sec:vazamento}). As métricas de teste deste capítulo são, portanto, otimistas e funcionam na prática como uma segunda validação. A estimativa não enviesada do v18 depende do teste externo pendente (Seção~\ref{ml:sec:fa_escolha}).
+\end{itemize}
+
+\section{v1 a v04: mudanças documentadas por RCA}\label{ml:sec:fa_it_rca}
+
+As três primeiras transições têm registro de causa raiz. A Tabela~\ref{ml:tab:fa_rca} resume o que cada registro declara e o que existe como evidência.
+
+\begin{table}[htpb]
+    \centering
+    \caption{Transições v1 $\rightarrow$ v04 segundo os registros AF-ML-RCA-001 a 003. ``Evidência'' indica o que existe em arquivo para cada versão.}
+    \label{ml:tab:fa_rca}
+    \footnotesize
+    \begin{tabular}{p{1.7cm}p{3.2cm}p{4.6cm}p{4.2cm}}
+        \toprule
+        \textbf{Transição} & \textbf{Problema declarado} & \textbf{Mudança} & \textbf{Evidência} \\
+        \midrule
+        v1 $\rightarrow$ v02 (RCA-001) & \textit{Overfitting} (perda de treino $\approx 0$) e curvas ruidosas & \textit{Weight decay} $10^{-6} \rightarrow 10^{-3}$; \textit{dropout} antes da camada linear & v1: nada. v02: \textit{checkpoint} e dois PNG (curvas e matriz); sem \texttt{medical\_metrics.txt} \\
+        v02 $\rightarrow$ v03 (RCA-002) & Área de silício (comparação com a CNN de FV) & Filtros 8/16/32 $\rightarrow$ 4/8/16, totalizando 921 parâmetros & v03: Acc 77,35, Se 11,01, Sp 99,46 (6464 janelas) \\
+        v03 $\rightarrow$ v04 (RCA-003) & Paciente ausente, desbalanceamento, poucos pacientes & Leitura direta da PhysioNet; mais pacientes; separação treino/teste; \texttt{POS\_WEIGHT} 3,0; 300~Hz, janelas de 5~s & v04: Se 100,00, Sp 0,00 (9064 janelas): todas as janelas classificadas como FA \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Três afirmações dos registros não podem ser verificadas ou são inconsistentes:
+\begin{itemize}
+    \item RCA-002 afirma que o v02 tinha ``métricas satisfatórias, incluindo 100\% de sensibilidade'' para as duas classes. \textbf{Não há relatório numérico do v02}, só imagens.
+    \item RCA-003 diz que o treino usava 3 pacientes e, adiante, que 14 foram somados ``aos 4 pacientes'' anteriores. As duas contagens não coincidem.
+    \item O registro ausente é citado como \texttt{08431}, que não pertence à AFDB. A nota de tradução do próprio registro sugere \texttt{08434}, o que ainda não foi confirmado pelo autor.
+\end{itemize}
+
+O resultado da v04 (Se~100, Sp~0) é registrado pela RCA-003 como sobrecorreção do peso de classe. A causa não foi isolada por outra execução.
+
+\section{v05 a v16: métricas sem atribuição causal}\label{ml:sec:fa_it_v05_v16}
+
+De v05 a v16 existem apenas o nome da \textit{tag} e o relatório de teste. A Tabela~\ref{ml:tab:fa_v05_v16} reproduz esses relatórios. Todos os valores conferem com a matriz de confusão do próprio relatório e com a tabela da README das RCAs (\texttt{scripts/af\_iteracoes\_metricas.py}).
+
+\begin{table}[htpb]
+    \centering
+    \caption{Métricas de teste das versões v03--v16, com o limiar de cada relatório (0,5 até a v13; limiar calibrado na validação a partir da v14). G-Mean entre colchetes: calculado aqui como $\sqrt{\mathrm{Se}\cdot\mathrm{Sp}}$, porque o relatório não o traz. ``---'': ausente do relatório. Fonte: \nolinkurl{dados/af_iteracoes.csv}.}
+    \label{ml:tab:fa_v05_v16}
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{lrrrrrrr}
+        \toprule
+        \textbf{Tag} & \textbf{Janelas} & \textbf{Acc} & \textbf{Se} & \textbf{Sp} & \textbf{G-Mean} & \textbf{AUC} & \textbf{Limiar} \\
+        \midrule
+        v03\_inter & 6464 & 77,35 & 11,01 & 99,46 & [33,09] & --- & --- \\
+        v04\_inter & 9064 & 44,84 & 100,00 & 0,00 & [0,00] & --- & --- \\
+        v05\_inter & 9064 & 50,47 & 67,91 & 36,30 & [49,65] & --- & --- \\
+        v06\_DSP\_CoDesign & 6638 & 64,24 & 66,00 & 63,06 & [64,51] & --- & --- \\
+        v07\_Augmentation & 6638 & 83,94 & 88,94 & 80,60 & [84,67] & --- & --- \\
+        v08\_LabelSmoothing & 6638 & 72,27 & 89,81 & 60,54 & [73,74] & --- & --- \\
+        v09\_Golden & 6638 & 73,82 & 57,99 & 84,39 & [69,96] & --- & --- \\
+        v10\_MetricFix & 6638 & 64,52 & 13,80 & 98,42 & [36,85] & --- & --- \\
+        v11\_GMeanFix & 6638 & 84,51 & 78,86 & 88,29 & [83,44] & --- & --- \\
+        v12\_TimeWarpReg & 6638 & 68,45 & 57,50 & 75,77 & [66,01] & --- & --- \\
+        v13\_LightAug\_Focal\_AdamW & 6638 & 63,44 & 80,03 & 52,35 & [64,73] & --- & --- \\
+        v14\_SOTA\_EMA\_\ldots & 6638 & 83,10 & 94,32 & 75,60 & 84,44 & --- & 0,675 \\
+        v15\_BoundedKL\_\ldots & 6638 & 84,50 & 64,91 & 97,59 & 79,59 & --- & 0,805 \\
+        v16\_StaffRefactor\_\ldots & 6638 & 79,17 & 61,38 & 91,05 & 74,76 & 88,92 & 0,731 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\textbf{Atribuição causal: não é possível.} Os nomes das \textit{tags} (por exemplo, \textit{Augmentation}, \textit{LabelSmoothing}, \textit{TimeWarpReg}) indicam a intenção de cada versão, mas não garantem que só aquilo tenha mudado, e o código de cada versão não existe. A sequência também não é monótona: o G-Mean calculado oscila entre 36,85 (v10) e 84,67 (v07). Variações desse porte são compatíveis com a variância entre sementes medida no v18 (Seção~\ref{ml:sec:fa_it_sementes}), que não foi medida nessas versões. Não se pode, portanto, dizer que uma técnica melhorou ou piorou o modelo.
+
+\section{v17 e v17b: o \textit{checkpoint} sobrescrito}\label{ml:sec:fa_it_v17}
+
+\textbf{Relato do autor (2026-11-18):} em 18/11, o autor verificou que o \textit{checkpoint} do v17 tinha sido sobrescrito. O modelo foi retreinado como v17b, que reproduziu as métricas do v17, e os pesos INT8 foram reexportados a partir dele. Ainda segundo o relato, o \textit{back-end} (\textit{hash} \texttt{772D2AC1}) foi feito com os pesos do v17 exportados antes da sobrescrita.
+
+Os arquivos permitem verificar as duas partes do relato.
+
+\textbf{As métricas ``v17'' já estavam registradas antes do v17b, e o v17b as reproduz.} Em 2026-11-17 (commits 53afa85 e 829c73a), três documentos registram para o v17 Acc 87,29, Se 95,94, Sp 81,50, AUC 97,08, G-Mean 88,43, $\tau=+0{,}2697$ e matriz VP/FP/VN/FN = 2551/736/3243/108:
+\begin{itemize}
+    \item a tabela da README das RCAs (l.~54);
+    \item a \textit{docstring} de \texttt{train.py} (l.~23--25);
+    \item \texttt{af\_spec.tex} (l.~213--237).
+\end{itemize}
+O relatório do v17b, gravado em 2026-11-18, traz exatamente esses valores, com a mesma matriz de confusão janela a janela. Nesse ponto, o relato se sustenta.
+
+\textbf{O \textit{checkpoint} que gerou os parâmetros do \textit{back-end} não é o modelo dessas métricas.} O \textit{checkpoint} da pasta \texttt{v17\_TapeOutCandidate\_\allowbreak SAM\_\allowbreak CleanDSP\_\allowbreak 60HzASIC} (SHA-256 \texttt{f000f513\ldots}) é o mesmo objeto do commit 53afa85. Reexportado com o \texttt{export\_weights.py} atual para \nolinkurl{doc/ml_spec/analises/v17_reexport/}, ele gera um \texttt{afib\_params.svh} \textbf{idêntico byte a byte} ao do HEAD (\textit{hash} \texttt{772D2AC1}, $\tau=+0{,}2405$). Esse é, portanto, o \textit{checkpoint} cujos parâmetros foram ao \textit{back-end}.
+
+O mesmo procedimento aplicado ao v17b reproduz o \texttt{afib\_params.svh} atual de \nolinkurl{src/} (\texttt{942D22C3}, $\tau=+0{,}2697$) e as métricas do seu relatório. O procedimento de reexportação, portanto, reproduz o que foi gravado. A Tabela~\ref{ml:tab:fa_v17} compara os dois.
+
+\begin{table}[htpb]
+    \centering
+    \caption{\textit{Checkpoints} v17 e v17b reexportados com o mesmo código, no mesmo conjunto de teste (6638 janelas). FP32 no limiar recalibrado na validação; INT8 \textit{bit-true} com $\tau$ incorporado a $B_{FC}$. Fontes: \nolinkurl{analises/v17_reexport/export_v17.log}, \nolinkurl{analises/v17b_reexport/export_v17b.log}.}
+    \label{ml:tab:fa_v17}
+    \footnotesize
+    \begin{tabular}{lcc}
+        \toprule
+        & \textbf{v17 (\texttt{f000f513\ldots})} & \textbf{v17b (\texttt{198b0efc\ldots})} \\
+        \midrule
+        \textit{Hash} dos parâmetros INT8 & \texttt{772D2AC1} (= HEAD, \textit{back-end}) & \texttt{942D22C3} (= \nolinkurl{src/}) \\
+        $\tau$ recalibrado & $+0{,}2405$ & $+0{,}2697$ \\
+        FP32: G-Mean / Se / Sp / AUC & 69,43 / 56,26 / 85,67 / 82,85 & 88,43 / 95,94 / 81,50 / 97,08 \\
+        INT8: G-Mean / Se / Sp / AUC & 69,37 / 56,53 / 85,12 / 82,78 & 89,13 / 95,83 / 82,91 / 97,08 \\
+        Concordância FP32 $\times$ INT8 & 98,96\% & 98,96\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\textbf{Consequência.} A parte do relato segundo a qual o \textit{back-end} usou ``os pesos do v17 exportados antes da sobrescrita'' é contrariada pelos arquivos. Os parâmetros \texttt{772D2AC1} vêm de um \textit{checkpoint} com G-Mean de teste de 69,43\% (FP32) e 69,37\% (INT8), e não do modelo de 88,43\% citado no \textit{spec}.
+
+A divergência já era visível em 2026-11-17: a README raiz (l.~307) registrava $\tau=+0{,}2405$ no RTL contra $+0{,}2697$ no relatório e a atribuía ao recálculo de $\tau$ na exportação. A reexportação do v17b recalcula $+0{,}2697$ exatamente, de modo que o recálculo não explica a diferença.
+
+\textbf{O export do v17 original existe e é idêntico ao do v17b.} O commit 53afa85 guarda, em \nolinkurl{weights/quantized_weights/afib_params.svh}, um export do v17 com $\tau=+0{,}2697$ (SHA-256 \texttt{5babbed2\ldots}, copiado para \nolinkurl{evidencias/}). Seus parâmetros são idênticos, valor a valor, aos do v17b (\texttt{942D22C3}). O v17b reproduziu o v17 original, portanto, também nos pesos INT8.
+
+\textbf{Quando a sobrescrita ocorreu: há limite superior.} Os transcripts das sessões de RTL registram dois estados do \texttt{afib\_params.svh} do RTL em 2026-11-17:
+\begin{itemize}
+    \item às 00:38Z, era esse export original;
+    \item às 04:04Z, já era o \texttt{772D2AC1}, que só o \textit{checkpoint} atual (\texttt{f000f513\ldots}) gera.
+\end{itemize}
+A sobrescrita, portanto, ocorreu antes das 04:04Z de 2026-11-17, e o 18/11 do relato é a data da descoberta. Nenhum transcript cobre o intervalo de 00:43Z a 04:04Z. \textbf{Quem regenerou os parâmetros, com que comando, e de onde vem o \textit{checkpoint} \texttt{f000f513\ldots} não foi determinado.} As datas dos arquivos em \nolinkurl{weights/} são de \textit{checkout} (\texttt{git reflog}). A substituição dos parâmetros do \textit{back-end} pelos do v18 (\texttt{4EBF3FF6}) já é pendência de hardware e consta da matriz de pendências.
+
+\section{\texorpdfstring{v17b $\rightarrow$ v18}{v17b → v18}: diagnóstico e protocolo}\label{ml:sec:fa_it_v18}
+
+\subsection{O que motivou o v18}
+
+O v17b, avaliado com o mesmo protocolo em treino e validação (modelo EMA em \texttt{eval()}, ECG1 limpo, mesma perda, decisão $z \ge 0$), tem perda de 0,0585 no treino e 1,7394 na validação, e AUC de 99,83 contra 78,93 (Tabela~\ref{ml:tab:fa_resumo}). Antes desta documentação, esses números estavam só na \textit{docstring} de \texttt{train.py}. Agora foram medidos por \texttt{scripts/af\_avalia\_checkpoints.py}. Como controle, o mesmo \textit{script} reproduz exatamente os relatórios gravados do v18 e do v18b.
+
+A diferença concentra-se em um paciente. No 04043, o v17b classifica 99,88\% das janelas normais como FA (Sp~0,12\%, AUC~43,45), enquanto nos outros dois pacientes de validação a AUC passa de 99,8. O 04043 tem 243 das 298 janelas de FA da validação e 800 das 2400 normais (Tabela~\ref{ml:tab:fa_pacientes}).
+
+\subsection{Frequência cardíaca como possível confundidor}\label{ml:sec:fa_it_fc}
+
+A hipótese registrada na sessão de 2026-11-20 era que o modelo usasse a frequência cardíaca (FC) como atalho. A Tabela~\ref{ml:tab:fa_fc} traz a FC medida nas mesmas janelas selecionadas pelo \textit{pipeline}. A FC de cada janela é o número de batimentos da anotação de referência \texttt{.qrs} da AFDB $\times\,60/25$.
+
+\begin{table}[htpb]
+    \centering
+    \caption{FC (bpm, mediana e intervalo interquartil) por classe. Treino: mediana dos 13 (normal) e 14 (FA) pacientes com janelas da classe, ponderada pelo número de janelas. Fonte: \nolinkurl{dados/af_fc_por_paciente.csv} (\texttt{scripts/af\_fc\_por\_paciente.py}).}
+    \label{ml:tab:fa_fc}
+    \footnotesize
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{llrr}
+        \toprule
+        \textbf{Conjunto} & \textbf{Paciente} & \textbf{Normal} & \textbf{FA} \\
+        \midrule
+        Treino & agregado & 67 (medianas por paciente 58--84; 04908: 101) & 91 (medianas 65--118) \\
+        Validação & 04043 & 101 (98--103) & 110 (108--115) \\
+        Validação & 04015 / 04126 & 72 / 65 & 133 / 146 \\
+        Teste & 06995 & 84 (82--86) & 98 (91--106) \\
+        Teste & 08219 & 94 (91--103) & 106 (103--110) \\
+        Teste & 04048 / 04746 / 05121 & 67 / 60 / 77 & 149 / 94 / 86 \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+O que a tabela sustenta:
+\begin{itemize}
+    \item \textbf{Associação nos dados de treino:} no agregado, as janelas normais têm FC menor que as de FA (67 contra 91 bpm). Só um dos 13 pacientes de treino com ritmo normal (04908) tem FC normal mediana acima de 84 bpm.
+    \item \textbf{O 04043 tem ritmo normal a 101 bpm,} faixa que no treino é típica de FA.
+\end{itemize}
+
+O que a tabela não sustenta:
+\begin{itemize}
+    \item \textbf{que o modelo use a FC:} nenhuma ablação isola esse efeito;
+    \item \textbf{que o 06995 seja taquicárdico:} a FC normal mediana desse paciente é 84 bpm. O rótulo ``taquicardia sinusal'' dado ao 06995 na \textit{docstring} veio de uma contagem de picos no sinal processado (transcript, l.~468) e não é confirmado pela anotação de referência.
+\end{itemize}
+
+\textbf{Limitação do método:} os arquivos \texttt{.qrs} da AFDB foram gerados por detector automático e não foram corrigidos manualmente, segundo a página da base na PhysioNet.
+
+\subsection{Protocolo do v18 e ablação em uma semente}\label{ml:sec:fa_it_ablacao}
+
+O v18 não altera \texttt{Config} nem \texttt{model.py} (Capítulo~\ref{ml:chap:fa_modelo}). Mudam o protocolo de dados e a avaliação:
+\begin{itemize}
+    \item curvas de treino e validação medidas da mesma forma;
+    \item derivação ECG2 dos pacientes de treino como dado adicional;
+    \item amostragem balanceada por (paciente, classe) com expoente 0,5;
+    \item inversão de polaridade com $p=0{,}5$;
+    \item reamostragem de FC independente da classe, com $p=0{,}5$ e fator 0,75--1,4.
+\end{itemize}
+
+Os itens foram testados num \textit{harness} da sessão (\texttt{exp.py}, apagado com o \textit{scratchpad}). Cada configuração foi executada uma única vez, com semente 42. A Tabela~\ref{ml:tab:fa_ablacao} reproduz o último resumo registrado.
+
+\begin{table}[htpb]
+    \centering
+    \caption{Ablação no \textit{harness}, \textbf{uma execução por configuração} (semente 42). Escore $S$ de validação na melhor época; perda e Sp do 04043 nessa época ($z \ge 0$). Fonte: \nolinkurl{evidencias/seed_sweep_tables.txt}, resumos das l.~647 e 791 do transcript.}
+    \label{ml:tab:fa_ablacao}
+    \footnotesize
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{llrrrr}
+        \toprule
+        \textbf{Tag} & \textbf{Itens} & \textbf{Época} & \textbf{$S$} & \textbf{Perda val} & \textbf{Sp 04043} \\
+        \midrule
+        base & configuração do v17b & 60 & 76,28 & 1,747 & 0,1\% \\
+        bal & + balanceamento & 25 & 77,23 & 1,907 & 0,0\% \\
+        l2 & + ECG2 & 36 & 81,18 & 0,755 & 18,2\% \\
+        l2bal & + ECG2 + balanceamento & 27 & 82,17 & 0,818 & 4,6\% \\
+        l2f & + ECG2 + polaridade & 57 & 80,23 & 0,863 & 0,6\% \\
+        l2rs & + ECG2 + reamostragem de FC & 52 & 85,36 & 0,606 & 17,5\% \\
+        l2fbal & + ECG2 + polaridade + balanceamento (= v18b) & 64 & 87,41 & 0,466 & 10,8\% \\
+        l2fbalrs & idem + reamostragem de FC (= v18) & 65 & 91,14 & 0,266 & 64,6\% \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+Leitura da Tabela~\ref{ml:tab:fa_ablacao}:
+\begin{itemize}
+    \item \textbf{As diferenças não podem ser atribuídas aos itens.} A mesma configuração \texttt{l2fbal} varia de 83,28 a 95,67 entre sementes (Tabela~\ref{ml:tab:fa_sementes}), faixa maior que quase todas as diferenças da tabela.
+    \item \textbf{A perda de validação da configuração \texttt{base} (1,747) é compatível com a do v17b no \texttt{train.py} (1,7394),} mas o \textit{harness} não é idêntico ao \texttt{train.py}. Segundo a sessão, o \textit{harness} sorteava um número aleatório extra por lote (l.~715). Na semente 42, a configuração do v18 dá 91,14 no \textit{harness} e 90,32 no \texttt{train.py}.
+    \item \textbf{Os itens ``inversão temporal'' e ``reamostragem condicionada à classe'', que a memória do projeto registra como prejudiciais, não aparecem nos resumos registrados.} Essa afirmação não é verificável.
+\end{itemize}
+
+\subsection{Varredura de sementes}\label{ml:sec:fa_it_sementes}
+
+A configuração sem reamostragem de FC (\texttt{l2fbal}, do v18b) e a configuração com reamostragem (\texttt{l2fbalrs}, do v18) foram executadas com as sementes 42, 7, 1 e 2. Os \textit{logs} foram apagados com o \textit{scratchpad} da sessão. Os valores da Tabela~\ref{ml:tab:fa_sementes} foram recuperados do transcript.
+
+\begin{table}[htpb]
+    \centering
+    \caption{Varredura de sementes. $S$: escore de validação na melhor época. PARCIAL: última leitura registrada antes do fim do treino; o valor final não foi registrado. Teste: G-Mean e AUC no limiar $z \ge 0$ do \textit{harness}, avaliados às 20:26:17Z. Fonte: \nolinkurl{dados/af_seed_sweep.csv}.}
+    \label{ml:tab:fa_sementes}
+    \footnotesize
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lrrrrrr}
+        \toprule
+        & \multicolumn{2}{c}{\textbf{Sem reamostragem (v18b)}} & \multicolumn{4}{c}{\textbf{Com reamostragem (v18)}} \\
+        \cmidrule(lr){2-3}\cmidrule(lr){4-7}
+        \textbf{Semente} & $S$ & Época & $S$ & Época & G-Mean teste & AUC teste \\
+        \midrule
+        42 (\textit{harness}) & 87,41 & 64 & 91,14 & 65 & 89,42 & 96,00 \\
+        42 (\texttt{train.py}) & 86,36 & 65 & 90,32 & 61 & 89,07 & 95,64 \\
+        7 & 95,67 & 21 & 95,92 (PARCIAL, ép.~23) & --- & 86,91 & 93,67 \\
+        1 & 83,28 & 63 & 73,68 (PARCIAL, ép.~28) & --- & 88,24 & 96,16 \\
+        2 & 92,69 & 38 & 92,24 (PARCIAL, ép.~28) & --- & 87,88 & 91,68 \\
+        \midrule
+        Média (\textit{harness}) & 89,76 & & não calculável & & 88,03$^{*}$ & \\
+        \bottomrule
+    \end{tabular}%
+    }
+    \parbox{\textwidth}{\footnotesize $^{*}$ Média das sementes 42 (\texttt{train.py}), 7, 1 e 2. Desvio padrão populacional 0,78; amostral 0,89. Mistura a execução do \texttt{train.py} com \textit{checkpoints} do \textit{harness} cujos escores de validação são parciais.}
+\end{table}
+
+Resultados da varredura:
+\begin{itemize}
+    \item A média de validação sem reamostragem (89,76) é reproduzível a partir do arquivo.
+    \item A média com reamostragem não é calculável, porque três dos quatro valores são parciais. A afirmação da \textit{docstring} de \texttt{train.py} de que a reamostragem ``não superou'' a configuração sem ela na média de quatro sementes é, portanto, \textbf{não verificável}.
+    \item Na semente 42 do \texttt{train.py}, o v18 tem escore 90,32 contra 86,36 do v18b. Essa diferença é menor que a variação entre sementes da mesma configuração (83,28--95,67).
+\end{itemize}
+
+\section{Escolha do modelo final}\label{ml:sec:fa_escolha}
+
+\subsection{Critério}
+
+O v18 foi escolhido \textbf{por corrigir a divergência entre as curvas de treino e de validação}. Esse problema foi apontado pelo orientador no v17/v17b (relato do autor). A Tabela~\ref{ml:tab:fa_gap} mostra essa divergência medida no mesmo protocolo nos três modelos: modelo EMA em \texttt{eval()}, ECG1 limpo, mesma perda e decisão $z \ge 0$.
+
+\begin{table}[htpb]
+    \centering
+    \caption{Divergência entre treino e validação no mesmo protocolo. ``Diferença'' = perda de validação $-$ perda de treino. Época dourada: v17b medido por \texttt{scripts/af\_avalia\_checkpoints.py}; v18b e v18 em \texttt{medical\_metrics.txt}. Faixa das épocas 20--65: \nolinkurl{training_history.json} (só existe para v18 e v18b).}
+    \label{ml:tab:fa_gap}
+    \footnotesize
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lrrrrr}
+        \toprule
+        \textbf{Modelo} & \textbf{Perda treino / val} & \textbf{Diferença} & \textbf{Diferença, épocas 20--65} & \textbf{AUC treino / val} & \textbf{Sp 04043} \\
+        \midrule
+        v17b (época 60) & 0,0585 / 1,7394 & 1,68 & sem histórico & 99,83 / 78,93 & 0,12\% \\
+        v18b (época 65) & 0,1112 / 0,4738 & 0,36 & 0,36--0,62 & 99,62 / 96,26 & 14,38\% \\
+        v18 (época 61) & 0,1219 / 0,2836 & 0,16 & 0,16--0,36 & 99,52 / 97,30 & 66,00\% \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+No v17b, a perda de validação é cerca de 30 vezes a de treino, e a AUC de validação (78,93) fica 21 pontos abaixo da de treino. No v18, a diferença de perda na época escolhida é 0,16 e permanece entre 0,16 e 0,36 da época 20 até o fim. A AUC de validação (97,30) fica a 2,2 pontos da de treino. Entre os dois candidatos de 2026-11-20, o v18 tem a menor divergência.
+
+\textbf{A decisão foi tomada com o teste já consultado.} A escolha do v18 é de 2026-11-21. Nesse momento, as métricas de teste do v18 (G-Mean 89,07), do v18b (86,21) e das sementes com reamostragem já tinham sido vistas (Tabela~\ref{ml:tab:fa_cronologia}). O critério declarado é a divergência entre as curvas, mas não é possível separar a decisão do conhecimento do teste. Por isso, \textbf{a escolha final é tratada como seleção informada pelo teste} (forma 5, Seção~\ref{ml:sec:vazamento}). As métricas de teste do v18 não são uma estimativa não enviesada do desempenho em pacientes novos.
+
+\subsection{Registro histórico da sessão de 2026-11-20}
+
+A Tabela~\ref{ml:tab:fa_cronologia} ordena os eventos que levaram aos dois candidatos.
+
+\begin{table}[htpb]
+    \centering
+    \caption{Cronologia da sessão de treinamento (horários UTC de 2026-11-20). Fonte: transcript da sessão (linhas contadas a partir de zero) e datas dos arquivos de \nolinkurl{metrics/}.}
+    \label{ml:tab:fa_cronologia}
+    \footnotesize
+    \begin{tabular}{lp{10.2cm}r}
+        \toprule
+        \textbf{Horário} & \textbf{Evento} & \textbf{Linha} \\
+        \midrule
+        19:33:50 & Configuração com reamostragem (\texttt{l2fbalrs}) escolhida pela validação da semente 42 do \textit{harness} (``a melhor até agora'') e portada para o \texttt{train.py} & 650 \\
+        19:43:22 & ``Treino final'' do \texttt{train.py} lançado com reamostragem (v18); sementes 1 e 2 dessa configuração ainda em execução & 729 \\
+        20:22 & Relatório do v18 gravado (\texttt{medical\_metrics.txt}), com métricas de teste & --- \\
+        20:26:17 & \textbf{Teste avaliado} para o v18 e para os \textit{checkpoints} das sementes 7, 1 e 2 com reamostragem & 889 \\
+        20:29:30 & Registro escrito de uma regra multi-semente: ``a regra de decisão rejeita a reamostragem de FC (89,0 de média contra 89,8 sem ela)''; reamostragem desligada e v18b lançado & 924--925 \\
+        20:41 & Relatório do v18b gravado & --- \\
+        2026-11-21 & O autor escolhe o v18 pelo critério da divergência entre curvas & --- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Sobre a regra multi-semente que levou ao v18b:
+\begin{itemize}
+    \item \textbf{Ela só está escrita depois da avaliação no teste} (l.~924, contra l.~889). Os pareceres do revisor consultado durante a sessão estão criptografados no transcript e não podem ser lidos.
+    \item \textbf{Antes do teste, o registro escrito mostra a configuração com reamostragem escolhida} pela validação de uma única semente e treinada como ``treino final''.
+    \item \textbf{O ``89,0'' citado para a reamostragem não se reproduz} a partir de \nolinkurl{dados/af_seed_sweep.csv}: três dos quatro escores com reamostragem são parciais. O ``89,8'' da configuração sem reamostragem corresponde à média 89,76.
+\end{itemize}
+A regra é mantida aqui só como registro de como o v18b surgiu. Ela não é o critério da escolha final.
+
+\textbf{Teste externo (pendente).} A estimativa não enviesada do v18 virá de um teste externo, a ser executado em sessão separada. O protocolo já está definido:
+\begin{itemize}
+    \item \textbf{bases:} LTAFDB como principal e NSRDB para especificidade, reservadas e excluídas de qualquer treino, validação, calibração ou seleção;
+    \item \textbf{modelo:} v18 congelado (\textit{checkpoint} \texttt{3e9f58c3\ldots}, INT8 \texttt{4EBF3FF6}, $\tau=+0{,}1495$ fixo);
+    \item \textbf{regras:} pré-registro datado antes da execução, avaliação única e relato do resultado mesmo que pior que o teste interno.
+\end{itemize}
+Esse teste não foi executado nesta documentação e não foi descartado: é trabalho pendente e consta da matriz de pendências.
+
+\section{Resultados: v17b, v18b e v18}\label{ml:sec:fa_it_resultados}
+
+A Tabela~\ref{ml:tab:fa_resumo} compara os três modelos. Na parte superior, as métricas de teste estão no limiar calibrado $\tau$ de cada modelo. Na parte inferior, treino, validação e teste usam o mesmo protocolo, com decisão $z \ge 0$. As Tabelas~\ref{ml:tab:fa_pp_val} e~\ref{ml:tab:fa_pp_teste} detalham os resultados por paciente.
+
+\begin{table}[htpb]
+    \centering
+    \caption{v17b, v18b e v18. Superior: teste no limiar calibrado (cabeçalho de \texttt{medical\_metrics.txt}). Inferior: protocolo idêntico nos três conjuntos (EMA, \texttt{eval()}, ECG1 limpo, $z \ge 0$). v17b inferior: medido por \texttt{scripts/af\_avalia\_checkpoints.py}; v18b e v18: relatório gravado, reproduzido pelo mesmo \textit{script}.}
+    \label{ml:tab:fa_resumo}
+    \footnotesize
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{llrrr}
+        \toprule
+        & & \textbf{v17b} & \textbf{v18b} & \textbf{v18} \\
+        \midrule
+        \multicolumn{2}{l}{$\tau$ (probabilidade)} & $+0{,}2697$ (0,567) & $+0{,}2925$ (0,573) & $+0{,}1495$ (0,537) \\
+        \multicolumn{2}{l}{Teste, $z\ge\tau$: G-Mean} & 88,43 & 86,21 & 89,07 \\
+        \multicolumn{2}{l}{\quad Se / Sp} & 95,94 / 81,50 & 90,94 / 81,73 & 93,16 / 85,17 \\
+        \multicolumn{2}{l}{\quad AUC / Acc} & 97,08 / 87,29 & 93,47 / 85,42 & 95,64 / 88,37 \\
+        \midrule
+        Perda & treino / val / teste & 0,0585 / 1,7394 / 0,2377 & 0,1112 / 0,4738 / 0,2943 & 0,1219 / 0,2836 / 0,2601 \\
+        AUC & treino / val / teste & 99,83 / 78,93 / 97,08 & 99,62 / 96,26 / 93,47 & 99,52 / 97,30 / 95,64 \\
+        Acc. bal. & treino / val / teste & 98,76 / 78,92 / 87,21 & 97,36 / 82,83 / 87,03 & 97,37 / 90,97 / 89,04 \\
+        \multicolumn{2}{l}{Escore de seleção $S$ (época)} & não registrado & 86,36 (65) & 90,32 (61) \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+\begin{table}[htpb]
+    \centering
+    \caption{Validação por paciente, decisão $z \ge \tau$ de cada modelo. Fonte: \nolinkurl{dados/af_avalia_checkpoints.txt}; v18b e v18 iguais a \texttt{medical\_metrics.txt}.}
+    \label{ml:tab:fa_pp_val}
+    \footnotesize
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lrrccc}
+        \toprule
+        \textbf{Paciente} & \textbf{FA} & \textbf{N} & \textbf{v17b: AUC / Se / Sp} & \textbf{v18b: AUC / Se / Sp} & \textbf{v18: AUC / Se / Sp} \\
+        \midrule
+        04015 & 6 & 800 & 99,85 / 100,00 / 90,00 & 99,98 / 100,00 / 95,50 & 100,00 / 100,00 / 94,62 \\
+        04043 & 243 & 800 & 43,45 / 100,00 / 0,12 & 87,51 / 98,35 / 14,38 & 91,93 / 97,94 / 66,00 \\
+        04126 & 49 & 800 & 99,89 / 100,00 / 94,12 & 100,00 / 100,00 / 99,25 & 100,00 / 100,00 / 97,12 \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+\begin{table}[htpb]
+    \centering
+    \caption{Teste por paciente, decisão $z \ge \tau$ de cada modelo. Fonte: idem à Tabela~\ref{ml:tab:fa_pp_val}.}
+    \label{ml:tab:fa_pp_teste}
+    \footnotesize
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lrrccc}
+        \toprule
+        \textbf{Paciente} & \textbf{FA} & \textbf{N} & \textbf{v17b: AUC / Se / Sp} & \textbf{v18b: AUC / Se / Sp} & \textbf{v18: AUC / Se / Sp} \\
+        \midrule
+        04048 & 7 & 1000 & 99,71 / 100,00 / 83,20 & 99,34 / 100,00 / 95,30 & 99,60 / 100,00 / 94,90 \\
+        04746 & 779 & 684 & 99,47 / 98,97 / 100,00 & 100,00 / 99,10 / 100,00 & 100,00 / 99,23 / 100,00 \\
+        05121 & 908 & 520 & 96,20 / 90,53 / 96,73 & 97,74 / 75,88 / 97,31 & 97,23 / 82,16 / 96,73 \\
+        06995 & 689 & 775 & 98,01 / 100,00 / 33,94 & 96,94 / 100,00 / 14,97 & 97,17 / 100,00 / 34,58 \\
+        08219 & 276 & 1000 & 98,75 / 94,93 / 96,10 & 99,55 / 94,57 / 99,30 & 99,50 / 94,93 / 98,50 \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+Leitura dos resultados:
+\begin{itemize}
+    \item \textbf{A mudança do v17b para o v18 está na validação, não no teste.} A perda de validação cai de 1,7394 para 0,2836, a AUC de validação sobe de 78,93 para 97,30 e o 04043 passa de Sp~0,12\% para 66,00\%. No teste, o G-Mean no limiar calibrado varia de 88,43 para 89,07, e a AUC de teste cai de 97,08 para 95,64.
+    \item \textbf{O v18b tem teste pior que o v17b} (G-Mean 86,21, AUC 93,47).
+    \item \textbf{Essas diferenças estão dentro da variação entre sementes.} Com uma execução de \texttt{train.py} por configuração, não se pode atribuí-las ao protocolo.
+    \item \textbf{O 06995 continua sendo o principal erro no teste} nos três modelos: Sp de 14,97\% a 34,58\%, com Se de 100\%. A AUC desse paciente é alta (96,94--98,01), ou seja, as janelas normais têm logit menor que as de FA, mas acima do limiar. A causa não foi medida. A FC não explica esse caso por si só: a FC normal mediana do 06995 é 84 bpm (Seção~\ref{ml:sec:fa_it_fc}).
+\end{itemize}
+
+As métricas INT8 do v18 e a equivalência \textit{bit-exata} estão no Capítulo~6.

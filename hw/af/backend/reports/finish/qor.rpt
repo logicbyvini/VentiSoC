@@ -1,0 +1,72 @@
+Information: Timer using 8 threads
+Timing Update Started(Full_timing_update) : updateCount: 1 / Mem-peak : 1357 MB / Date: Wed Nov 18 04:33:34 2026
+
+Timing Update Completed: Mem-peak: 1357 MB / Date: Wed Nov 18 04:33:34 2026
+
+****************************************
+Report : qor
+        -summary
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Wed Nov 18 04:33:34 2026
+****************************************
+Information: Corner typ: no PVT mismatches. (PVT-032)
+Information: The stitching and editing of coupling caps is turned ON for design 'afib_target_top.nlib:afib_target_top/finish.design'. (TIM-125)
+Information: Design afib_target_top has 4077 nets, 0 global routed, 4075 detail routed. (NEX-024)
+Information: The RC mode used is DR for design 'afib_target_top'. (NEX-022)
+---extraction options---
+Corner: typ
+ late_cap_scale                : 1
+ late_res_scale                : 1
+ late_ccap_scale               : 1
+ early_cap_scale               : 1
+ early_res_scale               : 1
+ early_ccap_scale              : 1
+Global options:
+ late_ccap_threshold       : 3 fF
+ late_ccap_ratio           : 0.03
+ reference_direction       : use_from_tluplus
+ real_metalfill_extraction : none
+ virtual_shield_extraction : true
+---app options---
+ host.max_cores                   : 8
+ extract.connect_open           : true
+ extract.enable_coupling_cap    : true
+Extracting design: afib_target_top 
+Information: coupling capacitance is created explicitly. (NEX-029)
+Information: 4075 nets are successfully extracted. (NEX-028)
+Warning: Advanced receiver model has not been enabled for detailed routed design. (TIM-204)
+Information: Update timing completed net estimation for all the timing graph nets (TIM-111)
+Information: Net estimation statistics: timing graph nets = 4075, routed nets = 4075, across physical hierarchy nets = 0, parasitics cached nets = 4075, delay annotated nets = 0, parasitics annotated nets = 0, multi-voltage nets = 0. (TIM-112)
+************************************************************
+Timer Settings:
+Delay Calculation Style:                   auto
+Signal Integrity Analysis:                 enabled
+Timing Window Analysis:                    enabled
+Advanced Waveform Propagation:             disabled
+Variation Type:                            fixed_derate
+Clock Reconvergence Pessimism Removal:     disabled
+Advanced Receiver Model:                   disabled
+LLE:                                       disabled
+ML Acceleration:                           off
+Smart Arc Optimization:                    disabled
+************************************************************
+Information: Timer using 'SI, Timing Window Analysis'. (TIM-050)
+
+Timing
+---------------------------------------------------------------------------
+Context                                 WNS            TNS            NVE
+---------------------------------------------------------------------------
+func_typ           (Setup)            39.20           0.00              0
+Design             (Setup)            39.20           0.00              0
+
+func_typ           (Hold)              0.00           0.00              0
+Design             (Hold)              0.00           0.00              0
+---------------------------------------------------------------------------
+
+Miscellaneous
+---------------------------------------------------------------------------
+Cell Area (netlist):                           8641.81
+Cell Area (netlist and physical only):        15553.82
+Nets with DRC Violations:        0
+1

@@ -1,0 +1,196 @@
+Command: <home>/Projetos/VentiSoC/hw/af_soc_v18/build/simv +UVM_TESTNAME=afib_golden_ecg +ntb_random_seed=5 +UVM_VERBOSITY=UVM_LOW +AFIB_VEC_DIR=<scratch>/fw_tb_vectors -cm line+cond+fsm+tgl+branch+assert -cm_dir <home>/Projetos/VentiSoC/hw/af_soc_v18/build/cov.vdb -cm_name afib_golden_ecg_5 -l sim.log
+Chronologic VCS simulator copyright 1991-2025
+Contains Synopsys proprietary information.
+Compiler version X-2025.06-SP2_Full64; Runtime version X-2025.06-SP2_Full64;  Nov 21 02:43 2026
+UVM_INFO /opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_root.svh(446) @ 0: reporter [UVM/RELNOTES] 
+  ***********       IMPORTANT RELEASE NOTES         ************
+
+  This implementation of the UVM Library deviates from the 1800.2-2020
+  standard.  See the DEVIATIONS.md file contained in the release
+  for more details.
+
+----------------------------------------------------------------
+Accellera:1800.2-2020:UVM:1.1.Synopsys
+
+All copyright owners for this kit are listed in NOTICE.txt
+All Rights Reserved Worldwide
+----------------------------------------------------------------
+
+      (Specify +UVM_NO_RELNOTES to turn off this notice)
+
+UVM_INFO @ 0: reporter [RNTST] Running test afib_golden_ecg...
+UVM_INFO ./tb/test/afib_base_test.sv(67) @ 0: uvm_test_top [TEST] env cfg: vec_dir=<scratch>/fw_tb_vectors m2_xcheck=1 stop_on_mismatch=0 expect_open_window=0 min_results=32 | agent cfg: active=UVM_ACTIVE first_bit_offset=0 rst_sync_stages=2 probe_vif=yes
+UVM_INFO ./tb/env/afib_scoreboard.sv(91) @ 0: uvm_test_top.env.sb [TP23] parameter hash RTL == M2 == 4ebf3ff6
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 850000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 24401800000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 24658550000: uvm_test_top.env.sb [SB] window 0 win_000 [firmware] PASS: logit=8859 pred=1 (M1:<scratch>/fw_tb_vectors/win_000)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 49135300000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 49392050000: uvm_test_top.env.sb [SB] window 1 win_001 [firmware] PASS: logit=1577 pred=1 (M1:<scratch>/fw_tb_vectors/win_001)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 73771900000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 74028650000: uvm_test_top.env.sb [SB] window 2 win_002 [firmware] PASS: logit=9591 pred=1 (M1:<scratch>/fw_tb_vectors/win_002)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 98399500000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 98656250000: uvm_test_top.env.sb [SB] window 3 win_003 [firmware] PASS: logit=-5831 pred=0 (M1:<scratch>/fw_tb_vectors/win_003)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 123025100000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 123281850000: uvm_test_top.env.sb [SB] window 4 win_004 [firmware] PASS: logit=13642 pred=1 (M1:<scratch>/fw_tb_vectors/win_004)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 147695200000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 147951950000: uvm_test_top.env.sb [SB] window 5 win_005 [firmware] PASS: logit=-8591 pred=0 (M1:<scratch>/fw_tb_vectors/win_005)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 172421900000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 172678650000: uvm_test_top.env.sb [SB] window 6 win_006 [firmware] PASS: logit=3208 pred=1 (M1:<scratch>/fw_tb_vectors/win_006)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 197045600000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 197302350000: uvm_test_top.env.sb [SB] window 7 win_007 [firmware] PASS: logit=-9191 pred=0 (M1:<scratch>/fw_tb_vectors/win_007)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 221665900000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 221922650000: uvm_test_top.env.sb [SB] window 8 win_008 [firmware] PASS: logit=4333 pred=1 (M1:<scratch>/fw_tb_vectors/win_008)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 246304800000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 246561550000: uvm_test_top.env.sb [SB] window 9 win_009 [firmware] PASS: logit=-13875 pred=0 (M1:<scratch>/fw_tb_vectors/win_009)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 271015400000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 271272150000: uvm_test_top.env.sb [SB] window 10 win_010 [firmware] PASS: logit=16572 pred=1 (M1:<scratch>/fw_tb_vectors/win_010)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 295653100000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 295909850000: uvm_test_top.env.sb [SB] window 11 win_011 [firmware] PASS: logit=-3316 pred=0 (M1:<scratch>/fw_tb_vectors/win_011)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 320372400000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 320629150000: uvm_test_top.env.sb [SB] window 12 win_012 [firmware] PASS: logit=5081 pred=1 (M1:<scratch>/fw_tb_vectors/win_012)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 345034200000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 345290950000: uvm_test_top.env.sb [SB] window 13 win_013 [firmware] PASS: logit=-3542 pred=0 (M1:<scratch>/fw_tb_vectors/win_013)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 369708500000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 369965250000: uvm_test_top.env.sb [SB] window 14 win_014 [firmware] PASS: logit=7074 pred=1 (M1:<scratch>/fw_tb_vectors/win_014)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 394339300000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 394596050000: uvm_test_top.env.sb [SB] window 15 win_015 [firmware] PASS: logit=-12403 pred=0 (M1:<scratch>/fw_tb_vectors/win_015)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 419046200000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 419302950000: uvm_test_top.env.sb [SB] window 16 win_016 [firmware] PASS: logit=1071 pred=1 (M1:<scratch>/fw_tb_vectors/win_016)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 443651000000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 443907750000: uvm_test_top.env.sb [SB] window 17 win_017 [firmware] PASS: logit=-8154 pred=0 (M1:<scratch>/fw_tb_vectors/win_017)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 468364600000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 468621350000: uvm_test_top.env.sb [SB] window 18 win_018 [firmware] PASS: logit=5175 pred=1 (M1:<scratch>/fw_tb_vectors/win_018)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 493102800000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 493359550000: uvm_test_top.env.sb [SB] window 19 win_019 [firmware] PASS: logit=-14212 pred=0 (M1:<scratch>/fw_tb_vectors/win_019)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 517745000000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 518001750000: uvm_test_top.env.sb [SB] window 20 win_020 [firmware] PASS: logit=4626 pred=1 (M1:<scratch>/fw_tb_vectors/win_020)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 542420700000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 542677450000: uvm_test_top.env.sb [SB] window 21 win_021 [firmware] PASS: logit=3098 pred=1 (M1:<scratch>/fw_tb_vectors/win_021)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 567058400000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 567315150000: uvm_test_top.env.sb [SB] window 22 win_022 [firmware] PASS: logit=10396 pred=1 (M1:<scratch>/fw_tb_vectors/win_022)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 591709400000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 591966150000: uvm_test_top.env.sb [SB] window 23 win_023 [firmware] PASS: logit=-4070 pred=0 (M1:<scratch>/fw_tb_vectors/win_023)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 616355700000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 616612450000: uvm_test_top.env.sb [SB] window 24 win_024 [firmware] PASS: logit=6214 pred=1 (M1:<scratch>/fw_tb_vectors/win_024)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 641045100000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 641301850000: uvm_test_top.env.sb [SB] window 25 win_025 [firmware] PASS: logit=-11816 pred=0 (M1:<scratch>/fw_tb_vectors/win_025)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 665652000000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 665908750000: uvm_test_top.env.sb [SB] window 26 win_026 [firmware] PASS: logit=1959 pred=1 (M1:<scratch>/fw_tb_vectors/win_026)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 690284500000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 690541250000: uvm_test_top.env.sb [SB] window 27 win_027 [firmware] PASS: logit=-6458 pred=0 (M1:<scratch>/fw_tb_vectors/win_027)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 714945900000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 715202650000: uvm_test_top.env.sb [SB] window 28 win_028 [firmware] PASS: logit=-5468 pred=0 (M1:<scratch>/fw_tb_vectors/win_028)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 739575400000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 739832150000: uvm_test_top.env.sb [SB] window 29 win_029 [firmware] PASS: logit=-3426 pred=0 (M1:<scratch>/fw_tb_vectors/win_029)
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 764277000000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_TYPICAL
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 764533750000: uvm_test_top.env.sb [SB] window 30 win_030 [firmware] PASS: logit=10276 pred=1 (M1:<scratch>/fw_tb_vectors/win_030)
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 789229450000: uvm_test_top.env.sb [SB] window 31 win_031 [firmware] PASS: logit=1081 pred=1 (M1:<scratch>/fw_tb_vectors/win_031)
+UVM_INFO ./tb/agent/afib_driver.sv(210) @ 789234450000: uvm_test_top.env.agent.drv [DRV] items=48000 injected_resets=0 busy_violation_cycles=0
+UVM_INFO ./tb/agent/afib_monitor.sv(155) @ 789234450000: uvm_test_top.env.agent.mon [MON] accepted samples=48000 results=32 resets=0
+UVM_INFO ./tb/env/afib_cov.sv(369) @ 789234450000: uvm_test_top.env.cov [COV_REPORT] 
+  ---------------- AFIB FUNCTIONAL COVERAGE ----------------
+  cg_input      :  90.00 %
+  cg_fsm        :  75.00 %
+  cg_acc        :  71.67 %
+  cg_requant    :  91.11 %
+  cg_pool       : 100.00 %
+  cg_boundary   : 100.00 %
+  cg_gap        :  58.33 %
+  cg_classifier :  80.00 %
+  cg_protocol   :  16.67 %
+  cg_power      :  66.67 %
+  (per-test numbers; sign-off coverage is the merged regression database)
+  ----------------------------------------------------------
+UVM_INFO ./tb/env/afib_probe_monitor.sv(154) @ 789234450000: uvm_test_top.env.probe_mon [PMON] checkpoints published=587712
+UVM_INFO ./tb/env/afib_scoreboard.sv(359) @ 789234450000: uvm_test_top.env.sb [SB_REPORT] 
+  ---------------- AFIB SCOREBOARD ----------------
+  accepted samples     : 48000
+  windows pass / fail  : 32 / 0  (file 32, dpi 0)
+  windows aborted      : 0 (full 0)
+  CP0 ok / err         : 48000 / 0
+  CP1 compared / err    : 192000 / 0
+  CP2 compared / err    : 64000 / 0
+  CP3 compared / err    : 127488 / 0
+  CP4 compared / err    : 42496 / 0
+  CP5 compared / err    : 84480 / 0
+  CP6 compared / err    : 28160 / 0
+  CP7 compared / err    : 512 / 0
+  CP8 compared / err    : 32 / 0
+  CP9 compared / err    : 32 / 0
+  discarded conv outs  : 1024 (SPEC-18, not compared)
+  max busy per sample  : 855 cycles (bound 855)
+  max busy end-of-win  : 2575 cycles (bound 5535)
+  ------------------------------------------------
+UVM_INFO ./tb/test/afib_base_test.sv(153) @ 789234450000: uvm_test_top [RESULT] ** TEST PASSED ** afib_golden_ecg
+UVM_INFO /opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_report_server.svh(904) @ 789234450000: reporter [UVM/REPORT/SERVER] 
+--- UVM Report Summary ---
+
+** Report counts by severity
+UVM_INFO :   74
+UVM_WARNING :    0
+UVM_ERROR :    0
+UVM_FATAL :    0
+** Report counts by id
+[COV_REPORT]     1
+[DRV]     1
+[MON]     1
+[PMON]     1
+[RESULT]     1
+[RNTST]     1
+[SB]    32
+[SB_REPORT]     1
+[SEQ]    32
+[TEST]     1
+[TP23]     1
+[UVM/RELNOTES]     1
+
+$finish called from file "/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_root.svh", line 584.
+$finish at simulation time         789234450000
+"./rtl/fsm.sv", 466: tb_afib_top.dut.u_fsm.FSM_IDLE_SHIFT_C, 7892344 attempts, 48000 match
+"./rtl/fsm.sv", 467: tb_afib_top.dut.u_fsm.FSM_SHIFT_MAC_C, 7892344 attempts, 47936 match
+"./rtl/fsm.sv", 468: tb_afib_top.dut.u_fsm.FSM_SHIFT_IDLE_C, 7892344 attempts, 64 match
+"./rtl/fsm.sv", 469: tb_afib_top.dut.u_fsm.FSM_SHIFT_STALL_C, 7892344 attempts, 0 match
+"./rtl/fsm.sv", 470: tb_afib_top.dut.u_fsm.FSM_MAC_PROC_C, 7892344 attempts, 405024 match
+"./rtl/fsm.sv", 471: tb_afib_top.dut.u_fsm.FSM_PROC_MAC_C, 7892344 attempts, 356896 match
+"./rtl/fsm.sv", 472: tb_afib_top.dut.u_fsm.FSM_PROC_IDLE_C, 7892344 attempts, 47904 match
+"./rtl/fsm.sv", 473: tb_afib_top.dut.u_fsm.FSM_PROC_FLUSH_C, 7892344 attempts, 192 match
+"./rtl/fsm.sv", 474: tb_afib_top.dut.u_fsm.FSM_FLUSH_MAC_C, 7892344 attempts, 192 match
+"./rtl/fsm.sv", 475: tb_afib_top.dut.u_fsm.FSM_PROC_TX_C, 7892344 attempts, 32 match
+"./rtl/fsm.sv", 476: tb_afib_top.dut.u_fsm.FSM_TX_IDLE_C, 7892344 attempts, 32 match
+"./rtl/fsm.sv", 477: tb_afib_top.dut.u_fsm.FSM_CASCADE_L3_C, 7892344 attempts, 5248 match
+"./rtl/fsm.sv", 479: tb_afib_top.dut.u_fsm.FSM_VALID_BUSY_C, 7892344 attempts, 0 match
+"./tb/afib_dv_bind.sv", 201: tb_afib_top.dut.u_dv_bind.SVA_BUSY_IDLE_C, 7892344 attempts, 32 match
+"./tb/afib_dv_bind.sv", 205: tb_afib_top.dut.u_dv_bind.SVA_IDLE_WAKE_C, 7892344 attempts, 48000 match
+"./tb/afib_dv_bind.sv", 210: tb_afib_top.dut.u_dv_bind.SVA_SHIFT_ENTRY_C, 7892344 attempts, 48000 match
+"./tb/afib_dv_bind.sv", 215: tb_afib_top.dut.u_dv_bind.SVA_DESER_STABLE_C, 7892344 attempts, 0 match
+"./tb/afib_dv_bind.sv", 220: tb_afib_top.dut.u_dv_bind.SVA_NO_CNT_CHG_BUSY_C, 7892344 attempts, 0 match
+"./tb/afib_dv_bind.sv", 228: tb_afib_top.dut.u_dv_bind.SVA_SHIFT_LEN_C, 7892344 attempts, 48000 match
+"./tb/afib_dv_bind.sv", 233: tb_afib_top.dut.u_dv_bind.SVA_SHIFT_LEN_STALL_C, 7892344 attempts, 0 match
+"./tb/afib_dv_bind.sv", 239: tb_afib_top.dut.u_dv_bind.SVA_MAC_DEPTH_C, 7892344 attempts, 84992 match
+"./tb/afib_dv_bind.sv", 243: tb_afib_top.dut.u_dv_bind.SVA_ACC_CLR_C, 7892344 attempts, 404877 match
+"./tb/afib_dv_bind.sv", 248: tb_afib_top.dut.u_dv_bind.SVA_ACC_IDLE_ZERO_C, 7892344 attempts, 48000 match
+"./tb/afib_dv_bind.sv", 257: tb_afib_top.dut.u_dv_bind.SVA_ACC_NO_WRAP_C, 7892344 attempts, 2309049 match
+"./tb/afib_dv_bind.sv", 263: tb_afib_top.dut.u_dv_bind.SVA_REQ_SAT_C, 7892344 attempts, 18 match
+"./tb/afib_dv_bind.sv", 267: tb_afib_top.dut.u_dv_bind.SVA_RELU_C, 7892344 attempts, 1999 match
+"./tb/afib_dv_bind.sv", 276: tb_afib_top.dut.u_dv_bind.SVA_VALID_OUT_PULSE_C, 7892344 attempts, 32 match
+"./tb/afib_dv_bind.sv", 280: tb_afib_top.dut.u_dv_bind.SVA_PRED_QUAL_C, 7892344 attempts, 18 match
+"./tb/afib_dv_bind.sv", 285: tb_afib_top.dut.u_dv_bind.SVA_ONE_PER_WIN_C, 7892344 attempts, 32 match
+"./tb/afib_dv_bind.sv", 294: tb_afib_top.dut.u_dv_bind.SVA_RST_VALUES_C, 7892344 attempts, 5 match
+"./tb/afib_dv_bind.sv", 298: tb_afib_top.dut.u_dv_bind.SVA_OUT_KNOWN_C, 7892344 attempts, 7661440 match
+"./tb/afib_dv_bind.sv", 303: tb_afib_top.dut.u_dv_bind.SVA_CG_IDLE_C, 7892344 attempts, 230898 match
+"./tb/afib_dv_bind.sv", 308: tb_afib_top.dut.u_dv_bind.SVA_CG_GATED_C, 7892344 attempts, 48000 match
+"./tb/afib_dv_bind.sv", 313: tb_afib_top.dut.u_dv_bind.SVA_SAMPLE_LAT_C, 7892344 attempts, 5248 match
+"./tb/afib_dv_bind.sv", 314: tb_afib_top.dut.u_dv_bind.SVA_SAMPLE_LAT_EOW_C, 7892344 attempts, 32 match
+"./rtl/out_reg.sv", 93: tb_afib_top.dut.u_out_reg.OR_PRED_AFIB_C, 7892344 attempts, 18 match
+"./rtl/out_reg.sv", 94: tb_afib_top.dut.u_out_reg.OR_PRED_NORMAL_C, 7892344 attempts, 14 match
+"./rtl/folded_mac.sv", 294: tb_afib_top.dut.u_folded_mac.FM_SAT_POS_C, 7661440 attempts, 18 match
+"./rtl/folded_mac.sv", 295: tb_afib_top.dut.u_folded_mac.FM_RELU_NEG_C, 7661440 attempts, 203308 match
+"./rtl/folded_mac.sv", 296: tb_afib_top.dut.u_folded_mac.FM_POOL3_C, 7661440 attempts, 28160 match
+
+---------------------------------------------------------------------------
+VCS Coverage Metrics: during simulation line, cond, FSM, branch, tgl was monitored
+---------------------------------------------------------------------------
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 789234450000 ps
+CPU Time:    567.080 seconds;       Data structure size:   0.6Mb
+Sat Nov 21 02:53:13 2026

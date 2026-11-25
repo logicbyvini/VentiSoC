@@ -1,0 +1,10 @@
+Cronômetro da E6 (item 15), gerado por doc/ml_spec/scripts/cronometro_target_hw_v2.py
+ambiente: torch 2.12.1+cu130, threads 8, x86_64, 2026-11-22T14:50:48-0300
+tamanhos (de contagens_v2.json): maior treino p500 = 41273 (val=fold1); maior treino p1000 = 20688; maior validação p1000 = 5473
+parâmetros do denso: 11859
+época 1: t_treino = 10.2 s, t_aval = 1.7 s
+época 2 (só informativa): t_treino = 8.3 s, t_aval = 1.8 s
+T105 = 105 × 20 × (10.2 + 1.7) s = 6.94 h  (limite 10 h)
+T35  = 35 × 20 × (10.2 + 1.7) s = 2.31 h  (informativo)
+denso, informativo: 15 rodadas × 60 épocas = 2.97 h (máximo, sem early stopping)
+decisão pela regra do PROTOCOLO §12.1: rodar 105 fine-tunes

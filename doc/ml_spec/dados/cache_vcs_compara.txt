@@ -1,0 +1,52 @@
+# cache_vcs_compara.py: pendencia 1 do handoff_cap7 §8 (gerado; nao editar)
+
+== fe_rerun (hw/af/frontend, build limpo no HEAD) x evidencias/regress_v18 ==
+  HEAD da copia: e3f5754109ad69cd847fceda8734b951df38592e (doc/ml_spec/evidencias/cache_vcs/fe_rerun/HEAD.txt:1)
+  original: 57/57 PASS (doc/ml_spec/evidencias/regress_v18/regress.log, 57 linhas)
+  re-rodada: 57/57 PASS (doc/ml_spec/evidencias/cache_vcs/fe_rerun/regress.log; 'passed:' em doc/ml_spec/evidencias/cache_vcs/fe_rerun/make_stdout.log:579)
+  OK    mesmos 57 pares teste x semente
+  OK    mesmo resultado em cada par
+  OK    9 runs ECG com CLIN_VEC_DIR absoluto: ['/home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/src/tb_vectors']
+  OK    UVM_ERROR, UVM_FATAL e placar (pass/fail, file, dpi) iguais nos 57 sim.log
+  urg bruto: original '70.70  39.11  59.51  94.27  66.67  40.06 100.00  95.25' (doc/ml_spec/evidencias/regress_v18/urg_dashboard_raw.txt:14); re-rodada '70.70  39.11  59.51  94.27  66.67  40.06 100.00  95.25' (doc/ml_spec/evidencias/cache_vcs/fe_rerun/urg_dashboard_raw.txt:14)
+  OK    linha Total Coverage Summary (bruto) identica; GROUP = 95.25
+  urg waived: original '70.80  39.11  59.51  94.27  66.67  40.06 100.00  95.97' (doc/ml_spec/evidencias/regress_v18/urg_dashboard_waived.txt:14); re-rodada '70.80  39.11  59.51  94.27  66.67  40.06 100.00  95.97' (doc/ml_spec/evidencias/cache_vcs/fe_rerun/urg_dashboard_waived.txt:14)
+  OK    linha Total Coverage Summary (waived) identica; GROUP = 95.97
+
+== soc_rerun (hw/af_soc_v18, build limpo no HEAD) x phase2_uvm_regress_stdout.log ==
+  original: passed 57/57 (sw/af_v18/reports/local_logs/phase2_uvm_regress_stdout.log:579)
+  re-rodada: passed 57/57 (doc/ml_spec/evidencias/cache_vcs/soc_rerun/make_stdout.log:579)
+  OK    mesmos 57 pares teste x semente
+  OK    mesmo resultado em cada par
+  vetores ECG: original em staging/v18/tb_vectors, re-rodada em src/tb_vectors (byte-identicos, diff -rq)
+  OK    gerador: 'FC extreme: acc_fc=+50638, top-5% edge +99379 -> NOT reached, window skipped' (sw/af_v18/reports/local_logs/phase2_uvm_regress_stdout.log:2) = (doc/ml_spec/evidencias/cache_vcs/soc_rerun/make_stdout.log:2)
+  OK    gerador: 'hash32=4EBF3FF6 ok | 19 windows' (sw/af_v18/reports/local_logs/phase2_uvm_regress_stdout.log:3) = (doc/ml_spec/evidencias/cache_vcs/soc_rerun/make_stdout.log:3)
+  OK    UVM_ERROR 0 e UVM_FATAL 0 nos 57 sim.log
+
+== n1: RTL v18 + afib_params.h v17b no DPI (Makefile do HEAD) ==
+  57/57 FAIL (doc/ml_spec/evidencias/cache_vcs/n1/regress.log)
+  OK    previsto 57 FAIL, 0 PASS, 0 INFRA
+  exemplo: doc/ml_spec/evidencias/cache_vcs/n1/runs/afib_golden_ecg_1.sim.log:21: [TP23] afib_params.h hash 942d22c3 != RTL AFIB_PARAM_HASH32 4ebf3ff6: RTL and M2 come from different exports
+  OK    TP23 uvm_fatal 942d22c3 != 4ebf3ff6 e UVM_FATAL 1 nos 57
+
+== n2: afib_params.h com AFIB_B_FC -1991 -> -1990, hash mantido ==
+  12 PASS / 45 FAIL (doc/ml_spec/evidencias/cache_vcs/n2/regress.log)
+  OK    previsto 12 PASS (4 testes sem janela x 3) e 45 FAIL
+  exemplo: doc/ml_spec/evidencias/cache_vcs/n2/runs/afib_smoke_zero_window_1.sim.log:31: UVM_ERROR ./tb/env/afib_scoreboard.sv(277) @ 24092850000: uvm_test_top.env.sb [SB_M1M2] win_000: M1 != M2 at CP8 logit: -8317 vs -8316
+  mensagens CP8 RTL x M2 (modo DPI): 63; M1 x M2 no CP8 (modo arquivo): 240
+  OK    nos 45 FAIL: erro no CP8 com delta exato +1, nenhum erro em CP1-CP7, TP23 sem erro
+
+== n0: Makefile pre-fix (6a1de59^); build com svh v17b, troca para v18, regress ==
+  0/57 PASS (doc/ml_spec/evidencias/cache_vcs/n0/regress.log)
+  comp.log da 2a compilacao (v18): afib_ref_model.c recompilado: nao (objeto reaproveitado)
+  OK    previsto 0/57, todos FAIL (reproduz o 0/57 historico)
+  OK    o DPI NAO e recompilado depois da troca de params (mecanismo do bug)
+  OK    TP23 uvm_fatal 942d22c3 != 4ebf3ff6 nos 57
+
+== n0c: Makefile do HEAD (controle); build com svh v17b, troca para v18, regress ==
+  57/57 PASS (doc/ml_spec/evidencias/cache_vcs/n0c/regress.log)
+  comp.log da 2a compilacao (v18): afib_ref_model.c recompilado: sim, doc/ml_spec/evidencias/cache_vcs/n0c/comp.log:481
+  OK    previsto 57/57
+  OK    o DPI e recompilado depois da troca de params
+
+RESULTADO: TODAS AS CONFERENCIAS PASSARAM

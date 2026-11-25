@@ -1,0 +1,34 @@
+  win_000  conv2/ACC_TOP5  ch 0 pos   2  acc2 +43701  edge +43672  OK
+  win_001  conv2/ACC_TOP5  ch 0 pos   3  acc2 +43727  edge +43672  OK
+  win_002  conv2/ACC_TOP5  ch 0 pos 496  acc2 +43727  edge +43672  OK
+  win_003  conv2/ACC_TOP5  ch 0 pos 100  acc2 +43727  edge +43672  OK
+  win_004  conv2/ACC_TOP5  ch 0 pos 497  acc2 +43816  edge +43672  OK
+  win_005  conv2/ACC_LOW5  ch 4 pos   3  acc2 -71740  edge -71500  OK
+  win_006  conv2/ACC_LOW5  ch 4 pos 100  acc2 -71740  edge -71500  OK
+  win_007  conv2/ACC_LOW5  ch 4 pos 496  acc2 -71740  edge -71500  OK
+  win_008  conv2/ACC_LOW5  ch 4 pos   2  acc2 -71502  edge -71500  OK
+[gen_acc_witness_vectors] hash32=4EBF3FF6 | 9 windows -> /tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/bde93e17-e49d-456b-8426-adbbe3e8cf0b/scratchpad/accw/runs/frontend/hw/af/frontend/build/acc_witness_vectors
+== frontend (faf1e10aa925f626e5029ceac545cf37271469eb)
+UVM_INFO ./tb/env/afib_scoreboard.sv(91) @ 0: uvm_test_top.env.sb [TP23] parameter hash RTL == M2 == 4ebf3ff6
+UVM_INFO ./tb/test/afib_tests.sv(560) @ 216833850000: uvm_test_top [ACCW] 9 / 9 witness windows loaded, compared (RTL == M1 == M2) and passed
+  windows pass / fail  : 9 / 0  (file 9, dpi 0)
+  CP1 compared / err    : 54000 / 0
+  CP2 compared / err    : 18000 / 0
+  CP3 compared / err    : 35856 / 0
+  CP4 compared / err    : 11952 / 0
+  CP5 compared / err    : 23760 / 0
+  CP6 compared / err    : 7920 / 0
+  CP7 compared / err    : 144 / 0
+  CP8 compared / err    : 9 / 0
+  CP9 compared / err    : 9 / 0
+UVM_INFO ./tb/test/afib_base_test.sv(153) @ 216833850000: uvm_test_top [RESULT] ** TEST PASSED ** afib_acc_witness
+UVM_ERROR :    0
+UVM_FATAL :    0
+[ACCW]     1
+[TP23]     1
+conv2    auto_ACC_LOW5 4     1        
+conv2    auto_ACC_NEG  4923  1        
+conv2    auto_ACC_POS  31068 1        
+conv2    auto_ACC_TOP5 5     1        
+ 68.61  68.61     1      
+WAIVERS GUARD: 'tb/cov/afib_cov_waivers.el' is for [772D2AC1], svh is 4EBF3FF6: waivers NOT applied, only the raw report

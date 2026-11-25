@@ -1,0 +1,31 @@
+  Performance Metrics Report (v18_DualLead_ApplesToApples) 
+Tape-Out Status: APPROVED (GO FOR INT8 PTQ / TSMC 65nm RTL)
+Calibrated Threshold (Val Shrinkage): 0.537 (ASIC Bias Offset: -0.1495)
+Global Accuracy:  88.37%
+Global ROC-AUC:   95.64%
+Medical G-Mean:   89.07%  [Without offset @0.50: 88.88% (Sens 94.4% | Spec 83.7%)]
+F1-Score (AFib):  86.52%
+Sensitivity:      93.16% (Prevents False Negatives)
+Specificity:      85.17% (Prevents False Positives)
+Logit Z Range:    [Min: -8.02 | P01: -6.99 | P99: +4.63 | Max: +8.88]
+Confusion Matrix: [TP: 2477 | FP: 590 | TN: 3389 | FN: 182]
+
+Golden epoch 61: same protocol on every split (EMA, eval, clean ECG1, z >= 0)
+ Split     Loss     Acc  BalAcc     AUC
+ Train   0.1219   97.39   97.37   99.52
+   Val   0.2836   85.25   90.97   97.30
+  Test   0.2601   87.98   89.04   95.64
+
+Per-patient VALIDATION (threshold z >= +0.149)
+  Record  nAFib  nNorm     AUC    Sens    Spec     Acc
+   04015      6    800  100.00  100.00   94.62   94.67
+   04043    243    800   91.93   97.94   66.00   73.44
+   04126     49    800  100.00  100.00   97.12   97.29
+
+Per-patient TEST (threshold z >= +0.149)
+  Record  nAFib  nNorm     AUC    Sens    Spec     Acc
+   04048      7   1000   99.60  100.00   94.90   94.94
+   04746    779    684  100.00   99.23  100.00   99.59
+   05121    908    520   97.23   82.16   96.73   87.46
+   06995    689    775   97.17  100.00   34.58   65.37
+   08219    276   1000   99.50   94.93   98.50   97.73

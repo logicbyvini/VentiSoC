@@ -1,0 +1,228 @@
+% =============================================================================
+% Capítulo ML-3 — FA target_hw: especificação dos scripts
+% Estado do código lido em 2026-11-21 e versionado no commit e12525a3a5ea22558368f0539fc89a6354f81382
+% (tag af-v18, branch fpga-af-v18); hashes conferidos contra o commit (Tab. ml:tab:fa_hash_src).
+% Rastreabilidade: doc/ml_spec/rastreabilidade.md, seção "Capítulo 3".
+% =============================================================================
+\chapter{Fibrilação Atrial \texttt{target\_\allowbreak{}hw}: Especificação dos \textit{Scripts}}\label{ml:chap:fa_scripts}
+
+Este capítulo especifica os \textit{scripts} que geram o modelo \texttt{target\_\allowbreak{}hw} da FA, de \nolinkurl{ml/af/target_hw/src/}. Para cada arquivo, descreve propósito, entradas, saídas, argumentos com valores padrão e dependências. Também apresenta o fluxo de dados entre eles e a sequência de comandos que gerou o modelo v18 e o seu \textit{export} INT8, com os \textit{hashes} dos artefatos.
+
+\section{Estado do código documentado}\label{ml:sec:fa_src_estado}
+
+O código foi lido na árvore de trabalho em 2026-11-21. Nessa data, ele diferia do \textit{commit} anterior (\texttt{829c73a}, 2026-11-17): \texttt{train.py}, \texttt{dsp\_\allowbreak{}pipeline.py} e \texttt{export\_\allowbreak{}weights.py} tinham alterações não versionadas, e \texttt{export\_\allowbreak{}ecg\_\allowbreak{}vectors.py}, criado pela frente de trabalho de FPGA, não estava versionado.
+
+\textbf{Commit: \texttt{e12525a3a5ea2255\allowbreak{}8368f0539fc89a63\allowbreak{}54f81382}} (\textit{tag} anotada \texttt{af-v18}, \textit{branch} \texttt{fpga-af-v18}, 2026-11-21). Esse \textit{commit} versiona:
+\begin{itemize}
+    \item os \textit{scripts} da Tabela~\ref{ml:tab:fa_hash_src}, com \texttt{train.py} na configuração do v18 e \texttt{dsp\_\allowbreak{}pipeline.py} com o retrabalho de derivação e identificação de pacientes;
+    \item os \textit{checkpoints} do v17b, do v18b e do v18;
+    \item as pastas \nolinkurl{metrics/} e \nolinkurl{images/} e os \textit{logs} de treino do v18 e do v18b;
+    \item o \textit{export} em \nolinkurl{staging/v18/}.
+\end{itemize}
+Os \textit{hashes} SHA-256 das Tabelas~\ref{ml:tab:fa_hash_art} e~\ref{ml:tab:fa_hash_src} foram conferidos contra o conteúdo do \textit{commit}. Todos coincidem, com uma exceção prevista: o \texttt{train.py}, cujas duas linhas de configuração foram levadas do v18b para o v18 antes do \textit{commit} (Seção~\ref{ml:sec:fa_comandos}). A especificação deste capítulo vale para o conteúdo desse \textit{commit}.
+
+O ambiente de execução registrado é o ambiente \textit{conda} \texttt{spyder-env}, somente CPU, com PyTorch 2.12.1, NumPy 2.5.4, SciPy 1.18.1, WFDB 4.3.1 e scikit-learn 1.9.0.
+
+\section{Arquivos e responsabilidades}\label{ml:sec:fa_src_arquivos}
+
+\begin{table}[htpb]
+    \centering
+    \caption{\textit{Scripts} de \nolinkurl{ml/af/target_hw/src/}: propósito, entradas, saídas e interface. ``Módulo'' indica arquivo sem ponto de entrada próprio, usado por importação.}
+    \label{ml:tab:fa_src}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{4.6cm}}
+        \toprule
+        \textbf{Arquivo} & \textbf{Propósito} & \textbf{Entradas $\rightarrow$ saídas} & \textbf{Interface e padrões} \\
+        \midrule
+        \texttt{dsp\_\allowbreak{}pipeline.py} & Leitura da AFDB, rotulagem por anotação de ritmo, filtragem, reamostragem, janelamento, divisão por paciente & \nolinkurl{data/afdb-1.0.0} (baixa da PhysioNet o que faltar) $\rightarrow$ vetores \texttt{float32} $[N,1500]$ e rótulos & Módulo. \texttt{fetch\_\allowbreak{}inter\_\allowbreak{}patient\_\allowbreak{}data(target\_\allowbreak{}fs=60, window\_\allowbreak{}sec=25)}; \texttt{fetch\_\allowbreak{}auxiliary\_\allowbreak{}lead\_\allowbreak{}train\_\allowbreak{}data(channel=1)}; \texttt{TRAIN/VAL/TEST\_\allowbreak{}RECORDS}; limite de janelas por paciente e classe: 800 (treino e validação) e 1000 (teste) \\
+        \texttt{model.py} & Topologia \texttt{AFib\_\allowbreak{}ASIC} (3 blocos conv., GAP, FC) & --- & Módulo. \texttt{AFib\_\allowbreak{}ASIC(dropout\_\allowbreak{}rate)} \\
+        \texttt{train.py} & Treinamento, seleção da época e calibração de $\tau$ na validação; relatório no teste & Saídas de \texttt{dsp\_\allowbreak{}pipeline} $\rightarrow$ \nolinkurl{weights/<tag>/afib_golden_model.pth}; \nolinkurl{metrics/<tag>/} (\texttt{medical\_\allowbreak{}metrics.txt}, \texttt{training\_\allowbreak{}history.json}, figuras); \nolinkurl{images/<tag>/} & Sem argumentos de linha de comando. Parâmetros nas classes \texttt{Config} (otimização, perda, EMA, calibração) e \texttt{Protocol} (dados e avaliação); \texttt{Config.VERSION\_\allowbreak{}TAG} define \texttt{<tag>}. Padrões no \textit{commit} \texttt{e12525a}: tag \texttt{v18\_\allowbreak{}DualLead\_\allowbreak{}ApplesToApples}, \texttt{RATE\_\allowbreak{}RESAMPLE\_\allowbreak{}PROB}~=~0,5 (configuração do v18) \\
+        \texttt{export\_\allowbreak{}weights.py} & \textit{Folding} de BN, quantização INT8, prova de não \textit{overflow} em 21~bits, cabeçalhos de parâmetros, vetores de teste, métricas FP32 $\times$ INT8 & \nolinkurl{weights/<tag>/afib_golden_model.pth} + \texttt{dsp\_\allowbreak{}pipeline} $\rightarrow$ \texttt{afib\_\allowbreak{}params.svh}, \texttt{afib\_\allowbreak{}params.h}, \nolinkurl{tb_vectors/} & \texttt{--version-tag} (padrão: \texttt{VERSION\_\allowbreak{}TAG} do arquivo, hoje \texttt{v17b\_\allowbreak{}TapeOutCandidate}); \texttt{--out-dir} (padrão: \nolinkurl{src/}); \texttt{--num-vectors} 32; \texttt{--num-boundary} 16 \\
+        \texttt{afib\_\allowbreak{}golden.py} & Modelo bit-exato em NumPy com pontos de verificação CP0--CP9, \textit{hash} dos parâmetros, escritores de \texttt{.svh}, \texttt{.h} e vetores & Dicionário de parâmetros $\rightarrow$ arquivos de verificação & Módulo, chamado por \texttt{export\_\allowbreak{}weights.py} e \texttt{export\_\allowbreak{}ecg\_\allowbreak{}vectors.py} \\
+        \texttt{export\_\allowbreak{}ecg\_\allowbreak{}vectors.py} & Janelas de teste em INT8 como cabeçalho C para o \textit{firmware} de co-simulação (NEORV32) & \texttt{afib\_\allowbreak{}params.svh} + \texttt{dsp\_\allowbreak{}pipeline} $\rightarrow$ \texttt{ecg\_\allowbreak{}vectors.h} & \texttt{--svh} (obrigatório), \texttt{--out} (obrigatório), \texttt{--tb-vectors}, \texttt{-n} 32, \texttt{--n-sim} 4, \texttt{--seed} 2026 \\
+        \texttt{afib\_\allowbreak{}export\_\allowbreak{}ext/} \texttt{afib\_\allowbreak{}ref\_\allowbreak{}model.c}, \texttt{afib\_\allowbreak{}ref\_\allowbreak{}pkg.sv} & Modelo de referência em C (DPI-C) e pacote SystemVerilog de importação, para o \textit{scoreboard} & \texttt{afib\_\allowbreak{}params.h} $\rightarrow$ biblioteca compartilhada & Compilado pelo ambiente de verificação; funções \texttt{afib\_\allowbreak{}dpi\_\allowbreak{}*} \\
+        \texttt{afib\_\allowbreak{}export\_\allowbreak{}ext/} \texttt{sched\_\allowbreak{}model.py} & Modelo de ciclos do escalonamento do RTL & Parâmetros aleatórios $\rightarrow$ contagens de ciclos e MACs (saída padrão) & Sem argumentos \\
+        \texttt{afib\_\allowbreak{}export\_\allowbreak{}ext/} \texttt{selftest\_\allowbreak{}afib\_\allowbreak{}golden.py} & Verificação cruzada de quatro implementações bit-exatas, arquivos e \textit{hashes} & Parâmetros aleatórios $\rightarrow$ PASS/FAIL & \texttt{--sets} 4, \texttt{--windows} 24 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{\texttt{train.py}: estrutura interna}
+
+O \textit{script} executa, em ordem:
+\begin{enumerate}
+    \item fixa a semente (42) em Python, NumPy e PyTorch;
+    \item extrai as janelas de treino, validação e teste e, com \texttt{Protocol.USE\_\allowbreak{}AUX\_\allowbreak{}LEAD}, a derivação ECG2 dos pacientes de treino;
+    \item instancia \texttt{AFib\_\allowbreak{}ASIC} e verifica a contagem de 921 parâmetros (\texttt{assert});
+    \item treina com SAM e AdamW, atualizando uma cópia EMA dos pesos a cada passo;
+    \item a cada época:
+    \begin{itemize}
+        \item recalcula, com \texttt{recalibrate\_\allowbreak{}bn\_\allowbreak{}exact}, as estatísticas de BN da cópia EMA sobre o treino limpo;
+        \item avalia treino e validação com o mesmo protocolo (\texttt{evaluate\_\allowbreak{}split}, limiar $z \ge 0$);
+        \item calcula o escore de seleção na validação, $0{,}7\cdot$G-Mean suavizado $+\,0{,}3\cdot$AUC;
+    \end{itemize}
+    \item interrompe por \textit{early stopping} (paciência 20, ganho mínimo 0,04) ou ao fim de 65 épocas;
+    \item recarrega o melhor \textit{checkpoint}, calibra $\tau$ na validação (\texttt{find\_\allowbreak{}optimal\_\allowbreak{}threshold\_\allowbreak{}on\_\allowbreak{}val}) e só então avalia o teste uma vez nessa execução (\texttt{evaluate\_\allowbreak{}and\_\allowbreak{}plot}), anexando as tabelas por paciente de validação e teste.
+\end{enumerate}
+O Capítulo~\ref{ml:chap:fa_modelo} detalha o treinamento e o significado de cada parâmetro.
+
+\subsection{\texttt{export\_\allowbreak{}weights.py}: estrutura interna}
+
+O \textit{script} executa, em ordem:
+\begin{enumerate}
+    \item carrega o \textit{checkpoint} e verifica os 921 parâmetros;
+    \item recalcula $\tau$ na validação com a mesma função do treinamento;
+    \item define $\mathit{scale}_x = P_{99{,}95}(|X_{train}|)/127$;
+    \item faz o \textit{folding} de BN e quantiza as três convoluções, usando 2048 janelas de treino sorteadas com semente 42 para calibração;
+    \item quantiza a etapa GAP+FC, incorporando a correção empírica de viés e $-\tau$ em $B_{FC}$;
+    \item verifica faixas e limites adversariais de 21~bits e escreve \texttt{afib\_\allowbreak{}params.svh} e \texttt{afib\_\allowbreak{}params.h};
+    \item no teste, roda o modelo FP32 (PyTorch) e o bit-exato INT8 (\texttt{simulate\_\allowbreak{}asic\_\allowbreak{}bit\_\allowbreak{}true}), aborta se o modelo bit-exato em PyTorch e o em NumPy (\texttt{afib\_\allowbreak{}golden}) divergirem em qualquer logit, e imprime as métricas FP32, INT8 e a concordância de decisão;
+    \item exporta 48 janelas de vetores de teste: 32 balanceadas e 16 de fronteira (menor $|z|$).
+\end{enumerate}
+As métricas impressas no passo 7 não são gravadas em arquivo pelo \textit{script}. A única fonte delas para o v18 é o \textit{log} de execução copiado para \nolinkurl{doc/ml_spec/evidencias/export_v18.log}. O esquema de quantização é detalhado no Capítulo~\ref{ml:chap:fa_int8}.
+
+\section{Fluxo de dados}\label{ml:sec:fa_fluxo}
+
+A Figura~\ref{ml:fig:fa_fluxo} mostra o fluxo entre os \textit{scripts} e os artefatos. As caixas cinzas são artefatos em disco; as brancas, \textit{scripts} ou módulos. A ligação com o \textit{hardware} se dá exclusivamente por arquivos gerados (\texttt{afib\_\allowbreak{}params.svh}, \texttt{afib\_\allowbreak{}params.h}, \nolinkurl{tb_vectors/}), identificados pelo mesmo \textit{hash} \texttt{AFIB\_\allowbreak{}PARAM\_\allowbreak{}HASH32}.
+
+\begin{figure}[htpb]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    proc/.style={rectangle, draw=black, thick, fill=white, rounded corners, align=center, minimum height=0.95cm, text width=3.9cm, font=\footnotesize},
+    art/.style={rectangle, draw=black, fill=black!8, align=center, minimum height=0.85cm, text width=3.9cm, font=\footnotesize},
+    arrow/.style={thick, ->, >=stealth}
+]
+\node (afdb)   [art]  at (0,0)       {AFDB (PhysioNet)\\\texttt{data/afdb-1.0.0}};
+\node (dsp)    [proc] at (4.6,0)     {\texttt{dsp\_pipeline.py}\\filtros, 60~Hz, 25~s, divisão};
+\node (train)  [proc] at (9.2,0)     {\texttt{train.py}\\SAM, EMA, seleção, $\tau$};
+\node (ckpt)   [art]  at (13.8,0)    {\texttt{weights/<tag>/}\\\texttt{afib\_golden\_model.pth}};
+\node (model)  [proc] at (9.2,1.9)   {\texttt{model.py}\\\texttt{AFib\_ASIC}};
+\node (metr)   [art]  at (13.8,1.9)  {\texttt{metrics/<tag>/}\\\texttt{images/<tag>/}};
+\node (exp)    [proc] at (13.8,-2.0) {\texttt{export\_weights.py}\\BN \textit{fold}, INT8, 21~bits};
+\node (params) [art]  at (18.4,-2.0) {\texttt{afib\_params.svh}\\\texttt{afib\_params.h}};
+\node (log)    [art]  at (9.2,-4.0)  {\textit{log} de execução\\(métricas FP32 e INT8)};
+\node (gold)   [proc] at (13.8,-4.0) {\texttt{afib\_golden.py}\\bit-exato, CP0--CP9, \textit{hash}};
+\node (tbv)    [art]  at (18.4,-4.0) {\texttt{tb\_vectors/}\\48 janelas, \texttt{manifest.json}};
+\node (ecg)    [proc] at (13.8,-6.0) {\texttt{export\_ecg\_vectors.py}};
+\node (ecgh)   [art]  at (9.2,-6.0)  {\texttt{ecg\_vectors.h}\\(\textit{firmware})};
+\draw [arrow] (afdb) -- (dsp);
+\draw [arrow] (dsp) -- (train);
+\draw [arrow] (model) -- (train);
+\draw [arrow] (train) -- (ckpt);
+\draw [arrow] (train.north east) -- (metr.south west);
+\draw [arrow] (ckpt) -- (exp);
+\draw [arrow] (dsp.south) |- (exp.west);
+\draw [arrow] (exp) -- (params);
+\draw [arrow] (exp) -- (gold);
+\draw [arrow] (exp.south west) |- (log.east);
+\draw [arrow] (gold) -- (tbv);
+\draw [arrow] (params.east) -- ++(0.5,0) |- (ecg.east);
+\draw [arrow] (ecg) -- (ecgh);
+\end{tikzpicture}%
+}
+\caption{Fluxo de dados do \texttt{target\_\allowbreak{}hw} da FA. Caixas cinzas: artefatos; brancas: \textit{scripts} e módulos. \texttt{export\_\allowbreak{}ecg\_\allowbreak{}vectors.py} também lê \texttt{dsp\_\allowbreak{}pipeline} (seta omitida). Os arquivos de parâmetros e os vetores carregam o mesmo \textit{hash} \texttt{AFIB\_\allowbreak{}PARAM\_\allowbreak{}HASH32}.}
+\label{ml:fig:fa_fluxo}
+\end{figure}
+
+\section{Sequência de comandos do modelo v18}\label{ml:sec:fa_comandos}
+
+A Tabela~\ref{ml:tab:fa_comandos} lista os comandos que geraram o v18. O treinamento está registrado no histórico da sessão de desenvolvimento (\textit{transcript} \texttt{ae7c9a0b}); o \textit{export}, nos relatórios da frente de FPGA (\nolinkurl{sw/af_v18/reports/}).
+
+Segundo o mesmo histórico, depois do treino do v18 o \texttt{train.py} recebeu apenas:
+\begin{itemize}
+    \item edições de \textit{docstring};
+    \item a troca de \texttt{VERSION\_\allowbreak{}TAG} para \texttt{v18b\_\allowbreak{}DualLead\_\allowbreak{}FlipBalance};
+    \item a troca de \texttt{RATE\_\allowbreak{}RESAMPLE\_\allowbreak{}PROB} de 0,5 para 0,0.
+\end{itemize}
+Antes do \textit{commit} \texttt{e12525a}, as duas trocas de configuração foram desfeitas. O \texttt{train.py} versionado difere do estado v18b lido só nessas duas linhas (SHA-256 \texttt{b19b84ae648ef09d} contra \texttt{c1b066759f337fb1}): aplicando de volta as duas trocas ao arquivo do \textit{commit}, o SHA-256 volta exatamente a \texttt{c1b066759f337fb1}. As edições de \textit{docstring} posteriores ao treino permanecem. Assim, o arquivo versionado tem a configuração do v18, mas não é necessariamente idêntico, byte a byte, ao arquivo que executou o treino.
+
+\begin{table}[htpb]
+    \centering
+    \caption{Comandos que geraram o v18 e o seu \textit{export} INT8, a partir de \nolinkurl{ml/af/target_hw/src/}.}
+    \label{ml:tab:fa_comandos}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{p{0.5cm}>{\raggedright\arraybackslash}p{8.6cm}>{\raggedright\arraybackslash}p{5.4cm}}
+        \toprule
+        \textbf{\#} & \textbf{Comando / ação} & \textbf{Origem do registro} \\
+        \midrule
+        1 & \texttt{git checkout af-v18}: o \texttt{train.py} já tem \texttt{Config.VERSION\_\allowbreak{}TAG = "v18\_\allowbreak{}DualLead\_\allowbreak{}ApplesToApples"} e \texttt{Protocol.RATE\_\allowbreak{}RESAMPLE\_\allowbreak{}PROB = 0.5} & Estado do arquivo no lançamento do v18 (revertido na l.~925 do \textit{transcript}); restaurado no \textit{commit} \texttt{e12525a} \\
+        2 & \texttt{python -u -c "import torch; torch.set\_\allowbreak{}num\_\allowbreak{}threads(4); import train; train.main()" \textgreater{} ../train\_\allowbreak{}v18.log} & \textit{Transcript}, l.~730 (2026-11-20T19:43Z) \\
+        3 & \texttt{export\_\allowbreak{}weights.py --version-tag v18\_\allowbreak{}DualLead\_\allowbreak{}ApplesToApples --out-dir ml/af/target\_\allowbreak{}hw/staging/v18} (caminho de saída relativo à raiz do repositório) & Registrado pela frente de FPGA em \nolinkurl{sw/af_v18/reports/conformidade.md}, l.~4--5; saída em \nolinkurl{sw/af_v18/reports/local_logs/phase1_export_weights_v18.log} (fase 1). Script executado: \nolinkurl{ml/af/target_hw/src/export_weights.py} (ver texto) \\
+        4 & \texttt{python export\_\allowbreak{}ecg\_\allowbreak{}vectors.py --svh ../staging/v18/afib\_\allowbreak{}params.svh --tb-vectors ../staging/v18/tb\_\allowbreak{}vectors --out ../staging/v18/ecg\_\allowbreak{}vectors.h -n 32} & Exemplo de uso do cabeçalho do \textit{script}; \textbf{o comando exato não foi registrado}. Saída em \nolinkurl{sw/af_v18/reports/local_logs/phase4_export_ecg_vectors.log} \\
+        5 & \texttt{python3 afib\_\allowbreak{}export\_\allowbreak{}ext/selftest\_\allowbreak{}afib\_\allowbreak{}golden.py} & \nolinkurl{afib_export_ext/README_export_ext.md} (``Run after any change'') \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+A cópia executada do \texttt{export\_\allowbreak{}weights.py} é identificada pelos caminhos do próprio \textit{log}. O \textit{script} resolve o caminho dos pesos a partir da sua própria pasta (\texttt{../weights}). O \textit{log} da fase~1 registra a leitura em \nolinkurl{ml/af/target_hw/weights/}. Logo, o arquivo executado foi \nolinkurl{ml/af/target_hw/src/export_weights.py}, na versão alterada pela frente de FPGA, e não as cópias em \nolinkurl{hw/af/frontend/afib_export_ext/} e \nolinkurl{hw/af_soc_v18/afib_export_ext/} (outro conteúdo, SHA-256 \texttt{5200c9798e608bd8}). Segundo \nolinkurl{sw/af_v18/reports/README_reports.md} (l.~10), a mesma versão, executada sem argumentos, regenerou os 582 arquivos do \textit{export} anterior (v17b) com SHA-256 idênticos (\nolinkurl{local_logs/phase1_export_weights_default.log}).
+
+\textbf{Reprodutibilidade.} O código do v18 agora está versionado: o \textit{commit} \texttt{e12525a} (\textit{tag} \texttt{af-v18}; \textit{hash} completo na Seção~\ref{ml:sec:fa_src_estado}) fixa os \textit{scripts}, com \texttt{train.py} na configuração do v18 e o \texttt{dsp\_\allowbreak{}pipeline.py} do retrabalho, junto com os \textit{checkpoints} do v17b, do v18b e do v18. Versionar o código não demonstra, por si, a reprodução do treinamento. Há duas afirmações distintas, que não devem ser confundidas:
+
+\begin{enumerate}
+    \item \textbf{A reprodução do TREINAMENTO do v18 continua não demonstrada.} Quatro fatos sustentam essa conclusão:
+    \begin{itemize}
+        \item nenhuma reexecução do comando~2 foi comparada com o \textit{checkpoint} existente;
+        \item o v18 rodou com 4 \textit{threads} e o v18b com 8 (\textit{transcript}, l.~730 e l.~925); em CPU, o número de \textit{threads} pode alterar a ordem das somas em ponto flutuante e, portanto, os pesos;
+        \item com a mesma configuração e a semente 42, o \textit{harness} da varredura de sementes obteve escore de validação 91,14, contra 90,32 do \texttt{train.py} (\nolinkurl{doc/ml_spec/dados/af_seed_sweep.csv});
+        \item o \texttt{train.py} versionado tem a configuração do v18, mas carrega as edições de \textit{docstring} feitas depois do treino; não há cópia versionada do arquivo exatamente como executado.
+    \end{itemize}
+    Gerar de novo um \textit{checkpoint} idêntico ao \texttt{3e9f58c3cc4633e8\ldots} a partir do código não está garantido.
+    \item \textbf{A cadeia \textit{checkpoint} $\rightarrow$ INT8 $\rightarrow$ RTL é verificável e bit-exata.} A partir do \textit{checkpoint} congelado (SHA-256 \texttt{3e9f58c3cc4633e8\ldots}, versionado no \textit{commit} \texttt{e12525a}, como o \textit{script} de \textit{export} e a sua saída em \nolinkurl{staging/v18/}), o \textit{export} é determinístico: a calibração usa amostragem com semente fixa, e a mesma versão do \textit{script} regenerou o \textit{export} anterior com 582/582 arquivos idênticos. O resultado é identificado pelo \textit{hash} dos parâmetros \texttt{AFIB\_PARAM\_HASH32} = \texttt{4EBF3FF6}, gravado no \texttt{.svh}, no \texttt{.h} e no \texttt{manifest.json}. No conjunto de teste, as duas implementações bit-exatas (PyTorch e NumPy) produzem os mesmos 6638/6638 logits (\nolinkurl{doc/ml_spec/evidencias/export_v18.log}). A equivalência com o RTL é verificada pela regressão UVM contra esses vetores (Capítulo~\ref{ml:chap:fa_int8}).
+\end{enumerate}
+
+\section{\textit{Hashes} dos artefatos}\label{ml:sec:fa_hashes}
+
+A Tabela~\ref{ml:tab:fa_hash_art} identifica os \textit{checkpoints} e os artefatos do \textit{export}. A Tabela~\ref{ml:tab:fa_hash_src} identifica os \textit{scripts} na data da leitura. Os valores completos de SHA-256 estão em \nolinkurl{doc/ml_spec/rastreabilidade.md}; aqui aparecem os 16 primeiros dígitos hexadecimais.
+
+\begin{table}[htpb]
+    \centering
+    \caption{\textit{Checkpoints} e artefatos do \textit{export} (SHA-256, 16 primeiros dígitos; \textbf{commit: \texttt{e12525a3a5ea2255\allowbreak{}8368f0539fc89a63\allowbreak{}54f81382}}, \textit{tag} \texttt{af-v18}). Todos os arquivos estão versionados nesse \textit{commit}, com os \textit{hashes} da tabela conferidos, exceto a cópia \nolinkurl{doc/ml_spec/evidencias/export_v18.log}. O equivalente versionado dessa cópia é \nolinkurl{sw/af_v18/reports/local_logs/phase1_export_weights_v18.log}, idêntico a ela a menos dos caminhos absolutos anonimizados. \texttt{AFIB\_\allowbreak{}PARAM\_\allowbreak{}HASH32} é o prefixo de 32~bits do \textit{hash} canônico dos parâmetros inteiros, gravado no \texttt{.svh}, no \texttt{.h} e no \texttt{manifest.json}.}
+    \label{ml:tab:fa_hash_art}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{7.6cm}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}}
+        \toprule
+        \textbf{Artefato} & \textbf{SHA-256 (arquivo)} & \textbf{Observação} \\
+        \midrule
+        \nolinkurl{weights/v17b_TapeOutCandidate/afib_golden_model.pth} & \texttt{198b0efcc41c451b} & --- \\
+        \nolinkurl{weights/v18b_DualLead_FlipBalance/afib_golden_model.pth} & \texttt{1b1388228fd4eccf} & --- \\
+        \nolinkurl{weights/v18_DualLead_ApplesToApples/afib_golden_model.pth} & \texttt{3e9f58c3cc4633e8} & modelo final \\
+        \nolinkurl{staging/v18/afib_params.svh} & \texttt{798fb3188a2207b0} & \texttt{HASH32} = \texttt{4EBF3FF6} \\
+        \nolinkurl{staging/v18/afib_params.h} & \texttt{ff17a8ff35146582} & \texttt{HASH32} = \texttt{4EBF3FF6} \\
+        \nolinkurl{staging/v18/tb_vectors/manifest.json} & \texttt{0e21c328d00d384a} & 48 janelas \\
+        \nolinkurl{doc/ml_spec/evidencias/export_v18.log} & \texttt{eec8cdffe31a2a44} & cópia do \textit{log} do \textit{export} \\
+        \nolinkurl{train_v18.log} & \texttt{1cd6a22e655d79b8} & \textit{log} do treino \\
+        \nolinkurl{metrics/v18_DualLead_ApplesToApples/medical_metrics.txt} & \texttt{5a2973761f8a4b99} & --- \\
+        \nolinkurl{metrics/v18_DualLead_ApplesToApples/training_history.json} & \texttt{ce521cde9558c107} & --- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[htpb]
+    \centering
+    \caption{\textit{Scripts} de \nolinkurl{ml/af/target_hw/src/}, SHA-256 com 16 primeiros dígitos, na leitura (2026-11-21) e no \textbf{commit \texttt{e12525a3a5ea2255\allowbreak{}8368f0539fc89a63\allowbreak{}54f81382}} (\textit{tag} \texttt{af-v18}). ``='': mesmo conteúdo no \textit{commit}. Coluna ``829c73a'': ``M'', alterado em relação ao \textit{commit} anterior; ``N'', não versionado até então; ``---'', sem alteração.}
+    \label{ml:tab:fa_hash_src}
+    \footnotesize
+    \begin{tabular}{p{4.1cm}p{3.0cm}p{3.2cm}p{1.5cm}}
+        \toprule
+        \textbf{Arquivo} & \textbf{SHA-256 (leitura)} & \textbf{SHA-256 (\texttt{e12525a})} & \textbf{829c73a} \\
+        \midrule
+        \texttt{train.py} & \texttt{c1b066759f337fb1} & \texttt{b19b84ae648ef09d}$^{a}$ & M \\
+        \texttt{dsp\_\allowbreak{}pipeline.py} & \texttt{f927e781d69d3286} & = & M \\
+        \texttt{model.py} & \texttt{66ab72a5fa152ea4} & = & --- \\
+        \texttt{export\_\allowbreak{}weights.py} & \texttt{d60efdb153c42b96} & = & M \\
+        \texttt{afib\_\allowbreak{}golden.py} & \texttt{12a1d99e9d502054} & = & --- \\
+        \texttt{export\_\allowbreak{}ecg\_\allowbreak{}vectors.py} & \texttt{43196f12005e9a33} & = & N \\
+        \texttt{afib\_\allowbreak{}export\_\allowbreak{}ext/afib\_\allowbreak{}ref\_\allowbreak{}model.c} & \texttt{8c3791fcc663ec21} & = & --- \\
+        \texttt{afib\_\allowbreak{}export\_\allowbreak{}ext/afib\_\allowbreak{}ref\_\allowbreak{}pkg.sv} & \texttt{d282500cbefce29a} & = & --- \\
+        \texttt{afib\_\allowbreak{}export\_\allowbreak{}ext/sched\_\allowbreak{}model.py} & \texttt{16edfa3f49e017a7} & = & --- \\
+        \texttt{afib\_\allowbreak{}export\_\allowbreak{}ext/selftest\_\allowbreak{}afib\_\allowbreak{}golden.py} & \texttt{d8f5a0cab93cc239} & = & --- \\
+        \bottomrule
+        \multicolumn{4}{p{12.6cm}}{\scriptsize $^{a}$ Configuração do v18 (\texttt{VERSION\_\allowbreak{}TAG} e \texttt{RATE\_\allowbreak{}RESAMPLE\_\allowbreak{}PROB}); a leitura estava na do v18b. As duas versões diferem só nessas duas linhas (Seção~\ref{ml:sec:fa_comandos}).}
+    \end{tabular}
+\end{table}
+
+O \texttt{export\_\allowbreak{}weights.py} lido tem data de modificação de 2026-11-21 01:17, dois minutos antes do \textit{log} do \textit{export} do v18 (01:19). Não há registro de alteração entre os dois instantes, e o conteúdo versionado no \textit{commit} \texttt{e12525a} é o mesmo lido (\texttt{d60efdb153c42b96}). O \textit{commit} foi criado depois da execução. Ele fixa esse conteúdo, mas a identidade com o arquivo executado continua apoiada na ausência de alterações registradas, e não numa prova criptográfica feita no momento da execução.

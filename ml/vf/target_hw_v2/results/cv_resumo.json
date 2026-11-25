@@ -1,0 +1,940 @@
+{
+ "denso": {
+  "S": {
+   "media": 0.9940879576030945,
+   "dp": 0.003872365248355949,
+   "n": 15
+  },
+  "se_fv_macro": {
+   "media": 0.9942742419436239,
+   "dp": 0.006105213370846871,
+   "n": 15
+  },
+  "se_fv_janela": {
+   "media": 0.9894018969288431,
+   "dp": 0.010487905746657181,
+   "n": 15
+  },
+  "sp_fv": {
+   "media": 0.9939142582873787,
+   "dp": 0.004391304383039479,
+   "n": 15
+  },
+  "ppv_fv": {
+   "media": 0.8750758711219855,
+   "dp": 0.09073462513722103,
+   "n": 15
+  },
+  "f1_macro": {
+   "media": 0.9416697122152705,
+   "dp": 0.018778499711679175,
+   "n": 15
+  },
+  "acc_balanceada": {
+   "media": 0.9735562289488685,
+   "dp": 0.007446248751720552,
+   "n": 15
+  },
+  "auc_fv": {
+   "media": 0.9994673293548613,
+   "dp": 0.0004925298224250611,
+   "n": 15
+  }
+ },
+ "denso_por_dobra": {
+  "fold0": {
+   "S": {
+    "media": 0.9975946296352426,
+    "dp": 0.0006911525802144632,
+    "n": 3
+   },
+   "se_fv_macro": {
+    "media": 0.9975216852540273,
+    "dp": 0.000429256705717144,
+    "n": 3
+   },
+   "sp_fv": {
+    "media": 0.9976680917217257,
+    "dp": 0.00151773215621971,
+    "n": 3
+   }
+  },
+  "fold1": {
+   "S": {
+    "media": 0.9973826926628182,
+    "dp": 0.001593116646337749,
+    "n": 3
+   },
+   "se_fv_macro": {
+    "media": 0.9969135802469135,
+    "dp": 0.002672917912914946,
+    "n": 3
+   },
+   "sp_fv": {
+    "media": 0.9978528061602251,
+    "dp": 0.0005129722516123245,
+    "n": 3
+   }
+  },
+  "fold2": {
+   "S": {
+    "media": 0.989783181692243,
+    "dp": 0.00198214884875866,
+    "n": 3
+   },
+   "se_fv_macro": {
+    "media": 0.9849146676214344,
+    "dp": 0.005661505778291005,
+    "n": 3
+   },
+   "sp_fv": {
+    "media": 0.9946850535085829,
+    "dp": 0.001741629771311082,
+    "n": 3
+   }
+  },
+  "fold3": {
+   "S": {
+    "media": 0.9959924997433802,
+    "dp": 0.00015463140882666812,
+    "n": 3
+   },
+   "se_fv_macro": {
+    "media": 1.0,
+    "dp": 0.0,
+    "n": 3
+   },
+   "sp_fv": {
+    "media": 0.992001075485649,
+    "dp": 0.0003080308997080154,
+    "n": 3
+   }
+  },
+  "fold4": {
+   "S": {
+    "media": 0.9896867842817892,
+    "dp": 0.00098835952409811,
+    "n": 3
+   },
+   "se_fv_macro": {
+    "media": 0.9920212765957447,
+    "dp": 0.0026595744680851796,
+    "n": 3
+   },
+   "sp_fv": {
+    "media": 0.9873642645607109,
+    "dp": 0.0037616108357862977,
+    "n": 3
+   }
+  }
+ },
+ "oof_vfdb_denso": {
+  "s0": {
+   "n": 6617,
+   "n_fv": 498,
+   "n_naofv": 6119,
+   "se_fv_janela": 0.9939759036144579,
+   "se_fv_macro": 0.9984067976633033,
+   "sp_fv": 0.974342212779866,
+   "ppv_fv": 0.75920245398773,
+   "S": 0.9863011145130695,
+   "se_fv_por_sujeito": {
+    "vfdb_418": 1.0,
+    "vfdb_419": 1.0,
+    "vfdb_422": 1.0,
+    "vfdb_424": 1.0,
+    "vfdb_429": 1.0,
+    "vfdb_430": 0.9888475836431226,
+    "vfdb_609": 1.0
+   }
+  },
+  "s1": {
+   "n": 6617,
+   "n_fv": 498,
+   "n_naofv": 6119,
+   "se_fv_janela": 0.9899598393574297,
+   "se_fv_macro": 0.994116331721497,
+   "sp_fv": 0.9820232064062755,
+   "ppv_fv": 0.8175787728026535,
+   "S": 0.9880512677072931,
+   "se_fv_por_sujeito": {
+    "vfdb_418": 1.0,
+    "vfdb_419": 1.0,
+    "vfdb_422": 1.0,
+    "vfdb_424": 0.9736842105263158,
+    "vfdb_429": 1.0,
+    "vfdb_430": 0.9851301115241635,
+    "vfdb_609": 1.0
+   }
+  },
+  "s2": {
+   "n": 6617,
+   "n_fv": 498,
+   "n_naofv": 6119,
+   "se_fv_janela": 0.9939759036144579,
+   "se_fv_macro": 0.9984067976633033,
+   "sp_fv": 0.976303317535545,
+   "ppv_fv": 0.7734375,
+   "S": 0.9872932030601257,
+   "se_fv_por_sujeito": {
+    "vfdb_418": 1.0,
+    "vfdb_419": 1.0,
+    "vfdb_422": 1.0,
+    "vfdb_424": 1.0,
+    "vfdb_429": 1.0,
+    "vfdb_430": 0.9888475836431226,
+    "vfdb_609": 1.0
+   }
+  }
+ },
+ "oof_vfdb_denso_media": {
+  "se_fv_janela": {
+   "media": 0.9926372155287818,
+   "dp": 0.002318675779878044,
+   "n": 3
+  },
+  "se_fv_macro": {
+   "media": 0.9969766423493679,
+   "dp": 0.0024771016664507685,
+   "n": 3
+  },
+  "sp_fv": {
+   "media": 0.9775562455738954,
+   "dp": 0.003990837916302724,
+   "n": 3
+  }
+ },
+ "oof_global_denso_s0": {
+  "n": 25454,
+  "n_fv": 1141,
+  "n_naofv": 24313,
+  "se_fv_janela": 0.9921121822962313,
+  "se_fv_macro": 0.9952183808820276,
+  "sp_fv": 0.9925554230247193,
+  "ppv_fv": 0.8621477532368621,
+  "S": 0.9938860100828149,
+  "se_fv_por_sujeito": {
+   "cudb_cu01": 1.0,
+   "cudb_cu03": 1.0,
+   "cudb_cu04": 1.0,
+   "cudb_cu05": 1.0,
+   "cudb_cu06": 1.0,
+   "cudb_cu07": 0.9875,
+   "cudb_cu08": 1.0,
+   "cudb_cu09": 1.0,
+   "cudb_cu10": 1.0,
+   "cudb_cu11": 1.0,
+   "cudb_cu12": 0.9523809523809523,
+   "cudb_cu13": 1.0,
+   "cudb_cu15": 1.0,
+   "cudb_cu17": 1.0,
+   "cudb_cu18": 1.0,
+   "cudb_cu19": 1.0,
+   "cudb_cu20": 0.9361702127659575,
+   "cudb_cu21": 1.0,
+   "cudb_cu22": 1.0,
+   "cudb_cu23": 1.0,
+   "cudb_cu25": 1.0,
+   "cudb_cu26": 1.0,
+   "cudb_cu27": 1.0,
+   "cudb_cu30": 1.0,
+   "cudb_cu31": 1.0,
+   "cudb_cu32": 1.0,
+   "cudb_cu33": 1.0,
+   "cudb_cu35": 1.0,
+   "mitdb_207": 0.9629629629629629,
+   "vfdb_418": 1.0,
+   "vfdb_419": 1.0,
+   "vfdb_422": 1.0,
+   "vfdb_424": 1.0,
+   "vfdb_429": 1.0,
+   "vfdb_430": 0.9888475836431226,
+   "vfdb_609": 1.0
+  }
+ },
+ "poda": {
+  "tabela": {
+   "1.00": {
+    "S": {
+     "media": 0.9942907854426104,
+     "dp": 0.003591069414580568,
+     "n": 15
+    },
+    "se_fv_macro": {
+     "media": 0.9947079305397852,
+     "dp": 0.004769296524335686,
+     "n": 15
+    },
+    "canais": [
+     16,
+     32,
+     48
+    ],
+    "params": 11859,
+    "macs": 1200144,
+    "n": 15
+   },
+   "0.75": {
+    "S": {
+     "media": 0.9927351895291577,
+     "dp": 0.0050616285882385224,
+     "n": 15
+    },
+    "se_fv_macro": {
+     "media": 0.9927183400175716,
+     "dp": 0.008118435641767677,
+     "n": 15
+    },
+    "canais": [
+     12,
+     24,
+     36
+    ],
+    "params": 6783,
+    "macs": 708108,
+    "n": 15
+   },
+   "0.50": {
+    "S": {
+     "media": 0.9922242845671055,
+     "dp": 0.005895999779604506,
+     "n": 15
+    },
+    "se_fv_macro": {
+     "media": 0.9929878262763233,
+     "dp": 0.008231911180891024,
+     "n": 15
+    },
+    "canais": [
+     8,
+     16,
+     24
+    ],
+    "params": 3115,
+    "macs": 344072,
+    "n": 15
+   },
+   "0.40": {
+    "S": {
+     "media": 0.990594047414438,
+     "dp": 0.006800695120061117,
+     "n": 15
+    },
+    "se_fv_macro": {
+     "media": 0.9931626609015389,
+     "dp": 0.005999045670318198,
+     "n": 15
+    },
+    "canais": [
+     6,
+     12,
+     19
+    ],
+    "params": 1875,
+    "macs": 212457,
+    "n": 15
+   },
+   "0.30": {
+    "S": {
+     "media": 0.9831558957732199,
+     "dp": 0.016168831566283733,
+     "n": 15
+    },
+    "se_fv_macro": {
+     "media": 0.9869746584162252,
+     "dp": 0.013614543121168728,
+     "n": 15
+    },
+    "canais": [
+     4,
+     9,
+     14
+    ],
+    "params": 1048,
+    "macs": 119642,
+    "n": 15
+   },
+   "0.25": {
+    "S": {
+     "media": 0.980344106545336,
+     "dp": 0.012942787858517307,
+     "n": 15
+    },
+    "se_fv_macro": {
+     "media": 0.9816645616631805,
+     "dp": 0.01481921875255808,
+     "n": 15
+    },
+    "canais": [
+     4,
+     8,
+     12
+    ],
+    "params": 855,
+    "macs": 108036,
+    "n": 15
+   },
+   "0.20": {
+    "S": {
+     "media": 0.9705808171815586,
+     "dp": 0.019343027381288715,
+     "n": 15
+    },
+    "se_fv_macro": {
+     "media": 0.9707611812379883,
+     "dp": 0.022686517285293476,
+     "n": 15
+    },
+    "canais": [
+     3,
+     6,
+     9
+    ],
+    "params": 510,
+    "macs": 69027,
+    "n": 15
+   }
+  },
+  "S_ref": 0.9940879576030945,
+  "Se_ref": 0.9942742419436239,
+  "passam": [
+   1.0,
+   0.75,
+   0.5,
+   0.4
+  ],
+  "r_escolhida": 0.4,
+  "sementes": [
+   0,
+   1,
+   2
+  ]
+ },
+ "oof_vfdb_podado_s0": {
+  "n": 6617,
+  "n_fv": 498,
+  "n_naofv": 6119,
+  "se_fv_janela": 0.9919678714859438,
+  "se_fv_macro": 0.9978757302177377,
+  "sp_fv": 0.9599607779048864,
+  "ppv_fv": 0.6684709066305818,
+  "S": 0.9787346740727162,
+  "se_fv_por_sujeito": {
+   "vfdb_418": 1.0,
+   "vfdb_419": 1.0,
+   "vfdb_422": 1.0,
+   "vfdb_424": 1.0,
+   "vfdb_429": 1.0,
+   "vfdb_430": 0.9851301115241635,
+   "vfdb_609": 1.0
+  }
+ },
+ "candidatos": {
+  "denso_final": {
+   "ckpt": "weights/denso_c16-32-48_f4_s0_20261122.pt",
+   "sha256": "c861d465f6710508cf74c35e5b123f7f75818719c998d3a0aa55c8f830f393ca",
+   "S_val_fold4": 0.9886009908422745
+  },
+  "denso_s1": {
+   "ckpt": "weights/denso_c16-32-48_f4_s1_20261122.pt",
+   "sha256": "ad08ac808171f0314c97ef967920f99c5d7feac784e73dd3907b77dcf4c93bdf",
+   "S_val_fold4": 0.9905340557769559
+  },
+  "denso_s2": {
+   "ckpt": "weights/denso_c16-32-48_f4_s2_20261122.pt",
+   "sha256": "888163f04867a052248bc9a308801ecf31b1c20d18bfd7c412c51449ff5004a4",
+   "S_val_fold4": 0.9899253062261376
+  },
+  "podado_final": {
+   "ckpt": "weights/poda_r0.40_f4_s0_20261122.pt",
+   "sha256": "ce58ca8edc4f1ac669079ee03ac106d99476dd3da37680e66a4f674c42a77201",
+   "S_val_fold4": 0.9793288954071707
+  }
+ },
+ "epocas": {
+  "denso": {
+   "denso_f0_s0": {
+    "melhor_epoca": 3,
+    "epocas": 13
+   },
+   "denso_f1_s0": {
+    "melhor_epoca": 22,
+    "epocas": 32
+   },
+   "denso_f2_s0": {
+    "melhor_epoca": 5,
+    "epocas": 15
+   },
+   "denso_f3_s0": {
+    "melhor_epoca": 12,
+    "epocas": 22
+   },
+   "denso_f4_s0": {
+    "melhor_epoca": 12,
+    "epocas": 22
+   },
+   "denso_f0_s1": {
+    "melhor_epoca": 6,
+    "epocas": 16
+   },
+   "denso_f1_s1": {
+    "melhor_epoca": 12,
+    "epocas": 22
+   },
+   "denso_f2_s1": {
+    "melhor_epoca": 7,
+    "epocas": 17
+   },
+   "denso_f3_s1": {
+    "melhor_epoca": 15,
+    "epocas": 25
+   },
+   "denso_f4_s1": {
+    "melhor_epoca": 14,
+    "epocas": 24
+   },
+   "denso_f0_s2": {
+    "melhor_epoca": 19,
+    "epocas": 29
+   },
+   "denso_f1_s2": {
+    "melhor_epoca": 18,
+    "epocas": 28
+   },
+   "denso_f2_s2": {
+    "melhor_epoca": 3,
+    "epocas": 13
+   },
+   "denso_f3_s2": {
+    "melhor_epoca": 7,
+    "epocas": 17
+   },
+   "denso_f4_s2": {
+    "melhor_epoca": 16,
+    "epocas": 26
+   }
+  },
+  "poda": {
+   "poda_r1.00_f0_s0": {
+    "melhor_epoca": 5,
+    "epocas": 15
+   },
+   "poda_r0.75_f0_s0": {
+    "melhor_epoca": 11,
+    "epocas": 20
+   },
+   "poda_r0.50_f0_s0": {
+    "melhor_epoca": 17,
+    "epocas": 20
+   },
+   "poda_r0.40_f0_s0": {
+    "melhor_epoca": 10,
+    "epocas": 20
+   },
+   "poda_r0.30_f0_s0": {
+    "melhor_epoca": 20,
+    "epocas": 20
+   },
+   "poda_r0.25_f0_s0": {
+    "melhor_epoca": 16,
+    "epocas": 20
+   },
+   "poda_r0.20_f0_s0": {
+    "melhor_epoca": 13,
+    "epocas": 20
+   },
+   "poda_r1.00_f1_s0": {
+    "melhor_epoca": 8,
+    "epocas": 18
+   },
+   "poda_r0.75_f1_s0": {
+    "melhor_epoca": 11,
+    "epocas": 20
+   },
+   "poda_r0.50_f1_s0": {
+    "melhor_epoca": 15,
+    "epocas": 20
+   },
+   "poda_r0.40_f1_s0": {
+    "melhor_epoca": 17,
+    "epocas": 20
+   },
+   "poda_r0.30_f1_s0": {
+    "melhor_epoca": 16,
+    "epocas": 20
+   },
+   "poda_r0.25_f1_s0": {
+    "melhor_epoca": 11,
+    "epocas": 20
+   },
+   "poda_r0.20_f1_s0": {
+    "melhor_epoca": 16,
+    "epocas": 20
+   },
+   "poda_r1.00_f2_s0": {
+    "melhor_epoca": 6,
+    "epocas": 16
+   },
+   "poda_r0.75_f2_s0": {
+    "melhor_epoca": 17,
+    "epocas": 20
+   },
+   "poda_r0.50_f2_s0": {
+    "melhor_epoca": 17,
+    "epocas": 20
+   },
+   "poda_r0.40_f2_s0": {
+    "melhor_epoca": 17,
+    "epocas": 20
+   },
+   "poda_r0.30_f2_s0": {
+    "melhor_epoca": 20,
+    "epocas": 20
+   },
+   "poda_r0.25_f2_s0": {
+    "melhor_epoca": 1,
+    "epocas": 11
+   },
+   "poda_r0.20_f2_s0": {
+    "melhor_epoca": 5,
+    "epocas": 15
+   },
+   "poda_r1.00_f3_s0": {
+    "melhor_epoca": 4,
+    "epocas": 14
+   },
+   "poda_r0.75_f3_s0": {
+    "melhor_epoca": 2,
+    "epocas": 12
+   },
+   "poda_r0.50_f3_s0": {
+    "melhor_epoca": 7,
+    "epocas": 17
+   },
+   "poda_r0.40_f3_s0": {
+    "melhor_epoca": 16,
+    "epocas": 20
+   },
+   "poda_r0.30_f3_s0": {
+    "melhor_epoca": 17,
+    "epocas": 20
+   },
+   "poda_r0.25_f3_s0": {
+    "melhor_epoca": 7,
+    "epocas": 17
+   },
+   "poda_r0.20_f3_s0": {
+    "melhor_epoca": 20,
+    "epocas": 20
+   },
+   "poda_r1.00_f4_s0": {
+    "melhor_epoca": 3,
+    "epocas": 13
+   },
+   "poda_r0.75_f4_s0": {
+    "melhor_epoca": 3,
+    "epocas": 13
+   },
+   "poda_r0.50_f4_s0": {
+    "melhor_epoca": 19,
+    "epocas": 20
+   },
+   "poda_r0.40_f4_s0": {
+    "melhor_epoca": 18,
+    "epocas": 20
+   },
+   "poda_r0.30_f4_s0": {
+    "melhor_epoca": 15,
+    "epocas": 20
+   },
+   "poda_r0.25_f4_s0": {
+    "melhor_epoca": 19,
+    "epocas": 20
+   },
+   "poda_r0.20_f4_s0": {
+    "melhor_epoca": 10,
+    "epocas": 20
+   },
+   "poda_r1.00_f0_s1": {
+    "melhor_epoca": 19,
+    "epocas": 20
+   },
+   "poda_r0.75_f0_s1": {
+    "melhor_epoca": 9,
+    "epocas": 19
+   },
+   "poda_r0.50_f0_s1": {
+    "melhor_epoca": 19,
+    "epocas": 20
+   },
+   "poda_r0.40_f0_s1": {
+    "melhor_epoca": 15,
+    "epocas": 20
+   },
+   "poda_r0.30_f0_s1": {
+    "melhor_epoca": 15,
+    "epocas": 20
+   },
+   "poda_r0.25_f0_s1": {
+    "melhor_epoca": 20,
+    "epocas": 20
+   },
+   "poda_r0.20_f0_s1": {
+    "melhor_epoca": 5,
+    "epocas": 15
+   },
+   "poda_r1.00_f1_s1": {
+    "melhor_epoca": 12,
+    "epocas": 20
+   },
+   "poda_r0.75_f1_s1": {
+    "melhor_epoca": 16,
+    "epocas": 20
+   },
+   "poda_r0.50_f1_s1": {
+    "melhor_epoca": 5,
+    "epocas": 15
+   },
+   "poda_r0.40_f1_s1": {
+    "melhor_epoca": 12,
+    "epocas": 20
+   },
+   "poda_r0.30_f1_s1": {
+    "melhor_epoca": 17,
+    "epocas": 20
+   },
+   "poda_r0.25_f1_s1": {
+    "melhor_epoca": 17,
+    "epocas": 20
+   },
+   "poda_r0.20_f1_s1": {
+    "melhor_epoca": 3,
+    "epocas": 13
+   },
+   "poda_r1.00_f2_s1": {
+    "melhor_epoca": 3,
+    "epocas": 13
+   },
+   "poda_r0.75_f2_s1": {
+    "melhor_epoca": 3,
+    "epocas": 13
+   },
+   "poda_r0.50_f2_s1": {
+    "melhor_epoca": 7,
+    "epocas": 17
+   },
+   "poda_r0.40_f2_s1": {
+    "melhor_epoca": 19,
+    "epocas": 20
+   },
+   "poda_r0.30_f2_s1": {
+    "melhor_epoca": 4,
+    "epocas": 14
+   },
+   "poda_r0.25_f2_s1": {
+    "melhor_epoca": 12,
+    "epocas": 20
+   },
+   "poda_r0.20_f2_s1": {
+    "melhor_epoca": 9,
+    "epocas": 19
+   },
+   "poda_r1.00_f3_s1": {
+    "melhor_epoca": 6,
+    "epocas": 16
+   },
+   "poda_r0.75_f3_s1": {
+    "melhor_epoca": 6,
+    "epocas": 16
+   },
+   "poda_r0.50_f3_s1": {
+    "melhor_epoca": 14,
+    "epocas": 20
+   },
+   "poda_r0.40_f3_s1": {
+    "melhor_epoca": 17,
+    "epocas": 20
+   },
+   "poda_r0.30_f3_s1": {
+    "melhor_epoca": 17,
+    "epocas": 20
+   },
+   "poda_r0.25_f3_s1": {
+    "melhor_epoca": 5,
+    "epocas": 15
+   },
+   "poda_r0.20_f3_s1": {
+    "melhor_epoca": 13,
+    "epocas": 20
+   },
+   "poda_r1.00_f4_s1": {
+    "melhor_epoca": 14,
+    "epocas": 20
+   },
+   "poda_r0.75_f4_s1": {
+    "melhor_epoca": 18,
+    "epocas": 20
+   },
+   "poda_r0.50_f4_s1": {
+    "melhor_epoca": 9,
+    "epocas": 19
+   },
+   "poda_r0.40_f4_s1": {
+    "melhor_epoca": 20,
+    "epocas": 20
+   },
+   "poda_r0.30_f4_s1": {
+    "melhor_epoca": 10,
+    "epocas": 20
+   },
+   "poda_r0.25_f4_s1": {
+    "melhor_epoca": 17,
+    "epocas": 20
+   },
+   "poda_r0.20_f4_s1": {
+    "melhor_epoca": 17,
+    "epocas": 20
+   },
+   "poda_r1.00_f0_s2": {
+    "melhor_epoca": 6,
+    "epocas": 16
+   },
+   "poda_r0.75_f0_s2": {
+    "melhor_epoca": 7,
+    "epocas": 17
+   },
+   "poda_r0.50_f0_s2": {
+    "melhor_epoca": 13,
+    "epocas": 20
+   },
+   "poda_r0.40_f0_s2": {
+    "melhor_epoca": 18,
+    "epocas": 20
+   },
+   "poda_r0.30_f0_s2": {
+    "melhor_epoca": 17,
+    "epocas": 20
+   },
+   "poda_r0.25_f0_s2": {
+    "melhor_epoca": 15,
+    "epocas": 20
+   },
+   "poda_r0.20_f0_s2": {
+    "melhor_epoca": 16,
+    "epocas": 20
+   },
+   "poda_r1.00_f1_s2": {
+    "melhor_epoca": 11,
+    "epocas": 20
+   },
+   "poda_r0.75_f1_s2": {
+    "melhor_epoca": 7,
+    "epocas": 17
+   },
+   "poda_r0.50_f1_s2": {
+    "melhor_epoca": 14,
+    "epocas": 20
+   },
+   "poda_r0.40_f1_s2": {
+    "melhor_epoca": 11,
+    "epocas": 20
+   },
+   "poda_r0.30_f1_s2": {
+    "melhor_epoca": 17,
+    "epocas": 20
+   },
+   "poda_r0.25_f1_s2": {
+    "melhor_epoca": 7,
+    "epocas": 17
+   },
+   "poda_r0.20_f1_s2": {
+    "melhor_epoca": 14,
+    "epocas": 20
+   },
+   "poda_r1.00_f2_s2": {
+    "melhor_epoca": 4,
+    "epocas": 14
+   },
+   "poda_r0.75_f2_s2": {
+    "melhor_epoca": 3,
+    "epocas": 13
+   },
+   "poda_r0.50_f2_s2": {
+    "melhor_epoca": 20,
+    "epocas": 20
+   },
+   "poda_r0.40_f2_s2": {
+    "melhor_epoca": 20,
+    "epocas": 20
+   },
+   "poda_r0.30_f2_s2": {
+    "melhor_epoca": 20,
+    "epocas": 20
+   },
+   "poda_r0.25_f2_s2": {
+    "melhor_epoca": 8,
+    "epocas": 18
+   },
+   "poda_r0.20_f2_s2": {
+    "melhor_epoca": 3,
+    "epocas": 13
+   },
+   "poda_r1.00_f3_s2": {
+    "melhor_epoca": 6,
+    "epocas": 16
+   },
+   "poda_r0.75_f3_s2": {
+    "melhor_epoca": 6,
+    "epocas": 16
+   },
+   "poda_r0.50_f3_s2": {
+    "melhor_epoca": 10,
+    "epocas": 20
+   },
+   "poda_r0.40_f3_s2": {
+    "melhor_epoca": 10,
+    "epocas": 20
+   },
+   "poda_r0.30_f3_s2": {
+    "melhor_epoca": 5,
+    "epocas": 15
+   },
+   "poda_r0.25_f3_s2": {
+    "melhor_epoca": 20,
+    "epocas": 20
+   },
+   "poda_r0.20_f3_s2": {
+    "melhor_epoca": 20,
+    "epocas": 20
+   },
+   "poda_r1.00_f4_s2": {
+    "melhor_epoca": 4,
+    "epocas": 14
+   },
+   "poda_r0.75_f4_s2": {
+    "melhor_epoca": 5,
+    "epocas": 15
+   },
+   "poda_r0.50_f4_s2": {
+    "melhor_epoca": 8,
+    "epocas": 18
+   },
+   "poda_r0.40_f4_s2": {
+    "melhor_epoca": 9,
+    "epocas": 19
+   },
+   "poda_r0.30_f4_s2": {
+    "melhor_epoca": 20,
+    "epocas": 20
+   },
+   "poda_r0.25_f4_s2": {
+    "melhor_epoca": 16,
+    "epocas": 20
+   },
+   "poda_r0.20_f4_s2": {
+    "melhor_epoca": 12,
+    "epocas": 20
+   }
+  }
+ }
+}

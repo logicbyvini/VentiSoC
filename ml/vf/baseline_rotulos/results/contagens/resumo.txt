@@ -1,0 +1,66 @@
+== modo strict
+  original           treino classe0=  252 classe1= 1560 classe2=  520 total= 2332
+  original           teste  classe0=  202 classe1= 1040 classe2=  520 total= 1762
+  original_filtrado  treino classe0=   74 classe1= 1557 classe2=  520 total= 2151
+  original_filtrado  teste  classe0=   42 classe1=  888 classe2=  520 total= 1450
+  corrigido          treino classe0=   74 classe1= 1557 classe2=  520 total= 2151
+  corrigido          teste  classe0=   42 classe1=  888 classe2=  520 total= 1450
+  [conf 1] original/teste = [202, 1040, 520] x histórico [202, 1040, 520]: OK
+  [conf 2] filtrado x corrigido: mesmas janelas=True, mesmo conjunto treino/teste=True, janelas com rótulo diferente=0
+  [conf 3] por registro (grade original, após normalização) -> origem/motivo no rótulo corrigido
+    teste  cudb  cu05 grade=  101  colchete=17  parcial_classe0=2  sem_rotulo=82
+    teste  cudb  cu06 grade=  101  colchete=25  parcial_classe0=4  sem_rotulo=72
+    teste  mitdb 106  grade=  520  aux_N=369  outro_ritmo=148  parcial_classe0=2  sem_rotulo=1
+    teste  mitdb 108  grade=  520  aux_N=519  sem_rotulo=1
+    teste  nstdb ma   grade=  520  nstdb=520
+    treino cudb  cu01 grade=  126  colchete+aux=72  parcial_classe0=1  sem_rotulo=53
+    treino cudb  cu02 grade=  126  aux_VT=2  cudb_N_excluido=69  parcial_classe0=8  sem_rotulo=47
+    treino mitdb 100  grade=  520  aux_N=519  sem_rotulo=1
+    treino mitdb 101  grade=  520  aux_N=519  sem_rotulo=1
+    treino mitdb 105  grade=  520  aux_N=519  sem_rotulo=1
+    treino nstdb bw   grade=  520  nstdb=520
+  [conf 3b] classe 0 por conjunto, registro e origem: teste/cu05/colchete=17, teste/cu06/colchete=25, treino/cu01/colchete+aux=72, treino/cu02/aux_VT=2
+  [conf 4] rótulo original -> corrigido ('-' = excluída): 0->-: 338, 0->0: 116, 1->-: 155, 1->1: 2445, 2->2: 1040
+== modo leakage
+  original           treino classe0=  403 classe1= 2080 classe2=  832 total= 3315
+  original           teste  classe0=  101 classe1=  520 classe2=  208 total=  829
+  original_filtrado  treino classe0=  101 classe1= 1955 classe2=  832 total= 2888
+  original_filtrado  teste  classe0=   25 classe1=  490 classe2=  208 total=  723
+  corrigido          treino classe0=  101 classe1= 1955 classe2=  832 total= 2888
+  corrigido          teste  classe0=   25 classe1=  490 classe2=  208 total=  723
+  [conf 1] original/teste = [101, 520, 208] x histórico [101, 520, 208]: OK
+  [conf 2] filtrado x corrigido: mesmas janelas=True, mesmo conjunto treino/teste=True, janelas com rótulo diferente=0
+  [conf 3] por registro (grade original, após normalização) -> origem/motivo no rótulo corrigido
+    excluida cudb  cu01 grade=   54  parcial_classe0=1  sem_rotulo=53
+    excluida cudb  cu02 grade=  124  cudb_N_excluido=69  parcial_classe0=8  sem_rotulo=47
+    excluida cudb  cu05 grade=  105  parcial_classe0=2  sem_rotulo=103
+    excluida cudb  cu06 grade=   95  parcial_classe0=7  sem_rotulo=88
+    excluida mitdb 100  grade=    1  sem_rotulo=1
+    excluida mitdb 101  grade=    1  sem_rotulo=1
+    excluida mitdb 105  grade=    1  sem_rotulo=1
+    excluida mitdb 106  grade=  151  outro_ritmo=148  parcial_classe0=2  sem_rotulo=1
+    excluida mitdb 108  grade=    1  sem_rotulo=1
+    teste  cudb  cu01 grade=   12  colchete+aux=12
+    teste  cudb  cu05 grade=    5  colchete=5
+    teste  cudb  cu06 grade=    8  colchete=8
+    teste  mitdb 100  grade=   83  aux_N=83
+    teste  mitdb 101  grade=  115  aux_N=115
+    teste  mitdb 105  grade=  117  aux_N=117
+    teste  mitdb 106  grade=   76  aux_N=76
+    teste  mitdb 108  grade=   99  aux_N=99
+    teste  nstdb bw   grade=   89  nstdb=89
+    teste  nstdb ma   grade=  119  nstdb=119
+    treino cudb  cu01 grade=   60  colchete+aux=60
+    treino cudb  cu02 grade=    2  aux_VT=2
+    treino cudb  cu05 grade=   16  colchete=16
+    treino cudb  cu06 grade=   23  colchete=23
+    treino mitdb 100  grade=  436  aux_N=436
+    treino mitdb 101  grade=  404  aux_N=404
+    treino mitdb 105  grade=  402  aux_N=402
+    treino mitdb 106  grade=  293  aux_N=293
+    treino mitdb 108  grade=  420  aux_N=420
+    treino nstdb bw   grade=  431  nstdb=431
+    treino nstdb ma   grade=  401  nstdb=401
+  [conf 3b] classe 0 por conjunto, registro e origem: teste/cu01/colchete+aux=12, teste/cu05/colchete=5, teste/cu06/colchete=8, treino/cu01/colchete+aux=60, treino/cu02/aux_VT=2, treino/cu05/colchete=16, treino/cu06/colchete=23
+  [conf 4] rótulo original -> corrigido ('-' = excluída): 0->-: 378, 0->0: 126, 1->-: 155, 1->1: 2445, 2->2: 1040
+RESULTADO: OK

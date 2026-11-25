@@ -1,0 +1,4 @@
+vfdb   regs= 22 com_FV=  8 n_vf=656 n_vt=1214 n_nonvf=7456 n_vf_p500=1292 n_vt_p500=2415 n_nonvf_p500=14836 til_vf=0 til_vt=0 til_nonvf=0
+cudb   regs= 35 com_FV= 33 n_vf=881 n_vt=0 n_nonvf=0 n_vf_p500=1744 n_vt_p500=0 n_nonvf_p500=0 til_vf=3 til_vt=0 til_nonvf=0
+mitdb  regs= 48 com_FV=  1 n_vf=27 n_vt=21 n_nonvf=21324 n_vf_p500=53 n_vt_p500=41 n_nonvf_p500=42624 til_vf=0 til_vt=1 til_nonvf=524
+TOTAL n_vf=1564 n_vt=1235 n_nonvf=28780 n_vf_p500=3089 n_vt_p500=2456 n_nonvf_p500=57460 til_vf=3 til_vt=1 til_nonvf=524 sujeitos=104 sujeitos_com_FV=42

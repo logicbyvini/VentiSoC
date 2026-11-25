@@ -1,0 +1,29 @@
+cov:
+	urg -dir $(BUILD)/cov.vdb -format both -report $(BUILD)/urgReport_raw
+	urg -dir $(BUILD)/cov.vdb -elfile $(WAIVERS) -format both -report $(BUILD)/urgReport
+	@echo "raw    : $$(grep -A2 'Total Groups Coverage Summary' $(BUILD)/urgReport_raw/dashboard.txt | tail -1)"
+	@echo "waived : $$(grep -A2 'Total Groups Coverage Summary' $(BUILD)/urgReport/dashboard.txt | tail -1)"
+
+verdi:
+	verdi -ssf $(RUN_DIR)/afib_waves.fsdb &
+
+# Same waivers as build/urgReport (WAIVERS= to open the raw database).
+verdi-cov:
+	verdi -cov -covdir $(BUILD)/cov.vdb $(if $(WAIVERS),-elfile $(WAIVERS)) &
+
+# Evidence of the cg_acc waivers (tb/env/afib_cov.sv, AFIB-COV-W*): exact MILP / LP bounds of the
+# Conv2 / Conv3 / FC accumulator cones against the 5 % bin edges of afib_cov::acc_bin.
+prove-acc:
+	@mkdir -p $(BUILD)
+	$(PYTHON) tb/scripts/prove_acc_reach.py --svh rtl/afib_params.svh --out $(BUILD)/acc_reach.json
+
+{'L': 2, 'sense': 'min', 'ch': 4, 'pos': 496, 'method': 'WITNESS', 'lp_bound': -77898.0}
+{'L': 2, 'sense': 'min', 'ch': 4, 'pos': 100, 'method': 'WITNESS', 'lp_bound': -77898.0}
+{'L': 2, 'sense': 'min', 'ch': 4, 'pos': 3, 'method': 'WITNESS', 'lp_bound': -77898.0}
+{'L': 2, 'sense': 'min', 'ch': 4, 'pos': 2, 'method': 'WITNESS', 'lp_bound': -77898.0}
+{'L': 2, 'sense': 'max', 'ch': 0, 'pos': 1, 'method': 'MILP-infeasible', 'lp_bound': 45498.0}
+{'L': 2, 'sense': 'min', 'ch': 4, 'pos': 497, 'method': 'OPEN', 'lp_bound': -77898.0}
+conv2/ACC_TOP5   edge +43672: NOT proven [full cone, LP / infeasibility MILP]
+conv2/ACC_LOW5   edge -71500: NOT proven [full cone, LP / infeasibility MILP]
+
+[exited with code 0]

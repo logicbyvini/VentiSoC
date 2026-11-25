@@ -1,0 +1,70 @@
+# Fonte: ml/af/target_hw/staging/v18/afib_params.svh
+hash32: 4EBF3FF6
+shifts: [('CONV1', '7'), ('CONV2', '7'), ('CONV3', '6'), ('GAP', '6')]
+W_CONV1: n=20 max|W|=127 (127 => laço x1,15 parou na 1ª tentativa)
+W_CONV2: n=160 max|W|=127 (127 => laço x1,15 parou na 1ª tentativa)
+W_CONV3: n=640 max|W|=127 (127 => laço x1,15 parou na 1ª tentativa)
+W_FC: n=16 max|W|=127 valores=[79, 107, 87, -117, -127, 73, -109, 85, 87, 87, 111, 105, 80, -126, 109, -111]
+B_CONV1: n=4 faixa=[2, 417]
+B_CONV2: n=8 faixa=[-2889, 3509]
+B_CONV3: n=16 faixa=[-2741, 1393]
+B_FC: n=1 faixa=[-1991, -1991]
+total: 836 pesos INT8, 29 biases INT21, 7297 bits
+FC pior caso (g em [0,109]): [-66301, 108099] -> 18 bits
+CONV1 pior caso (log do export) -> 17 bits; folga ate 2^20: 27.9x
+CONV2 pior caso (log do export) -> 18 bits; folga ate 2^20: 13.5x
+CONV3 pior caso (log do export) -> 18 bits; folga ate 2^20: 15.4x
+FC folga ate 2^20: 9.7x
+
+# Fonte: ml/af/target_hw/staging/v18/tb_vectors/manifest.json
+num_windows: 48 | consumed: [1500, 498, 165] | pools: [500, 166, 55]
+  tag=balanced  rotulo=0 pred=0: 16
+  tag=balanced  rotulo=1 pred=1: 16
+  tag=boundary  rotulo=0 pred=0: 6
+  tag=boundary  rotulo=0 pred=1: 4
+  tag=boundary  rotulo=1 pred=0: 2
+  tag=boundary  rotulo=1 pred=1: 4
+contagens esperadas por CP (48 janelas): {'CP0': 72000, 'CP1': 288000, 'CP2': 96000, 'CP3': 191232, 'CP4': 63744, 'CP5': 126720, 'CP6': 42240, 'CP7': 768, 'CP8': 48, 'CP9': 48}
+saidas descartadas esperadas (Conv2 498-499, Conv3 165): 1536
+
+# Fonte: ml/af/target_hw/staging/v18/export_ecg_vectors.log
+janelas do firmware: 32 | em comum com as 48 do manifest: 3 | distintas no total: 77
+
+# Fonte: sw/af_v18/reports/local_logs/phase2_uvm_afib_golden_ecg_seed1.log
+  windows pass / fail  : 48 / 0  (file 48, dpi 0)
+  CP0 ok / err         : 72000 / 0
+  CP1 compared / err    : 288000 / 0
+  CP2 compared / err    : 96000 / 0
+  CP3 compared / err    : 191232 / 0
+  CP4 compared / err    : 63744 / 0
+  CP5 compared / err    : 126720 / 0
+  CP6 compared / err    : 42240 / 0
+  CP7 compared / err    : 768 / 0
+  CP8 compared / err    : 48 / 0
+  CP9 compared / err    : 48 / 0
+  discarded conv outs  : 1536 (SPEC-18, not compared)
+  max busy per sample  : 855 cycles (bound 855)
+  max busy end-of-win  : 2575 cycles (bound 5535)
+
+# Fonte: sw/af_v18/reports/local_logs/phase5b_uvm_afib_golden_ecg_firmware32.log
+  parameter hash RTL == M2 == 4ebf3ff6
+  windows pass / fail  : 32 / 0  (file 32, dpi 0)
+  CP0 ok / err         : 48000 / 0
+  CP1 compared / err    : 192000 / 0
+  CP2 compared / err    : 64000 / 0
+  CP3 compared / err    : 127488 / 0
+  CP4 compared / err    : 42496 / 0
+  CP5 compared / err    : 84480 / 0
+  CP6 compared / err    : 28160 / 0
+  CP7 compared / err    : 512 / 0
+  CP8 compared / err    : 32 / 0
+  CP9 compared / err    : 32 / 0
+  discarded conv outs  : 1024 (SPEC-18, not compared)
+  max busy per sample  : 855 cycles (bound 855)
+  max busy end-of-win  : 2575 cycles (bound 5535)
+
+# Fonte: sw/af_v18/reports/local_logs/phase2_uvm_regress_stdout.log
+  l.2-3 (1-based): [gen_tb_vectors] FC extreme: acc_fc=+50638, top-5% edge +99379 -> NOT reached, window skipped | [gen_tb_vectors] hash32=4EBF3FF6 ok | 19 windows -> build/gen/tb_vectors
+  execucoes: 57 | testes: 19 | FAIL: 0
+  com staging/v18/tb_vectors: 9 execucoes de ['afib_golden_ecg', 'afib_logit_boundary', 'afib_smoke_ecg_window']
+   ['passed: 57 / 57']

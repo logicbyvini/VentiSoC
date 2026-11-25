@@ -22,11 +22,11 @@
 % ==========================================
 % Variaveis do documento
 % ==========================================
-\newcommand{\specrevision}{1.2}
-\newcommand{\specdate}{November 16, 2026}
-\newcommand{\specstatus}{Release Candidate (RTL freeze)}
+\newcommand{\specrevision}{1.6}
+\newcommand{\specdate}{November 21, 2026}
+\newcommand{\specstatus}{Release Candidate (RTL freeze, backend flow closed)}
 \newcommand{\specname}{AFIB\_ASIC\_MICRO\_SPEC}
-\newcommand{\versiontag}{\texttt{v17\_TapeOutCandidate\_SAM\_CleanDSP\_60HzASIC}}
+\newcommand{\versiontag}{\texttt{v18\_DualLead\_ApplesToApples}}
  
 \hypersetup{
     pdftitle={AFIB\_ASIC\_MICRO\_SPEC - 1D CNN Accelerator for AFib Detection},
@@ -97,12 +97,18 @@
     \midrule
     1.0 & -- & Initial microarchitecture. \\
     1.1 & Nov 16, 2026 & Host--ASIC partitioning, F9 (padding/flush), GAP fusion, FSM table. \\
-    1.2 & \specdate & Closed against the software golden sources (\texttt{model.py}, \texttt{export\_weights.py}).
+    1.2 & Nov 16, 2026 & Closed against the software golden sources (\texttt{model.py}, \texttt{export\_weights.py}).
     Resolved verification issues SPEC-01 to SPEC-18 (Section~\ref{sec:resolution}): serial protocol and timing diagram,
     complete FSM with FLUSH state and FC phase, bias preload with overflow proof, single-clamp requantization,
     rounding via half-LSB in biases, decision threshold in \texttt{B\_FC}, pooling trackers with natural remainder
-    discard, minimal trailing flush (2/0/1), storage map, cycle budget, reset and clocking scheme, features F10--F17.
+    discard, trailing flush (minimal 2/0/1 schedule in this revision; see Rev.~1.4), storage map, cycle budget, reset and clocking scheme, features F10--F17.
     Schedule proven bit-exact against \texttt{simulate\_asic\_bit\_true} (Appendix~\ref{app:proof}). \\
+    1.3 & Nov 18, 2026 & Physical implementation: complete RTL-to-GDSII flow with the Synopsys tool chain at 10\,MHz
+    (Section~\ref{sec:backend}), closed on the Nangate45 generic library as stand-in for TSMC 65LP. Signoff results,
+    deliverables, implementation issues BE-01 to BE-19 and tape-out checklist. RTL unchanged. Backend executed on the v17 parameters (hash \texttt{772D2AC1}); that model is discarded, and the re-run on v18 is pending. \\
+    1.4 & \specdate & Trailing flush aligned with the implemented RTL (2/2/2, uniform, $=$ \texttt{PAD}); the 2/0/1 schedule was an optimization of 995 cycles (0.41\,\%) that was not implemented, and is recorded as a future optimization. Sections~\ref{sec:flush} and~\ref{sec:budget}, Tables~\ref{tab:workload}, \ref{tab:counters} and~\ref{tab:budget}, F9, F17, SPEC-18, the FSM arcs and the gate-level note are updated; no RTL change. \\
+    1.5 & \specdate & Model identification and metrics changed from v17b to the official v18 (hash \texttt{4EBF3FF6}): experiment tag, threshold ($\tau = +0.1495$), Table~\ref{tab:metrics} (FP32 and INT8 columns), logit range, learning-curve figure (epoch 61) and the 99.53\,\% decision agreement. The test metrics carry a caveat: the test set was consulted during selection and the figures are optimistic. The backend (Section~\ref{sec:backend}) remains on the v17 parameters (hash \texttt{772D2AC1}); no RTL change. \\
+    1.6 & \specdate & Section~\ref{sec:backend} re-written for the backend re-run with the v18 parameters (hash \texttt{4EBF3FF6}, \texttt{hw/af/backend\_v18}, same scripts, constraints and library): all implementation and signoff figures, cycle count (240\,920 intrinsic, 240\,922 measured by the GLS host), zero-delay GLS, soft routing violation. The v17 text of the section is kept, frozen, in \texttt{af\_spec\_s11\_v17.tex}. \\
     \bottomrule
 \end{tabularx}
  
@@ -169,8 +175,8 @@ The CNN is a regular, MAC-dominated kernel with fixed parameters, ideal for a fo
     \toprule
     \textbf{Stage} & \textbf{Operations} & \textbf{Source} \\
     \midrule
-    CNN (as executed by the ASIC) & 215\,296 MAC & Conv1 $1500\times20$, Conv2 $498\times160$, Conv3 $165\times640$, FC 16 (Section~\ref{sec:budget}) \\
-    CNN (PyTorch full tensors) & 216\,256 MAC & Includes 960 MACs for positions discarded by pooling \\
+    CNN (as executed by the ASIC) & 216\,256 MAC & Conv1 $1500\times20$, Conv2 $500\times160$, Conv3 $166\times640$, FC 16 (Section~\ref{sec:budget}); includes 960 MACs for positions discarded by pooling \\
+    CNN (PyTorch full tensors) & 216\,256 MAC & Same count: the 2/2/2 flush computes the full tensors (the minimal 2/0/1 schedule would execute 215\,296) \\
     Comparisons / requant & 6\,268 / 6\,268 & One requantization and pool update per conv output \\
     Host DSP & $\approx 25 f_0 (c_{hp}+c_{lp}) + 1500\,(c_{rs}+c_{z})$ & $f_0$: source sampling rate; $c$: operations per sample of each stage; doubled for zero-phase filtering \\
     \bottomrule
@@ -210,39 +216,41 @@ The accelerator completes a window in about 24\,ms at 10\,MHz (Section~\ref{sec:
 \]
  
 \subsection{Golden Model Performance}
-Inter-patient test set (6\,638 windows), FP32 golden model at the validation-calibrated threshold (probability 0.567, logit offset $\tau = +0.2697$, applied in hardware as $-0.2697$ inside \texttt{B\_FC}).
+Inter-patient test set (6\,638 windows), FP32 golden model at the validation-calibrated threshold (probability 0.537, logit offset $\tau = +0.1495$, applied in hardware as $-0.1495$ inside \texttt{B\_FC}).
  
-\spectabletitle{Classification Metrics (\versiontag)}{tab:metrics}
+\spectabletitle{Classification Metrics (\versiontag; test set consulted during selection, optimistic)}{tab:metrics}
 \begin{tabularx}{\textwidth}{l c Y}
     \toprule
     \textbf{Metric} & \textbf{FP32 golden} & \textbf{INT8 ASIC (bit-true)} \\
     \midrule
-    Accuracy & 87.29\,\% & \\
-    ROC-AUC & 97.08\,\% & \\
-    G-Mean & 88.43\,\% & \emph{To be filled from step 5 of} \\
-    F1-score (AFib) & 85.81\,\% & \emph{\texttt{export\_weights.py}} \\
-    Sensitivity & 95.94\,\% & \emph{(\texttt{[ASIC INT8]} line)} \\
-    Specificity & 81.50\,\% & \\
-    TP / FP / TN / FN & 2551 / 736 / 3243 / 108 & \\
+    Accuracy & 88.37\,\% & 88.29\,\% \\
+    ROC-AUC & 95.64\,\% & 95.66\,\% \\
+    G-Mean & 89.07\,\% & 89.00\,\% \\
+    F1-score (AFib) & 86.52\,\% & 86.43\,\% \\
+    Sensitivity & 93.16\,\% & 93.08\,\% \\
+    Specificity & 85.17\,\% & 85.10\,\% \\
+    TP / FP / TN / FN & 2477 / 590 / 3389 / 182 & 2475 / 593 / 3386 / 184 \\
     \bottomrule
 \end{tabularx}
  
 \smallskip
-\noindent FP32 logit range on the test set: $[-6.44, +6.52]$ (P01 $-5.76$, P99 $+4.14$). Without the offset (threshold 0.50) the G-Mean is 86.74\,\% (Sens.\ 96.2\,\%, Spec.\ 78.2\,\%).
+\noindent FP32 logit range on the test set: $[-8.02, +8.88]$ (P01 $-6.99$, P99 $+4.63$). Without the offset (threshold 0.50) the G-Mean is 88.88\,\% (Sens.\ 94.4\,\%, Spec.\ 83.7\,\%). FP32 and INT8 decisions agree on 99.53\,\% of the test windows.
+
+\noindent\textbf{Caveat on the test metrics.} The test set was consulted between iterations (v1 to v18) and in the final choice of the v18; the figures in Table~\ref{tab:metrics} are therefore optimistic, a second validation and not an unbiased estimate of performance on new patients. Sources: FP32 column, \texttt{metrics/v18\_DualLead\_ApplesToApples/medical\_metrics.txt}; INT8 column, \texttt{[ASIC INT8]} line of the export log for G-Mean, Sens., Spec., F1 and AUC, and Accuracy and TP/FP/TN/FN recomputed from the bit-true INT8 logits (ML specification, \texttt{dados/af\_int8\_v18\_metricas.txt}).
 The decision-agreement figure printed by the exporter (FP32 decision vs.\ \sig{pred\_out}) measures quantization fidelity; RTL bit-true equivalence is a different property, defined against \texttt{simulate\_asic\_bit\_true} (Section~\ref{sec:features}).
  
 \begin{figure}[htbp]
     \centering
     \IfFileExists{learning_curves.png}{\includegraphics[width=\textwidth]{learning_curves.png}}{\fbox{learning\_curves.png}}
-    \caption{Training of the golden model (SAM + bounded KL). Epoch 60 selected.}
+    \caption{Training of the golden model (SAM + bounded KL). Epoch 61 selected.}
     \label{fig:curves}
 \end{figure}
  
 \subsection{Quantization Scheme}\label{sec:quant}
 For each convolutional layer $l \in \{1,2,3\}$, \texttt{quantize\_conv\_layer\_bit\_true} produces:
 \begin{itemize}
-    \item INT8 weights $W_l = \mathrm{clip}(\mathrm{round}(W_{fold}/\mathit{scale}_w), -127, 127)$ (symmetric; $-128$ never used).
-    \item A shift $\mathit{SHIFT}_l \in [0, 15]$ minimizing post-ReLU MSE on calibration data.
+    \item INT8 weights $W_l = \mathrm{clip}(\mathrm{round}(W_{fold}/\mathit{scale}_w), -127, 127)$ (symmetric; $-128$ never used). Starting from $\mathit{scale}_w = \max|W_{fold}|/127$, the exporter evaluates the adversarial accumulator bounds (Section~\ref{sec:ovf}) and, while they leave a margin of 4096 below $2^{20}$ unmet (or $|\mathrm{round}(b_{fold}/\mathit{scale}_{acc})|$ exceeds $2^{20}-1-4096$), multiplies $\mathit{scale}_w$ by 1.15, for at most 10 attempts. If all 10 attempts fail, the exporter does not abort and does not re-check the margin: it keeps the weights and $\mathit{scale}_{acc}$ of the 10th attempt, and the final multiplication is discarded. Safety then rests on the hard $\pm 2^{20}$ test in the $\mathit{SHIFT}_l$ search, which skips any candidate whose adversarial bound leaves the 21-bit range, and on the \texttt{assert} that a safe shift was found. The 4096 margin is thus a search heuristic, not a guarantee.
+    \item A shift $\mathit{SHIFT}_l$ minimizing post-ReLU MSE on calibration data, searched in $[c-2,\,c+3] \cap [0,15]$ around $c = \max(0, \mathrm{round}(\log_2(\mathit{scale}_{out,ideal}/\mathit{scale}_{acc})))$, with $\mathit{scale}_{out,ideal}$ the 99.95th percentile of the FP32 post-ReLU output divided by 127.
     \item INT21 biases with embedded half-LSB rounding: $B_l = \mathrm{round}(b_{fold}/\mathit{scale}_{acc}) + 2^{\mathit{SHIFT}_l - 1}$ (no half-LSB when $\mathit{SHIFT}_l = 0$).
 \end{itemize}
 The integer datapath computes, per output channel $c$ and position $p$:
@@ -428,9 +436,9 @@ Figure~\ref{fig:block} shows every storage element and data path. Pooled columns
     Product & INT16 & $[-16256, 16256]$ & $128\times127$ (Layer 1); $\le 16129$ otherwise \\
     Bias $B_l$, $B_{FC}$ & INT21 & $[-2^{20}, 2^{20}-1]$ & Exporter clip, half-LSB and $-\tau$ included \\
     Accumulator & INT21 & $[-2^{20}, 2^{20}-1]$ & Overflow-free by Section~\ref{sec:ovf} \\
-    $\mathit{SHIFT}_l$ & constant & $[0, 15]$ & Exporter search range \\
+    $\mathit{SHIFT}_l$ & constant & $[0, 15]$ & Exporter search range $[c-2,\,c+3] \cap [0,15]$ \\
     GAP sum & UINT13 & $[0, 6985]$ & $55\times127$ \\
-    GAP operand $g$ & UINT7 & $[0, 109]$ & $6985 \gg 6$; no clamp required \\
+    GAP operand $g$ & UINT7 & $[0, 109]$ & $6985 \gg 6$; the exporter clamps $g$ to $[0,127]$ (\texttt{clamp(gap\_sum >> 6, 0, 127)}), which never acts for the v18 weights (maximum observed and analytical bound 109) \\
     Logit $z$ & INT21 & $[-2^{20}, 2^{20}-1]$ & Exporter assertion on FC worst case \\
     \bottomrule
 \end{tabularx}
@@ -440,7 +448,7 @@ Each line buffer $\mathrm{LB}_l$ holds $C_{in,l}$ rows of $K=5$ entries. A push 
 \begin{itemize}
     \item All line buffers are zero at window start (reset or TX\_OUT). Together with the warm-up rule this realizes the two leading padding elements of \texttt{padding=2}.
     \item \textbf{Warm-up rule:} after a push, conv position $p = n_l - 3$ is computed if $n_l \ge 3$. The buffer then holds $h_{l-1}[p-2], \dots, h_{l-1}[p+2]$.
-    \item \textbf{Trailing flush:} at end of window the FSM pushes zero columns only where pooling consumes the result (Section~\ref{sec:flush}).
+    \item \textbf{Trailing flush:} at end of window the FSM pushes two zero columns ($=$ PAD) into each conv layer, in the order Conv1, Conv2, Conv3 (Section~\ref{sec:flush}).
 \end{itemize}
  
 \subsection{Folded MAC and Operand Selection}
@@ -531,7 +539,7 @@ Incomplete trailing groups never reach $\phi_l=2$ and are therefore discarded na
     \sig{ph\_q[3]} & $3\times2$ & Pool phase per layer \\
     \sig{layer\_q} & 2 & 0--2: Conv1--3, 3: FC \\
     \sig{oc\_q}, \sig{ic\_q}, \sig{k\_q} & 4, 3, 3 & Output channel, input channel, kernel index (\sig{k\_q} reused as FC index with \sig{ic\_q}) \\
-    \sig{fl\_step\_q} & 2 & Trailing flush step, 0--3 \\
+    \sig{fl\_step\_q} & 3 & Trailing flush step, 0--6 (layer $=\lfloor\text{step}/2\rfloor$; 6 $=$ done) \\
     \sig{pred\_q} & 1 & Registered decision \\
     \bottomrule
 \end{tabularx}
@@ -557,7 +565,7 @@ Incomplete trailing groups never reach $\phi_l=2$ and are therefore discarded na
     SHIFT\_IN & 1 & 0 & Captures a bit on each edge with \sig{valid\_in}=1 (stalls otherwise). On \sig{byte\_done}: push LB1, $n_1$\texttt{++}. \\
     MAC\_CALC & 1 & 0 & One MAC per cycle; bias preload on the first; advances (\sig{ic}, \sig{k}). \\
     INTER\_PROC & 1 & 0 & One cycle: requant/clamp, tracker update, GAP update (Layer~3), phase advance and column push at last channel; FC: latch \sig{pred\_q}. Selects the next job. \\
-    FLUSH & 1 & 0 & Pushes a zero column into the flush layer, \sig{fl\_step}\texttt{++}. \\
+    FLUSH & 1 & 0 & Pushes a zero column into the flush layer (step/2), \sig{fl\_step}\texttt{++}. \\
     TX\_OUT & 1 & 1 & \sig{pred\_out} $=$ \sig{pred\_q}. Clears all window state (line buffers, trackers, phases, GAP, counters). \\
     \bottomrule
 \end{tabularx}
@@ -584,9 +592,9 @@ Incomplete trailing groups never reach $\phi_l=2$ and are therefore discarded na
     INTER\_PROC & \sig{next\_oc} & MAC\_CALC & oc\texttt{++}, ic,k$\leftarrow$0 \\
     INTER\_PROC & \sig{cascade} & MAC\_CALC & push column into LB$_{l+1}$; layer\texttt{++}, oc,ic,k$\leftarrow$0 \\
     INTER\_PROC & $\lnot$\sig{in\_done} & IDLE & (column push if $\phi_l=2$, $l<2$) \\
-    INTER\_PROC & \sig{fl\_step} $<3$ & FLUSH & (column push if $\phi_l=2$, $l<2$) \\
+    INTER\_PROC & \sig{fl\_step} $<6$ & FLUSH & (column push if $\phi_l=2$, $l<2$) \\
     INTER\_PROC & otherwise & MAC\_CALC & layer$\leftarrow$FC, index$\leftarrow$0 \\
-    FLUSH & always & MAC\_CALC & push zero into LB1 (steps 0,1) or LB3 (step 2); layer$\leftarrow$flush layer \\
+    FLUSH & always & MAC\_CALC & push zero into LB1 (steps 0,1), LB2 (steps 2,3) or LB3 (steps 4,5); layer$\leftarrow$flush layer \\
     TX\_OUT & always & IDLE & clear window state \\
     \bottomrule
 \end{xltabular}
@@ -610,7 +618,7 @@ Incomplete trailing groups never reach $\phi_l=2$ and are therefore discarded na
               (mac) edge[bend left=12] node {last\_mac} (ip)
               (ip) edge[bend left=12] node[align=center] {next\_oc $\vee$ cascade\\$\vee$ start FC} (mac)
               (ip) edge node[align=left] {$\lnot$in\_done} (idle)
-              (ip) edge[bend right=15, left] node {fl\_step$<$3} (fl)
+              (ip) edge[bend right=15, left] node {fl\_step$<$6} (fl)
               (fl) edge[bend right=15, right] node {push zero} (mac)
               (ip) edge[left] node[align=right] {layer=FC} (tx)
               (tx) edge node {1 cycle} (idle);
@@ -623,13 +631,15 @@ Incomplete trailing groups never reach $\phi_l=2$ and are therefore discarded na
 Work is event-driven. A push into $\mathrm{LB}_l$ triggers conv position $n_l-3$ of layer $l$ (when warm). A position computes all $C_{out}$ channels (MAC\_CALC, INTER\_PROC per channel). If it completes a pooling group, the pooled column is pushed into $\mathrm{LB}_{l+1}$, which may trigger the next layer. When the chain ends, control returns to IDLE (or continues the flush).
 No layer keeps pending work, so a single \sig{layer\_q} register suffices.
  
-\noindent\textbf{Minimal flush (2/0/1).} Only conv outputs consumed by pooling are computed:
+\noindent\textbf{Uniform flush (2/2/2).} Each conv layer receives $\mathrm{PAD}=2$ trailing zero pushes (\texttt{FLUSH\_CYCLES} $=$ \texttt{PAD} in the RTL), so the schedule computes the full PyTorch tensors:
 \begin{itemize}
     \item Conv1: positions 0--1499 are all consumed ($1500 = 3\times500$). Positions 1498 and 1499 need $h_0[1500], h_0[1501] = 0$: \textbf{2 flush pushes into LB1}.
-    \item Conv2: Pool2 consumes positions 0--497. Position 497 needs $h_1[495..499]$, all real: \textbf{no flush}. Positions 498--499 are not computed.
-    \item Conv3: Pool3 consumes positions 0--164. Position 164 needs $h_2[166] = 0$: \textbf{1 flush push into LB3}. Position 165 is not computed.
+    \item Conv2: 2 flush pushes into LB2 compute positions 498 and 499. Pool2 consumes positions 0--497 (position 497 needs $h_1[495..499]$, all real), so 498--499 fall in phases 0 and 1 of an incomplete group and are discarded ($2\times168 = 336$ cycles).
+    \item Conv3: 2 flush pushes into LB3 compute positions 164 and 165. Pool3 consumes positions 0--164 (position 164 needs $h_2[166] = 0$); position 165 is discarded (656 cycles).
 \end{itemize}
-This is functionally identical to PyTorch's full tensors followed by \texttt{ceil\_mode=False} pooling, and saves 960 MAC cycles. (\texttt{model.py} describes the equivalent ``2 flush cycles per layer''.)
+This is functionally identical to PyTorch's full tensors followed by \texttt{ceil\_mode=False} pooling (\texttt{model.py} describes it as ``2 flush cycles per layer''). The discarded positions never complete a pooling group and never reach the next layer, the GAP or the logit.
+
+\noindent\textbf{Future optimization (not implemented): minimal flush 2/0/1.} Pushing only where pooling consumes the result (2 into LB1, none into LB2, 1 into LB3) skips Conv2 positions 498--499 and Conv3 position 165. It saves 995 cycles per window (0.41\,\%: 3 FLUSH states plus $2\times168 + 656 = 992$ compute cycles, 960 of them MAC cycles) and reduces the full window to 239\,925 cycles and the end-of-window latency to 1\,549 (\texttt{sched\_model.py --flush 2,0,1}). It requires a per-layer flush count in the FSM, a new regression and a new backend run.
  
 \subsection{Cycle Budget}\label{sec:budget}
 Values from \texttt{sched\_model.py} (host sending back-to-back, \sig{valid\_in} continuous):
@@ -645,8 +655,8 @@ Values from \texttt{sched\_model.py} (host sending back-to-back, \sig{valid\_in}
     Conv3 position & 656 & 65.6\,$\mu$s & $16\times(40+1)$ \\
     FC & 17 & 1.7\,$\mu$s & $16 + 1$ \\
     Worst busy per sample & 855 & 85.5\,$\mu$s & $7 + 24 + 168 + 656$ \\
-    End-of-window latency & 1\,549 & 154.9\,$\mu$s & Last sample processed $\rightarrow$ TX\_OUT inclusive \\
-    Full window & 239\,925 & 23.99\,ms & $1500\times8$ + 227\,904 compute + 3 FLUSH + 17 FC + 1 TX\_OUT \\
+    End-of-window latency & 2\,544 & 254.4\,$\mu$s & Last sample processed $\rightarrow$ TX\_OUT inclusive \\
+    Full window & 240\,920 & 24.09\,ms & $1500\times8$ + 228\,896 compute + 6 FLUSH + 17 FC + 1 TX\_OUT \\
     \bottomrule
 \end{tabularx}
  
@@ -669,11 +679,11 @@ Values from \texttt{sched\_model.py} (host sending back-to-back, \sig{valid\_in}
     GAP sums ($16\times$UINT13) & 208 & Reset, TX\_OUT \\
     Accumulator (INT21) & 21 & Loaded by bias preload \\
     Deserializer & 8 & -- \\
-    Counters, phases, indices, flush step & 51 & Reset, TX\_OUT \\
+    Counters, phases, indices, flush step & 52 & Reset, TX\_OUT \\
     FSM (one-hot), \sig{pred\_q}, output regs & 10 & Reset \\
     Reset synchronizer & 2 & -- \\
     \midrule
-    Total & $\approx 956$ & \\
+    Total & $\approx 957$ & \\
     \bottomrule
 \end{tabularx}
  
@@ -687,6 +697,7 @@ Values from \texttt{sched\_model.py} (host sending back-to-back, \sig{valid\_in}
  
 \subsection{Clocking and Timing Margins}
 Target frequency 10\,MHz ($T_{clk} = 100$\,ns), single clock domain. The critical path is multiplier $\rightarrow$ 21-bit adder $\rightarrow$ accumulator, a few nanoseconds in 65nm LP; the setup slack is large. Hold and I/O constraints shall still be closed in STA, including the half-cycle input timing of Section~3.1.
+Both are closed in the implementation of Section~\ref{sec:backend} (Table~\ref{tab:be_signoff}).
  
 \subsection{Reset}\label{sec:reset}
 \sig{rst\_n} is asserted asynchronously and deasserted synchronously through a 2-flip-flop synchronizer. All state listed in Table~\ref{tab:storage} with ``Reset'' is cleared. The host shall wait at least 4 clock cycles after deasserting \sig{rst\_n} before the first byte.
@@ -725,7 +736,7 @@ The bit-true oracle for all datapath features is \texttt{simulate\_asic\_bit\_tr
     F6 & Pooling & Max of 3; incomplete trailing groups discarded. & Scoreboard \\
     F7 & Classifier & \sig{pred\_out} $= \lnot z[20]$. & Scoreboard \\
     F8 & Top level & Logit and decision bit-exact with \texttt{simulate\_asic\_bit\_true}. & Random + golden \\
-    F9 & Line buffers & Zero at window start; warm-up rule; flush 2/0/1. & Directed + SB \\
+    F9 & Line buffers & Zero at window start; warm-up rule; flush 2/2/2 (PAD per layer). & Directed + SB \\
     F10 & Requant & Arithmetic shift and clamp $[0,127]$; half-LSB in bias. & Unit exhaustive + SVA \\
     F11 & GAP & Sum of 55 Pool3 values, then $\gg6$. & Scoreboard \\
     F12 & Output & \sig{valid\_out} one-cycle pulse per window; \sig{pred\_out}=0 otherwise. & SVA \\
@@ -733,7 +744,7 @@ The bit-true oracle for all datapath features is \texttt{simulate\_asic\_bit\_tr
     F14 & Window & One result per 1500 samples; full clear in TX\_OUT. & SVA + SB \\
     F15 & Interface & \sig{en} as start gate; \sig{valid\_in} ignored outside IDLE/SHIFT\_IN. & SVA + directed \\
     F16 & Power & Enables on datapath registers; FSM on free-running clock. & Lint / SVA \\
-    F17 & Performance & Busy per sample $\le 855$; end-of-window $\le 1549$ cycles. & SVA \\
+    F17 & Performance & Busy per sample $\le 855$; end-of-window $\le 2544$ cycles. & SVA \\
     \bottomrule
 \end{xltabular}
  
@@ -768,16 +779,141 @@ The bit-true oracle for all datapath features is \texttt{simulate\_asic\_bit\_tr
     SPEC-15 & Block diagram redrawn with all storage and feedback paths. & 4 \\
     SPEC-16 & F10--F17 adopted. & \ref{sec:features} \\
     SPEC-17 & Methods updated. & \ref{sec:features} \\
-    SPEC-18 & Discarded positions not computed; flush 2/0/1. & \ref{sec:flush} \\
+    SPEC-18 & Discarded positions (Conv2 498--499, Conv3 165) are computed by the uniform flush and never reach pooling; flush 2/2/2. & \ref{sec:flush} \\
     \bottomrule
 \end{xltabular}
  
+% ==========================================
+% 11. PHYSICAL IMPLEMENTATION
+% ==========================================
+\section{Physical Implementation (Backend Flow)}\label{sec:backend}
+\noindent\textit{Rev.~1.6: this section reports the backend run of 2026-11-21 with the v18 parameters. The v17 run of 2026-11-18 is kept, frozen, in \texttt{doc/hw\_docs/spec\_af/af\_spec\_s11\_v17.tex} and \texttt{doc/hw\_docs/backend\_af/af\_backend\_v17.tex}. Every number below is copied from a report of \texttt{hw/af/backend\_v18} (source in a comment of the \LaTeX{} source) and equals the table ``Back-end de FA, v17 $\times$ v18'' of \texttt{doc/ml\_spec}.}
+
+This section is the normative reference of the physical implementation of \texttt{afib\_target\_top}. The complete
+description (scripts, all reports, issue analysis) is the backend report \texttt{AFIB\_ASIC\_BACKEND}, Rev.~2.0
+(\texttt{doc/hw\_docs/backend\_af/af\_backend.tex}). The flow lives in the directory \texttt{hw/af/backend\_v18}. The flow is not
+bit-reproducible: a re-run gives different files and slightly different numbers.
+
+\subsection{Technology and Scope}
+\begin{itemize}
+    \item \textbf{Library.} The flow is closed on the open \textbf{Nangate45 Open Cell Library} (FreePDK45, typical corner,
+    1.10\,V, 25\,\textdegree C) as a generic stand-in for the TSMC 65\,nm LP target: no foundry PDK, SAED kit or Library
+    Compiler is available on the implementation host. Area, power and delay figures below are therefore 45\,nm-generic and
+    indicative only; flow, constraints, checks and closure method are retargeted by replacing the library views (Section~\ref{sec:be_tapeout}).
+    \item \textbf{Block.} Core-only hard macro with the 8 signal pins of Table~\ref{tab:pins} on metal3. The pad ring of the
+    MPW is outside this implementation (no I/O library in Nangate45).
+    \item \textbf{RTL.} \texttt{hw/af/}\allowbreak\texttt{frontend/}\allowbreak\texttt{rtl} is implemented unchanged. It carries the v18 parameters (hash \texttt{4EBF3FF6}). Only the clock gate is replaced, in the
+    implementation file list, by a technology view with the same module and ports instantiating the library ICG
+    (\texttt{CLKGATETST\_X1}); the behavioural model remains the equivalence reference.
+\end{itemize}
+
+\subsection{Flow}
+\spectabletitle{Backend Flow (Synopsys X-2025.06-SP2)}{tab:be_flow}
+\begin{tabularx}{\textwidth}{l l Y}
+    \toprule
+    \textbf{Step} & \textbf{Tool} & \textbf{Content} \\
+    \midrule
+    Library & Library Manager & NDM from technology file, compiled Liberty (\texttt{.db}) and cell LEF \\
+    Synthesis & Fusion Compiler & \texttt{compile\_fusion} (physically aware), inferred clock gating (Spec 8.3), SVF \\
+    Equivalence & Formality & Golden RTL vs synthesised netlist and vs post-route netlist \\
+    Floorplan / PG & Fusion Compiler & Square core at 55\,\% utilisation; metal7/metal8 ring, metal8 straps (20\,$\mu$m), metal1 rails \\
+    Place / CTS / route & Fusion Compiler & \texttt{compile\_fusion} physical stages, \texttt{clock\_opt} (NDR 2W2S), \texttt{route\_auto}, \texttt{route\_opt}, DRV ECO \\
+    Finishing & Fusion Compiler & Fillers; route DRC, connectivity LVS, legality, PG checks; GDSII, DEF, LEF, SPEF, netlists \\
+    Signoff STA & PrimeTime & Post-route netlist + SPEF, propagated clocks, setup/hold/recovery/removal/clock-gating, SDF \\
+    Gate-level simulation & VCS & Post-route netlist, zero delay and with SDF (max and min), 48 clinical ECG windows; \texttt{pred\_out} checked against the golden model \\
+    Power & PrimeTime & SAIF of a complete simulated inference window \\
+    \bottomrule
+\end{tabularx}
+
+\smallskip
+\noindent The constraints are those of Section~3.1 and 8: \texttt{clk} 100\,ns; \texttt{en}, \texttt{valid\_in},
+\texttt{data\_in} referenced to the falling edge (host launch, 10\,ns max / 1\,ns min); outputs sampled by the host on its
+falling edge (5\,ns setup); \texttt{rst\_n} false-path into the 2-flop synchroniser only, the synchronised reset fully timed
+(recovery/removal); maximum fanout 24, maximum transition 0.5\,ns (0.3\,ns on the clock).
+
+\subsection{Implementation Results}
+\spectabletitle{Implementation Results (Nangate45, 10\,MHz, typical corner)}{tab:be_results}
+\begin{tabularx}{\textwidth}{P{3.2cm} P{5.0cm} Y}
+    \toprule
+    \textbf{Item} & \textbf{Value} & \textbf{Note} \\
+    \midrule
+    % sources (hw/af/backend_v18/): DEF DIEAREA via collect_results; reports/floorplan/floorplan.rpt:15 (core);
+    % reports/sta/qor.rpt:65 (cell area, PrimeTime); reports/finish/utilization.rpt:7 (utilisation, FC);
+    % reports/syn/clock_gating.rpt (registers, ICGs, gated); reports/cts/clock_qor.rpt (clk row); reports/finish/check_routes.rpt:172 (nets)
+    Die / core & $136.07\times135.20\,\mu$m / 15\,285\,$\mu$m$^2$ & Core offset 6\,$\mu$m (PG ring) \\
+    Standard-cell area & 8\,581\,$\mu$m$^2$ & PrimeTime; final utilisation 56.1\,\% (Fusion Compiler) \\
+    Registers & 942 & Table~\ref{tab:storage} estimate $\approx 957$ \\
+    Clock gates & 57 & 1 RTL ICG + 56 inferred; 932 of 942 registers gated (Spec 8.3) \\
+    Clock tree & 6 levels, 34 repeaters & Max latency 0.23\,ns, global skew 0.20\,ns \\
+    Nets & 4\,002 & \\
+    \bottomrule
+\end{tabularx}
+
+\spectabletitle{Signoff Summary}{tab:be_signoff}
+\begin{tabularx}{\textwidth}{P{3.6cm} P{4.2cm} Y}
+    \toprule
+    \textbf{Check} & \textbf{Result} & \textbf{Remark} \\
+    \midrule
+    % sources (hw/af/backend_v18/): work/logs/pt_signoff.log:142 (setup, hold WNS; copy in doc/ml_spec/evidencias/backend_v18/);
+    % reports/sta/timing.{reg2reg,recovery,removal,outputs}.rpt; fm_syn.log:283,302 / fm_pnr.log:282,301;
+    % reports/finish/check_routes.rpt:62,65-66 (DRC hard/soft); check_lvs.rpt; gls_zd_sim.log:341, gls_sim.log:342, gls_min_sim.log:34;
+    % reports/power/power.window.rpt:28,30; energy = window power x 240 922 x 100 ns (doc/ml_spec/scripts/backend_energia.py)
+    Setup WNS & +39.339\,ns & Worst path is the half-cycle input interface (Section~3.1); worst internal path (FSM index $\rightarrow$ ROM $\rightarrow$ MAC $\rightarrow$ accumulator) +96.841\,ns \\
+    Hold WNS & +0.000383\,ns & Closed with +0.4\,ps after the 50\,ps hold uncertainty: closed without margin \\
+    Recovery / removal & +99.048 / +0.001\,ns & Synchronised reset release (Section~\ref{sec:reset}); removal closed without margin \\
+    Output interface & +44.518\,ns & Host falling-edge sampling \\
+    Clock gating, DRV (tran/cap/fanout) & met & No violation \\
+    Logic equivalence & SUCCEEDED (RTL$\equiv$synth, RTL$\equiv$P\&R) & 945 compare points (942 registers, 3 outputs), 0 failing, 0 aborted \\
+    Routing DRC / opens & 0 hard, 1 soft / 0 & Technology-file rules (\texttt{check\_routes}); the soft violation is a spacing of the clock non-default rule (see below) \\
+    Connectivity LVS & 0 shorts, 0 opens & \texttt{check\_lvs} \\
+    Post-layout GLS (zero delay) & 48/48 windows PASS & No SDF, timing checks off \\
+    Post-layout GLS (SDF max) & 48/48 windows PASS & \texttt{pred\_out} equal to \texttt{simulate\_asic\_bit\_true}, 0 timing-check violations \\
+    Post-layout GLS (SDF min) & 4/4 windows PASS & Hold corner, 0 timing-check violations \\
+    Power, inference window & 191\,$\mu$W (leakage 162\,$\mu$W) & SAIF of one window; 4.61\,$\mu$J per inference \\
+    \bottomrule
+\end{tabularx}
+
+\smallskip
+\noindent The results confirm Section~8.1: at 10\,MHz the folded datapath closes with an internal setup margin of 96.8\,ns (the MAC path takes about 3.2\,ns) and hold is the only closure item, closed without margin in the only (typical) corner. \textbf{Cycles.} The RTL takes 240\,920 cycles per window with an ideal host (Table~\ref{tab:budget}); the gate-level test host measured 240\,922 (first byte to \texttt{valid\_out}). The +2 are two IDLE cycles after samples 1 and 2, which trigger no convolution while the test host waits one falling edge after each byte; they were measured by a passive probe (\texttt{doc/ml\_spec/scripts/gls\_probe\_ciclos.sv}). The end-of-window latency measured by the host, 2\,567 cycles, equals 2\,544 + 31 $-$ 8 (the 31 cycles are the processing of the 1500th sample, which the budget does not count; the 8 are the last byte transfer, which the host has already counted). These figures are informative and are not the F17 check. The energy uses the measured 240\,922 cycles. Leakage dominates the window power of this generic library; with the clock stopped in IDLE (Section~8.3) the application power is the leakage plus 4.61\,$\mu$J per 25\,s window.
+
+\noindent\textbf{Soft routing violation.} One soft violation of the clock non-default spacing rule (\texttt{clk\_ndr}), no hard DRC. It was not repaired: rerouting the clock would put the hold slack (+0.4\,ps) at risk, and the library is not a foundry library. The v17 run had none; the change between runs is treated as variation of the flow, which is not bit-reproducible.
+
+\noindent\textbf{Verification limit.} The gate-level testbench compares only \texttt{pred\_out} (one bit per window); bit-level equivalence of the netlist is shown by Formality. A negative control (v17 netlist against the v18 vectors) fails 13 of the 48 windows, those whose decision differs.
+
+\subsection{Deliverables}
+\texttt{hw/af/backend\_v18/outputs}: \texttt{afib\_target\_top.gds} (merged with the cell GDS), \texttt{.def}, \texttt{.lef}
+(abstract), \texttt{.pnr.v} (logical netlist), \texttt{.pnr.pg.v} (PG netlist), \texttt{.sdc}, \texttt{.nominal\_25.spef},
+\texttt{afib\_target\_top.sdf}, and the synthesis netlist and SVF. Netlists and SDC files are in git; DEF, GDSII, LEF, SPEF and
+SDF are kept in an archive outside the repository, with the SHA-256 of the archive and of every file in
+\texttt{hw/af/backend\_v18/OUTPUTS\_SHA256.txt}.
+
+\subsection{Implementation Issues}
+Nineteen issues (BE-01 to BE-19) were resolved while bringing the flow up (v17 run); the v18 re-run with the same scripts met no new issue. They are documented with symptom, root cause and
+resolution in the backend report and in \texttt{hw/af/backend/doc/ISSUE\_LOG.md}. Those relevant to this specification:
+\begin{itemize}
+    \item \textbf{BE-06} -- The clock-gate hook \texttt{AFIB\_ICG\_CELL} assumes TSMC pin names
+    (\texttt{CP/E/TE/Q}); a library with other pin names needs the technology view used here.
+    \item \textbf{BE-15} -- The maximum-fanout design rule must be set in the implementation tool itself; the SDC command is
+    ignored by Fusion Compiler. ICG outputs reached a fanout of 140 before the fix.
+    \item \textbf{BE-16/BE-18} -- Gate-level simulation requires an explicit reset edge, the library models without the
+    X-pessimism buffers, and the \texttt{min}/\texttt{max} SDF fields (the typical field of the PrimeTime SDF is empty).
+\end{itemize}
+
+\subsection{Tape-out Checklist (TSMC 65LP)}\label{sec:be_tapeout}
+\begin{enumerate}
+    \item Replace the library views by the TSMC 65LP standard-cell kit (NDM, \texttt{.db} per corner, technology file,
+    TLU+/nxtgrd) and the ICG view by \texttt{CKLNQD*} (the frontend \texttt{AFIB\_ICG\_CELL} hook).
+    \item Multi-corner signoff: setup at SS, hold at FF, with temperature corners.
+    \item Chip top with the foundry I/O library: 8 signal pads, supplies, ESD, bond pads; this block as hard macro.
+    \item StarRC extraction, IC Validator/Calibre DRC, LVS and antenna with the foundry decks, metal fill, IR/EM analysis.
+\end{enumerate}
+
 % ==========================================
 % APPENDIX
 % ==========================================
 \appendix
 \section{Equivalence Evidence}\label{app:proof}
-\texttt{sched\_model.py} implements this specification at cycle level (bias preload, ic-major MAC order, single clamp, pool trackers, flush 2/0/1, GAP, FC) and compares every Conv, Pool and GAP value, the logit and the decision with a NumPy port of \texttt{simulate\_asic\_bit\_true}.
+\texttt{sched\_model.py} implements this specification at cycle level (bias preload, ic-major MAC order, single clamp, pool trackers, flush 2/2/2 by default, GAP, FC) and compares every Conv, Pool and GAP value, the logit and the decision with a NumPy port of \texttt{simulate\_asic\_bit\_true}.
  
 \spectabletitle{Equivalence Run}{tab:proof}
 \begin{tabularx}{\textwidth}{l Y}
@@ -786,14 +922,15 @@ The bit-true oracle for all datapath features is \texttt{simulate\_asic\_bit\_tr
     \midrule
     Parameter sets & 6 random sets satisfying the exporter's 21-bit adversarial bound \\
     Stimuli per set & 13: zeros, all $-128$, all $+127$, alternating extremes, boundary impulse (0, 1, 1498, 1499), tail burst, 6 uniform random, synthetic ECG-like \\
-    Bit-exact windows & \textbf{78 / 78} (all checkpoints) \\
-    Max $|$partial accumulator$|$ & 537\,826 $< 2^{20}$ \\
-    Cycles & As Table~\ref{tab:budget} \\
+    Bit-exact windows, Rev.~1.3 run (flush 2/0/1) & \textbf{78 / 78} (all checkpoints), random parameters \\
+    Bit-exact windows, Rev.~1.4 run (flush 2/2/2, seed 2026) & \textbf{78 / 78} (all checkpoints), random parameters \\
+    Max $|$partial accumulator$|$ & 537\,826 $< 2^{20}$ (same in both runs) \\
+    Cycles & As Table~\ref{tab:budget}: 240\,920 per window and 2\,544 end of window in the 2/2/2 run (239\,925 and 1\,549 in the 2/0/1 run) \\
     \bottomrule
 \end{tabularx}
  
 \smallskip
-\noindent Before tapeout the run shall be repeated with the frozen \texttt{afib\_params.svh} values of \versiontag{} and with the exported test windows.
+\noindent Neither run uses the frozen v18 parameters; the repetition with them is a pending item (item~6 of the pending-work matrix of the ML specification). Before tapeout the run shall be repeated with the frozen \texttt{afib\_params.svh} values of \versiontag{} and with the exported test windows.
  
 \section{Golden Vector Requirements}
 The UVM environment requires, per exported window, the expected values of every checkpoint, not only the decision. The exporter should therefore write, in addition to \texttt{stimulus\_ecg\_int8.hex} and \texttt{expected\_outputs.hex}: Conv1/2/3 activations (consumed positions only), Pool1/2/3 outputs, the 16 GAP sums and the 21-bit logit, plus the experiment tag and parameter hash.

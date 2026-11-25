@@ -1,0 +1,53 @@
+1. Carregando Golden Model FP32: /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/weights/v18_DualLead_ApplesToApples/afib_golden_model.pth
+
+2. Carregando partições Inter-Paciente (60Hz, 25s = 1500 amostras)...
+Iniciando extração DSP inter-paciente (Apenas AFDB)
+[PhysioNet] Todos os 23 registros do AFDB já estão íntegros no disco.
+Extraindo treino (15 pacientes):
+   Paciente 04908:  117 AFib |  800 Normal
+   Paciente 04936:  800 AFib |  240 Normal
+   Paciente 05091:    0 AFib |  800 Normal
+   Paciente 05261:   14 AFib |  800 Normal
+   Paciente 06426:  800 AFib |   36 Normal
+   Paciente 06453:   10 AFib |  800 Normal
+   Paciente 07162:  800 AFib |    0 Normal
+   Paciente 07859:  800 AFib |    0 Normal
+   Paciente 07879:  800 AFib |  582 Normal
+   Paciente 07910:  230 AFib |  800 Normal
+   Paciente 08215:  800 AFib |  282 Normal
+   Paciente 08378:  304 AFib |  800 Normal
+   Paciente 08405:  800 AFib |  408 Normal
+   Paciente 08434:   55 AFib |  800 Normal
+   Paciente 08455:  800 AFib |  452 Normal
+
+Extraindo validação (3 pacientes para guiar o Early Stopping):
+   Paciente 04015:    6 AFib |  800 Normal
+   Paciente 04043:  243 AFib |  800 Normal
+   Paciente 04126:   49 AFib |  800 Normal
+
+Extraindo teste (5 pacientes inéditos trancados no cofre):
+   Paciente 04048:    7 AFib | 1000 Normal
+   Paciente 04746:  779 AFib |  684 Normal
+   Paciente 05121:  908 AFib |  520 Normal
+   Paciente 06995:  689 AFib |  775 Normal
+   Paciente 08219:  276 AFib | 1000 Normal
+
+   [Threshold Clínico] Prob: 0.5373 | Logit Offset (tau): +0.1495
+   [Quantização Entrada] Clip Z-Score: +/-6.7064 | Scale_X: 0.052807
+
+3. Folding (Conv+BN) e Quantização PTQ com Prova Formal Anti-Overflow (21-bit):
+   [CONV1] SHIFT:  7 | Scale_Out: 0.056886 | Obs Acc: [ -21982,   25915] | Worst-Case UVM: [  -37585,    37640] (17/21 bits)
+   [CONV2] SHIFT:  7 | Scale_Out: 0.029536 | Obs Acc: [ -48901,   21022] | Worst-Case UVM: [  -77898,    50070] (18/21 bits)
+   [CONV3] SHIFT:  6 | Scale_Out: 0.061769 | Obs Acc: [  -7634,    6399] | Worst-Case UVM: [  -65409,    67871] (18/21 bits)
+   [GAP+FC] Scale_GAP: 0.071877 | B_FC (21b): -1991 | Worst-Case UVM: [  -66301,   108099]
+
+4. Arquivo RTL gerado com sucesso (IEEE 1800-2017 compliant): /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/staging/v18/afib_params.svh
+   [Parâmetros] afib_params.h gerado | AFIB_PARAM_HASH32 = 4EBF3FF6 | SHA-256 4ebf3ff6db856f8b...
+
+5. Sign-Off Final no Conjunto de TESTE CEGO (5 Pacientes Inéditos):
+   [Golden Cross-Check] PyTorch x NumPy bit-true: 6638 logits idênticos
+   [PyTorch FP32] G-Mean: 89.07% | Sens: 93.16% | Spec: 85.17% | F1: 86.52% | AUC: 95.64%
+   [ASIC INT8   ] G-Mean: 89.00% | Sens: 93.08% | Spec: 85.10% | F1: 86.43% | AUC: 95.66%
+   [Concordância de decisão] PyTorch FP32 x pred_out INT8: 99.53%
+   [UVM Vectors] 48 janelas exportadas em: /home/physicsofsemiconductors/Projetos/VentiSoC/ml/af/target_hw/staging/v18/tb_vectors (32 balanceadas + 16 de fronteira, logits [2, -15, 13, -31, 25, -34]...)
+   [UVM Vectors] Hash dos parâmetros: 4EBF3FF6 | Formato v1

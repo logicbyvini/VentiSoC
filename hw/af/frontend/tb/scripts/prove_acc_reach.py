@@ -34,15 +34,30 @@ Topic: afib_cov bins the final 21-bit accumulator of every Conv output / the FC
 
 Usage:
     python3 tb/scripts/prove_acc_reach.py --svh rtl/afib_params.svh --out build/acc_reach.json [--jobs 8]
-        [--attempt-conv3] [--attempt-fc] [--time-limit 600]
+        [--attempt-conv3] [--attempt-fc] [--time-limit 600] [--lp-time-limit 300]
+        [--waivers tb/cov/afib_cov_waivers.el] [--require-proven conv2/ACC_TOP5,...]
+
+Exit code (verdict also in the JSON: "verdict", "failures"):
+    0  every attempted bin is proven, every waiver of class PROVEN in the waiver file was attempted
+       and proven, and the waiver file belongs to this parameter export (hash). Exit 0 means "the
+       PROVEN waivers are proven"; it says nothing about the review-note waivers, so it does NOT
+       mean that the coverage number with waivers is valid.
+    1  any of the rules below fails:
+       (a) an attempted bin is NOT proven;
+       (b) a PROVEN waiver (header table of --waivers, or --require-proven) was not attempted;
+       (c) a "hash XXXXXXXX" of the waiver file differs from AFIB_PARAM_HASH32 of the svh;
+       (d) an LP relaxation did not finish optimal (status 0): that cone is OPEN, never proven
+           (an MILP cone is proven only with an explicit infeasible status, 2);
+       the waiver file table and its exclusion bins must match in both directions.
 Requires: numpy, scipy >= 1.9 (HiGHS).
 """
-import argparse, json, os, sys, time
+import argparse, json, os, re, sys, time
 import multiprocessing as mp
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_tb_vectors as g
 P = None
+LP_TL = 300.0      # time limit of every LP relaxation (--lp-time-limit; tiny values are the negative test of rule d)
 
 import time, numpy as np
 from scipy.optimize import milp, LinearConstraint, Bounds
@@ -119,7 +134,7 @@ class Cone:
             lo.append(a); hi.append(b)
         A=coo_matrix((vv,(r,cc)),shape=(len(s.rows),n)).tocsr()
         integ=np.zeros(n) if lp else np.array(s.it)
-        opts={'time_limit':tl,'disp':False}
+        opts={'time_limit':(LP_TL if lp else tl),'disp':False}
         t=time.time(); res=milp(cv,constraints=LinearConstraint(A,lo,hi),bounds=Bounds(s.lb,s.ub),integrality=integ,options=opts)
         best=None if res.x is None else sg*res.fun+c
         if lp: bound=best
@@ -146,6 +161,25 @@ def infeasible_beyond(cone, obj, sense, edge, tl=600):
     return 'OPEN', cone.last_t
 
 
+def read_waivers(path):
+    """Header table (// AFIB-COV-Wn  layer/ACC_BIN  class ...) and exclusion bins of a URG .el file.
+    Returns (classes {bin: "PROVEN" | "REVIEW"}, excluded set, hashes set, problems list)."""
+    txt = open(path).read(); classes, probs = {}, []
+    for m in re.finditer(r"^//\s+(AFIB-COV-W\d+)\s+(\w+/ACC_\w+)\s+(.*)$", txt, re.M):
+        cl = m.group(3)
+        if re.search(r"unreachable - PROVEN", cl): classes[m.group(2)] = "PROVEN"
+        elif re.search(r"review note - NOT proven", cl): classes[m.group(2)] = "REVIEW"
+        else: probs.append(f"{m.group(1)} {m.group(2)}: no class in the header table")
+    excl = set()
+    for m in re.finditer(r"^\s*bins\s+(.*)$", txt, re.M):
+        for lay, bl in re.findall(r'\{\{"(\w+)"\},\s*\{([^}]*)\}\}', m.group(1)):
+            excl |= {f"{lay}/{b}" for b in re.findall(r'"auto_(ACC_\w+)"', bl)}
+    probs += [f"{b}: in the header table but not excluded" for b in sorted(set(classes) - excl)]
+    probs += [f"{b}: excluded but not in the header table" for b in sorted(excl - set(classes))]
+    if not classes: probs.append("no header table found")
+    return classes, excl, set(re.findall(r"hash\s+([0-9A-Fa-f]{8})", txt)), probs
+
+
 def interval_bounds():
     lo, hi = [], []
     w = P["w1"][:, 0, :]; b = P["b1"]
@@ -167,12 +201,14 @@ def edges(l):
 
 def conv_job(a):
     L, sense, edge, c, p, tl = a
-    cn = Cone(); best, bnd, _ = cn.solve(cn.acc(L, c, p), sense, lp=True)
+    cn = Cone(); best, bnd, lp_st = cn.solve(cn.acc(L, c, p), sense, lp=True)
+    if lp_st != 0:      # (d) a non-optimal LP gives no sound bound: the cone stays OPEN
+        return dict(L=L, sense=sense, ch=c, pos=p, method="OPEN", lp_status=int(lp_st))
     if (bnd < edge) if sense == "max" else (bnd > edge):
-        return dict(L=L, sense=sense, ch=c, pos=p, method="LP", bound=float(bnd))
+        return dict(L=L, sense=sense, ch=c, pos=p, method="LP", bound=float(bnd), lp_status=0)
     cn = Cone(); r = infeasible_beyond(cn, cn.acc(L, c, p), sense, edge, tl=tl)
     return dict(L=L, sense=sense, ch=c, pos=p, method={"PROVEN": "MILP-infeasible"}.get(r[0], r[0]),
-                lp_bound=float(bnd))
+                lp_bound=float(bnd), lp_status=0)
 
 
 def pool3_obj(cn, q):
@@ -210,7 +246,8 @@ def tap_stage_a(a):
     sense, c, k, j, tl = a
     cn = Cone(); best, bnd, _ = cn.solve(tap_obj(cn, c, k, j), sense, lp=False, tl=tl)
     if bnd is None:                      # no MILP dual bound in time: LP relaxation is a sound fallback
-        cn = Cone(); _, bnd, _ = cn.solve(tap_obj(cn, c, k, j), sense, lp=True)
+        cn = Cone(); _, bnd, st = cn.solve(tap_obj(cn, c, k, j), sense, lp=True)
+        if st != 0: bnd = None           # (d) only an optimal LP is a bound
     return (sense, c, k, j), best, bnd
 
 
@@ -235,9 +272,11 @@ def conv3_taps(pool, ta, tb):
         g = 1 if s == "max" else -1
         bestk = [max([g * A[(s, c, k, j)][0] for j in TAP_SHAPES if A[(s, c, k, j)][0] is not None] or [0.0])
                  for k in range(5)]
-        Dk = [max(g * A[(s, c, k, j)][1] for j in TAP_SHAPES) for k in range(5)]
         budget = g * e - g * int(b[c]) - 1
         r = dict(sense=s, ch=c, edge=int(e), bias=int(b[c]))
+        if any(A[(s, c, k, j)][1] is None for k in range(5) for j in TAP_SHAPES):
+            r.update(method="no sound tap bound (LP not optimal)", proven=False); out.append(r); continue
+        Dk = [max(g * A[(s, c, k, j)][1] for j in TAP_SHAPES) for k in range(5)]
         if sum(max(D, 0) for D in Dk) <= budget:
             r.update(method="tap dual bounds", proven=True); out.append(r); continue
         base = sum(max(x, 0) for x in bestk)
@@ -268,7 +307,12 @@ def main():
     ap.add_argument("--time-limit", type=float, default=600.0, help="per infeasibility MILP")
     ap.add_argument("--attempt-conv3", action="store_true", help="also attempt Conv3 (tap decomposition, slow)")
     ap.add_argument("--attempt-fc", action="store_true", help="also attempt FC LOW5 (per-Pool3 decomposition, slow)")
+    ap.add_argument("--lp-time-limit", type=float, default=300.0, help="per LP relaxation (rule d)")
+    ap.add_argument("--waivers", help="URG exclusion file: PROVEN bins from its header table (rule b), hash (rule c)")
+    ap.add_argument("--require-proven", default="", help="override: comma list of bins that must be proven (rule b)")
     a = ap.parse_args()
+    global LP_TL
+    LP_TL = a.lp_time_limit
     P, h32, _ = g.parse_svh(a.svh)
     report = dict(param_hash32=f"{h32:08X}", bins={})
     t0 = time.time()
@@ -305,7 +349,25 @@ def main():
     for nm, r in report["bins"].items():
         print(f"{nm:16s} edge {r['edge']:+d}: {'UNREACHABLE (proven)' if r['proven'] else 'NOT proven'} [{r['method']}]")
     report["runtime_s"] = round(time.time() - t0, 1)
+    fails = [f"{nm}: NOT proven" for nm, r in report["bins"].items() if not r["proven"]]           # (a)
+    req = []
+    if a.waivers:
+        classes, excl, hs, probs = read_waivers(a.waivers)
+        report["waivers"] = dict(file=a.waivers, classes=classes, hashes=sorted(hs))
+        fails += [f"waiver file: {p}" for p in probs]
+        if hs != {report["param_hash32"]}:                                                          # (c)
+            fails.append(f"waiver file is for {sorted(hs) or 'no hash'}, svh is {report['param_hash32']}")
+        req = [b for b, cl in classes.items() if cl == "PROVEN"]
+    if a.require_proven:
+        req = [b for b in a.require_proven.split(",") if b]
+    report["required_proven"] = req
+    fails += [f"{nm}: PROVEN waiver not attempted" for nm in req if nm not in report["bins"]]       # (b)
+    report["verdict"] = "FAIL" if fails else "PASS"; report["failures"] = fails
     json.dump(report, open(a.out, "w"), indent=1)
+    for f in fails: print("FAIL:", f)
+    print(f"prove-acc: {report['verdict']} (PASS = the PROVEN waivers are proven; not a validation of the "
+          f"coverage number with waivers)")
+    sys.exit(1 if fails else 0)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,129 @@
+****************************************
+Report : clock gating check
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Sat Nov 21 15:13:31 2026
+****************************************
+
+
+Note: * indicates user-annotated setup/hold value
+Note: U indicates user override of tool-inferred high/low controlling value
+Attr: I:auto inferred, P:power compiler inserted, L:library cell defined
+                                           Rise                 Fall
+Cell   Enable    Clock-Pin Clock     Setup      Hold       Setup      Hold    High/Low Attr     
+------------------------------------------------------------------------------------------
+clock_gate_u_folded_mac/gap_q_reg_7
+       E         CK       clk        0.083      0.003      0.072     -0.032   High     P L      
+clock_gate_u_folded_mac/gap_q_reg_12
+       E         CK       clk        0.083      0.002      0.071     -0.032   High     P L      
+clock_gate_u_fsm/idx_q_reg_42
+       E         CK       clk        0.086     -0.001      0.070     -0.033   High     P L      
+clock_gate_u_fsm/idx_q_reg
+       E         CK       clk        0.078     -0.003      0.066     -0.032   High     P L      
+clock_gate_u_folded_mac/trk3_q_reg_36
+       E         CK       clk        0.076     -0.004      0.063     -0.031   High     P L      
+clock_gate_u_fsm/warm_q_reg
+       E         CK       clk        0.086     -0.005      0.071     -0.037   High     P L      
+clock_gate_u_folded_mac/gap_q_reg_14
+       E         CK       clk        0.083      0.009      0.073     -0.034   High     P L      
+clock_gate_u_shift_reg/lb3_q_reg
+       E         CK       clk        0.085     -0.003      0.064     -0.032   High     P L      
+clock_gate_u_shift_reg/lb1_q_reg
+       E         CK       clk        0.127      0.002      0.079     -0.033   High     P L      
+clock_gate_u_folded_mac/gap_q_reg_10
+       E         CK       clk        0.083      0.005      0.072     -0.033   High     P L      
+clock_gate_u_folded_mac/trk2_q_reg
+       E         CK       clk        0.082     -0.003      0.068     -0.031   High     P L      
+clock_gate_u_folded_mac/acc_q_reg
+       E         CK       clk        0.076     -0.002      0.068     -0.030   High     P L      
+clock_gate_u_folded_mac/gap_q_reg_9
+       E         CK       clk        0.083     -0.001      0.071     -0.032   High     P L      
+clock_gate_u_folded_mac/trk3_q_reg_27
+       E         CK       clk        0.077     -0.004      0.063     -0.031   High     P L      
+u_dp_cg/u_icg
+       E         CK       clk        0.084     -0.006      0.071     -0.038   High     P L      
+clock_gate_u_folded_mac/trk3_q_reg_38
+       E         CK       clk        0.077     -0.004      0.063     -0.031   High     P L      
+clock_gate_u_folded_mac/trk3_q_reg_31
+       E         CK       clk        0.077     -0.004      0.064     -0.031   High     P L      
+clock_gate_u_fsm/idx_q_reg_41
+       E         CK       clk        0.078     -0.003      0.066     -0.032   High     P L      
+clock_gate_u_folded_mac/gap_q_reg_11
+       E         CK       clk        0.082     -0.002      0.071     -0.032   High     P L      
+clock_gate_u_fsm/fl_layer_q_reg
+       E         CK       clk        0.086      0.005      0.078     -0.039   High     P L      
+clock_gate_u_folded_mac/trk3_q_reg_34
+       E         CK       clk        0.076     -0.004      0.064     -0.031   High     P L      
+clock_gate_u_fsm/smp_cnt_q_reg
+       E         CK       clk        0.080     -0.007      0.064     -0.032   High     P L      
+clock_gate_u_folded_mac/gap_q_reg_13
+       E         CK       clk        0.083      0.003      0.072     -0.033   High     P L      
+clock_gate_u_shift_reg/deser_q_reg
+       E         CK       clk        0.090      0.026      0.069     -0.035   High     P L      
+clock_gate_u_folded_mac/trk3_q_reg_32
+       E         CK       clk        0.076     -0.004      0.063     -0.031   High     P L      
+clock_gate_u_folded_mac/trk3_q_reg_30
+       E         CK       clk        0.076     -0.004      0.063     -0.030   High     P L      
+clock_gate_u_folded_mac/trk3_q_reg_33
+       E         CK       clk        0.077     -0.004      0.063     -0.031   High     P L      
+clock_gate_u_folded_mac/trk3_q_reg_39
+       E         CK       clk        0.077     -0.004      0.063     -0.031   High     P L      
+clock_gate_u_folded_mac/trk3_q_reg_35
+       E         CK       clk        0.077     -0.004      0.063     -0.031   High     P L      
+clock_gate_u_folded_mac/trk2_q_reg_25
+       E         CK       clk        0.076     -0.004      0.063     -0.030   High     P L      
+clock_gate_u_folded_mac/trk3_q_reg_40
+       E         CK       clk        0.077     -0.004      0.063     -0.031   High     P L      
+clock_gate_u_fsm/phase_q_reg
+       E         CK       clk        0.080     -0.003      0.071     -0.034   High     P L      
+clock_gate_u_shift_reg/lb2_q_reg
+       E         CK       clk        0.189     -0.004      0.085     -0.033   High     P L      
+clock_gate_u_folded_mac/trk3_q_reg_37
+       E         CK       clk        0.077     -0.004      0.064     -0.031   High     P L      
+clock_gate_u_folded_mac/gap_q_reg
+       E         CK       clk        0.083      0.005      0.072     -0.033   High     P L      
+clock_gate_u_folded_mac/gap_q_reg_4
+       E         CK       clk        0.083      0.003      0.072     -0.033   High     P L      
+clock_gate_u_folded_mac/trk3_q_reg_29
+       E         CK       clk        0.077     -0.004      0.063     -0.031   High     P L      
+clock_gate_u_folded_mac/trk3_q_reg
+       E         CK       clk        0.077     -0.004      0.063     -0.031   High     P L      
+clock_gate_u_folded_mac/trk2_q_reg_24
+       E         CK       clk        0.082     -0.003      0.068     -0.031   High     P L      
+clock_gate_u_folded_mac/trk3_q_reg_28
+       E         CK       clk        0.077     -0.004      0.063     -0.031   High     P L      
+clock_gate_u_folded_mac/trk1_q_reg
+       E         CK       clk        0.077     -0.002      0.067     -0.030   High     P L      
+clock_gate_u_folded_mac/gap_q_reg_8
+       E         CK       clk        0.083      0.005      0.072     -0.033   High     P L      
+clock_gate_u_folded_mac/gap_q_reg_3
+       E         CK       clk        0.083      0.004      0.072     -0.033   High     P L      
+clock_gate_u_folded_mac/trk3_q_reg_26
+       E         CK       clk        0.076     -0.004      0.063     -0.031   High     P L      
+clock_gate_u_folded_mac/trk2_q_reg_19
+       E         CK       clk        0.081     -0.003      0.068     -0.031   High     P L      
+clock_gate_u_folded_mac/gap_q_reg_5
+       E         CK       clk        0.083      0.008      0.073     -0.033   High     P L      
+clock_gate_u_folded_mac/trk2_q_reg_23
+       E         CK       clk        0.081     -0.003      0.068     -0.030   High     P L      
+clock_gate_u_folded_mac/gap_q_reg_15
+       E         CK       clk        0.083      0.008      0.073     -0.033   High     P L      
+clock_gate_u_folded_mac/trk1_q_reg_17
+       E         CK       clk        0.077     -0.002      0.066     -0.030   High     P L      
+clock_gate_u_folded_mac/trk1_q_reg_18
+       E         CK       clk        0.083      0.007      0.072     -0.032   High     P L      
+clock_gate_u_folded_mac/trk2_q_reg_22
+       E         CK       clk        0.081     -0.003      0.068     -0.031   High     P L      
+clock_gate_u_folded_mac/trk2_q_reg_20
+       E         CK       clk        0.081     -0.003      0.068     -0.030   High     P L      
+clock_gate_u_folded_mac/trk2_q_reg_21
+       E         CK       clk        0.082     -0.003      0.068     -0.031   High     P L      
+clock_gate_u_folded_mac/gap_q_reg_2
+       E         CK       clk        0.083      0.006      0.073     -0.033   High     P L      
+clock_gate_u_folded_mac/gap_q_reg_1
+       E         CK       clk        0.083      0.004      0.072     -0.033   High     P L      
+clock_gate_u_folded_mac/gap_q_reg_6
+       E         CK       clk        0.083      0.003      0.072     -0.032   High     P L      
+clock_gate_u_folded_mac/trk1_q_reg_16
+       E         CK       clk        0.077     -0.002      0.066     -0.030   High     P L      
+1

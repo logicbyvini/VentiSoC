@@ -1,0 +1,10 @@
+{
+  "window": "win_004",
+  "test_index": 4,
+  "tag": "balanced",
+  "label": 1,
+  "pred": 1,
+  "logit": 11436,
+  "param_hash32": "4EBF3FF6",
+  "version_tag": "v18_DualLead_ApplesToApples"
+}

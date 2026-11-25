@@ -1,0 +1,522 @@
+{
+  "format_version": 1,
+  "version_tag": "v18_DualLead_ApplesToApples",
+  "param_sha256": "4ebf3ff6db856f8b0b3cff2577dd2ddd44fee649adfe0eb5ebc149cce3e62821",
+  "param_hash32": "4EBF3FF6",
+  "scale_x": 0.052806531350443685,
+  "shifts": [
+    7,
+    7,
+    6,
+    6
+  ],
+  "consumed_conv_positions": [
+    1500,
+    498,
+    165
+  ],
+  "pool_lengths": [
+    500,
+    166,
+    55
+  ],
+  "order": "position-major, channel-minor",
+  "files": [
+    "in.hex",
+    "cp1_conv1.hex",
+    "cp2_pool1.hex",
+    "cp3_conv2.hex",
+    "cp4_pool2.hex",
+    "cp5_conv3.hex",
+    "cp6_pool3.hex",
+    "cp7_gap_sum.hex",
+    "cp7_gap_int8.hex",
+    "cp8_logit.hex",
+    "cp9_pred.hex",
+    "meta.json"
+  ],
+  "num_windows": 48,
+  "num_boundary": 16,
+  "windows": [
+    {
+      "window": "win_000",
+      "test_index": 0,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 9591,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_001",
+      "test_index": 1,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 13481,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_002",
+      "test_index": 2,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 7640,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_003",
+      "test_index": 3,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 5081,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_004",
+      "test_index": 4,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 11436,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_005",
+      "test_index": 5,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 10396,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_006",
+      "test_index": 6,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 14915,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_007",
+      "test_index": 1007,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 6801,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_008",
+      "test_index": 1008,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 9257,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_009",
+      "test_index": 1009,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 8733,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_010",
+      "test_index": 1010,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 11476,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_011",
+      "test_index": 1011,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 6752,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_012",
+      "test_index": 1012,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 5561,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_013",
+      "test_index": 1013,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 5567,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_014",
+      "test_index": 1014,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 8308,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_015",
+      "test_index": 1015,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 6181,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_016",
+      "test_index": 7,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -8582,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_017",
+      "test_index": 8,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -10096,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_018",
+      "test_index": 9,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -3283,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_019",
+      "test_index": 10,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -7997,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_020",
+      "test_index": 11,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -11283,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_021",
+      "test_index": 12,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -4975,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_022",
+      "test_index": 13,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -6982,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_023",
+      "test_index": 14,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -7405,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_024",
+      "test_index": 15,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -7947,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_025",
+      "test_index": 16,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -8158,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_026",
+      "test_index": 17,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -9723,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_027",
+      "test_index": 18,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -7249,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_028",
+      "test_index": 19,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -9220,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_029",
+      "test_index": 20,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -8583,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_030",
+      "test_index": 21,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -9163,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_031",
+      "test_index": 22,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -11678,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_032",
+      "test_index": 2772,
+      "tag": "boundary",
+      "label": 1,
+      "pred": 1,
+      "logit": 2,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_033",
+      "test_index": 5090,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 0,
+      "logit": -15,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_034",
+      "test_index": 4775,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 1,
+      "logit": 13,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_035",
+      "test_index": 4765,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 0,
+      "logit": -31,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_036",
+      "test_index": 5079,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 1,
+      "logit": 25,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_037",
+      "test_index": 4785,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 0,
+      "logit": -34,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_038",
+      "test_index": 2963,
+      "tag": "boundary",
+      "label": 1,
+      "pred": 1,
+      "logit": 27,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_039",
+      "test_index": 5120,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 0,
+      "logit": -43,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_040",
+      "test_index": 3359,
+      "tag": "boundary",
+      "label": 1,
+      "pred": 1,
+      "logit": 32,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_041",
+      "test_index": 2847,
+      "tag": "boundary",
+      "label": 1,
+      "pred": 0,
+      "logit": -48,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_042",
+      "test_index": 4768,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 1,
+      "logit": 64,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_043",
+      "test_index": 3361,
+      "tag": "boundary",
+      "label": 1,
+      "pred": 0,
+      "logit": -49,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_044",
+      "test_index": 3294,
+      "tag": "boundary",
+      "label": 1,
+      "pred": 1,
+      "logit": 68,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_045",
+      "test_index": 4810,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 0,
+      "logit": -55,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_046",
+      "test_index": 3676,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 1,
+      "logit": 70,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    },
+    {
+      "window": "win_047",
+      "test_index": 4990,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 0,
+      "logit": -55,
+      "param_hash32": "4EBF3FF6",
+      "version_tag": "v18_DualLead_ApplesToApples"
+    }
+  ]
+}

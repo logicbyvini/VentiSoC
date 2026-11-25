@@ -1,0 +1,83 @@
+Command: vcs -full64 -sverilog -timescale=1ns/1ps +define+TETRAMAX +delay_mode_zero \
++notimingcheck -v /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/tech/nangate45/verilog/NangateOpenCellLibrary.tiefix.v \
+/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/outputs/pnr/afib_target_top.pnr.v \
+/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/scripts/gls/tb_gls.sv \
+-top tb_gls -o simv_gls -l /home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/work/logs/gls_zd_comp.log \
+
+                         Chronologic VCS (TM)
+       Version X-2025.06-SP2_Full64 -- Sat Nov 21 15:25:07 2026
+
+                    Copyright (c) 1991 - 2025 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Parsing design file '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/outputs/pnr/afib_target_top.pnr.v'
+Parsing design file '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/scripts/gls/tb_gls.sv'
+Parsing library file '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/tech/nangate45/verilog/NangateOpenCellLibrary.tiefix.v'
+Top Level Modules:
+       tb_gls
+TimeScale is 1 ns / 1 ps
+Starting vcs inline pass...
+32 modules and 6 UDPs read.
+recompiling module afib_target_top
+recompiling module tb_gls
+recompiling module AND2_X2
+recompiling module AND3_X1
+recompiling module AND4_X1
+recompiling module AOI211_X1
+recompiling module AOI21_X1
+recompiling module AOI221_X1
+recompiling module AOI22_X2
+recompiling module CLKBUF_X3
+recompiling module DFFR_X1
+recompiling module DFFS_X1
+recompiling module FA_X1
+recompiling module INV_X2
+recompiling module MUX2_X1
+recompiling module NAND2_X1
+recompiling module NAND3_X1
+recompiling module NAND4_X1
+recompiling module NOR2_X2
+recompiling module NOR3_X1
+recompiling module NOR4_X1
+recompiling module OAI211_X1
+recompiling module OAI21_X2
+recompiling module OAI221_X1
+recompiling module OAI222_X1
+recompiling module OAI22_X2
+recompiling module OAI33_X1
+recompiling module OR2_X1
+recompiling module OR3_X1
+recompiling module OR4_X1
+recompiling module XNOR2_X1
+recompiling module XOR2_X1
+All of 32 modules done
+make[1]: Entering directory '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/work/run_gls_zd/csrc' \
+
+rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+if [ -x ../simv_gls ]; then chmod a-x ../simv_gls; fi
+g++  -o ../simv_gls      -rdynamic  -Wl,-rpath='$ORIGIN'/simv_gls.daidir -Wl,-rpath=./simv_gls.daidir \
+-Wl,-rpath=/opt/synopsys/vcs/X-2025.06-SP2/linux64/lib -L/opt/synopsys/vcs/X-2025.06-SP2/linux64/lib \
+-z noexecstack  -Wl,-rpath-link=./  /usr/lib64/libnuma.so.1   objs/amcQw_d.o  _57897_archive_1.so \
+objs/udps/T7p0B.o objs/udps/LUUB2.o objs/udps/xbI2P.o objs/udps/b1HMI.o objs/udps/fTq4m.o \
+objs/udps/u1p1q.o  SIM_l.o      rmapats_mop.o rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o \
+rmar_llvm_0_0.o            -lvirsim -lerrorinf -lsnpsmalloc -lvfs      -lvcsnew -ldistsimclient \
+-lsimprofile -luclinative /opt/synopsys/vcs/X-2025.06-SP2/linux64/lib/vcs_tls.o  \
+-Wl,-whole-archive  -lvcsucli    -Wl,-no-whole-archive          /opt/synopsys/vcs/X-2025.06-SP2/linux64/lib/vcs_save_restore_new.o \
+-ldl  -lc -lm -lpthread -ldl 
+../simv_gls up to date
+make[1]: Leaving directory '/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/backend_v18/work/run_gls_zd/csrc' \
+
+CPU time: 1.579 seconds to compile + 1.077 seconds to elab + .563 seconds to link

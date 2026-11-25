@@ -1,0 +1,12 @@
+****************************************
+Report : global_timing
+	-format { narrow }
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Wed Nov 18 06:33:12 2026
+****************************************
+
+No setup violations found.
+
+No hold violations found.
+1

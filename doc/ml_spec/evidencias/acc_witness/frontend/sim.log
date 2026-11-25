@@ -1,0 +1,242 @@
+Command: /tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/bde93e17-e49d-456b-8426-adbbe3e8cf0b/scratchpad/accw/runs/frontend/hw/af/frontend/build/simv +UVM_TESTNAME=afib_acc_witness +ntb_random_seed=1 +UVM_VERBOSITY=UVM_LOW +AFIB_VEC_DIR=/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/bde93e17-e49d-456b-8426-adbbe3e8cf0b/scratchpad/accw/runs/frontend/hw/af/frontend/build/acc_witness_vectors -cm line+cond+fsm+tgl+branch+assert -cm_dir /tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/bde93e17-e49d-456b-8426-adbbe3e8cf0b/scratchpad/accw/runs/frontend/hw/af/frontend/build/cov.vdb -cm_name afib_acc_witness_1 -l sim.log
+Chronologic VCS simulator copyright 1991-2025
+Contains Synopsys proprietary information.
+Compiler version X-2025.06-SP2_Full64; Runtime version X-2025.06-SP2_Full64;  Nov 21 21:30 2026
+UVM_INFO /opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_root.svh(446) @ 0: reporter [UVM/RELNOTES] 
+  ***********       IMPORTANT RELEASE NOTES         ************
+
+  This implementation of the UVM Library deviates from the 1800.2-2020
+  standard.  See the DEVIATIONS.md file contained in the release
+  for more details.
+
+----------------------------------------------------------------
+Accellera:1800.2-2020:UVM:1.1.Synopsys
+
+All copyright owners for this kit are listed in NOTICE.txt
+All Rights Reserved Worldwide
+----------------------------------------------------------------
+
+      (Specify +UVM_NO_RELNOTES to turn off this notice)
+
+UVM_INFO @ 0: reporter [RNTST] Running test afib_acc_witness...
+UVM_INFO ./tb/test/afib_base_test.sv(67) @ 0: uvm_test_top [TEST] env cfg: vec_dir=/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/bde93e17-e49d-456b-8426-adbbe3e8cf0b/scratchpad/accw/runs/frontend/hw/af/frontend/build/acc_witness_vectors m2_xcheck=1 stop_on_mismatch=0 expect_open_window=0 min_results=9 | agent cfg: active=UVM_ACTIVE first_bit_offset=0 rst_sync_stages=2 probe_vif=yes
+UVM_INFO ./tb/env/afib_scoreboard.sv(91) @ 0: uvm_test_top.env.sb [TP23] parameter hash RTL == M2 == 4ebf3ff6
+
+Warning-[MINUS-CHAR-ATOR] Minus as input character in ato-routine
+./tb/seq/afib_vseq_lib.sv, 340
+  VCS currently supports minus sign '-' as a valid character for ato-routines
+
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 850000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_ZERO
+
+Warning-[MINUS-CHAR-ATOR] Minus as input character in ato-routine
+./tb/seq/afib_vseq_lib.sv, 340
+  VCS currently supports minus sign '-' as a valid character for ato-routines
+
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 23836100000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_ZERO
+
+Warning-[MINUS-CHAR-ATOR] Minus as input character in ato-routine
+./tb/env/afib_ref_model.sv, 130
+  VCS currently supports minus sign '-' as a valid character for ato-routines
+
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 24092850000: uvm_test_top.env.sb [SB] window 0 win_000 [acc_witness] PASS: logit=-8354 pred=0 (M1:/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/bde93e17-e49d-456b-8426-adbbe3e8cf0b/scratchpad/accw/runs/frontend/hw/af/frontend/build/acc_witness_vectors/win_000)
+
+Warning-[MINUS-CHAR-ATOR] Minus as input character in ato-routine
+./tb/seq/afib_vseq_lib.sv, 340
+  VCS currently supports minus sign '-' as a valid character for ato-routines
+
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 47928100000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_ZERO
+
+Warning-[MINUS-CHAR-ATOR] Minus as input character in ato-routine
+./tb/env/afib_ref_model.sv, 130
+  VCS currently supports minus sign '-' as a valid character for ato-routines
+
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 48184850000: uvm_test_top.env.sb [SB] window 1 win_001 [acc_witness] PASS: logit=-8680 pred=0 (M1:/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/bde93e17-e49d-456b-8426-adbbe3e8cf0b/scratchpad/accw/runs/frontend/hw/af/frontend/build/acc_witness_vectors/win_001)
+
+Warning-[MINUS-CHAR-ATOR] Minus as input character in ato-routine
+./tb/seq/afib_vseq_lib.sv, 340
+  VCS currently supports minus sign '-' as a valid character for ato-routines
+
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 72020100000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_ZERO
+
+Warning-[MINUS-CHAR-ATOR] Minus as input character in ato-routine
+./tb/env/afib_ref_model.sv, 130
+  VCS currently supports minus sign '-' as a valid character for ato-routines
+
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 72276850000: uvm_test_top.env.sb [SB] window 2 win_002 [acc_witness] PASS: logit=-8687 pred=0 (M1:/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/bde93e17-e49d-456b-8426-adbbe3e8cf0b/scratchpad/accw/runs/frontend/hw/af/frontend/build/acc_witness_vectors/win_002)
+
+Warning-[MINUS-CHAR-ATOR] Minus as input character in ato-routine
+./tb/seq/afib_vseq_lib.sv, 340
+  VCS currently supports minus sign '-' as a valid character for ato-routines
+
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 96112100000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_ZERO
+
+Warning-[MINUS-CHAR-ATOR] Minus as input character in ato-routine
+./tb/env/afib_ref_model.sv, 130
+  VCS currently supports minus sign '-' as a valid character for ato-routines
+
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 96368850000: uvm_test_top.env.sb [SB] window 3 win_003 [acc_witness] PASS: logit=-9273 pred=0 (M1:/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/bde93e17-e49d-456b-8426-adbbe3e8cf0b/scratchpad/accw/runs/frontend/hw/af/frontend/build/acc_witness_vectors/win_003)
+
+Warning-[MINUS-CHAR-ATOR] Minus as input character in ato-routine
+./tb/seq/afib_vseq_lib.sv, 340
+  VCS currently supports minus sign '-' as a valid character for ato-routines
+
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 120204100000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_ZERO
+
+Warning-[MINUS-CHAR-ATOR] Minus as input character in ato-routine
+./tb/env/afib_ref_model.sv, 130
+  VCS currently supports minus sign '-' as a valid character for ato-routines
+
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 120460850000: uvm_test_top.env.sb [SB] window 4 win_004 [acc_witness] PASS: logit=-8687 pred=0 (M1:/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/bde93e17-e49d-456b-8426-adbbe3e8cf0b/scratchpad/accw/runs/frontend/hw/af/frontend/build/acc_witness_vectors/win_004)
+
+Warning-[MINUS-CHAR-ATOR] Minus as input character in ato-routine
+./tb/seq/afib_vseq_lib.sv, 340
+  VCS currently supports minus sign '-' as a valid character for ato-routines
+
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 144296100000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_ZERO
+
+Warning-[MINUS-CHAR-ATOR] Minus as input character in ato-routine
+./tb/env/afib_ref_model.sv, 130
+  VCS currently supports minus sign '-' as a valid character for ato-routines
+
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 144552850000: uvm_test_top.env.sb [SB] window 5 win_005 [acc_witness] PASS: logit=-9017 pred=0 (M1:/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/bde93e17-e49d-456b-8426-adbbe3e8cf0b/scratchpad/accw/runs/frontend/hw/af/frontend/build/acc_witness_vectors/win_005)
+
+Warning-[MINUS-CHAR-ATOR] Minus as input character in ato-routine
+./tb/seq/afib_vseq_lib.sv, 340
+  VCS currently supports minus sign '-' as a valid character for ato-routines
+
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 168388100000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_ZERO
+
+Warning-[MINUS-CHAR-ATOR] Minus as input character in ato-routine
+./tb/env/afib_ref_model.sv, 130
+  VCS currently supports minus sign '-' as a valid character for ato-routines
+
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 168644850000: uvm_test_top.env.sb [SB] window 6 win_006 [acc_witness] PASS: logit=-9693 pred=0 (M1:/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/bde93e17-e49d-456b-8426-adbbe3e8cf0b/scratchpad/accw/runs/frontend/hw/af/frontend/build/acc_witness_vectors/win_006)
+
+Warning-[MINUS-CHAR-ATOR] Minus as input character in ato-routine
+./tb/seq/afib_vseq_lib.sv, 340
+  VCS currently supports minus sign '-' as a valid character for ato-routines
+
+UVM_INFO ./tb/seq/afib_vseq_lib.sv(301) @ 192480100000: uvm_test_top.env.agent.sqr@@file_win [SEQ] file_win: 1500 samples, pattern=PAT_FILE mode=SB_FILE gaps=GAP_ZERO
+
+Warning-[MINUS-CHAR-ATOR] Minus as input character in ato-routine
+./tb/env/afib_ref_model.sv, 130
+  VCS currently supports minus sign '-' as a valid character for ato-routines
+
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 192736850000: uvm_test_top.env.sb [SB] window 7 win_007 [acc_witness] PASS: logit=-9151 pred=0 (M1:/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/bde93e17-e49d-456b-8426-adbbe3e8cf0b/scratchpad/accw/runs/frontend/hw/af/frontend/build/acc_witness_vectors/win_007)
+
+Warning-[MINUS-CHAR-ATOR] Minus as input character in ato-routine
+./tb/env/afib_ref_model.sv, 130
+  VCS currently supports minus sign '-' as a valid character for ato-routines
+
+UVM_INFO ./tb/env/afib_scoreboard.sv(314) @ 216828850000: uvm_test_top.env.sb [SB] window 8 win_008 [acc_witness] PASS: logit=-8465 pred=0 (M1:/tmp/claude-1000/-home-physicsofsemiconductors-Projetos-VentiSoC/bde93e17-e49d-456b-8426-adbbe3e8cf0b/scratchpad/accw/runs/frontend/hw/af/frontend/build/acc_witness_vectors/win_008)
+UVM_INFO ./tb/test/afib_tests.sv(560) @ 216833850000: uvm_test_top [ACCW] 9 / 9 witness windows loaded, compared (RTL == M1 == M2) and passed
+UVM_INFO ./tb/agent/afib_driver.sv(210) @ 216833850000: uvm_test_top.env.agent.drv [DRV] items=13500 injected_resets=0 busy_violation_cycles=0
+UVM_INFO ./tb/agent/afib_monitor.sv(155) @ 216833850000: uvm_test_top.env.agent.mon [MON] accepted samples=13500 results=9 resets=0
+UVM_INFO ./tb/env/afib_cov.sv(369) @ 216833850000: uvm_test_top.env.cov [COV_REPORT] 
+  ---------------- AFIB FUNCTIONAL COVERAGE ----------------
+  cg_input      :  70.00 %
+  cg_fsm        :  75.00 %
+  cg_acc        :  78.33 %
+  cg_requant    :  97.78 %
+  cg_pool       : 100.00 %
+  cg_boundary   : 100.00 %
+  cg_gap        :  58.33 %
+  cg_classifier :  23.33 %
+  cg_protocol   :  16.67 %
+  cg_power      :  66.67 %
+  (per-test numbers; sign-off coverage is the merged regression database)
+  ----------------------------------------------------------
+UVM_INFO ./tb/env/afib_probe_monitor.sv(154) @ 216833850000: uvm_test_top.env.probe_mon [PMON] checkpoints published=165294
+UVM_INFO ./tb/env/afib_scoreboard.sv(359) @ 216833850000: uvm_test_top.env.sb [SB_REPORT] 
+  ---------------- AFIB SCOREBOARD ----------------
+  accepted samples     : 13500
+  windows pass / fail  : 9 / 0  (file 9, dpi 0)
+  windows aborted      : 0 (full 0)
+  CP0 ok / err         : 13500 / 0
+  CP1 compared / err    : 54000 / 0
+  CP2 compared / err    : 18000 / 0
+  CP3 compared / err    : 35856 / 0
+  CP4 compared / err    : 11952 / 0
+  CP5 compared / err    : 23760 / 0
+  CP6 compared / err    : 7920 / 0
+  CP7 compared / err    : 144 / 0
+  CP8 compared / err    : 9 / 0
+  CP9 compared / err    : 9 / 0
+  discarded conv outs  : 288 (SPEC-18, not compared)
+  max busy per sample  : 855 cycles (bound 855)
+  max busy end-of-win  : 2575 cycles (bound 5535)
+  ------------------------------------------------
+UVM_INFO ./tb/test/afib_base_test.sv(153) @ 216833850000: uvm_test_top [RESULT] ** TEST PASSED ** afib_acc_witness
+UVM_INFO /opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_report_server.svh(904) @ 216833850000: reporter [UVM/REPORT/SERVER] 
+--- UVM Report Summary ---
+
+** Report counts by severity
+UVM_INFO :   29
+UVM_WARNING :    0
+UVM_ERROR :    0
+UVM_FATAL :    0
+** Report counts by id
+[ACCW]     1
+[COV_REPORT]     1
+[DRV]     1
+[MON]     1
+[PMON]     1
+[RESULT]     1
+[RNTST]     1
+[SB]     9
+[SB_REPORT]     1
+[SEQ]     9
+[TEST]     1
+[TP23]     1
+[UVM/RELNOTES]     1
+
+$finish called from file "/opt/synopsys/vcs/X-2025.06-SP2/etc/uvm-ieee-2020/base/uvm_root.svh", line 584.
+$finish at simulation time         216833850000
+"./rtl/fsm.sv", 466: tb_afib_top.dut.u_fsm.FSM_IDLE_SHIFT_C, 2168338 attempts, 13500 match
+"./rtl/fsm.sv", 467: tb_afib_top.dut.u_fsm.FSM_SHIFT_MAC_C, 2168338 attempts, 13482 match
+"./rtl/fsm.sv", 468: tb_afib_top.dut.u_fsm.FSM_SHIFT_IDLE_C, 2168338 attempts, 18 match
+"./rtl/fsm.sv", 469: tb_afib_top.dut.u_fsm.FSM_SHIFT_STALL_C, 2168338 attempts, 0 match
+"./rtl/fsm.sv", 470: tb_afib_top.dut.u_fsm.FSM_MAC_PROC_C, 2168338 attempts, 113913 match
+"./rtl/fsm.sv", 471: tb_afib_top.dut.u_fsm.FSM_PROC_MAC_C, 2168338 attempts, 100377 match
+"./rtl/fsm.sv", 472: tb_afib_top.dut.u_fsm.FSM_PROC_IDLE_C, 2168338 attempts, 13473 match
+"./rtl/fsm.sv", 473: tb_afib_top.dut.u_fsm.FSM_PROC_FLUSH_C, 2168338 attempts, 54 match
+"./rtl/fsm.sv", 474: tb_afib_top.dut.u_fsm.FSM_FLUSH_MAC_C, 2168338 attempts, 54 match
+"./rtl/fsm.sv", 475: tb_afib_top.dut.u_fsm.FSM_PROC_TX_C, 2168338 attempts, 9 match
+"./rtl/fsm.sv", 476: tb_afib_top.dut.u_fsm.FSM_TX_IDLE_C, 2168338 attempts, 9 match
+"./rtl/fsm.sv", 477: tb_afib_top.dut.u_fsm.FSM_CASCADE_L3_C, 2168338 attempts, 1476 match
+"./rtl/fsm.sv", 479: tb_afib_top.dut.u_fsm.FSM_VALID_BUSY_C, 2168338 attempts, 0 match
+"./tb/afib_dv_bind.sv", 201: tb_afib_top.dut.u_dv_bind.SVA_BUSY_IDLE_C, 2168338 attempts, 9 match
+"./tb/afib_dv_bind.sv", 205: tb_afib_top.dut.u_dv_bind.SVA_IDLE_WAKE_C, 2168338 attempts, 13500 match
+"./tb/afib_dv_bind.sv", 210: tb_afib_top.dut.u_dv_bind.SVA_SHIFT_ENTRY_C, 2168338 attempts, 13500 match
+"./tb/afib_dv_bind.sv", 215: tb_afib_top.dut.u_dv_bind.SVA_DESER_STABLE_C, 2168338 attempts, 0 match
+"./tb/afib_dv_bind.sv", 220: tb_afib_top.dut.u_dv_bind.SVA_NO_CNT_CHG_BUSY_C, 2168338 attempts, 0 match
+"./tb/afib_dv_bind.sv", 228: tb_afib_top.dut.u_dv_bind.SVA_SHIFT_LEN_C, 2168338 attempts, 13500 match
+"./tb/afib_dv_bind.sv", 233: tb_afib_top.dut.u_dv_bind.SVA_SHIFT_LEN_STALL_C, 2168338 attempts, 0 match
+"./tb/afib_dv_bind.sv", 239: tb_afib_top.dut.u_dv_bind.SVA_MAC_DEPTH_C, 2168338 attempts, 23904 match
+"./tb/afib_dv_bind.sv", 243: tb_afib_top.dut.u_dv_bind.SVA_ACC_CLR_C, 2168338 attempts, 113913 match
+"./tb/afib_dv_bind.sv", 248: tb_afib_top.dut.u_dv_bind.SVA_ACC_IDLE_ZERO_C, 2168338 attempts, 13500 match
+"./tb/afib_dv_bind.sv", 257: tb_afib_top.dut.u_dv_bind.SVA_ACC_NO_WRAP_C, 2168338 attempts, 458670 match
+"./tb/afib_dv_bind.sv", 263: tb_afib_top.dut.u_dv_bind.SVA_REQ_SAT_C, 2168338 attempts, 152 match
+"./tb/afib_dv_bind.sv", 267: tb_afib_top.dut.u_dv_bind.SVA_RELU_C, 2168338 attempts, 384 match
+"./tb/afib_dv_bind.sv", 276: tb_afib_top.dut.u_dv_bind.SVA_VALID_OUT_PULSE_C, 2168338 attempts, 9 match
+"./tb/afib_dv_bind.sv", 280: tb_afib_top.dut.u_dv_bind.SVA_PRED_QUAL_C, 2168338 attempts, 0 match
+"./tb/afib_dv_bind.sv", 285: tb_afib_top.dut.u_dv_bind.SVA_ONE_PER_WIN_C, 2168338 attempts, 9 match
+"./tb/afib_dv_bind.sv", 294: tb_afib_top.dut.u_dv_bind.SVA_RST_VALUES_C, 2168338 attempts, 5 match
+"./tb/afib_dv_bind.sv", 298: tb_afib_top.dut.u_dv_bind.SVA_OUT_KNOWN_C, 2168338 attempts, 2154780 match
+"./tb/afib_dv_bind.sv", 303: tb_afib_top.dut.u_dv_bind.SVA_CG_IDLE_C, 2168338 attempts, 13552 match
+"./tb/afib_dv_bind.sv", 308: tb_afib_top.dut.u_dv_bind.SVA_CG_GATED_C, 2168338 attempts, 13500 match
+"./tb/afib_dv_bind.sv", 313: tb_afib_top.dut.u_dv_bind.SVA_SAMPLE_LAT_C, 2168338 attempts, 1476 match
+"./tb/afib_dv_bind.sv", 314: tb_afib_top.dut.u_dv_bind.SVA_SAMPLE_LAT_EOW_C, 2168338 attempts, 9 match
+"./rtl/out_reg.sv", 93: tb_afib_top.dut.u_out_reg.OR_PRED_AFIB_C, 2168338 attempts, 0 match
+"./rtl/out_reg.sv", 94: tb_afib_top.dut.u_out_reg.OR_PRED_NORMAL_C, 2168338 attempts, 9 match
+"./rtl/folded_mac.sv", 294: tb_afib_top.dut.u_folded_mac.FM_SAT_POS_C, 2154780 attempts, 152 match
+"./rtl/folded_mac.sv", 295: tb_afib_top.dut.u_folded_mac.FM_RELU_NEG_C, 2154780 attempts, 21736 match
+"./rtl/folded_mac.sv", 296: tb_afib_top.dut.u_folded_mac.FM_POOL3_C, 2154780 attempts, 7920 match
+
+---------------------------------------------------------------------------
+VCS Coverage Metrics: during simulation line, cond, FSM, branch, tgl was monitored
+---------------------------------------------------------------------------
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 216833850000 ps
+CPU Time:     95.490 seconds;       Data structure size:   0.6Mb
+Sat Nov 21 21:31:55 2026

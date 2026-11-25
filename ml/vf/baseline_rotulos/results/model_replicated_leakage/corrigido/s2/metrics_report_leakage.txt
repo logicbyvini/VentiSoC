@@ -1,0 +1,9 @@
+              precision    recall  f1-score   support
+
+   VT/VF (0)       0.92      0.96      0.94        25
+  Normal (1)       1.00      0.99      1.00       490
+   Noisy (2)       0.99      0.99      0.99       208
+
+    accuracy                           0.99       723
+   macro avg       0.97      0.98      0.98       723
+weighted avg       0.99      0.99      0.99       723

@@ -1,0 +1,718 @@
+% CONGELADO (2026-11-21): copia historica do relatorio de back-end v17 (772D2AC1).
+% Nao editar. A revisao corrente e af_backend.tex (v18). Macros: results_v17.tex; imagens: img_v17/.
+\documentclass[a4paper,11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[margin=25mm,headheight=15pt,headsep=8mm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{tabularx}
+\usepackage{xltabular}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\usepackage[unicode,hidelinks]{hyperref}
+
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric, fit, backgrounds, calc}
+
+% ==========================================
+% Variaveis do documento
+% ==========================================
+\newcommand{\specrevision}{1.0}
+\newcommand{\specdate}{November 18, 2026}
+\newcommand{\specstatus}{Released (flow closed on generic library)}
+\newcommand{\specname}{AFIB\_ASIC\_BACKEND}
+\newcommand{\refspec}{AFIB\_ASIC\_MICRO Rev.~1.3}
+
+\input{results_v17.tex}
+
+\hypersetup{
+    pdftitle={AFIB\_ASIC\_BACKEND - RTL-to-GDSII Implementation Report},
+    pdfsubject={Physical implementation of the AFib 1D-CNN accelerator with the Synopsys flow}
+}
+\setcounter{tocdepth}{2}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlist{nosep, leftmargin=*}
+\setlength{\emergencystretch}{3em}
+
+\newcommand{\spectabletitle}[2]{%
+    \refstepcounter{table}%
+    \par\medskip\noindent\textbf{Table \thetable{} -- #1}\label{#2}%
+    \par\nobreak\smallskip\nobreak\noindent\ignorespaces
+}
+\newcommand{\sig}[1]{\texttt{#1}}
+\newcommand{\file}[1]{\texttt{#1}}
+\DeclareRobustCommand{\_}{\textunderscore\allowbreak}
+
+\lstset{basicstyle=\ttfamily\small, columns=fullflexible, breaklines=true,
+        frame=single, framerule=0.3pt, xleftmargin=2pt, xrightmargin=2pt}
+
+\makeatletter
+\def\ps@spec{%
+    \def\@oddhead{\normalfont\small\specname{} \quad Rev. \specrevision{}
+        \hfil\thepage}%
+    \let\@evenhead\@oddhead
+    \def\@oddfoot{}%
+    \let\@evenfoot\@oddfoot
+}
+\makeatother
+\pagestyle{spec}
+
+\begin{document}
+
+% ==========================================
+% CAPA
+% ==========================================
+\begin{titlepage}
+    \centering
+    \vspace*{3cm}
+    {\Large \textbf{PHYSICAL IMPLEMENTATION REPORT}}\\[1.5cm]
+    {\Huge \textbf{AFIB\_ASIC\_BACKEND}}\\[0.6cm]
+    {\LARGE RTL-to-GDSII Flow of the AFib 1D-CNN Accelerator}\\[0.3cm]
+    {\large Synopsys Fusion Compiler / Formality / PrimeTime / VCS -- 10\,MHz}\\[2cm]
+
+    \begin{tabular}{ll}
+        \textbf{Revision} & \specrevision \\
+        \textbf{Date} & \specdate \\
+        \textbf{Status} & \specstatus \\
+        \textbf{Reference spec} & \refspec \\
+        \textbf{Design} & \texttt{afib\_target\_top} \\
+        \textbf{Technology} & Nangate45 Open Cell Library (FreePDK45), generic \\
+    \end{tabular}
+
+    \vfill
+    {\large \textbf{Project Owners and Contributors}}\\[0.3cm]
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Role} & \textbf{Responsibility} \\
+        \midrule
+        Lead RTL/ASIC Engineer & Front-End Design, DSP \& Verification \\
+        Backend / Physical Design & Synthesis, Floorplanning, PnR, Signoff \\
+        \bottomrule
+    \end{tabular}
+\end{titlepage}
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textbf{Historical document (v17).} This report describes the backend run of 2026-11-18 with the v17 parameters (hash \texttt{772D2AC1}), a discarded model. The current backend uses the v18 parameters (\texttt{4EBF3FF6}) and lives in \texttt{hw/af/backend\_v18}; the v17/v18 comparison is in \texttt{doc/ml\_spec} (Table ``Back-end de FA, v17 $\times$ v18''). This file is a frozen copy (\texttt{af\_backend\_v17.tex}); the current report is \texttt{af\_backend.tex}.}}
+
+\section*{Document Control}
+\spectabletitle{Revision History}{tab:revhist}
+\begin{tabularx}{\textwidth}{l l Y}
+    \toprule
+    \textbf{Rev.} & \textbf{Date} & \textbf{Description} \\
+    \midrule
+    1.0 & \specdate & First complete RTL-to-GDSII run of \texttt{afib\_target\_top} at 10\,MHz on the Nangate45 generic library.
+    Flow scripts, constraints, signoff results, post-layout gate-level simulation and the log of the nineteen
+    implementation issues (BE-01 to BE-19) with their resolutions. \\
+    \bottomrule
+\end{tabularx}
+
+\medskip
+\noindent\textbf{Numbers.} Every figure quoted in this report is copied from a tool report of the run identified in
+Table~\ref{tab:runid}; the report file is named next to the value. Reports live in \file{hw/af/backend/reports/<stage>/},
+logs in \file{hw/af/backend/work/logs/}.
+
+\newpage
+\tableofcontents
+\newpage
+
+% ==========================================
+% 1. INTRODUCTION
+% ==========================================
+\section{Introduction}
+
+\subsection{Purpose and Scope}
+This report documents the physical implementation (backend) of \texttt{afib\_target\_top}, the folded 1D-CNN accelerator for
+Atrial Fibrillation detection specified in \refspec{} (\file{doc/hw\_docs/spec\_af/af\_spec.tex}). It covers the complete
+RTL-to-GDSII flow built with the Synopsys tool chain: library preparation, constraints, synthesis, logic equivalence,
+floorplan and power grid, placement, clock tree synthesis, routing, chip finishing, physical checks, signoff static timing
+analysis, power analysis and post-layout gate-level simulation. Section~\ref{sec:issues} records every problem met while
+bringing the flow up, its root cause and the resolution adopted.
+
+\subsection{Implementation Targets}
+\spectabletitle{Implementation Targets}{tab:targets}
+\begin{tabularx}{\textwidth}{l P{7.2cm} Y}
+    \toprule
+    \textbf{Item} & \textbf{Target} & \textbf{Source} \\
+    \midrule
+    Clock frequency & 10\,MHz ($T = 100$\,ns), single domain & Spec 8.1 \\
+    Interface & 8 pins; inputs launched on the falling edge, 50\,ns margin & Spec Table~6, 3.1 \\
+    Reset & Async assertion, 2-flop synchronised release & Spec 8.2 \\
+    Low power & Inferred clock gating on datapath registers, FSM on free clock & Spec 8.3 \\
+    DFT & No scan (8-pin die) & Spec 8.4 \\
+    Functional equivalence & Bit-exact with the RTL (Formality) and with the golden model (GLS) & Spec F8 \\
+    Signoff & Setup, hold, recovery/removal, clock gating, DRV clean; route DRC/LVS clean & This report \\
+    \bottomrule
+\end{tabularx}
+
+\subsection{Technology Stand-in}\label{sec:tech_standin}
+The specification targets a TSMC 65\,nm LP multi-project wafer. No foundry PDK, no Synopsys SAED educational kit and no
+Library Compiler are installed on the implementation host (issues BE-01, BE-02). The flow was therefore closed on the
+open \textbf{Nangate45 Open Cell Library} (FreePDK45, 45\,nm predictive, Apache-2.0), packaged for Synopsys tools by
+the ABKGroup enablement. The scripts are parametrised (\file{scripts/common/setup.tcl}); Section~\ref{sec:port} lists what
+changes for the TSMC 65LP tape-out. Absolute area, power and delay figures are therefore indicative of a 45\,nm
+generic process, not of TSMC 65LP; the flow, the constraints, the checks and the closure methodology carry over unchanged.
+
+\subsection{Run Identification}
+\spectabletitle{Run Identification}{tab:runid}
+\begin{tabularx}{\textwidth}{l Y}
+    \toprule
+    \textbf{Item} & \textbf{Value} \\
+    \midrule
+    Run & \texttt{make clean all} in \file{hw/af/backend}, \resRunDate \\
+    Tools & Fusion Compiler, Library Manager, Formality, PrimeTime, VCS -- all X-2025.06-SP2 \\
+    RTL & \file{hw/af/frontend/rtl} (golden, unchanged), parameter hash \texttt{772D2AC1} (\versiontagnote) \\
+    Library & NangateOpenCellLibrary, typical corner, 1.10\,V, 25\,\textdegree C, NLDM \\
+    Host & 16 cores, 15.5\,GB RAM, Linux \\
+    Total run time & \resRunTime \\
+    \bottomrule
+\end{tabularx}
+
+% ==========================================
+% 2. FLOW
+% ==========================================
+\section{Flow Overview}
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        font=\footnotesize, node distance=4mm and 6mm,
+        st/.style={draw, rounded corners=2pt, align=center, minimum height=10mm, text width=2.35cm, fill=blue!6},
+        ck/.style={st, fill=green!8},
+        io/.style={draw, align=center, minimum height=8mm, text width=2.35cm, fill=gray!10, dashed},
+        >={Stealth[length=2mm]}]
+        \node[io] (rtl) {RTL\\\scriptsize frontend/rtl};
+        \node[io, below=of rtl] (lib) {Nangate45\\\scriptsize .db .tf .lef TLU+};
+        \node[st, right=of lib] (ndm) {Library Manager\\\scriptsize NDM build};
+        \node[st, right=of rtl, xshift=33mm] (syn) {FC: synthesis\\\scriptsize compile\_fusion};
+        \node[ck, above=of syn] (fm1) {Formality\\\scriptsize RTL $\equiv$ synth};
+        \node[st, right=of syn] (fp) {FC: floorplan\\\scriptsize pins, PG grid};
+        \node[st, right=of fp] (pl) {FC: placement\\\scriptsize physical opt.};
+        \node[st, below=of pl] (cts) {FC: CTS\\\scriptsize clock\_opt};
+        \node[st, left=of cts] (rt) {FC: routing\\\scriptsize route\_auto/opt};
+        \node[st, left=of rt] (fin) {FC: finishing\\\scriptsize fillers, checks};
+        \node[ck, below=of fin] (fm2) {Formality\\\scriptsize RTL $\equiv$ P\&R};
+        \node[ck, below=of rt] (sta) {PrimeTime\\\scriptsize signoff STA, SDF};
+        \node[ck, below=of cts] (gls) {VCS GLS + SDF\\\scriptsize 48 ECG windows};
+        \node[io, below=of fm2] (gds) {GDSII, DEF, LEF\\\scriptsize netlists, SPEF};
+        \node[ck, below=of gls] (pwr) {PrimePower\\\scriptsize SAIF power};
+        \draw[->] (rtl) -- (syn); \draw[->] (lib) -- (ndm);
+        \draw[->] (ndm.north) |- ($(syn.west)+(0,-0.18)$);
+        \draw[->] (syn) -- (fm1); \draw[->] (syn) -- (fp); \draw[->] (fp) -- (pl);
+        \draw[->] (pl) -- (cts); \draw[->] (cts) -- (rt); \draw[->] (rt) -- (fin);
+        \draw[->] (fin) -- (fm2); \draw[->] (fin.west) -- ++(-0.3,0) |- (gds.west); \draw[->] (fin.south east) -- (sta.north west);
+        \draw[->] (sta) -- (gls); \draw[->] (gls) -- (pwr);
+    \end{tikzpicture}}
+    \caption{RTL-to-GDSII flow. Blue: implementation steps (Fusion Compiler, FC). Green: verification and signoff.}
+    \label{fig:flow}
+\end{figure}
+
+\spectabletitle{Flow Steps, Tools and Scripts}{tab:steps}
+\begin{xltabular}{\textwidth}{l l l Y}
+    \toprule
+    \textbf{Target} & \textbf{Tool} & \textbf{Script} & \textbf{Function / main outputs} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{Target} & \textbf{Tool} & \textbf{Script} & \textbf{Function / main outputs} \\
+    \midrule
+    \endhead
+    \texttt{ndm} & \texttt{icc2\_lm\_shell} & \file{lib/build\_ndm.tcl} & NDM reference library from \file{.tf} + \file{.db} + abstract LEF \\
+    \texttt{syn} & \texttt{fc\_shell} & \file{syn/syn.tcl} & RTL read, MCMM/TLU+, provisional floorplan, \texttt{compile\_fusion -to logic\_opto}; mapped netlist, SVF \\
+    \texttt{fm\_syn} & \texttt{fm\_shell} & \file{fm/fm.tcl} & Golden RTL vs synthesised netlist \\
+    \texttt{floorplan} & \texttt{fc\_shell} & \file{pnr/01\_floorplan.tcl} & Core from mapped area, pins, PG ring/mesh/rails \\
+    \texttt{place} & \texttt{fc\_shell} & \file{pnr/02\_place.tcl} & \texttt{compile\_fusion -from initial\_place -to final\_opto} \\
+    \texttt{cts} & \texttt{fc\_shell} & \file{pnr/03\_cts.tcl} & \texttt{clock\_opt}, NDR, post-CTS optimisation \\
+    \texttt{route} & \texttt{fc\_shell} & \file{pnr/04\_route.tcl} & \texttt{route\_auto}, \texttt{route\_opt}, DRV ECO \\
+    \texttt{finish} & \texttt{fc\_shell} & \file{pnr/05\_finish.tcl} & Fillers, checks; GDSII, DEF, LEF, SPEF, netlists, SDC \\
+    \texttt{fm\_pnr} & \texttt{fm\_shell} & \file{fm/fm.tcl} & Golden RTL vs post-route netlist \\
+    \texttt{sta} & \texttt{pt\_shell} & \file{sta/pt\_signoff.tcl} & Signoff STA (SPEF), vectorless power, SDF \\
+    \texttt{gls} & \texttt{vcs} & \file{gls/tb\_gls.sv} & Post-layout simulation with SDF, 48 clinical ECG windows, SAIF \\
+    \texttt{power} & \texttt{pt\_shell} & \file{sta/pt\_power.tcl} & Power with the SAIF of one complete inference window \\
+    \bottomrule
+\end{xltabular}
+
+\subsection{Directory Structure and Usage}
+\begin{lstlisting}
+hw/af/backend/
+  Makefile                    make all | syn | pnr | sta | gls | power | summary | clean
+  constraints/                afib_target_top.sdc
+  rtl/                        afib_clock_gate_ng45.sv  (technology view of the ICG)
+  scripts/common|lib|syn|fm|pnr|sta|gls
+  tech/nangate45/             db lib lef tf tlup gds cdl verilog klayout drc
+  doc/                        ISSUE_LOG.md, img/
+  outputs/ reports/ work/     generated
+\end{lstlisting}
+\noindent Every tool is invoked in batch with standard input from \file{/dev/null} and a wall-clock timeout. A make target
+fails when its log contains \texttt{Error} or \texttt{stopped at}, or when the expected verdict line is missing
+(\texttt{FM\_RESULT(...) = SUCCEEDED}, \texttt{GLS RESULT: PASSED}).
+
+% ==========================================
+% 3. LIBRARY
+% ==========================================
+\section{Technology and Library Preparation}
+
+\spectabletitle{Library Views}{tab:libviews}
+\begin{tabularx}{\textwidth}{l l Y}
+    \toprule
+    \textbf{View} & \textbf{File (\file{tech/nangate45/})} & \textbf{Use / origin} \\
+    \midrule
+    Timing/power & \file{db/NangateOpenCellLibrary\_typical.db} & LM, FC, PT, Formality. Pre-compiled (ABKGroup); no Library Compiler on the host (BE-02) \\
+    Liberty source & \file{lib/NangateOpenCellLibrary\_typical.lib} & Reference only \\
+    Technology & \file{tf/NangateOpenCellLibrary.tf} & 10 metal layers, site \texttt{unit} $0.19\times1.40\,\mu$m, DB unit 2000/$\mu$m \\
+    Cell abstracts & \file{lef/...macro.mod.tiefix.lef} & Pins/blockages; tie-cell pin fix (BE-05) \\
+    Parasitics & \file{tlup/NangateOpenCellLibrary.tlup} + \file{.layermap} & FC RC extraction (no StarRC, BE-03) \\
+    Layout & \file{gds/NangateOpenCellLibrary.gds} & Merged at stream-out; layer map \file{gds/stream\_out.map} (BE-07) \\
+    Netlist (LVS) & \file{cdl/NangateOpenCellLibrary.cdl} & For an external LVS deck \\
+    Simulation & \file{verilog/NangateOpenCellLibrary.tiefix.v} & GLS cell models (BE-05, BE-16) \\
+    \bottomrule
+\end{tabularx}
+
+\smallskip
+\noindent The NDM is built by \file{build\_ndm.tcl}: \texttt{create\_workspace -technology}, \texttt{read\_db},
+\texttt{read\_lef -convert\_sites \{\{FreePDK45\_38x28\_10R\_NP\_162NW\_34O unit\}\}} (BE-04), \texttt{check\_workspace},
+\texttt{commit\_workspace}. Three consistency problems between the independently sourced views (site name, tie-cell pin
+name, GDS layer numbers) were found and fixed before any design step (BE-04, BE-05, BE-07).
+
+\spectabletitle{Metal Stack Usage}{tab:metal}
+\begin{tabularx}{\textwidth}{l l l Y}
+    \toprule
+    \textbf{Layer} & \textbf{Dir.} & \textbf{Pitch} & \textbf{Use} \\
+    \midrule
+    metal1 & H & 0.14\,$\mu$m & Cell pins, standard-cell PG rails (0.17\,$\mu$m) \\
+    metal2--metal6 & V/H & 0.19--0.28\,$\mu$m & Signal routing; metal3 I/O pins; clock routed on metal3--metal6 with 2W2S NDR \\
+    metal7 & H & 0.80\,$\mu$m & Signal routing; PG ring (horizontal sides) \\
+    metal8 & V & 0.80\,$\mu$m & Signal routing; PG ring (vertical sides) and PG mesh \\
+    metal9--metal10 & H/V & 1.60\,$\mu$m & Not used in the block (reserved for chip-level routing) \\
+    \bottomrule
+\end{tabularx}
+
+% ==========================================
+% 4. CONSTRAINTS
+% ==========================================
+\section{Timing Constraints}\label{sec:sdc}
+The single golden SDC (\file{constraints/afib\_target\_top.sdc}) is read by Fusion Compiler and PrimeTime. Table~\ref{tab:sdc}
+summarises it; the rationale of each item is in the file.
+
+\spectabletitle{Constraint Summary}{tab:sdc}
+\begin{tabularx}{\textwidth}{P{3.0cm} P{4.4cm} Y}
+    \toprule
+    \textbf{Object} & \textbf{Constraint} & \textbf{Rationale} \\
+    \midrule
+    \sig{clk} & \texttt{create\_clock -period 100} & 10\,MHz (Spec 8.1). The ICG output clocks propagate through the cell; no generated clock. \\
+    Uncertainty & 0.50/0.10\,ns pre-CTS; 0.20/0.05\,ns post-CTS & Skew budget before CTS, jitter after (propagated clocks) \\
+    \sig{en}, \sig{valid\_in}, \sig{data\_in} & \texttt{-clock\_fall}, max 10\,ns, min 1\,ns & Host launches on the falling edge (Spec 3.1): data arrive 60\,ns after the capture edge's preceding rise, 40\,ns setup budget \\
+    \sig{rst\_n} & \texttt{set\_false\_path -from} & Reaches only the asynchronous clear of the 2-flop synchroniser; the synchronised reset (\textasciitilde950 flops) remains timed (recovery/removal) \\
+    Outputs & \texttt{-clock\_fall}, max 5\,ns, min 0; 20\,fF load & Host samples on its next falling edge (worst case of Spec 3.1) \\
+    Inputs & \texttt{set\_driving\_cell BUF\_X2} & Stand-in for the pad driver \\
+    DRV & max transition 0.5\,ns (0.3\,ns clock), max fanout 24 & Fanout limit also as FC app options (BE-15) \\
+    \bottomrule
+\end{tabularx}
+
+% ==========================================
+% 5. SYNTHESIS
+% ==========================================
+\section{Synthesis}\label{sec:syn}
+
+\subsection{RTL Read and Technology View of the Clock Gate}
+The frontend RTL is read unchanged with \texttt{-define SYNTHESIS}, which removes all assertions; the elaboration-time
+21-bit bound check (\texttt{static\_param\_ok()}, vPlan TP21) is evaluated and passes. The only substitution is the
+clock gate: the behavioural latch + AND of \file{afib\_clock\_gate.sv} is replaced, in the implementation file list only, by
+\file{backend/rtl/afib\_clock\_gate\_ng45.sv}, which has the same module name and ports and instantiates the
+Nangate integrated clock gate \texttt{CLKGATETST\_X1} (\texttt{latch\_posedge\_precontrol}) with \texttt{dont\_touch} (BE-06).
+The behavioural model remains the Formality reference.
+
+\subsection{Physically Aware Compile}
+\texttt{compile\_fusion} requires site rows (BE-08) and defined supply voltages (BE-09). The synthesis script therefore
+creates VDD/VSS (1.10/0\,V), a provisional $150\times150\,\mu$m floorplan and the MCMM scenario \texttt{func\_typ} with TLU+
+parasitics, then runs \texttt{compile\_fusion -to logic\_opto}. The floorplan stage re-sizes the core from the mapped area.
+
+\spectabletitle{Synthesis Results (\file{reports/syn/})}{tab:syn}
+\begin{tabularx}{\textwidth}{l r Y}
+    \toprule
+    \textbf{Metric} & \textbf{Value} & \textbf{Note} \\
+    \midrule
+    Cell area & \resSynArea\,$\mu$m$^2$ & \file{qor.rpt} \\
+    Registers & \resSynRegs & 943 flip-flops inferred at elaboration (\file{work/logs/syn.log}), 942 after compile; Spec Table~15 estimate $\approx 956$ \\
+    Clock gates & \resSynICG & 1 RTL ICG + tool-inserted ICGs (\file{clock\_gating.rpt}) \\
+    Gated registers & \resSynGated & Spec 8.3: datapath registers gated, FSM/deserializer free-running \\
+    Setup WNS (ideal clocks) & \resSynWNS\,ns & Before placement \\
+    \bottomrule
+\end{tabularx}
+
+\smallskip
+\noindent The setup slack confirms Spec 8.1: the critical path (multiplier $\rightarrow$ 21-bit adder $\rightarrow$
+accumulator) uses a small fraction of the 100\,ns period.
+
+% ==========================================
+% 6. LEC
+% ==========================================
+\section{Logic Equivalence Checking}\label{sec:lec}
+Formality compares the golden behavioural RTL (reference) with the synthesised netlist and, after routing, with the
+post-route netlist (implementation), using the SVF written by \texttt{compile\_fusion}. Settings:
+\texttt{synopsys\_auto\_setup}, \texttt{verification\_clock\_gate\_hold\_mode COLLAPSE\_ALL\_CG\_CELLS} (RTL ICG and
+tool-inserted ICGs) and \texttt{svf\_datapath false} (BE-10).
+
+\spectabletitle{Formality Results (\file{work/logs/fm\_*.log})}{tab:lec}
+\begin{tabularx}{\textwidth}{l l r r r Y}
+    \toprule
+    \textbf{Check} & \textbf{Verdict} & \textbf{Passing} & \textbf{Failing} & \textbf{Aborted} & \textbf{Compare points} \\
+    \midrule
+    RTL vs synthesis & \resFmSynVerdict & \resFmSynPass & 0 & 0 & \resFmSynPoints \\
+    RTL vs post-route & \resFmPnrVerdict & \resFmPnrPass & 0 & 0 & \resFmPnrPoints \\
+    \bottomrule
+\end{tabularx}
+
+\smallskip
+\noindent The single ``not compared'' point is the latch inside the RTL clock gate, collapsed by the clock-gating mode
+(expected). All registers and all output ports are proven equivalent.
+
+% ==========================================
+% 7. FLOORPLAN
+% ==========================================
+\section{Floorplan and Power Grid}\label{sec:fp}
+
+\subsection{Floorplan and I/O}
+\spectabletitle{Floorplan (\file{reports/floorplan/floorplan.rpt})}{tab:fp}
+\begin{tabularx}{\textwidth}{l r Y}
+    \toprule
+    \textbf{Item} & \textbf{Value} & \textbf{Note} \\
+    \midrule
+    Die & \resDieW\,$\times$\,\resDieH\,$\mu$m & Square, core offset 6\,$\mu$m (PG ring channel) \\
+    Core & \resCoreArea\,$\mu$m$^2$ & Initial utilisation 55\,\% of the mapped area \\
+    Rows & \resRows & Site \texttt{unit} $0.19\times1.40\,\mu$m, first row flipped \\
+    I/O pins & 8 on metal3 & Inputs on the west edge, outputs on the east edge, grouped at mid-height \\
+    \bottomrule
+\end{tabularx}
+
+\smallskip
+\noindent \textbf{Pad ring.} Nangate45 has no I/O pad library. The block is delivered as a core-only hard macro with
+pins on metal3; the MPW pad ring (8 signal pads plus supplies, Spec~1) is outside this implementation and is listed as a
+tape-out item in Section~\ref{sec:port}.
+
+\subsection{Power Grid}
+\spectabletitle{Power Distribution Network}{tab:pg}
+\begin{tabularx}{\textwidth}{l l Y}
+    \toprule
+    \textbf{Element} & \textbf{Geometry} & \textbf{Note} \\
+    \midrule
+    Core ring & metal7 (H) / metal8 (V), 1.4\,$\mu$m, spacing 1.5\,$\mu$m & VDD and VSS in the 6\,$\mu$m core channel (BE-11) \\
+    Mesh & metal8 vertical straps, 1.2\,$\mu$m, pitch 20\,$\mu$m, interleaved & Vertical only (BE-12) \\
+    Rails & metal1 follow-pin, 0.17\,$\mu$m & Every row; stacked vias M1--M8 at each strap crossing \\
+    \bottomrule
+\end{tabularx}
+
+\smallskip
+\noindent PG checks (\file{reports/floorplan/pg\_*.rpt}, re-run in \file{reports/finish/}): 0 floating wires, vias or cells
+on VDD and VSS, 0 PG DRC errors, 0 missing vias. The design draws \resPowerWin{} on average during an inference window
+(Section~\ref{sec:power}), so IR drop on this grid is negligible; a dynamic IR analysis (RedHawk/PrimeRail) is not part of
+this flow.
+
+% ==========================================
+% 8. PLACEMENT / CTS / ROUTING
+% ==========================================
+\section{Placement, Clock Tree Synthesis and Routing}
+
+\subsection{Placement}
+\texttt{compile\_fusion -from initial\_place -to final\_opto} performs placement with timing-, congestion- and
+DRV-driven optimisation, high-fanout synthesis of the synchronised reset and of the select nets, and tie-cell insertion
+for the constant SE pins of the ICGs. Maximum fanout 24 is enforced through \texttt{opt.common.max\_fanout} (BE-15).
+Result (\file{reports/place/}): legal placement, setup WNS \resPlaceWNS\,ns, no DRV.
+
+\subsection{Clock Tree Synthesis}
+\spectabletitle{CTS Set-up}{tab:ctsset}
+\begin{tabularx}{\textwidth}{l Y}
+    \toprule
+    \textbf{Item} & \textbf{Setting} \\
+    \midrule
+    Clock cells & \texttt{CLKBUF\_X1/X2/X3}, \texttt{BUF\_X4/X8}, \texttt{INV\_X1..X8}; ICGs \texttt{CLKGATETST\_X*} \\
+    Targets & skew 0.10\,ns, clock transition 0.30\,ns, max fanout 24 (\texttt{cts.common.max\_fanout}) \\
+    Routing & NDR \texttt{clk\_ndr}: double width, double spacing, metal3--metal6 \\
+    Flow & \texttt{clock\_opt -from build\_clock -to route\_clock}; \texttt{clock\_opt -from final\_opto} \\
+    \bottomrule
+\end{tabularx}
+
+\spectabletitle{Clock Tree QoR (\file{reports/cts/clock\_qor.rpt})}{tab:ctsqor}
+\begin{tabularx}{\textwidth}{l r Y}
+    \toprule
+    \textbf{Metric} & \textbf{Value} & \textbf{Note} \\
+    \midrule
+    Sinks & \resCtsSinks & All registers of the design \\
+    Levels & \resCtsLevels & Including the RTL ICG and the inserted ICGs \\
+    Repeaters & \resCtsRep & Clock buffers/inverters inserted by CTS \\
+    Max latency & \resCtsLat\,ns & \\
+    Global skew & \resCtsSkew\,ns & Target 0.10\,ns not fully met; irrelevant against the 100\,ns period and closed in STA \\
+    Clock DRV & 0 transition, 0 capacitance & \\
+    \bottomrule
+\end{tabularx}
+
+\subsection{Routing}
+Timing-driven global, track and detail routing (\texttt{route\_auto}, 40 detail iterations), crosstalk-aware
+\texttt{route\_opt}, then a DRV ECO (BE-13). Final routing checks (\file{reports/finish/check\_routes.rpt}):
+\textbf{\resRouteDRC{} DRC violations, \resRouteOpens{} open nets} out of \resNets{} nets. The technology data contain no antenna
+rules, so antenna checking is not available in this enablement (Section~\ref{sec:limits}).
+
+% ==========================================
+% 9. FINISHING
+% ==========================================
+\section{Chip Finishing and Physical Verification}\label{sec:pv}
+
+\spectabletitle{Physical Verification Summary (\file{reports/finish/})}{tab:pv}
+\begin{tabularx}{\textwidth}{P{4.3cm} P{4.6cm} Y}
+    \toprule
+    \textbf{Check} & \textbf{Result} & \textbf{Tool / report} \\
+    \midrule
+    Filler insertion & \texttt{FILLCELL\_X1..X32}, violating fillers removed & \texttt{create\_stdcell\_fillers} \\
+    Routing DRC (tech-file rules) & \resRouteDRC{} violations & \texttt{check\_routes} \\
+    Connectivity LVS (shorts/opens/floating) & \resLvsShorts{} shorts, \resLvsOpens{} opens, 0 floating & \texttt{check\_lvs} \\
+    Placement legality & passed & \texttt{check\_legality} \\
+    PG connectivity / PG DRC & 0 floating / 0 errors & \texttt{check\_pg\_connectivity}, \texttt{check\_pg\_drc} \\
+    Final utilisation & \resUtil & \texttt{report\_utilization} \\
+    Cell area (logic) & \resFinalArea\,$\mu$m$^2$ & \texttt{report\_qor} \\
+    \bottomrule
+\end{tabularx}
+
+\smallskip
+\noindent \textbf{Signoff DRC/LVS.} No IC Validator, Calibre or KLayout installation is available. The checks above are
+Fusion Compiler's in-design checks against the technology-file rules; foundry-deck DRC/LVS on the streamed GDSII is a
+tape-out item (Section~\ref{sec:port}). The GDSII is nevertheless verified structurally (Section~\ref{sec:outputs}).
+
+\begin{figure}[H]
+    \centering
+    \IfFileExists{img_v17/layout_full.png}{\includegraphics[width=0.72\textwidth]{img_v17/layout_full.png}}{\fbox{layout\_full.png}}
+    \caption{Final layout of \texttt{afib\_target\_top} (\resDieW\,$\times$\,\resDieH\,$\mu$m), Fusion Compiler.}
+    \label{fig:layout}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \IfFileExists{img_v17/layout_gds.png}{\includegraphics[width=0.72\textwidth]{img_v17/layout_gds.png}}{\fbox{layout\_gds.png}}
+    \caption{Independent rendering of the streamed GDSII (\file{scripts/common/gds\_render.py}): metal7/metal8 core ring,
+    metal8 PG straps, signal routing metal1--metal6 and standard-cell outlines (layer 235) of the merged library GDS.}
+    \label{fig:gds}
+\end{figure}
+
+% ==========================================
+% 10. STA
+% ==========================================
+\section{Signoff Static Timing Analysis}\label{sec:sta}
+PrimeTime analyses the post-route netlist with the SPEF extracted by Fusion Compiler (TLU+, coupling capacitances kept),
+propagated clocks, clock-reconvergence pessimism removal, and the golden SDC with post-CTS uncertainty. Annotation is
+complete: \texttt{check\_timing} reports no unconstrained endpoints, no missing clocks and no loops.
+
+\spectabletitle{Signoff Timing Summary (\file{reports/sta/})}{tab:sta}
+\begin{tabularx}{\textwidth}{l r r Y}
+    \toprule
+    \textbf{Check} & \textbf{WNS (ns)} & \textbf{Violations} & \textbf{Report} \\
+    \midrule
+    Setup (max delay) & \resStaSetup & 0 & \file{timing.setup.rpt} \\
+    Hold (min delay) & \resStaHold & 0 & \file{timing.hold.rpt} \\
+    Recovery (sync.\ reset release) & \resStaRec & 0 & \file{timing.recovery.rpt} \\
+    Removal & \resStaRem & 0 & \file{timing.removal.rpt} \\
+    Clock-gating setup / hold & met & 0 & \file{timing.clock\_gating.rpt} \\
+    Max transition / capacitance / fanout & met & 0 & \file{constraint\_summary.rpt} \\
+    \bottomrule
+\end{tabularx}
+
+\smallskip
+\noindent\textbf{Interface (Spec 3.1).} The worst input path (\file{timing.inputs.rpt}) is launched by the host on the
+falling edge at 50\,ns plus 10\,ns and captured at 100\,ns: slack \resStaIn\,ns. The worst output path
+(\file{timing.outputs.rpt}) has \resStaOut\,ns of slack against the host's falling-edge sampling. The design closes at
+10\,MHz with a very large setup margin, as anticipated by Spec 8.1. The design-wide worst setup path is the half-cycle
+input interface itself (\resStaIn\,ns); the worst internal register-to-register path (FSM index $\rightarrow$ weight ROM $\rightarrow$ multiplier $\rightarrow$ 21-bit accumulator, \file{timing.reg2reg.rpt}) has \resStaRtoR\,ns of slack. Hold was the only
+closure item: it is fixed by the post-CTS and post-route optimisation down to a worst slack of \resStaHold\,ns, which is
+measured \emph{after} the 50\,ps hold uncertainty and is therefore a real margin of about 51\,ps; the hold corner is also
+exercised by the min-delay gate-level simulation (Section~\ref{sec:gls}).
+
+% ==========================================
+% 11. POWER
+% ==========================================
+\section{Power Analysis}\label{sec:power}
+\spectabletitle{Power at 10\,MHz, typical corner (\file{reports/sta/}, \file{reports/power/})}{tab:power}
+\begin{tabularx}{\textwidth}{l r Y}
+    \toprule
+    \textbf{Scenario} & \textbf{Total} & \textbf{Note} \\
+    \midrule
+    Vectorless (inputs 10\,\% toggle) & \resPowerVL & Early estimate only: lower than the measured window activity, so not a bound \\
+    Inference window, SAIF from GLS & \resPowerWin & Average over one 1500-sample window (\resWinCycles{} cycles) \\
+    Leakage & \resPowerLeak & Always present, also with the clock stopped \\
+    Energy per inference & \resEnergy & Window power $\times$ window time at 10\,MHz \\
+    \bottomrule
+\end{tabularx}
+
+\smallskip
+\noindent Because the window is processed in about 24\,ms every 25\,s (Spec 6.5) and the host may stop \sig{clk} in IDLE
+(Spec 8.3), the average power of the application is dominated by leakage plus the energy per inference divided by 25\,s.
+
+% ==========================================
+% 12. GLS
+% ==========================================
+\section{Post-Layout Gate-Level Simulation}\label{sec:gls}
+The UVM environment binds to internal RTL nets and cannot run on a netlist. A directed testbench (\file{scripts/gls/tb\_gls.sv})
+therefore drives only the 8 pins exactly as the host of Spec~3: falling-edge launch, reset assertion and synchronised release,
+bytes MSB first with \sig{valid\_in}, a new byte only when \sig{busy}=0, and a check of \sig{pred\_out} on the one-cycle
+\sig{valid\_out} pulse against \file{cp9\_pred.hex} of the bit-true golden model. The post-route netlist is simulated with the
+Nangate Verilog models and the PrimeTime SDF (\resSdfInst{} of \resSdfTot{} instances annotated, timing checks enabled).
+
+\spectabletitle{GLS Results (\file{work/logs/gls\_sim.log})}{tab:gls}
+\begin{tabularx}{\textwidth}{l Y}
+    \toprule
+    \textbf{Item} & \textbf{Result} \\
+    \midrule
+    Vectors & 48 clinical ECG windows (\file{ml/af/target\_hw/src/tb\_vectors}, test split) \\
+    Result, setup corner (\texttt{-sdf max}) & \textbf{\resGls} \\
+    Result, hold corner (\texttt{-sdf min}, 4 windows) & \textbf{\resGlsMin} \\
+    Timing-check violations & \resGlsTviol{} (setup corner), \resGlsMinTviol{} (hold corner) \\
+    Cycles per window & \resWinCycles{}, measured by the test host from the first byte to \sig{valid\_out}; 997 cycles (0.4\,\%) above the 239\,925-cycle budget of Spec Table~14 because of the test host's \sig{busy} polling. Informative only, not an F17 check \\
+    \bottomrule
+\end{tabularx}
+
+% ==========================================
+% 13. OUTPUTS
+% ==========================================
+\section{Deliverables}\label{sec:outputs}
+\spectabletitle{Implementation Outputs (\file{hw/af/backend/outputs/})}{tab:outputs}
+\begin{tabularx}{\textwidth}{l Y}
+    \toprule
+    \textbf{File} & \textbf{Content} \\
+    \midrule
+    \file{pnr/afib\_target\_top.gds} & GDSII stream, merged with the Nangate cell GDS, FreePDK45 layer numbers, 10\,000 units/$\mu$m \\
+    \file{pnr/afib\_target\_top.def} & Full DEF (rows, tracks, components, pins, special and regular nets) \\
+    \file{pnr/afib\_target\_top.lef} & Abstract of the hard macro for chip-level integration \\
+    \file{pnr/afib\_target\_top.pnr.v} & Logical netlist (no PG, no physical-only cells): Formality, PrimeTime, GLS \\
+    \file{pnr/afib\_target\_top.pnr.pg.v} & Physical netlist with PG connections and fillers (LVS hand-off) \\
+    \file{pnr/afib\_target\_top.nominal\_25.spef} & Parasitics, typical corner, coupling capacitances \\
+    \file{pnr/afib\_target\_top.sdc} & Constraints written by FC \\
+    \file{sta/afib\_target\_top.sdf} & SDF 3.0 from PrimeTime for gate-level simulation \\
+    \file{syn/afib\_target\_top.\{syn.v,svf,syn.sdc\}} & Synthesis netlist, Formality guidance, constraints \\
+    \bottomrule
+\end{tabularx}
+
+\smallskip
+\noindent \textbf{GDSII check} (\file{scripts/common/gds\_layers.py}): top cell \texttt{afib\_target\_top} present, \resGdsStructs{}
+structures (the top cell plus every used library cell), routing on FreePDK45 layers 11--25 (metal1--metal8 with vias), cell
+base layers (active 1, wells 2/3, implants 4/5, poly 9, contact 10) from the merged library GDS.
+
+% ==========================================
+% 14. ISSUES
+% ==========================================
+\section{Issues and Resolutions}\label{sec:issues}
+Nineteen issues were met while bringing the flow up. They are grouped by stage; the symptom is quoted from the tool where
+possible. The raw log is \file{hw/af/backend/doc/ISSUE\_LOG.md}.
+
+{\small
+\begin{xltabular}{\textwidth}{l P{3.6cm} Y Y}
+    \toprule
+    \textbf{ID} & \textbf{Symptom} & \textbf{Root cause} & \textbf{Resolution} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{ID} & \textbf{Symptom} & \textbf{Root cause} & \textbf{Resolution} \\
+    \midrule
+    \endhead
+    \multicolumn{4}{l}{\textit{Environment and library}} \\
+    BE-01 & No standard-cell library, PDK, TLU+ or SAED kit installed. & Tools installed without a foundry or teaching kit. & Open Nangate45 (FreePDK45) with the ABKGroup Synopsys enablement; cell GDS/CDL from OpenROAD-flow-scripts. \\
+    BE-02 & \texttt{Library Compiler executable path is not set (PT-063)}; LM \texttt{read\_lib} needs LC. & Library Compiler not installed; \file{.lib} cannot be compiled. & Pre-compiled \file{.db} of the enablement used by every tool. \\
+    BE-03 & No \texttt{grdgenxo}/StarRC in the install. & StarRC not installed; TLU+ cannot be generated. & Pre-generated TLU+ and layer map; SPEF from FC extraction. \\
+    BE-04 & LEF site \texttt{FreePDK45\_38x28\_10R\_NP\_162NW\_34O} vs tf tile \texttt{unit}. & Views from different sources. & \texttt{read\_lef -convert\_sites}. \\
+    BE-05 & \texttt{Port Y missing on LOGIC0\_X1/design (NDM-031)}, \texttt{Check FAILED (LM-015)}. & The enablement \file{.lib/.db} renamed the tie output Z$\to$Y; LEF/GDS/CDL/Verilog keep Z. & Backend copies of LEF and Verilog with Z$\to$Y for LOGIC0/1 only. \\
+    BE-06 & RTL hook \texttt{AFIB\_ICG\_CELL} uses TSMC pins CP/E/TE/Q. & Nangate ICG has CK/E/SE/GCK. & Technology view of \texttt{afib\_clock\_gate} instantiating \texttt{CLKGATETST\_X1}. \\
+    BE-07 & tf layer numbers (metal1 = 3) differ from cell GDS (metal1 = 11). & Enablement tf numbering. & Stream-out layer map; verified with a GDSII parser. \\
+    \multicolumn{4}{l}{\textit{Synthesis and equivalence}} \\
+    BE-08 & \texttt{No site rows found in floorplan (LGL-397)} $\to$ \texttt{cannot find minimum required gates (OPT-1006)}. & \texttt{compile\_fusion} is physically aware; utilisation-based sizing used the GTECH area. & Provisional fixed-size floorplan before compile; resized from the mapped area later. \\
+    BE-09 & OPT-1006 persists, \texttt{buffer library cells have supply net voltage mismatch (PVT-1202)}. & No UPF/supply nets, block voltage undefined. & VDD/VSS created, \texttt{connect\_pg\_net}, \texttt{set\_voltage 1.10/0.00}. \\
+    BE-10 & Formality idle in \texttt{match} for $>$10\,min; \texttt{fm\_e1\_exec} children zombie, respawned. & External datapath solver for the MAC \texttt{guide\_datapath} exits on this host. & \texttt{svf\_datapath false}: MAC proven by the main engines (\resFmSynTime). Batch runs with \file{/dev/null} stdin and timeouts. \\
+    \multicolumn{4}{l}{\textit{Floorplan and power grid}} \\
+    BE-11 & \texttt{spacing 1.0000 is smaller than the min spacing 1.5000 at layer metal8}. & Fat-metal spacing for widths $>$1.5\,$\mu$m. & Ring 1.4\,$\mu$m wide with 1.5\,$\mu$m spacing. \\
+    BE-12 & 3 VDD / 6 VSS metal1 rails floating. & Opposite-net metal7 straps above rails blocked the M1--M8 via stack. & Vertical-only metal8 mesh. \\
+    \multicolumn{4}{l}{\textit{Routing and outputs}} \\
+    BE-13 & 2 residual max-capacitance violations (0.07/0.06\,fF) after two \texttt{route\_opt} passes. & Below optimiser cost threshold; pin slack attribute empty. & Report-driven driver upsizing + \texttt{route\_eco}. \\
+    BE-14 & PrimeTime: 0 leaf cells, 3962 hierarchical cells, no SDF delays. & \texttt{write\_verilog -hierarchy all} wrote empty stubs of the library cells. & \texttt{-exclude leaf\_module\_declarations}. \\
+    \multicolumn{4}{l}{\textit{Signoff}} \\
+    BE-15 & PrimeTime: 57 \texttt{max\_fanout} violations (ICG output fanout 140). & FC ignores SDC \texttt{set\_max\_fanout} (CSTR-011). & \texttt{opt.common.max\_fanout} and \texttt{cts.common.max\_fanout} = 24; flow re-run. \\
+    BE-16 & GLS outputs X after reset, also without SDF. & Nangate models' \texttt{ng\_xbuf} drives the cell's own RN/SN input in VCS. & Models compiled with \texttt{+define+TETRAMAX}; reset asserted with an edge. \\
+    BE-17 & Clean run stopped: \texttt{Unable to get shell start-up license keys ... Fusion-Compiler-NX}. & Shared network license server momentarily exhausted. & \file{run\_tool.sh}: up to 3 retries, 60\,s apart, on license-checkout failures only. \\
+    BE-18 & GLS with SDF: \texttt{\$setuphold} violations and \sig{pred\_out}=X, while PrimeTime reports hold met. & PrimeTime SDF triples are \texttt{(min::max)} with an empty typical field; \texttt{-sdf typ:} kept the 0.1\,ns model defaults. & \texttt{-sdf max:} (setup corner) and \texttt{-sdf min:} (hold corner, \texttt{gls\_min}); simulated clock arrival then equals PrimeTime to the picosecond. \\
+    \bottomrule
+\end{xltabular}}
+
+\subsection{Discussion of the Main Issues}
+\paragraph{Library consistency (BE-02, BE-04, BE-05, BE-07).} A generic library assembled from several open sources is the
+typical failure point of an academic flow: each view is correct in isolation but the names and numbers do not agree.
+They were all caught at the first tool that cross-checks views (Library Manager for site and pins, a GDSII parse for layer
+numbers) and fixed in backend-local copies, so the original enablement files stay untouched and traceable.
+
+\paragraph{Physically aware synthesis (BE-08, BE-09).} With Fusion Compiler the synthesis needs the physical context of the
+block (rows, supplies, parasitics). The error message of both problems was the same (OPT-1006); only the warnings before it
+(LGL-397, then PVT-1202) identified the cause, so the logs were always read upwards from the first error.
+
+\paragraph{Formality hang (BE-10).} The run did not fail, it never progressed. The process tree showed the external
+datapath solver dying and being respawned. Disabling the datapath guidance lets Formality prove the 8$\times$8 multiplier
+and the adder with its own engines; the price is a longer verify (\resFmSynTime) but the proof is complete (0 aborted points).
+
+\paragraph{Simulation versus STA (BE-18).} The first SDF simulation contradicted signoff STA. Instead of waiving the
+violations, the clock and data edges of the failing flop were traced in simulation: every delay was exactly 0.1\,ns, the
+default of the cell models, although VCS reported the SDF as annotated. The cause was the selection of the empty typical
+field of PrimeTime's \texttt{(min::max)} triples. With the max (and, separately, the min) field the gated-clock arrival in
+simulation reproduces the PrimeTime value (194\,ps) and the violations disappear: the design was correct, the check was not.
+
+\paragraph{Netlist hand-off (BE-14, BE-16).} Both issues produced plausible but wrong results (empty timing, X outputs)
+rather than errors. They were found because the signoff scripts check the expected outcome explicitly (leaf-cell count and
+slack values printed by PrimeTime, outputs checked for X after reset in the testbench).
+
+% ==========================================
+% 15. LIMITS
+% ==========================================
+\section{Limitations and Path to the TSMC 65LP Tape-out}\label{sec:port}\label{sec:limits}
+\spectabletitle{Tape-out Checklist}{tab:port}
+\begin{tabularx}{\textwidth}{l Y}
+    \toprule
+    \textbf{Item} & \textbf{Action for the TSMC 65LP MPW} \\
+    \midrule
+    Library & Replace \file{tech/} with the TSMC 65LP standard cells (\file{.db} per corner, NDM, \file{.tf}, TLU+/nxtgrd); update \texttt{TECH\_*}, \texttt{CELL\_*}, layer names and the ICG cell in \file{setup.tcl} and \file{afib\_clock\_gate\_*.sv} (\texttt{CKLNQD*}, matching the frontend \texttt{AFIB\_ICG\_CELL} hook). \\
+    Corners & Add SS/FF (and temperature) corners as scenarios: setup at SS, hold at FF. Only the typical corner exists in Nangate45. \\
+    Pad ring & Chip-level top with the foundry I/O library (8 signal pads + supplies), bond-pad placement, ESD; this block becomes a hard macro (LEF/GDS delivered). \\
+    Extraction & StarRC with the foundry nxtgrd for signoff SPEF. \\
+    DRC/LVS/antenna & IC Validator or Calibre with the foundry decks on the merged GDSII; antenna rules in the tf. \\
+    Fill & Metal density fill per foundry rules. \\
+    IR/EM & Static and dynamic IR drop (expected negligible at 10\,MHz). \\
+    DFT & Unchanged decision of Spec 8.4 (no scan, functional test vectors). \\
+    \bottomrule
+\end{tabularx}
+
+% ==========================================
+% APPENDIX
+% ==========================================
+\appendix
+\section{Reproduction}
+\begin{lstlisting}
+cd hw/af/backend
+make clean all          # complete flow, ~1.5 h on the reference host
+make summary            # signoff summary
+cd ../../../doc/hw_docs/backend_af && ./compile.sh   # this report
+\end{lstlisting}
+
+\section{Key Script Excerpts}
+\paragraph{Clock-gate technology view} (\file{rtl/afib\_clock\_gate\_ng45.sv})
+\begin{lstlisting}
+module afib_clock_gate (input logic clk_i, en_i, test_en_i, output logic clk_o);
+  CLKGATETST_X1 u_icg (.CK(clk_i), .E(en_i), .SE(test_en_i), .GCK(clk_o));
+endmodule
+\end{lstlisting}
+\paragraph{Half-cycle input constraints} (\file{constraints/afib\_target\_top.sdc})
+\begin{lstlisting}
+create_clock -name clk -period 100.0 [get_ports clk]
+set_input_delay -clock clk -clock_fall -max 10.0 [get_ports {en valid_in data_in}]
+set_input_delay -clock clk -clock_fall -min  1.0 [get_ports {en valid_in data_in}]
+set_false_path -from [get_ports rst_n]
+\end{lstlisting}
+
+\end{document}

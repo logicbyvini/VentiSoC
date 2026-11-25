@@ -1,0 +1,23 @@
+****************************************
+Report : area
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Wed Nov 18 04:31:11 2026
+****************************************
+
+Number of ports:                           10
+Number of nets:                          4077
+Number of cells:                         3975
+Number of combinational cells:           2976
+Number of sequential cells:               999
+Number of macros/black boxes:               0
+Number of buf/inv:                        435
+Number of references:                      46
+
+Combinational area:                   3390.70
+Buf/Inv area:                          277.44
+Noncombinational area:                5246.58
+Macro/Black Box area:                    0.00
+
+Total cell area:                      8637.29
+1

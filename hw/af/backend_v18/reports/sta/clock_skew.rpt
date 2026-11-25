@@ -1,0 +1,31 @@
+****************************************
+Report : clock timing
+	-type skew
+	-nworst 5
+	-setup
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Sat Nov 21 15:13:31 2026
+****************************************
+
+  Clock: clk
+
+  Clock Pin                                    Latency  CRP    Skew
+----------------------------------------------------------------------------
+  u_fsm/idx_q_reg[layer][0]/CK                 0.159                   rp-+
+  u_fsm/warm_q_reg[1][0]/CK                    0.034   -0.000  0.125   rp-+
+
+  u_fsm/idx_q_reg[layer][1]/CK                 0.159                   rp-+
+  u_fsm/warm_q_reg[1][0]/CK                    0.034   -0.000  0.125   rp-+
+
+  u_fsm/idx_q_reg[oc][0]/CK                    0.159                   rp-+
+  u_fsm/warm_q_reg[1][0]/CK                    0.034   -0.000  0.125   rp-+
+
+  u_fsm/idx_q_reg[oc][1]/CK                    0.159                   rp-+
+  u_fsm/warm_q_reg[1][0]/CK                    0.034   -0.000  0.125   rp-+
+
+  u_fsm/idx_q_reg[oc][2]/CK                    0.159                   rp-+
+  u_fsm/warm_q_reg[1][0]/CK                    0.034   -0.000  0.125   rp-+
+----------------------------------------------------------------------------
+
+1

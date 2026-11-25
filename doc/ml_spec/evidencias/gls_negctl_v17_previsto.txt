@@ -1,0 +1,112 @@
+# gls_negctl_v17_previsto: previsão bit-true do controle negativo do GLS (netlist v17 x vetores v18)
+# sha256 das entradas (caminhos relativos à raiz do repositório):
+af2398db1f9f04a6b0fafd98ac070cd1664c6621d5feda80967cc9516a7bb38c  doc/ml_spec/scripts/gls_negctl_v17_previsto.py
+899c673fdf8759b56a71134c8a583fb04351ce2433879318acf6d1dc934e6e90  doc/ml_spec/analises/v17_reexport/afib_params.svh
+798fb3188a2207b0067e9a2d0eb25b5ab8bf069392a9193322f05f0e936157a9  hw/af/frontend/rtl/afib_params.svh
+12a1d99e9d502054ead69f4b65aa7f998736956f6f99c14ee74af0f0d96c242f  hw/af/frontend/afib_export_ext/afib_golden.py
+7fba93a056c68d914a946c35b281d8c78324f855074587d3c39cdf46c98ae5f3  hw/af/frontend/tb/scripts/gen_tb_vectors.py
+593659defc120ffe591a68ab62d8160de6a8f4e7d58d90818542b2da1f491cd6  doc/ml_spec/evidencias/backend_v18/ctrl_netlist_v17_vetores_v18_zd_sim.log
+0e21c328d00d384a4aebd9e5e9e93151c5c6344fc04dbe5eb5a3238a1b8d7f25  ml/af/target_hw/src/tb_vectors/manifest.json
+d7a6604ec6225fb50a8637e8b4b00a6c3ed68b22dc5d063afe0ee28ed4fa3431  ml/af/target_hw/src/tb_vectors/win_000/in.hex
+468f3cbaf627f8a099a16a2541bea5bca139ea98fa79d5ac6426fcf91afe9527  ml/af/target_hw/src/tb_vectors/win_001/in.hex
+3fe15e7eea3333b2d788ec2638709f52318c0d5a45282764df8816da7d34b0f8  ml/af/target_hw/src/tb_vectors/win_002/in.hex
+5d827fee05d8052f14322a842d3273e95e6c69b79ae5e418986d3e863ab86db5  ml/af/target_hw/src/tb_vectors/win_003/in.hex
+62b647a90c7d769408cbfbdac278117f6512f4d8c95481cd29aa6e9206feb913  ml/af/target_hw/src/tb_vectors/win_004/in.hex
+9720e75810f0265ce10844804794fd5a6f4e443cd4fb186ee395941364ac4ef7  ml/af/target_hw/src/tb_vectors/win_005/in.hex
+372ed68ed0795aa1a505909ef5199b3e42706e956ef527125f96aa308a84711b  ml/af/target_hw/src/tb_vectors/win_006/in.hex
+0482217c757c2ead2abaab0b85030aa447e328125462e8a9373db67a87eeb355  ml/af/target_hw/src/tb_vectors/win_007/in.hex
+8edcb0a2845770af2de332180db95c347383dea6c58768101a1fbb0850db2347  ml/af/target_hw/src/tb_vectors/win_008/in.hex
+2dc5ddac255a6acd4fe06607d9e1761e93d01a4bc2c0df895305e20fcec6a665  ml/af/target_hw/src/tb_vectors/win_009/in.hex
+c3d09968750072355e2be607f30de0ec26df54494c32679c8215ad6918d9365c  ml/af/target_hw/src/tb_vectors/win_010/in.hex
+893211872fcaa8875d564b3ff92def1d3656d02a2b74295415b61dac860cf065  ml/af/target_hw/src/tb_vectors/win_011/in.hex
+c0fe33ed632f955e572129aad7847818f157b61e176d435bddda84165ad01c8e  ml/af/target_hw/src/tb_vectors/win_012/in.hex
+3767faedd87e9e863e48377d4890064f600b2ac9e169ebec69abce74f9d90147  ml/af/target_hw/src/tb_vectors/win_013/in.hex
+62878820428281e7d2422cbedbb6785d9a471326f4315bd55751a67114fd046e  ml/af/target_hw/src/tb_vectors/win_014/in.hex
+d1ac227720a481f5ce46c9c78f34aa1609665671a2393fc675842cc42c73a470  ml/af/target_hw/src/tb_vectors/win_015/in.hex
+76dea013fb21dbc53c866741b96a7e08e7f683c82319fb50d3dd7b9c6994efda  ml/af/target_hw/src/tb_vectors/win_016/in.hex
+75ed7e8e73f620ed63c220262d19ab42b5f8db7cfa64815941254cde8963c59b  ml/af/target_hw/src/tb_vectors/win_017/in.hex
+02a7d283b9d7b0c3c0dec91e90ae50c7efe992db272511ccf3783ee7d77eed08  ml/af/target_hw/src/tb_vectors/win_018/in.hex
+362891e7b5ecced8d340a08794cdfef8a954582589059326f37a72f4bb2c1ace  ml/af/target_hw/src/tb_vectors/win_019/in.hex
+1388a13a81187cbc7c3f5a34db8c33d5c77eaea9258ee04e3650b1b08a99f626  ml/af/target_hw/src/tb_vectors/win_020/in.hex
+646e6ab943ef833482030b8ff03b37fbdc57046cdd5d150c6508a27b2262fd66  ml/af/target_hw/src/tb_vectors/win_021/in.hex
+afb1ec814c4f36a5f764dab94412a109e4532400e68c9d1b234b53dc3b3800ef  ml/af/target_hw/src/tb_vectors/win_022/in.hex
+f9caef27cfd9589ff3d8ee1aed00bca6a0a7c13b3a767de9c604ac4d9f8b7cb3  ml/af/target_hw/src/tb_vectors/win_023/in.hex
+cbb129b40a4389c7018c7d21694d0b6791709b4a77a4da1b79dd86a25616b4cb  ml/af/target_hw/src/tb_vectors/win_024/in.hex
+143392055dffc41290a04f4a5085240b2d6a7ce97a30084ea7b022c97aac825b  ml/af/target_hw/src/tb_vectors/win_025/in.hex
+da99d96770913fc39f8abe3bbd109c331c9a6649f2e363ec5b556294a1f9833b  ml/af/target_hw/src/tb_vectors/win_026/in.hex
+e4ae1430d4736be413ab904f7e6c003f95aab270406f92ddfc57b5411072c6aa  ml/af/target_hw/src/tb_vectors/win_027/in.hex
+2d3099aacdf2b8b8205149efafd26ffb68893fd571bee033bbe3232e0626e427  ml/af/target_hw/src/tb_vectors/win_028/in.hex
+342b2a367dd592d8fe53e58f6c0d2dbca1ab0b8ddeeb25004b6d0baf4e8bfc22  ml/af/target_hw/src/tb_vectors/win_029/in.hex
+2b9d0fd042b9fd16d400ecb50f79d82fa6ff5a6adf3311bcb28f4d3905be0287  ml/af/target_hw/src/tb_vectors/win_030/in.hex
+4f23628b5bc3374b1f5dbe42a62767cbc4e48484d8f55e65248a37839b37bf52  ml/af/target_hw/src/tb_vectors/win_031/in.hex
+94691a4ae2bea0c3b95a3af8dc03efbd2e6ada5436e8421df3dd4676909461ec  ml/af/target_hw/src/tb_vectors/win_032/in.hex
+6915a373ffc22e20ea169e1be116e95086a2fe4e3e2f9faec1a98d40ad51cfd7  ml/af/target_hw/src/tb_vectors/win_033/in.hex
+c79bfcc208046593ee11e4b9124454c1a1c97b2779e6c0996da0c8535727d485  ml/af/target_hw/src/tb_vectors/win_034/in.hex
+9c1bafb94aca8a7f0e2b2139f608467b2c0c0bb83540833b59d859f5534b4ddf  ml/af/target_hw/src/tb_vectors/win_035/in.hex
+280feb8eb5ccd1e4c6e1f7281f9b05cf70e449fe77d9a245b1d795a9d7e9cd7c  ml/af/target_hw/src/tb_vectors/win_036/in.hex
+af859a805922bcafc11189f5efa22322fa84fcfcdb0b6220c6caf0f02acbce6c  ml/af/target_hw/src/tb_vectors/win_037/in.hex
+0fcef4be2378d658b611daa23713f05222f27f7a6dd16cd619dd6b9e2d888286  ml/af/target_hw/src/tb_vectors/win_038/in.hex
+e29cfe51e4f0c719b1bab6a8016c00c6e0da07935162443ffddbddbf607f8b78  ml/af/target_hw/src/tb_vectors/win_039/in.hex
+62dc853e66d87dde8eea4bd726a40f46f7b5efab4bd1d530e8cae4e25bdfa4d8  ml/af/target_hw/src/tb_vectors/win_040/in.hex
+abd113c07970dc8e4470d9cbde798938b5249bcca438a8551dfa117db85de747  ml/af/target_hw/src/tb_vectors/win_041/in.hex
+97684ed40182942a0b0d34529bd82477773368d559ee7f7eca0211e35eda01af  ml/af/target_hw/src/tb_vectors/win_042/in.hex
+779cd4403fb299d78ec4b14711fd59a03a6cc390b9f1787c711dd6ffadc6f611  ml/af/target_hw/src/tb_vectors/win_043/in.hex
+ecfd145117373fe41daa8a49fc8b173b468b78f904cb72d6f69c54dfd5859800  ml/af/target_hw/src/tb_vectors/win_044/in.hex
+cda09a70abd31aa4c647d23a254f1afb19709f48d1e55d62f498f105fa2f52f5  ml/af/target_hw/src/tb_vectors/win_045/in.hex
+bd55757234b85433f2c827cbb591d7b76836b7a9c187313bd270e977a530c5fd  ml/af/target_hw/src/tb_vectors/win_046/in.hex
+fccba8e623fdb5a5823bcf1c259c662de791d2bbc2c639ffc6f372489a1adb02  ml/af/target_hw/src/tb_vectors/win_047/in.hex
+# v17: AFIB_PARAM_HASH32 declarado 772D2AC1, recalculado 772D2AC1 -> OK
+# v18: AFIB_PARAM_HASH32 declarado 4EBF3FF6, recalculado 4EBF3FF6 -> OK
+# janela | tag | test_index | label | v18: logit pred | v17: logit pred | previsto | log | igual
+win_000 | balanced |     0 |  1 |   +9591 1 |     -28 0 | FAIL | FAIL | sim
+win_001 | balanced |     1 |  1 |  +13481 1 |   -1072 0 | FAIL | FAIL | sim
+win_002 | balanced |     2 |  1 |   +7640 1 |    -186 0 | FAIL | FAIL | sim
+win_003 | balanced |     3 |  1 |   +5081 1 |    +710 1 | PASS | PASS | sim
+win_004 | balanced |     4 |  1 |  +11436 1 |   +1506 1 | PASS | PASS | sim
+win_005 | balanced |     5 |  1 |  +10396 1 |   +1903 1 | PASS | PASS | sim
+win_006 | balanced |     6 |  1 |  +14915 1 |   +3503 1 | PASS | PASS | sim
+win_007 | balanced |  1007 |  1 |   +6801 1 |   +1401 1 | PASS | PASS | sim
+win_008 | balanced |  1008 |  1 |   +9257 1 |   +3440 1 | PASS | PASS | sim
+win_009 | balanced |  1009 |  1 |   +8733 1 |   +2152 1 | PASS | PASS | sim
+win_010 | balanced |  1010 |  1 |  +11476 1 |   +3104 1 | PASS | PASS | sim
+win_011 | balanced |  1011 |  1 |   +6752 1 |   +3283 1 | PASS | PASS | sim
+win_012 | balanced |  1012 |  1 |   +5561 1 |   +1788 1 | PASS | PASS | sim
+win_013 | balanced |  1013 |  1 |   +5567 1 |   +1631 1 | PASS | PASS | sim
+win_014 | balanced |  1014 |  1 |   +8308 1 |   +1914 1 | PASS | PASS | sim
+win_015 | balanced |  1015 |  1 |   +6181 1 |   +1973 1 | PASS | PASS | sim
+win_016 | balanced |     7 |  0 |   -8582 0 |   -4293 0 | PASS | PASS | sim
+win_017 | balanced |     8 |  0 |  -10096 0 |   -4544 0 | PASS | PASS | sim
+win_018 | balanced |     9 |  0 |   -3283 0 |   -4753 0 | PASS | PASS | sim
+win_019 | balanced |    10 |  0 |   -7997 0 |   -4440 0 | PASS | PASS | sim
+win_020 | balanced |    11 |  0 |  -11283 0 |   -5318 0 | PASS | PASS | sim
+win_021 | balanced |    12 |  0 |   -4975 0 |   -4580 0 | PASS | PASS | sim
+win_022 | balanced |    13 |  0 |   -6982 0 |   -4491 0 | PASS | PASS | sim
+win_023 | balanced |    14 |  0 |   -7405 0 |   -4084 0 | PASS | PASS | sim
+win_024 | balanced |    15 |  0 |   -7947 0 |   -4489 0 | PASS | PASS | sim
+win_025 | balanced |    16 |  0 |   -8158 0 |   -4224 0 | PASS | PASS | sim
+win_026 | balanced |    17 |  0 |   -9723 0 |   -3610 0 | PASS | PASS | sim
+win_027 | balanced |    18 |  0 |   -7249 0 |   -4034 0 | PASS | PASS | sim
+win_028 | balanced |    19 |  0 |   -9220 0 |   -4155 0 | PASS | PASS | sim
+win_029 | balanced |    20 |  0 |   -8583 0 |   -2843 0 | PASS | PASS | sim
+win_030 | balanced |    21 |  0 |   -9163 0 |   -3475 0 | PASS | PASS | sim
+win_031 | balanced |    22 |  0 |  -11678 0 |   -5278 0 | PASS | PASS | sim
+win_032 | boundary |  2772 |  1 |      +2 1 |   -2013 0 | FAIL | FAIL | sim
+win_033 | boundary |  5090 |  0 |     -15 0 |   +1145 1 | FAIL | FAIL | sim
+win_034 | boundary |  4775 |  0 |     +13 1 |   -3028 0 | FAIL | FAIL | sim
+win_035 | boundary |  4765 |  0 |     -31 0 |   -2696 0 | PASS | PASS | sim
+win_036 | boundary |  5079 |  0 |     +25 1 |    +392 1 | PASS | PASS | sim
+win_037 | boundary |  4785 |  0 |     -34 0 |   -1119 0 | PASS | PASS | sim
+win_038 | boundary |  2963 |  1 |     +27 1 |   -1883 0 | FAIL | FAIL | sim
+win_039 | boundary |  5120 |  0 |     -43 0 |    +114 1 | FAIL | FAIL | sim
+win_040 | boundary |  3359 |  1 |     +32 1 |   -2381 0 | FAIL | FAIL | sim
+win_041 | boundary |  2847 |  1 |     -48 0 |   -1336 0 | PASS | PASS | sim
+win_042 | boundary |  4768 |  0 |     +64 1 |   -1407 0 | FAIL | FAIL | sim
+win_043 | boundary |  3361 |  1 |     -49 0 |   -1686 0 | PASS | PASS | sim
+win_044 | boundary |  3294 |  1 |     +68 1 |   -1872 0 | FAIL | FAIL | sim
+win_045 | boundary |  4810 |  0 |     -55 0 |   +1068 1 | FAIL | FAIL | sim
+win_046 | boundary |  3676 |  0 |     +70 1 |   -1611 0 | FAIL | FAIL | sim
+win_047 | boundary |  4990 |  0 |     -55 0 |   -1321 0 | PASS | PASS | sim
+# resumo: janelas 48; logit v18 bit-true != manifest: 0
+# resumo: previsto 35 PASS / 13 FAIL; log 35 PASS / 13 FAIL (GLS SUMMARY (48, 35, 13)); janelas com previsto != log: 0
+# resumo: janelas com logit v17 != logit v18: 48/48
+# resultado: OK

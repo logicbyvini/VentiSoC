@@ -1,0 +1,24 @@
+****************************************
+Report : constraint
+        -all_violators
+        -max_transition
+        -max_capacitance
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Wed Nov 18 04:29:18 2026
+****************************************
+
+
+
+   Mode: func Corner: typ
+   Scenario: func_typ
+  ---------------------------------------------------------------------------
+   Number of max_transition violation(s): 0
+
+   Mode: func Corner: typ
+   Scenario: func_typ
+  ---------------------------------------------------------------------------
+   Number of max_capacitance violation(s): 0
+
+   Total number of violation(s): 0
+1

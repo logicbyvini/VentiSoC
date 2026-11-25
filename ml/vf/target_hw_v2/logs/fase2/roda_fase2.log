@@ -1,0 +1,123 @@
+inicio E8: 2026-11-22T20:29:43-03:00
+pula denso f0 s0
+pula denso f1 s0
+pula denso f2 s0
+pula denso f3 s0
+pula denso f4 s0
+pula denso f0 s1
+pula denso f1 s1
+pula denso f2 s1
+pula denso f3 s1
+pula denso f4 s1
+pula denso f0 s2
+pula denso f1 s2
+pula denso f2 s2
+pula denso f3 s2
+pula denso f4 s2
+fim E8 / inicio E9: 2026-11-22T20:29:43-03:00
+poda_r1.00_f0_s0: canais (16, 32, 48), S pós-poda 0.9968, melhor época 5/15, S_val 0.9968
+poda_r0.75_f0_s0: canais (12, 24, 36), S pós-poda 0.1667, melhor época 11/20, S_val 0.9968
+poda_r0.50_f0_s0: canais (8, 16, 24), S pós-poda 0.0558, melhor época 17/20, S_val 0.9964
+poda_r0.40_f0_s0: canais (6, 12, 19), S pós-poda 0.0241, melhor época 10/20, S_val 0.9963
+poda_r0.30_f0_s0: canais (4, 9, 14), S pós-poda 0.0000, melhor época 20/20, S_val 0.9929
+poda_r0.25_f0_s0: canais (4, 8, 12), S pós-poda 0.0000, melhor época 16/20, S_val 0.9940
+poda_r0.20_f0_s0: canais (3, 6, 9), S pós-poda 0.0000, melhor época 13/20, S_val 0.9861
+poda_r1.00_f1_s0: canais (16, 32, 48), S pós-poda 0.9965, melhor época 8/18, S_val 0.9970
+poda_r0.75_f1_s0: canais (12, 24, 36), S pós-poda 0.3735, melhor época 11/20, S_val 0.9965
+poda_r0.50_f1_s0: canais (8, 16, 24), S pós-poda 0.0000, melhor época 15/20, S_val 0.9979
+poda_r0.40_f1_s0: canais (6, 12, 19), S pós-poda 0.0000, melhor época 17/20, S_val 0.9919
+poda_r0.30_f1_s0: canais (4, 9, 14), S pós-poda 0.0000, melhor época 16/20, S_val 0.9909
+poda_r0.25_f1_s0: canais (4, 8, 12), S pós-poda 0.0000, melhor época 11/20, S_val 0.9748
+poda_r0.20_f1_s0: canais (3, 6, 9), S pós-poda 0.0000, melhor época 16/20, S_val 0.9693
+poda_r1.00_f2_s0: canais (16, 32, 48), S pós-poda 0.9920, melhor época 6/16, S_val 0.9927
+poda_r0.75_f2_s0: canais (12, 24, 36), S pós-poda 0.9616, melhor época 17/20, S_val 0.9867
+poda_r0.50_f2_s0: canais (8, 16, 24), S pós-poda 0.2321, melhor época 17/20, S_val 0.9889
+poda_r0.40_f2_s0: canais (6, 12, 19), S pós-poda 0.7361, melhor época 17/20, S_val 0.9887
+poda_r0.30_f2_s0: canais (4, 9, 14), S pós-poda 0.0000, melhor época 20/20, S_val 0.9793
+poda_r0.25_f2_s0: canais (4, 8, 12), S pós-poda 0.0000, melhor época 1/11, S_val 0.9691
+poda_r0.20_f2_s0: canais (3, 6, 9), S pós-poda 0.0000, melhor época 5/15, S_val 0.9505
+poda_r1.00_f3_s0: canais (16, 32, 48), S pós-poda 0.9960, melhor época 4/14, S_val 0.9960
+poda_r0.75_f3_s0: canais (12, 24, 36), S pós-poda 0.9346, melhor época 2/12, S_val 0.9950
+poda_r0.50_f3_s0: canais (8, 16, 24), S pós-poda 0.0000, melhor época 7/17, S_val 0.9945
+poda_r0.40_f3_s0: canais (6, 12, 19), S pós-poda 0.0000, melhor época 16/20, S_val 0.9949
+poda_r0.30_f3_s0: canais (4, 9, 14), S pós-poda 0.0000, melhor época 17/20, S_val 0.9949
+poda_r0.25_f3_s0: canais (4, 8, 12), S pós-poda 0.0000, melhor época 7/17, S_val 0.9940
+poda_r0.20_f3_s0: canais (3, 6, 9), S pós-poda 0.0000, melhor época 20/20, S_val 0.9890
+poda_r1.00_f4_s0: canais (16, 32, 48), S pós-poda 0.9886, melhor época 3/13, S_val 0.9893
+poda_r0.75_f4_s0: canais (12, 24, 36), S pós-poda 0.0000, melhor época 3/13, S_val 0.9895
+poda_r0.50_f4_s0: canais (8, 16, 24), S pós-poda 0.0000, melhor época 19/20, S_val 0.9895
+poda_r0.40_f4_s0: canais (6, 12, 19), S pós-poda 0.0000, melhor época 18/20, S_val 0.9793
+poda_r0.30_f4_s0: canais (4, 9, 14), S pós-poda 0.0000, melhor época 15/20, S_val 0.9586
+poda_r0.25_f4_s0: canais (4, 8, 12), S pós-poda 0.0000, melhor época 19/20, S_val 0.9630
+poda_r0.20_f4_s0: canais (3, 6, 9), S pós-poda 0.0000, melhor época 10/20, S_val 0.9344
+poda_r1.00_f0_s1: canais (16, 32, 48), S pós-poda 0.9977, melhor época 19/20, S_val 0.9977
+poda_r0.75_f0_s1: canais (12, 24, 36), S pós-poda 0.0000, melhor época 9/19, S_val 0.9973
+poda_r0.50_f0_s1: canais (8, 16, 24), S pós-poda 0.0000, melhor época 19/20, S_val 0.9970
+poda_r0.40_f0_s1: canais (6, 12, 19), S pós-poda 0.0000, melhor época 15/20, S_val 0.9946
+poda_r0.30_f0_s1: canais (4, 9, 14), S pós-poda 0.0000, melhor época 15/20, S_val 0.9942
+poda_r0.25_f0_s1: canais (4, 8, 12), S pós-poda 0.0000, melhor época 20/20, S_val 0.9895
+poda_r0.20_f0_s1: canais (3, 6, 9), S pós-poda 0.0000, melhor época 5/15, S_val 0.9560
+poda_r1.00_f1_s1: canais (16, 32, 48), S pós-poda 0.9992, melhor época 12/20, S_val 0.9988
+poda_r0.75_f1_s1: canais (12, 24, 36), S pós-poda 0.0000, melhor época 16/20, S_val 0.9959
+poda_r0.50_f1_s1: canais (8, 16, 24), S pós-poda 0.0000, melhor época 5/15, S_val 0.9926
+poda_r0.40_f1_s1: canais (6, 12, 19), S pós-poda 0.0000, melhor época 12/20, S_val 0.9941
+poda_r0.30_f1_s1: canais (4, 9, 14), S pós-poda 0.0000, melhor época 17/20, S_val 0.9908
+poda_r0.25_f1_s1: canais (4, 8, 12), S pós-poda 0.0000, melhor época 17/20, S_val 0.9885
+poda_r0.20_f1_s1: canais (3, 6, 9), S pós-poda 0.0000, melhor época 3/13, S_val 0.9670
+poda_r1.00_f2_s1: canais (16, 32, 48), S pós-poda 0.9890, melhor época 3/13, S_val 0.9923
+poda_r0.75_f2_s1: canais (12, 24, 36), S pós-poda 0.0328, melhor época 3/13, S_val 0.9856
+poda_r0.50_f2_s1: canais (8, 16, 24), S pós-poda 0.0000, melhor época 7/17, S_val 0.9861
+poda_r0.40_f2_s1: canais (6, 12, 19), S pós-poda 0.0000, melhor época 19/20, S_val 0.9916
+poda_r0.30_f2_s1: canais (4, 9, 14), S pós-poda 0.0000, melhor época 4/14, S_val 0.9782
+poda_r0.25_f2_s1: canais (4, 8, 12), S pós-poda 0.0000, melhor época 12/20, S_val 0.9658
+poda_r0.20_f2_s1: canais (3, 6, 9), S pós-poda 0.0000, melhor época 9/19, S_val 0.9789
+poda_r1.00_f3_s1: canais (16, 32, 48), S pós-poda 0.9962, melhor época 6/16, S_val 0.9959
+poda_r0.75_f3_s1: canais (12, 24, 36), S pós-poda 0.2996, melhor época 6/16, S_val 0.9957
+poda_r0.50_f3_s1: canais (8, 16, 24), S pós-poda 0.0000, melhor época 14/20, S_val 0.9967
+poda_r0.40_f3_s1: canais (6, 12, 19), S pós-poda 0.2397, melhor época 17/20, S_val 0.9960
+poda_r0.30_f3_s1: canais (4, 9, 14), S pós-poda 0.3228, melhor época 17/20, S_val 0.9954
+poda_r0.25_f3_s1: canais (4, 8, 12), S pós-poda 0.1070, melhor época 5/15, S_val 0.9888
+poda_r0.20_f3_s1: canais (3, 6, 9), S pós-poda 0.5129, melhor época 13/20, S_val 0.9914
+poda_r1.00_f4_s1: canais (16, 32, 48), S pós-poda 0.9905, melhor época 14/20, S_val 0.9892
+poda_r0.75_f4_s1: canais (12, 24, 36), S pós-poda 0.0000, melhor época 18/20, S_val 0.9853
+poda_r0.50_f4_s1: canais (8, 16, 24), S pós-poda 0.0000, melhor época 9/19, S_val 0.9795
+poda_r0.40_f4_s1: canais (6, 12, 19), S pós-poda 0.0000, melhor época 20/20, S_val 0.9754
+poda_r0.30_f4_s1: canais (4, 9, 14), S pós-poda 0.0000, melhor época 10/20, S_val 0.9430
+poda_r0.25_f4_s1: canais (4, 8, 12), S pós-poda 0.0000, melhor época 17/20, S_val 0.9584
+poda_r0.20_f4_s1: canais (3, 6, 9), S pós-poda 0.0000, melhor época 17/20, S_val 0.9421
+poda_r1.00_f0_s2: canais (16, 32, 48), S pós-poda 0.9982, melhor época 6/16, S_val 0.9981
+poda_r0.75_f0_s2: canais (12, 24, 36), S pós-poda 0.6706, melhor época 7/17, S_val 0.9977
+poda_r0.50_f0_s2: canais (8, 16, 24), S pós-poda 0.0000, melhor época 13/20, S_val 0.9977
+poda_r0.40_f0_s2: canais (6, 12, 19), S pós-poda 0.0000, melhor época 18/20, S_val 0.9974
+poda_r0.30_f0_s2: canais (4, 9, 14), S pós-poda 0.0000, melhor época 17/20, S_val 0.9975
+poda_r0.25_f0_s2: canais (4, 8, 12), S pós-poda 0.0000, melhor época 15/20, S_val 0.9966
+poda_r0.20_f0_s2: canais (3, 6, 9), S pós-poda 0.0000, melhor época 16/20, S_val 0.9943
+poda_r1.00_f1_s2: canais (16, 32, 48), S pós-poda 0.9965, melhor época 11/20, S_val 0.9959
+poda_r0.75_f1_s2: canais (12, 24, 36), S pós-poda 0.4474, melhor época 7/17, S_val 0.9978
+poda_r0.50_f1_s2: canais (8, 16, 24), S pós-poda 0.0258, melhor época 14/20, S_val 0.9977
+poda_r0.40_f1_s2: canais (6, 12, 19), S pós-poda 0.0000, melhor época 11/20, S_val 0.9937
+poda_r0.30_f1_s2: canais (4, 9, 14), S pós-poda 0.0000, melhor época 17/20, S_val 0.9929
+poda_r0.25_f1_s2: canais (4, 8, 12), S pós-poda 0.0000, melhor época 7/17, S_val 0.9855
+poda_r0.20_f1_s2: canais (3, 6, 9), S pós-poda 0.0000, melhor época 14/20, S_val 0.9891
+poda_r1.00_f2_s2: canais (16, 32, 48), S pós-poda 0.9883, melhor época 4/14, S_val 0.9891
+poda_r0.75_f2_s2: canais (12, 24, 36), S pós-poda 0.9349, melhor época 3/13, S_val 0.9867
+poda_r0.50_f2_s2: canais (8, 16, 24), S pós-poda 0.0529, melhor época 20/20, S_val 0.9837
+poda_r0.40_f2_s2: canais (6, 12, 19), S pós-poda 0.3738, melhor época 20/20, S_val 0.9845
+poda_r0.30_f2_s2: canais (4, 9, 14), S pós-poda 0.0000, melhor época 20/20, S_val 0.9818
+poda_r0.25_f2_s2: canais (4, 8, 12), S pós-poda 0.0000, melhor época 8/18, S_val 0.9814
+poda_r0.20_f2_s2: canais (3, 6, 9), S pós-poda 0.0000, melhor época 3/13, S_val 0.9729
+poda_r1.00_f3_s2: canais (16, 32, 48), S pós-poda 0.9959, melhor época 6/16, S_val 0.9963
+poda_r0.75_f3_s2: canais (12, 24, 36), S pós-poda 0.1739, melhor época 6/16, S_val 0.9970
+poda_r0.50_f3_s2: canais (8, 16, 24), S pós-poda 0.0000, melhor época 10/20, S_val 0.9970
+poda_r0.40_f3_s2: canais (6, 12, 19), S pós-poda 0.0000, melhor época 10/20, S_val 0.9967
+poda_r0.30_f3_s2: canais (4, 9, 14), S pós-poda 0.0000, melhor época 5/15, S_val 0.9932
+poda_r0.25_f3_s2: canais (4, 8, 12), S pós-poda 0.0000, melhor época 20/20, S_val 0.9901
+poda_r0.20_f3_s2: canais (3, 6, 9), S pós-poda 0.0000, melhor época 20/20, S_val 0.9844
+poda_r1.00_f4_s2: canais (16, 32, 48), S pós-poda 0.9899, melhor época 4/14, S_val 0.9894
+poda_r0.75_f4_s2: canais (12, 24, 36), S pós-poda 0.3944, melhor época 5/15, S_val 0.9877
+poda_r0.50_f4_s2: canais (8, 16, 24), S pós-poda 0.2810, melhor época 8/18, S_val 0.9883
+poda_r0.40_f4_s2: canais (6, 12, 19), S pós-poda 0.0000, melhor época 9/19, S_val 0.9838
+poda_r0.30_f4_s2: canais (4, 9, 14), S pós-poda 0.0000, melhor época 20/20, S_val 0.9637
+poda_r0.25_f4_s2: canais (4, 8, 12), S pós-poda 0.0000, melhor época 16/20, S_val 0.9657
+poda_r0.20_f4_s2: canais (3, 6, 9), S pós-poda 0.0000, melhor época 12/20, S_val 0.9531
+fim E9: 2026-11-23T01:16:37-03:00

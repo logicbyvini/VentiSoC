@@ -1,0 +1,185 @@
+****************************************
+Report : timing
+	-path_type full_clock_expanded
+	-delay_type min
+	-slack_lesser_than 1000.000
+	-max_paths 5
+	-sort_by slack
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Wed Nov 18 06:33:13 2026
+****************************************
+
+
+  Startpoint: data_in (input port clocked by clk)
+  Endpoint: u_shift_reg/deser_q_reg[0]
+               (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: min
+
+  Point                                                   Incr       Path
+  ------------------------------------------------------------------------------
+  clock clk (fall edge)                                 50.000     50.000
+  clock network delay (propagated)                       0.000     50.000
+  input external delay                                   1.000     51.000 r
+  data_in (in)                                           0.004 &   51.004 r
+  u_shift_reg/deser_q_reg[0]/D (DFFR_X1)                 0.000 &   51.004 r
+  data arrival time                                                51.004
+
+  clock clk (rise edge)                                  0.000      0.000
+  clock source latency                                   0.000      0.000
+  clk (in)                                               0.000 &    0.000 r
+  ZCTSBUF_854_4211/Z (CLKBUF_X1)                         0.120 &    0.120 r
+  clock_gate_u_shift_reg/deser_q_reg/GCK (CLKGATETST_X1)
+                                                         0.071 &    0.191 r
+  u_shift_reg/deser_q_reg[0]/CK (DFFR_X1)                0.000 &    0.191 r
+  clock reconvergence pessimism                          0.000      0.191
+  clock uncertainty                                      0.050      0.241
+  library hold time                                      0.013      0.254
+  data required time                                                0.254
+  ------------------------------------------------------------------------------
+  data required time                                                0.254
+  data arrival time                                               -51.004
+  ------------------------------------------------------------------------------
+  slack (MET)                                                      50.750
+
+
+  Startpoint: valid_in (input port clocked by clk)
+  Endpoint: u_fsm/smp_cnt_q_reg[0]
+               (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: min
+
+  Point                                                   Incr       Path
+  ------------------------------------------------------------------------------
+  clock clk (fall edge)                                 50.000     50.000
+  clock network delay (propagated)                       0.000     50.000
+  input external delay                                   1.000     51.000 f
+  valid_in (in)                                          0.004 &   51.004 f
+  ctmi_18073/ZN (NAND4_X1)                               0.034 &   51.037 r
+  ctmi_18648/ZN (NOR2_X1)                                0.010 &   51.047 f
+  u_fsm/smp_cnt_q_reg[0]/D (DFFR_X1)                     0.000 &   51.047 f
+  data arrival time                                                51.047
+
+  clock clk (rise edge)                                  0.000      0.000
+  clock source latency                                   0.000      0.000
+  clk (in)                                               0.000 &    0.000 r
+  ZCTSBUF_854_4211/Z (CLKBUF_X1)                         0.120 &    0.120 r
+  clock_gate_u_fsm/smp_cnt_q_reg/GCK (CLKGATETST_X1)     0.076 &    0.196 r
+  u_fsm/smp_cnt_q_reg[0]/CK (DFFR_X1)                    0.000 &    0.196 r
+  clock reconvergence pessimism                          0.000      0.196
+  clock uncertainty                                      0.050      0.246
+  library hold time                                      0.010      0.257
+  data required time                                                0.257
+  ------------------------------------------------------------------------------
+  data required time                                                0.257
+  data arrival time                                               -51.047
+  ------------------------------------------------------------------------------
+  slack (MET)                                                      50.790
+
+
+  Startpoint: data_in (input port clocked by clk)
+  Endpoint: u_shift_reg/lb1_q_reg[4][0]
+               (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: min
+
+  Point                                                   Incr       Path
+  ------------------------------------------------------------------------------
+  clock clk (fall edge)                                 50.000     50.000
+  clock network delay (propagated)                       0.000     50.000
+  input external delay                                   1.000     51.000 r
+  data_in (in)                                           0.004 &   51.004 r
+  A1333/ZN (AND2_X1)                                     0.030 &   51.033 r
+  u_shift_reg/lb1_q_reg[4][0]/D (DFFR_X1)                0.000 &   51.033 r
+  data arrival time                                                51.033
+
+  clock clk (rise edge)                                  0.000      0.000
+  clock source latency                                   0.000      0.000
+  clk (in)                                               0.000 &    0.000 r
+  u_dp_cg/u_icg/GCK (CLKGATETST_X1)                      0.055 &    0.055 r
+  ZCTSBUF_1727_4208/Z (BUF_X4)                           0.044 &    0.099 r
+  clock_gate_u_shift_reg/lb1_q_reg/GCK (CLKGATETST_X2)
+                                                         0.072 &    0.171 r
+  u_shift_reg/lb1_q_reg[4][0]/CK (DFFR_X1)               0.001 &    0.172 r
+  clock reconvergence pessimism                          0.000      0.172
+  clock uncertainty                                      0.050      0.222
+  library hold time                                      0.017      0.239
+  data required time                                                0.239
+  ------------------------------------------------------------------------------
+  data required time                                                0.239
+  data arrival time                                               -51.033
+  ------------------------------------------------------------------------------
+  slack (MET)                                                      50.794
+
+
+  Startpoint: valid_in (input port clocked by clk)
+  Endpoint: u_fsm/smp_cnt_q_reg[3]
+               (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: min
+
+  Point                                                   Incr       Path
+  ------------------------------------------------------------------------------
+  clock clk (fall edge)                                 50.000     50.000
+  clock network delay (propagated)                       0.000     50.000
+  input external delay                                   1.000     51.000 f
+  valid_in (in)                                          0.004 &   51.004 f
+  ctmi_18073/ZN (NAND4_X1)                               0.034 &   51.037 r
+  ctmi_18653/ZN (AOI211_X1)                              0.016 &   51.053 f
+  u_fsm/smp_cnt_q_reg[3]/D (DFFR_X1)                     0.000 &   51.053 f
+  data arrival time                                                51.053
+
+  clock clk (rise edge)                                  0.000      0.000
+  clock source latency                                   0.000      0.000
+  clk (in)                                               0.000 &    0.000 r
+  ZCTSBUF_854_4211/Z (CLKBUF_X1)                         0.120 &    0.120 r
+  clock_gate_u_fsm/smp_cnt_q_reg/GCK (CLKGATETST_X1)     0.076 &    0.196 r
+  u_fsm/smp_cnt_q_reg[3]/CK (DFFR_X1)                    0.000 &    0.196 r
+  clock reconvergence pessimism                          0.000      0.196
+  clock uncertainty                                      0.050      0.246
+  library hold time                                      0.010      0.257
+  data required time                                                0.257
+  ------------------------------------------------------------------------------
+  data required time                                                0.257
+  data arrival time                                               -51.053
+  ------------------------------------------------------------------------------
+  slack (MET)                                                      50.796
+
+
+  Startpoint: valid_in (input port clocked by clk)
+  Endpoint: u_fsm/smp_cnt_q_reg[4]
+               (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: min
+
+  Point                                                   Incr       Path
+  ------------------------------------------------------------------------------
+  clock clk (fall edge)                                 50.000     50.000
+  clock network delay (propagated)                       0.000     50.000
+  input external delay                                   1.000     51.000 f
+  valid_in (in)                                          0.004 &   51.004 f
+  ctmi_18073/ZN (NAND4_X1)                               0.034 &   51.037 r
+  phfnr_buf_2906/ZN (INV_X1)                             0.020 &   51.058 f
+  A1324/ZN (OAI211_X1)                                   0.023 &   51.081 r
+  u_fsm/smp_cnt_q_reg[4]/D (DFFS_X1)                     0.000 &   51.081 r
+  data arrival time                                                51.081
+
+  clock clk (rise edge)                                  0.000      0.000
+  clock source latency                                   0.000      0.000
+  clk (in)                                               0.000 &    0.000 r
+  ZCTSBUF_854_4211/Z (CLKBUF_X1)                         0.120 &    0.120 r
+  clock_gate_u_fsm/smp_cnt_q_reg/GCK (CLKGATETST_X1)     0.076 &    0.196 r
+  u_fsm/smp_cnt_q_reg[4]/CK (DFFS_X1)                    0.000 &    0.196 r
+  clock reconvergence pessimism                          0.000      0.196
+  clock uncertainty                                      0.050      0.246
+  library hold time                                      0.021      0.267
+  data required time                                                0.267
+  ------------------------------------------------------------------------------
+  data required time                                                0.267
+  data arrival time                                               -51.081
+  ------------------------------------------------------------------------------
+  slack (MET)                                                      50.813
+
+
+1

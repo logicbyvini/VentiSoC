@@ -1,0 +1,210 @@
+****************************************
+Report : timing
+	-path_type full
+	-delay_type min
+	-slack_lesser_than 1000.000
+	-max_paths 5
+	-sort_by slack
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Wed Nov 18 06:33:13 2026
+****************************************
+
+
+  Startpoint: rst_sync_q_reg[1]
+               (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_shift_reg/lb3_q_reg[1][2][2]
+               (removal check against rising-edge clock clk)
+  Last common pin: clk
+  Path Group: **async_default**
+  Path Type: min
+
+  Point                                                   Incr       Path
+  ------------------------------------------------------------------------------
+  clock clk (rise edge)                                  0.000      0.000
+  clock network delay (propagated)                       0.166      0.166
+  rst_sync_q_reg[1]/CK (DFFR_X1)                         0.000      0.166 r
+  rst_sync_q_reg[1]/Q (DFFR_X1)                          0.099 &    0.266 r
+  copt_h_inst_4283/Z (CLKBUF_X1)                         0.026 &    0.292 r
+  copt_h_inst_4282/Z (CLKBUF_X1)                         0.025 &    0.317 r
+  copt_h_inst_4281/Z (CLKBUF_X1)                         0.025 &    0.342 r
+  copt_h_inst_4280/Z (CLKBUF_X1)                         0.025 &    0.367 r
+  copt_h_inst_4279/Z (CLKBUF_X1)                         0.025 &    0.393 r
+  copt_h_inst_4278/Z (CLKBUF_X1)                         0.026 &    0.418 r
+  copt_h_inst_4277/Z (CLKBUF_X1)                         0.026 &    0.444 r
+  copt_h_inst_4276/Z (CLKBUF_X1)                         0.130 &    0.574 r
+  u_shift_reg/lb3_q_reg[1][2][2]/RN (DFFR_X1)            0.013 &    0.587 r
+  data arrival time                                                 0.587
+
+  clock clk (rise edge)                                  0.000      0.000
+  clock network delay (propagated)                       0.207      0.207
+  u_shift_reg/lb3_q_reg[1][2][2]/CK (DFFR_X1)                       0.207 r
+  clock reconvergence pessimism                          0.000      0.207
+  clock uncertainty                                      0.050      0.257
+  library removal time                                   0.328      0.585
+  data required time                                                0.585
+  ------------------------------------------------------------------------------
+  data required time                                                0.585
+  data arrival time                                                -0.587
+  ------------------------------------------------------------------------------
+  slack (MET)                                                       0.002
+
+
+  Startpoint: rst_sync_q_reg[1]
+               (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_shift_reg/lb3_q_reg[3][3][2]
+               (removal check against rising-edge clock clk)
+  Last common pin: clk
+  Path Group: **async_default**
+  Path Type: min
+
+  Point                                                   Incr       Path
+  ------------------------------------------------------------------------------
+  clock clk (rise edge)                                  0.000      0.000
+  clock network delay (propagated)                       0.166      0.166
+  rst_sync_q_reg[1]/CK (DFFR_X1)                         0.000      0.166 r
+  rst_sync_q_reg[1]/Q (DFFR_X1)                          0.099 &    0.266 r
+  copt_h_inst_4283/Z (CLKBUF_X1)                         0.026 &    0.292 r
+  copt_h_inst_4282/Z (CLKBUF_X1)                         0.025 &    0.317 r
+  copt_h_inst_4281/Z (CLKBUF_X1)                         0.025 &    0.342 r
+  copt_h_inst_4280/Z (CLKBUF_X1)                         0.025 &    0.367 r
+  copt_h_inst_4279/Z (CLKBUF_X1)                         0.025 &    0.393 r
+  copt_h_inst_4278/Z (CLKBUF_X1)                         0.026 &    0.418 r
+  copt_h_inst_4277/Z (CLKBUF_X1)                         0.026 &    0.444 r
+  copt_h_inst_4276/Z (CLKBUF_X1)                         0.130 &    0.574 r
+  u_shift_reg/lb3_q_reg[3][3][2]/RN (DFFR_X1)            0.014 &    0.588 r
+  data arrival time                                                 0.588
+
+  clock clk (rise edge)                                  0.000      0.000
+  clock network delay (propagated)                       0.207      0.207
+  u_shift_reg/lb3_q_reg[3][3][2]/CK (DFFR_X1)                       0.207 r
+  clock reconvergence pessimism                          0.000      0.207
+  clock uncertainty                                      0.050      0.257
+  library removal time                                   0.328      0.585
+  data required time                                                0.585
+  ------------------------------------------------------------------------------
+  data required time                                                0.585
+  data arrival time                                                -0.588
+  ------------------------------------------------------------------------------
+  slack (MET)                                                       0.003
+
+
+  Startpoint: rst_sync_q_reg[1]
+               (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_shift_reg/lb3_q_reg[3][3][0]
+               (removal check against rising-edge clock clk)
+  Last common pin: clk
+  Path Group: **async_default**
+  Path Type: min
+
+  Point                                                   Incr       Path
+  ------------------------------------------------------------------------------
+  clock clk (rise edge)                                  0.000      0.000
+  clock network delay (propagated)                       0.166      0.166
+  rst_sync_q_reg[1]/CK (DFFR_X1)                         0.000      0.166 r
+  rst_sync_q_reg[1]/Q (DFFR_X1)                          0.099 &    0.266 r
+  copt_h_inst_4283/Z (CLKBUF_X1)                         0.026 &    0.292 r
+  copt_h_inst_4282/Z (CLKBUF_X1)                         0.025 &    0.317 r
+  copt_h_inst_4281/Z (CLKBUF_X1)                         0.025 &    0.342 r
+  copt_h_inst_4280/Z (CLKBUF_X1)                         0.025 &    0.367 r
+  copt_h_inst_4279/Z (CLKBUF_X1)                         0.025 &    0.393 r
+  copt_h_inst_4278/Z (CLKBUF_X1)                         0.026 &    0.418 r
+  copt_h_inst_4277/Z (CLKBUF_X1)                         0.026 &    0.444 r
+  copt_h_inst_4276/Z (CLKBUF_X1)                         0.130 &    0.574 r
+  u_shift_reg/lb3_q_reg[3][3][0]/RN (DFFR_X1)            0.014 &    0.588 r
+  data arrival time                                                 0.588
+
+  clock clk (rise edge)                                  0.000      0.000
+  clock network delay (propagated)                       0.207      0.207
+  u_shift_reg/lb3_q_reg[3][3][0]/CK (DFFR_X1)                       0.207 r
+  clock reconvergence pessimism                          0.000      0.207
+  clock uncertainty                                      0.050      0.257
+  library removal time                                   0.328      0.585
+  data required time                                                0.585
+  ------------------------------------------------------------------------------
+  data required time                                                0.585
+  data arrival time                                                -0.588
+  ------------------------------------------------------------------------------
+  slack (MET)                                                       0.003
+
+
+  Startpoint: rst_sync_q_reg[1]
+               (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_shift_reg/lb3_q_reg[5][1][2]
+               (removal check against rising-edge clock clk)
+  Last common pin: clk
+  Path Group: **async_default**
+  Path Type: min
+
+  Point                                                   Incr       Path
+  ------------------------------------------------------------------------------
+  clock clk (rise edge)                                  0.000      0.000
+  clock network delay (propagated)                       0.166      0.166
+  rst_sync_q_reg[1]/CK (DFFR_X1)                         0.000      0.166 r
+  rst_sync_q_reg[1]/Q (DFFR_X1)                          0.099 &    0.266 r
+  copt_h_inst_4283/Z (CLKBUF_X1)                         0.026 &    0.292 r
+  copt_h_inst_4282/Z (CLKBUF_X1)                         0.025 &    0.317 r
+  copt_h_inst_4281/Z (CLKBUF_X1)                         0.025 &    0.342 r
+  copt_h_inst_4280/Z (CLKBUF_X1)                         0.025 &    0.367 r
+  copt_h_inst_4279/Z (CLKBUF_X1)                         0.025 &    0.393 r
+  copt_h_inst_4278/Z (CLKBUF_X1)                         0.026 &    0.418 r
+  copt_h_inst_4277/Z (CLKBUF_X1)                         0.026 &    0.444 r
+  copt_h_inst_4276/Z (CLKBUF_X1)                         0.130 &    0.574 r
+  u_shift_reg/lb3_q_reg[5][1][2]/RN (DFFR_X1)            0.013 &    0.587 r
+  data arrival time                                                 0.587
+
+  clock clk (rise edge)                                  0.000      0.000
+  clock network delay (propagated)                       0.207      0.207
+  u_shift_reg/lb3_q_reg[5][1][2]/CK (DFFR_X1)                       0.207 r
+  clock reconvergence pessimism                          0.000      0.207
+  clock uncertainty                                      0.050      0.257
+  library removal time                                   0.327      0.584
+  data required time                                                0.584
+  ------------------------------------------------------------------------------
+  data required time                                                0.584
+  data arrival time                                                -0.587
+  ------------------------------------------------------------------------------
+  slack (MET)                                                       0.003
+
+
+  Startpoint: rst_sync_q_reg[1]
+               (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_shift_reg/lb3_q_reg[5][1][6]
+               (removal check against rising-edge clock clk)
+  Last common pin: clk
+  Path Group: **async_default**
+  Path Type: min
+
+  Point                                                   Incr       Path
+  ------------------------------------------------------------------------------
+  clock clk (rise edge)                                  0.000      0.000
+  clock network delay (propagated)                       0.166      0.166
+  rst_sync_q_reg[1]/CK (DFFR_X1)                         0.000      0.166 r
+  rst_sync_q_reg[1]/Q (DFFR_X1)                          0.099 &    0.266 r
+  copt_h_inst_4283/Z (CLKBUF_X1)                         0.026 &    0.292 r
+  copt_h_inst_4282/Z (CLKBUF_X1)                         0.025 &    0.317 r
+  copt_h_inst_4281/Z (CLKBUF_X1)                         0.025 &    0.342 r
+  copt_h_inst_4280/Z (CLKBUF_X1)                         0.025 &    0.367 r
+  copt_h_inst_4279/Z (CLKBUF_X1)                         0.025 &    0.393 r
+  copt_h_inst_4278/Z (CLKBUF_X1)                         0.026 &    0.418 r
+  copt_h_inst_4277/Z (CLKBUF_X1)                         0.026 &    0.444 r
+  copt_h_inst_4276/Z (CLKBUF_X1)                         0.130 &    0.574 r
+  u_shift_reg/lb3_q_reg[5][1][6]/RN (DFFR_X1)            0.013 &    0.587 r
+  data arrival time                                                 0.587
+
+  clock clk (rise edge)                                  0.000      0.000
+  clock network delay (propagated)                       0.207      0.207
+  u_shift_reg/lb3_q_reg[5][1][6]/CK (DFFR_X1)                       0.207 r
+  clock reconvergence pessimism                          0.000      0.207
+  clock uncertainty                                      0.050      0.257
+  library removal time                                   0.327      0.584
+  data required time                                                0.584
+  ------------------------------------------------------------------------------
+  data required time                                                0.584
+  data arrival time                                                -0.587
+  ------------------------------------------------------------------------------
+  slack (MET)                                                       0.003
+
+Warning: report_timing has satisfied the max_paths criteria. There are 608 further endpoints which have paths of interest with slack less than 1000.000 that were not considered when generating this report. (UITE-502)
+
+1

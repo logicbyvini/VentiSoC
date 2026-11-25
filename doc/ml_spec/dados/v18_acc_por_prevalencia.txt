@@ -1,0 +1,6 @@
+G-Mean v18 (independe da prevalencia) = 89.08
+nosso teste v18 (AFDB, 5 pacientes)                     p_FA=0.4006  Acc_v18(p)=88.37
+artigo: 6 bases, divisao por segmento (Tab. V)          p_FA=0.6228  Acc_v18(p)=90.15
+artigo: AFDB (Tab. V)                                   p_FA=0.9819  Acc_v18(p)=93.02
+artigo: ADB 8 registros, por registro (Tab. V/XII)      p_FA=0.6204  Acc_v18(p)=90.13
+artigo: LTAF (Tab. V)                                   p_FA=0.4302  Acc_v18(p)=88.61

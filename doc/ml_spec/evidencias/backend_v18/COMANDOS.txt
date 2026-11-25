@@ -1,0 +1,11 @@
+Back-end v18 (hw/af/backend_v18, 4EBF3FF6), 2026-11-21.
+Fluxo:      make ndm syn fm_syn pnr fm_pnr sta   (work/flow1.log)
+            make gls_zd gls gls_min power        (work/flow2.log)
+Controle negativo (netlist v17 somente leitura x vetores v18, zero-delay), em hw/af/backend_v18/work/ctrl_v17:
+  vcs -full64 -sverilog -timescale=1ns/1ps +define+TETRAMAX +delay_mode_zero +notimingcheck \
+    -v hw/af/backend/tech/nangate45/verilog/NangateOpenCellLibrary.tiefix.v \
+    hw/af/backend/outputs/pnr/afib_target_top.pnr.v hw/af/backend_v18/scripts/gls/tb_gls.sv -top tb_gls -o simv_ctrl
+  ./simv_ctrl +VEC_DIR=ml/af/target_hw/src/tb_vectors +NWIN=48   -> ctrl_netlist_v17_vetores_v18_zd_sim.log
+Sonda de ciclos (doc/ml_spec/scripts/gls_probe_ciclos.sv, passiva; tb_gls.sv inalterado), netlist v18 zero-delay:
+  vcs ... (mesmos arquivos do gls_zd) doc/ml_spec/scripts/gls_probe_ciclos.sv -top tb_gls -top probe
+  ./simv +VEC_DIR=ml/af/target_hw/src/tb_vectors +NWIN=1           -> gls_probe_ciclos_sim.log

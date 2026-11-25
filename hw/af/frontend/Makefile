@@ -9,7 +9,8 @@
 #   make cov                     URG reports of build/cov.vdb: build/urgReport_raw and build/urgReport (waivers applied)
 #   make verdi                   open waves (compile/sim with DUMP=1)
 #   make verdi-cov               open build/cov.vdb in Verdi with the waivers of build/urgReport
-#   make prove-acc               reachability proofs of the cg_acc 5 % bins (waiver evidence, needs scipy)
+#   make prove-acc               reachability proofs of the cg_acc 5 % bins (waiver evidence, needs scipy;
+#                                exit != 0 if a PROVEN waiver is not proven)
 #
 # Clinical vectors (TP03 / TP05 / TP17): exported by afib_export_ext/export_weights.py from the
 # labeled test split. When CLIN_VEC_DIR exists, `regress` runs CLIN_TESTS against it (TP05 needs the
@@ -64,6 +65,8 @@ all: comp sim
 
 $(GEN)/afib_params.h: rtl/afib_params.svh tb/scripts/gen_tb_vectors.py afib_export_ext/afib_golden.py
 	$(PYTHON) tb/scripts/gen_tb_vectors.py --svh rtl/afib_params.svh --golden afib_export_ext --out $(GEN)
+	@# VCS does not track afib_params.h: drop its incremental cache so comp rebuilds the DPI model
+	@rm -rf $(BUILD)/csrc $(BUILD)/simv.daidir $(SIMV)
 
 vectors: $(GEN)/afib_params.h
 
@@ -103,24 +106,45 @@ regress: comp
 # Two reports of the same merged database: raw (no exclusions) and sign-off (reviewed waivers of
 # tb/cov/afib_cov_waivers.el applied; every waiver carries ID, reason, evidence, reviewer).
 WAIVERS ?= tb/cov/afib_cov_waivers.el
+# Guard: the waivers are applied only when every "hash XXXXXXXX" of $(WAIVERS) equals AFIB_PARAM_HASH32
+# of rtl/afib_params.svh. Otherwise only the raw report is written and a previous build/urgReport is
+# moved to build/urgReport.STALE, so no old waived report is left behind.
+SVH_HASH   = $(shell sed -n "s/.*AFIB_PARAM_HASH32 *= *32'h\([0-9A-Fa-f_]*\).*/\1/p" rtl/afib_params.svh | tr -d _ | tr a-f A-F)
+EL_HASHES  = $(if $(WAIVERS),$(shell grep -o 'hash [0-9A-Fa-f]\{8\}' $(WAIVERS) | cut -d' ' -f2 | tr a-f A-F | sort -u))
+WAIVERS_OK = $(if $(and $(WAIVERS),$(SVH_HASH),$(EL_HASHES)),$(if $(filter-out $(SVH_HASH),$(EL_HASHES)),,1))
 cov:
 	urg -dir $(BUILD)/cov.vdb -format both -report $(BUILD)/urgReport_raw
+ifeq ($(WAIVERS_OK),1)
 	urg -dir $(BUILD)/cov.vdb -elfile $(WAIVERS) -format both -report $(BUILD)/urgReport
+else
+	@echo "WAIVERS GUARD: '$(WAIVERS)' is for [$(EL_HASHES)], svh is $(SVH_HASH): waivers NOT applied, only the raw report"
+	@if [ -d $(BUILD)/urgReport ]; then rm -rf $(BUILD)/urgReport.STALE; mv $(BUILD)/urgReport $(BUILD)/urgReport.STALE; \
+	  echo "WAIVERS GUARD: previous $(BUILD)/urgReport moved to $(BUILD)/urgReport.STALE"; fi
+endif
 	@echo "raw    : $$(grep -A2 'Total Groups Coverage Summary' $(BUILD)/urgReport_raw/dashboard.txt | tail -1)"
+ifeq ($(WAIVERS_OK),1)
 	@echo "waived : $$(grep -A2 'Total Groups Coverage Summary' $(BUILD)/urgReport/dashboard.txt | tail -1)"
+endif
 
 verdi:
 	verdi -ssf $(RUN_DIR)/afib_waves.fsdb &
 
-# Same waivers as build/urgReport (WAIVERS= to open the raw database).
+# Same waivers and same hash guard as build/urgReport (WAIVERS= to open the raw database).
 verdi-cov:
-	verdi -cov -covdir $(BUILD)/cov.vdb $(if $(WAIVERS),-elfile $(WAIVERS)) &
+ifneq ($(WAIVERS_OK),1)
+	@echo "WAIVERS GUARD: '$(WAIVERS)' is for [$(EL_HASHES)], svh is $(SVH_HASH): opening the raw database"
+endif
+	verdi -cov -covdir $(BUILD)/cov.vdb $(if $(WAIVERS_OK),-elfile $(WAIVERS)) &
 
 # Evidence of the cg_acc waivers (tb/env/afib_cov.sv, AFIB-COV-W*): exact MILP / LP bounds of the
 # Conv2 / Conv3 / FC accumulator cones against the 5 % bin edges of afib_cov::acc_bin.
+# Exit != 0 unless every PROVEN waiver of $(WAIVERS) (header table) is proven for this svh (hash).
+# PROVE_FLAGS: extra options, e.g. --attempt-conv3, --require-proven <bins> (override).
+PROVE_FLAGS ?=
 prove-acc:
 	@mkdir -p $(BUILD)
-	$(PYTHON) tb/scripts/prove_acc_reach.py --svh rtl/afib_params.svh --out $(BUILD)/acc_reach.json
+	$(PYTHON) tb/scripts/prove_acc_reach.py --svh rtl/afib_params.svh --out $(BUILD)/acc_reach.json \
+	  $(if $(WAIVERS),--waivers $(WAIVERS)) $(PROVE_FLAGS)
 
 clean:
 	rm -rf $(BUILD) simv* csrc *.log ucli.key vc_hdrs.h DVEfiles verdiLog novas* *.vpd *.fsdb

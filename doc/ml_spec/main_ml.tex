@@ -1,0 +1,18 @@
+% main_ml.tex — compila isoladamente os capítulos de ML com a MESMA classe (fcte),
+% pacotes e macros do TCC (preambulo_tcc.tex é cópia literal do preâmbulo do TCC).
+% Para integrar ao TCC: \input{capitulos/<arquivo>} e copiar figuras/ml_*.{png,pdf} para TCC/figuras/.
+\input{preambulo_tcc}
+\begin{document}
+\pagenumbering{arabic} % como no TCC, após a capa
+\tableofcontents
+\clearpage
+\input{capitulos/01_protocolo}
+\input{capitulos/02_fa_referencia}
+\input{capitulos/03_fa_scripts}
+\input{capitulos/04_fa_modelo}
+\input{capitulos/05_fa_iteracoes}
+\input{capitulos/06_fa_int8}
+\input{capitulos/07_matriz}
+
+\bibliography{tcc_bib_migracao}
+\end{document}

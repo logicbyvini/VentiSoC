@@ -1,0 +1,238 @@
+{
+ "param_hash32": "772D2AC1",
+ "bins": {
+  "conv2/ACC_TOP5": {
+   "edge": 54773,
+   "method": "full cone, LP / infeasibility MILP",
+   "cones": 18,
+   "proven": true,
+   "results": [
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 0,
+     "method": "LP",
+     "bound": 33739.0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 1,
+     "method": "LP",
+     "bound": 47201.0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 0,
+     "method": "LP",
+     "bound": 47113.0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 499,
+     "method": "LP",
+     "bound": 41025.0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 1,
+     "method": "LP",
+     "bound": 47113.0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 498,
+     "method": "MILP-infeasible",
+     "lp_bound": 59159.0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 2,
+     "method": "MILP-infeasible",
+     "lp_bound": 58289.0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 2,
+     "method": "MILP-infeasible",
+     "lp_bound": 61679.0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 3,
+     "method": "MILP-infeasible",
+     "lp_bound": 58289.0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 498,
+     "method": "LP",
+     "bound": 52574.0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 499,
+     "method": "LP",
+     "bound": 41525.0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 100,
+     "method": "MILP-infeasible",
+     "lp_bound": 58289.0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 496,
+     "method": "MILP-infeasible",
+     "lp_bound": 58289.0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 3,
+     "pos": 497,
+     "method": "MILP-infeasible",
+     "lp_bound": 58289.0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 497,
+     "method": "MILP-infeasible",
+     "lp_bound": 61679.0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 3,
+     "method": "MILP-infeasible",
+     "lp_bound": 61679.0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 100,
+     "method": "MILP-infeasible",
+     "lp_bound": 61679.0
+    },
+    {
+     "L": 2,
+     "sense": "max",
+     "ch": 2,
+     "pos": 496,
+     "method": "MILP-infeasible",
+     "lp_bound": 61679.0
+    }
+   ]
+  },
+  "conv2/ACC_LOW5": {
+   "edge": -74958,
+   "method": "full cone, LP / infeasibility MILP",
+   "cones": 9,
+   "proven": true,
+   "results": [
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 0,
+     "method": "LP",
+     "bound": -50652.0
+    },
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 1,
+     "method": "LP",
+     "bound": -64012.0
+    },
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 2,
+     "method": "MILP-infeasible",
+     "lp_bound": -80464.0
+    },
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 497,
+     "method": "MILP-infeasible",
+     "lp_bound": -80464.0
+    },
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 498,
+     "method": "LP",
+     "bound": -54937.0
+    },
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 499,
+     "method": "LP",
+     "bound": -45920.0
+    },
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 3,
+     "method": "MILP-infeasible",
+     "lp_bound": -80464.0
+    },
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 100,
+     "method": "MILP-infeasible",
+     "lp_bound": -80464.0
+    },
+    {
+     "L": 2,
+     "sense": "min",
+     "ch": 2,
+     "pos": 496,
+     "method": "MILP-infeasible",
+     "lp_bound": -80464.0
+    }
+   ]
+  }
+ },
+ "runtime_s": 39.0
+}

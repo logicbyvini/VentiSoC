@@ -1,0 +1,522 @@
+{
+  "format_version": 1,
+  "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC",
+  "param_sha256": "772d2ac1788eacc0a8bb4e3acdfc240d5fcbeb2895e6f6ef2bc8555a647dd66c",
+  "param_hash32": "772D2AC1",
+  "scale_x": 0.052806531350443685,
+  "shifts": [
+    8,
+    7,
+    8,
+    6
+  ],
+  "consumed_conv_positions": [
+    1500,
+    498,
+    165
+  ],
+  "pool_lengths": [
+    500,
+    166,
+    55
+  ],
+  "order": "position-major, channel-minor",
+  "files": [
+    "in.hex",
+    "cp1_conv1.hex",
+    "cp2_pool1.hex",
+    "cp3_conv2.hex",
+    "cp4_pool2.hex",
+    "cp5_conv3.hex",
+    "cp6_pool3.hex",
+    "cp7_gap_sum.hex",
+    "cp7_gap_int8.hex",
+    "cp8_logit.hex",
+    "cp9_pred.hex",
+    "meta.json"
+  ],
+  "num_windows": 48,
+  "num_boundary": 16,
+  "windows": [
+    {
+      "window": "win_000",
+      "test_index": 0,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 0,
+      "logit": -28,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_001",
+      "test_index": 1,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 0,
+      "logit": -1072,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_002",
+      "test_index": 2,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 0,
+      "logit": -186,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_003",
+      "test_index": 3,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 710,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_004",
+      "test_index": 4,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 1506,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_005",
+      "test_index": 5,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 1903,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_006",
+      "test_index": 6,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 3503,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_007",
+      "test_index": 1007,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 1401,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_008",
+      "test_index": 1008,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 3440,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_009",
+      "test_index": 1009,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 2152,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_010",
+      "test_index": 1010,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 3104,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_011",
+      "test_index": 1011,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 3283,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_012",
+      "test_index": 1012,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 1788,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_013",
+      "test_index": 1013,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 1631,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_014",
+      "test_index": 1014,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 1914,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_015",
+      "test_index": 1015,
+      "tag": "balanced",
+      "label": 1,
+      "pred": 1,
+      "logit": 1973,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_016",
+      "test_index": 7,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -4293,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_017",
+      "test_index": 8,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -4544,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_018",
+      "test_index": 9,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -4753,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_019",
+      "test_index": 10,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -4440,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_020",
+      "test_index": 11,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -5318,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_021",
+      "test_index": 12,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -4580,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_022",
+      "test_index": 13,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -4491,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_023",
+      "test_index": 14,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -4084,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_024",
+      "test_index": 15,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -4489,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_025",
+      "test_index": 16,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -4224,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_026",
+      "test_index": 17,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -3610,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_027",
+      "test_index": 18,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -4034,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_028",
+      "test_index": 19,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -4155,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_029",
+      "test_index": 20,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -2843,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_030",
+      "test_index": 21,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -3475,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_031",
+      "test_index": 22,
+      "tag": "balanced",
+      "label": 0,
+      "pred": 0,
+      "logit": -5278,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_032",
+      "test_index": 962,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 1,
+      "logit": 0,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_033",
+      "test_index": 2474,
+      "tag": "boundary",
+      "label": 1,
+      "pred": 0,
+      "logit": -1,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_034",
+      "test_index": 989,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 1,
+      "logit": 0,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_035",
+      "test_index": 5083,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 0,
+      "logit": -3,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_036",
+      "test_index": 5072,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 1,
+      "logit": 3,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_037",
+      "test_index": 5070,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 0,
+      "logit": -4,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_038",
+      "test_index": 1235,
+      "tag": "boundary",
+      "label": 1,
+      "pred": 1,
+      "logit": 4,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_039",
+      "test_index": 1911,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 0,
+      "logit": -7,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_040",
+      "test_index": 1610,
+      "tag": "boundary",
+      "label": 1,
+      "pred": 1,
+      "logit": 4,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_041",
+      "test_index": 4885,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 0,
+      "logit": -10,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_042",
+      "test_index": 2925,
+      "tag": "boundary",
+      "label": 1,
+      "pred": 1,
+      "logit": 4,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_043",
+      "test_index": 4955,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 0,
+      "logit": -12,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_044",
+      "test_index": 4087,
+      "tag": "boundary",
+      "label": 1,
+      "pred": 1,
+      "logit": 4,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_045",
+      "test_index": 5555,
+      "tag": "boundary",
+      "label": 1,
+      "pred": 0,
+      "logit": -12,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_046",
+      "test_index": 3947,
+      "tag": "boundary",
+      "label": 1,
+      "pred": 1,
+      "logit": 5,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    },
+    {
+      "window": "win_047",
+      "test_index": 1003,
+      "tag": "boundary",
+      "label": 0,
+      "pred": 0,
+      "logit": -15,
+      "param_hash32": "772D2AC1",
+      "version_tag": "v17_TapeOutCandidate_SAM_CleanDSP_60HzASIC"
+    }
+  ]
+}

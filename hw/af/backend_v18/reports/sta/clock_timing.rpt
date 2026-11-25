@@ -1,0 +1,38 @@
+****************************************
+Report : clock timing
+	-type summary
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Sat Nov 21 15:13:31 2026
+****************************************
+
+  Clock: clk                                                   
+----------------------------------------------------------------------------
+  Maximum setup launch latency:
+      u_shift_reg/lb3_q_reg[1][0][5]/CK                        0.237   rp-+
+
+  Minimum setup capture latency:
+      u_fsm/warm_q_reg[1][0]/CK                                0.034   rp-+
+
+  Minimum hold launch latency:
+      u_fsm/warm_q_reg[1][0]/CK                                0.034   rp-+
+
+  Maximum hold capture latency:
+      u_shift_reg/lb3_q_reg[1][0][5]/CK                        0.237   rp-+
+
+  Maximum active transition:
+      rst_sync_q_reg[0]/CK                                     0.072   rp-+
+
+  Minimum active transition:
+      rst_sync_q_reg[1]/CK                                     0.004   rp-+
+
+  Maximum setup skew:
+      u_fsm/idx_q_reg[layer][0]/CK                                     rp-+
+      u_fsm/warm_q_reg[1][0]/CK                                0.125   rp-+
+
+  Maximum hold skew:
+      u_fsm/warm_q_reg[1][1]/CK                                        rp-+
+      u_folded_mac/acc_q_reg[0]/CK                             0.172   rp-+
+----------------------------------------------------------------------------
+
+1

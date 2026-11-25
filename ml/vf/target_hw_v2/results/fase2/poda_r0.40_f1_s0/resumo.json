@@ -1,0 +1,66 @@
+{
+ "run": "poda_r0.40_f1_s0",
+ "val": "fold1",
+ "seed": 0,
+ "r": 0.4,
+ "canais": [
+  6,
+  12,
+  19
+ ],
+ "params": 1875,
+ "macs": 212457,
+ "melhor_epoca": 17,
+ "epocas": 20,
+ "ckpt": "weights/poda_r0.40_f1_s0_20261122.pt",
+ "sha256": "4cb99ecad2f54b09cbe025dfa0659a577bcdc7c35d173d53f3d4d092b88b2a38",
+ "S_val_pos_poda_sem_finetune": 0.0,
+ "val_metricas": {
+  "n": 4766,
+  "n_fv": 264,
+  "n_naofv": 4502,
+  "se_fv_janela": 0.9886363636363636,
+  "se_fv_macro": 0.990162037037037,
+  "se_fv_por_sujeito": {
+   "cudb_cu11": 1.0,
+   "cudb_cu15": 1.0,
+   "cudb_cu26": 1.0,
+   "cudb_cu30": 0.9583333333333334,
+   "cudb_cu31": 1.0,
+   "cudb_cu32": 1.0,
+   "mitdb_207": 0.9629629629629629,
+   "vfdb_422": 1.0
+  },
+  "sp_fv": 0.9935584184806753,
+  "ppv_fv": 0.9,
+  "S": 0.9918587739986587,
+  "matriz": [
+   [
+    3066,
+    21,
+    289
+   ],
+   [
+    0,
+    261,
+    3
+   ],
+   [
+    14,
+    8,
+    1104
+   ]
+  ],
+  "recall": [
+   0.908175355450237,
+   0.9886363636363636,
+   0.9804618117229129
+  ],
+  "f1_macro": 0.9225160106414343,
+  "acc_balanceada": 0.9590911769365045,
+  "auc_fv": 0.9995835184362506
+ },
+ "smoke": false,
+ "val_pred_sha256": "f49dd6fbd5c3ca997e089189ea642e238d092c1df247d70bb456fa4a038d9f9c",
+ "denso": "weights/denso_c16-32-48_f1_s0_20261122.pt"
+}

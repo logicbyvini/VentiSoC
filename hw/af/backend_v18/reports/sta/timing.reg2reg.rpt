@@ -1,0 +1,145 @@
+****************************************
+Report : timing
+	-path_type full_clock_expanded
+	-delay_type max
+	-input_pins
+	-slack_lesser_than 1000.000
+	-max_paths 1
+	-sort_by slack
+Design : afib_target_top
+Version: X-2025.06-SP2
+Date   : Sat Nov 21 15:13:31 2026
+****************************************
+
+Warning: There are 58 invalid end points for constrained paths. (UITE-416)
+
+  Startpoint: u_fsm/idx_q_reg[oc][0]
+               (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_folded_mac/acc_q_reg[20]
+               (rising edge-triggered flip-flop clocked by clk)
+  Last common pin: clk
+  Path Group: clk
+  Path Type: max
+
+  Point                                                   Incr       Path
+  ------------------------------------------------------------------------------
+  clock clk (rise edge)                                  0.000      0.000
+  clock source latency                                   0.000      0.000
+  clk (in)                                               0.000 &    0.000 r
+  ZCTSBUF_703_2802/A (CLKBUF_X1)                         0.000 &    0.000 r
+  ZCTSBUF_703_2802/Z (CLKBUF_X1)                         0.095 &    0.095 r
+  clock_gate_u_fsm/idx_q_reg_41/CK (CLKGATETST_X1)       0.001 &    0.096 r
+  clock_gate_u_fsm/idx_q_reg_41/GCK (CLKGATETST_X1)      0.062 &    0.158 r
+  u_fsm/idx_q_reg[oc][0]/CK (DFFR_X1)                    0.001 &    0.159 r
+  u_fsm/idx_q_reg[oc][0]/Q (DFFR_X1)                     0.178 &    0.337 r
+  ctmi_17787/A2 (NAND2_X1)                               0.001 &    0.338 r
+  ctmi_17787/ZN (NAND2_X1)                               0.102 &    0.440 f
+  HFSINV_445_1741/A (INV_X1)                             0.000 &    0.440 f
+  HFSINV_445_1741/ZN (INV_X1)                            0.089 &    0.530 r
+  ctmi_17786/A1 (NAND2_X1)                               0.001 &    0.531 r
+  ctmi_17786/ZN (NAND2_X1)                               0.042 &    0.572 f
+  phfnr_buf_1514/A (INV_X1)                              0.000 &    0.573 f
+  phfnr_buf_1514/ZN (INV_X1)                             0.057 &    0.630 r
+  ctmi_956/A1 (AND2_X1)                                  0.001 &    0.631 r
+  ctmi_956/ZN (AND2_X1)                                  0.158 &    0.788 r
+  HFSBUF_196_1772/A (CLKBUF_X1)                          0.001 &    0.789 r
+  HFSBUF_196_1772/Z (CLKBUF_X1)                          0.113 &    0.902 r
+  ctmi_19249/A1 (NAND4_X1)                               0.000 &    0.902 r
+  ctmi_19249/ZN (NAND4_X1)                               0.038 &    0.940 f
+  ctmi_19248/A2 (OAI22_X1)                               0.000 &    0.940 f
+  ctmi_19248/ZN (OAI22_X1)                               0.049 &    0.989 r
+  ctmi_19247/A2 (NAND2_X1)                               0.000 &    0.989 r
+  ctmi_19247/ZN (NAND2_X1)                               0.024 &    1.013 f
+  ctmi_19244/B1 (OAI22_X1)                               0.000 &    1.013 f
+  ctmi_19244/ZN (OAI22_X1)                               0.043 &    1.056 r
+  ctmi_19243/A3 (NAND3_X1)                               0.000 &    1.056 r
+  ctmi_19243/ZN (NAND3_X1)                               0.026 &    1.082 f
+  ctmi_19242/B1 (AOI21_X1)                               0.000 &    1.082 f
+  ctmi_19242/ZN (AOI21_X1)                               0.030 &    1.113 r
+  ctmi_19226/B2 (AOI22_X1)                               0.000 &    1.113 r
+  ctmi_19226/ZN (AOI22_X1)                               0.024 &    1.137 f
+  ctmi_19190/B (OAI211_X1)                               0.000 &    1.137 f
+  ctmi_19190/ZN (OAI211_X1)                              0.049 &    1.186 r
+  ctmi_19176/B (OAI211_X1)                               0.001 &    1.186 r
+  ctmi_19176/ZN (OAI211_X1)                              0.034 &    1.221 f
+  ctmi_19175/A (AOI221_X1)                               0.000 &    1.221 f
+  ctmi_19175/ZN (AOI221_X1)                              0.083 &    1.304 r
+  ctmi_19173/A (OAI221_X1)                               0.000 &    1.304 r
+  ctmi_19173/ZN (OAI221_X1)                              0.052 &    1.356 f
+  ctmi_19172/A (AOI221_X1)                               0.000 &    1.356 f
+  ctmi_19172/ZN (AOI221_X1)                              0.078 &    1.434 r
+  ctmi_19169/A2 (NAND4_X1)                               0.000 &    1.434 r
+  ctmi_19169/ZN (NAND4_X1)                               0.095 &    1.529 f
+  DP_OP_397_376_58205_J1/ctmi_20362/B1 (OAI221_X1)       0.001 &    1.530 f
+  DP_OP_397_376_58205_J1/ctmi_20362/ZN (OAI221_X1)       0.083 &    1.613 r
+  DP_OP_397_376_58205_J1/ctmi_20364/A (XOR2_X1)          0.000 &    1.613 r
+  DP_OP_397_376_58205_J1/ctmi_20364/Z (XOR2_X1)          0.061 &    1.674 r
+  DP_OP_397_376_58205_J1/U_95/CI (FA_X1)                 0.000 &    1.674 r
+  DP_OP_397_376_58205_J1/U_95/S (FA_X1)                  0.103 &    1.777 f
+  DP_OP_397_376_58205_J1/U_142/B (FA_X1)                 0.000 &    1.777 f
+  DP_OP_397_376_58205_J1/U_142/CO (FA_X1)                0.082 &    1.859 f
+  DP_OP_397_376_58205_J1/U_144/CI (FA_X1)                0.000 &    1.859 f
+  DP_OP_397_376_58205_J1/U_144/CO (FA_X1)                0.072 &    1.931 f
+  DP_OP_397_376_58205_J1/U_147/CI (FA_X1)                0.000 &    1.931 f
+  DP_OP_397_376_58205_J1/U_147/CO (FA_X1)                0.072 &    2.003 f
+  DP_OP_397_376_58205_J1/U_149/CI (FA_X1)                0.000 &    2.003 f
+  DP_OP_397_376_58205_J1/U_149/CO (FA_X1)                0.072 &    2.075 f
+  DP_OP_397_376_58205_J1/U_152/CI (FA_X1)                0.000 &    2.075 f
+  DP_OP_397_376_58205_J1/U_152/CO (FA_X1)                0.072 &    2.146 f
+  DP_OP_397_376_58205_J1/U_154/CI (FA_X1)                0.000 &    2.146 f
+  DP_OP_397_376_58205_J1/U_154/CO (FA_X1)                0.072 &    2.218 f
+  DP_OP_397_376_58205_J1/U_157/CI (FA_X1)                0.000 &    2.218 f
+  DP_OP_397_376_58205_J1/U_157/CO (FA_X1)                0.072 &    2.290 f
+  DP_OP_397_376_58205_J1/U_159/CI (FA_X1)                0.000 &    2.290 f
+  DP_OP_397_376_58205_J1/U_159/CO (FA_X1)                0.072 &    2.362 f
+  DP_OP_397_376_58205_J1/U_162/CI (FA_X1)                0.000 &    2.362 f
+  DP_OP_397_376_58205_J1/U_162/CO (FA_X1)                0.072 &    2.433 f
+  DP_OP_397_376_58205_J1/U_164/CI (FA_X1)                0.000 &    2.433 f
+  DP_OP_397_376_58205_J1/U_164/CO (FA_X1)                0.071 &    2.505 f
+  DP_OP_397_376_58205_J1/U_167/CI (FA_X1)                0.000 &    2.505 f
+  DP_OP_397_376_58205_J1/U_167/CO (FA_X1)                0.072 &    2.576 f
+  DP_OP_397_376_58205_J1/U_169/CI (FA_X1)                0.000 &    2.576 f
+  DP_OP_397_376_58205_J1/U_169/CO (FA_X1)                0.072 &    2.648 f
+  DP_OP_397_376_58205_J1/U_172/CI (FA_X1)                0.000 &    2.648 f
+  DP_OP_397_376_58205_J1/U_172/CO (FA_X1)                0.072 &    2.720 f
+  DP_OP_397_376_58205_J1/U_174/CI (FA_X1)                0.000 &    2.720 f
+  DP_OP_397_376_58205_J1/U_174/CO (FA_X1)                0.071 &    2.792 f
+  DP_OP_397_376_58205_J1/U_177/CI (FA_X1)                0.000 &    2.792 f
+  DP_OP_397_376_58205_J1/U_177/CO (FA_X1)                0.072 &    2.864 f
+  DP_OP_397_376_58205_J1/U_179/CI (FA_X1)                0.000 &    2.864 f
+  DP_OP_397_376_58205_J1/U_179/CO (FA_X1)                0.076 &    2.939 f
+  DP_OP_397_376_58205_J1/U_182/CI (FA_X1)                0.000 &    2.940 f
+  DP_OP_397_376_58205_J1/U_182/CO (FA_X1)                0.071 &    3.010 f
+  DP_OP_397_376_58205_J1/ctmi_20459/A (XNOR2_X1)         0.000 &    3.010 f
+  DP_OP_397_376_58205_J1/ctmi_20459/ZN (XNOR2_X1)        0.042 &    3.052 f
+  ctmi_1177/B (XOR2_X1)                                  0.000 &    3.052 f
+  ctmi_1177/Z (XOR2_X1)                                  0.056 &    3.108 f
+  ctmi_20263/A2 (AND2_X1)                                0.000 &    3.108 f
+  ctmi_20263/ZN (AND2_X1)                                0.031 &    3.139 f
+  u_folded_mac/acc_q_reg[20]/D (DFFR_X1)                 0.000 &    3.139 f
+  data arrival time                                                 3.139
+
+  clock clk (rise edge)                                100.000    100.000
+  clock source latency                                   0.000    100.000
+  clk (in)                                               0.000 &  100.000 r
+  u_dp_cg/u_icg/CK (CLKGATETST_X1)                       0.001 &  100.001 r
+  u_dp_cg/u_icg/GCK (CLKGATETST_X1)                      0.034 &  100.035 r
+  ZCTSBUF_857_2799/A (BUF_X4)                            0.000 &  100.035 r
+  ZCTSBUF_857_2799/Z (BUF_X4)                            0.063 &  100.098 r
+  clock_gate_u_folded_mac/acc_q_reg/CK (CLKGATETST_X1)
+                                                         0.007 &  100.105 r
+  clock_gate_u_folded_mac/acc_q_reg/GCK (CLKGATETST_X1)
+                                                         0.102 &  100.206 r
+  u_folded_mac/acc_q_reg[20]/CK (DFFR_X1)                0.000 &  100.206 r
+  clock reconvergence pessimism                          0.000    100.206
+  clock uncertainty                                     -0.200    100.006
+  library setup time                                    -0.025     99.981
+  data required time                                               99.981
+  ------------------------------------------------------------------------------
+  data required time                                               99.981
+  data arrival time                                                -3.139
+  ------------------------------------------------------------------------------
+  slack (MET)                                                      96.841
+
+
+1

@@ -1,0 +1,21 @@
+work/
+*.svf
+fc_output.txt
+fc_command.log
+lm_output.txt
+lm_command.log
+FM_INFO/
+# Signoff reports versionados (como no v17); excecao ao **/reports/ da raiz.
+!reports/
+!reports/**
+# outputs/: so as netlists e SDCs entram no git; DEF/GDS/SPEF/SDF/LEF ficam fora
+# (copia de referencia em ~/arquivos/ventisoc_backend_v18_2026-11-21.tar.zst; SHA-256 em
+# OUTPUTS_SHA256.txt; o fluxo nao e bit-reprodutivel).
+outputs/**
+!outputs/
+!outputs/syn/
+!outputs/pnr/
+!outputs/syn/afib_target_top.syn.v
+!outputs/syn/afib_target_top.syn.sdc
+!outputs/pnr/afib_target_top.pnr.v
+!outputs/pnr/afib_target_top.sdc

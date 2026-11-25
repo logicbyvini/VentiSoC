@@ -1,0 +1,8 @@
+LATENCY span 242419 = core 240920 + host 1499 (idle 2999, wakes 1500)
+LATENCY summary: core 240920..240920, host(wrapper) 1499..1499 cycles/window
+BUSYRUN 7 x 10
+BUSYRUN 8 x 1
+BUSYRUN 31 x 4264
+BUSYRUN 199 x 1424
+BUSYRUN 855 x 693
+BUSYRUN 2575 x 4

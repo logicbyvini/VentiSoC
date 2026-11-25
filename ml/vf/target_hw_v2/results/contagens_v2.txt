@@ -1,0 +1,61 @@
+Contagens do split_v2 (item 15, E3–E5). Fonte: data/cache/*.npz, results/audit/window_counts_v2.csv,
+data/split_v2.json; gerado por doc/ml_spec/scripts/confere_target_hw_v2_contagens.py. Rótulos: 0 não-FV,
+1 FV, 2 ruído (ECG classe 0 + ruído), 3 VT (só teste, D1). Valores após descartes.
+
+1. Janelas por grupo, passo e classe (total | VFDB / CUDB / MITDB)
+grupo        suj c/FV |               0 não-FV |                 1 FV |              2 ruído |     3 VT
+test_p1000    17    6 |     3350 (1003/0/2347) |       222 (158/64/0) |     1117 (334/0/783) |      265
+fold0_p500    17    5 |     7707 (1672/0/6035) |      649 (534/115/0) |    2569 (557/0/2012) |        0
+fold0_p1000   17    5 |      3859 (840/0/3019) |       327 (269/58/0) |    1287 (281/0/1006) |        0
+fold1_p500    17    8 |     6742 (1444/0/5298) |     520 (250/217/53) |    2247 (481/0/1766) |        0
+fold1_p1000   17    8 |      3376 (726/0/2650) |     264 (126/111/27) |     1126 (242/0/884) |        0
+fold2_p500    17    7 |     6945 (1638/0/5307) |       344 (74/270/0) |    2316 (547/0/1769) |        0
+fold2_p1000   17    7 |      3481 (824/0/2657) |       177 (38/139/0) |     1160 (275/0/885) |        0
+fold3_p500    18    8 |     7427 (2127/0/5300) |       362 (70/292/0) |    2477 (710/0/1767) |        0
+fold3_p1000   18    8 |     3720 (1068/0/2652) |       183 (36/147/0) |     1239 (356/0/883) |        0
+fold4_p500    18    8 |     7580 (2246/0/5334) |       371 (50/321/0) |    2526 (748/0/1778) |        0
+fold4_p1000   18    8 |     3800 (1131/0/2669) |       190 (29/161/0) |     1265 (376/0/889) |        0
+
+2. Subconjunto VFDB (co-primário, D2): sujeitos VFDB, janelas por classe
+test_p1000   sujeitos= 4 c/FV= 1 0= 1003 1= 158 2=  334 3= 265
+fold0_p500   sujeitos= 3 c/FV= 1 0= 1672 1= 534 2=  557 3=   0
+fold0_p1000  sujeitos= 3 c/FV= 1 0=  840 1= 269 2=  281 3=   0
+fold1_p500   sujeitos= 3 c/FV= 1 0= 1444 1= 250 2=  481 3=   0
+fold1_p1000  sujeitos= 3 c/FV= 1 0=  726 1= 126 2=  242 3=   0
+fold2_p500   sujeitos= 3 c/FV= 1 0= 1638 1=  74 2=  547 3=   0
+fold2_p1000  sujeitos= 3 c/FV= 1 0=  824 1=  38 2=  275 3=   0
+fold3_p500   sujeitos= 4 c/FV= 2 0= 2127 1=  70 2=  710 3=   0
+fold3_p1000  sujeitos= 4 c/FV= 2 0= 1068 1=  36 2=  356 3=   0
+fold4_p500   sujeitos= 4 c/FV= 2 0= 2246 1=  50 2=  748 3=   0
+fold4_p1000  sujeitos= 4 c/FV= 2 0= 1131 1=  29 2=  376 3=   0
+
+3. Partições de treino do CV (passo 500, 4 dobras; validação = a 5ª, passo 1000)
+val=fold0: treino n=39857 (0=28694, 1=1597, 2=9566); validação n=5473
+val=fold1: treino n=41273 (0=29659, 1=1726, 2=9888); validação n=4766
+val=fold2: treino n=41177 (0=29456, 1=1902, 2=9819); validação n=4818
+val=fold3: treino n=40516 (0=28974, 1=1884, 2=9658); validação n=5142
+val=fold4: treino n=40305 (0=28821, 1=1875, 2=9609); validação n=5255
+
+4. Regra da fold4 reaplicada (§7, §13): validação final = fold4; participação do maior sujeito na FV: fold0 76.6% (vfdb_430), fold1 38.3% (vfdb_422), fold2 36.2% (cudb_cu07), fold3 34.1% (cudb_cu01), fold4 31.1% (cudb_cu20)
+
+5. VT por grupo (passo 1000, antes de descartes; só o teste vai ao cache, D1): test 265, fold0 92, fold1 165, fold2 138, fold3 340, fold4 235
+
+6. Descartes (todos por NaN, todos de FV da CUDB; o WFDB converte o ADC −2048 do formato 212 em NaN)
+test_p1000   NaN nos 4 s:   9   NaN só no histórico de 10 s:  12
+fold0_p500   NaN nos 4 s:  20   NaN só no histórico de 10 s:  26
+fold0_p1000  NaN nos 4 s:  11   NaN só no histórico de 10 s:  13
+fold1_p500   NaN nos 4 s:  84   NaN só no histórico de 10 s:  44
+fold1_p1000  NaN nos 4 s:  44   NaN só no histórico de 10 s:  21
+fold2_p500   NaN nos 4 s:  45   NaN só no histórico de 10 s:  49
+fold2_p1000  NaN nos 4 s:  23   NaN só no histórico de 10 s:  21
+fold3_p500   NaN nos 4 s:  33   NaN só no histórico de 10 s:  24
+fold3_p1000  NaN nos 4 s:  16   NaN só no histórico de 10 s:  12
+fold4_p500   NaN nos 4 s:  18   NaN só no histórico de 10 s:  19
+fold4_p1000  NaN nos 4 s:   9   NaN só no histórico de 10 s:  10
+   por registro (passo 1000): cudb/cu03 3, cudb/cu06 4, cudb/cu08 4, cudb/cu09 7, cudb/cu10 7, cudb/cu11 21, cudb/cu12 26, cudb/cu13 9, cudb/cu16 3, cudb/cu19 8, cudb/cu20 18, cudb/cu21 7, cudb/cu22 4, cudb/cu23 12, cudb/cu24 1, cudb/cu25 5, cudb/cu26 2, cudb/cu29 17, cudb/cu30 42, cudb/cu35 1
+   CUDB, amostras no ADC −2048 (vira NaN) / +2047 (trilho positivo) / −2047, por registro: cu02 538/178/0, cu03 4/100/0, cu05 52/33/0, cu06 62/63/0, cu08 496/1702/1, cu09 1099/1/0, cu10 453/21/2, cu11 1282/1001/0, cu12 271/346/0, cu13 338/35/4, cu14 14/1015/0, cu16 79/173/0, cu17 683/373/0, cu19 1605/859/0, cu20 1635/927/0, cu21 2146/884/0, cu22 1018/975/0, cu23 2416/1864/0, cu24 2320/2820/2, cu25 150/408/0, cu26 7368/7930/0, cu27 2278/1746/0, cu29 888/432/1, cu30 7443/5487/0, cu31 200/0/0, cu32 14/171/0, cu33 234/93/0, cu35 576/786/0
+   total: −2048 = 35662, +2047 = 30423, −2047 = 10; registros com −2048: 28, com +2047: 27, com os dois: 27
+
+7. D10 (descritivo): janelas (passo 1000, antes de ruído/descartes) com anotação '~': não-FV 524, FV 3, VT 1; por base: vfdb {'til_vf': 0, 'til_vt': 0, 'til_nonvf': 0}, cudb {'til_vf': 3, 'til_vt': 0, 'til_nonvf': 0}, mitdb {'til_vf': 0, 'til_vt': 1, 'til_nonvf': 524}
+
+8. Classe 2: tipos {'bw': 4921, 'em': 4838, 'gauss': 4758, 'ma': 4812}; SNR [-6.00, -0.00] dB, média -2.98; bloco NSTDB por grupo = 75231 amostras (301 s)

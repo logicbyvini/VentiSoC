@@ -1,0 +1,65 @@
+Iniciando extração DSP inter-paciente (Apenas AFDB)
+[PhysioNet] Todos os 23 registros do AFDB já estão íntegros no disco.
+Extraindo treino (15 pacientes):
+   Paciente 04908:  117 AFib |  800 Normal
+   Paciente 04936:  800 AFib |  240 Normal
+   Paciente 05091:    0 AFib |  800 Normal
+   Paciente 05261:   14 AFib |  800 Normal
+   Paciente 06426:  800 AFib |   36 Normal
+   Paciente 06453:   10 AFib |  800 Normal
+   Paciente 07162:  800 AFib |    0 Normal
+   Paciente 07859:  800 AFib |    0 Normal
+   Paciente 07879:  800 AFib |  582 Normal
+   Paciente 07910:  230 AFib |  800 Normal
+   Paciente 08215:  800 AFib |  282 Normal
+   Paciente 08378:  304 AFib |  800 Normal
+   Paciente 08405:  800 AFib |  408 Normal
+   Paciente 08434:   55 AFib |  800 Normal
+   Paciente 08455:  800 AFib |  452 Normal
+
+Extraindo validação (3 pacientes para guiar o Early Stopping):
+   Paciente 04015:    6 AFib |  800 Normal
+   Paciente 04043:  243 AFib |  800 Normal
+   Paciente 04126:   49 AFib |  800 Normal
+
+Extraindo teste (5 pacientes inéditos trancados no cofre):
+   Paciente 04048:    7 AFib | 1000 Normal
+   Paciente 04746:  779 AFib |  684 Normal
+   Paciente 05121:  908 AFib |  520 Normal
+   Paciente 06995:  689 AFib |  775 Normal
+   Paciente 08219:  276 AFib | 1000 Normal
+[ecg_vectors] ../staging/v18/ecg_vectors.h: 32 windows, tag v18_DualLead_ApplesToApples, hash 4EBF3FF6, scale_x 0.05280653
+[ecg_vectors] data size ~48512 bytes (47.4 KiB), cross-checked against 48 UVM windows
+    0 test_idx  4220 patient 06995 label 1 exp_pred 1 logit   +8859  [sim]
+    1 test_idx  5272 patient 06995 label 0 exp_pred 1 logit   +1577  [sim]
+    2 test_idx     0 patient 04048 label 1 exp_pred 1 logit   +9591  [sim]
+    3 test_idx   291 patient 04048 label 0 exp_pred 0 logit   -5831  [sim]
+    4 test_idx  1672 patient 04746 label 1 exp_pred 1 logit  +13642
+    5 test_idx  2159 patient 04746 label 0 exp_pred 0 logit   -8591
+    6 test_idx  2849 patient 05121 label 1 exp_pred 1 logit   +3208
+    7 test_idx  3817 patient 05121 label 0 exp_pred 0 logit   -9191
+    8 test_idx  5441 patient 08219 label 1 exp_pred 1 logit   +4333
+    9 test_idx  6067 patient 08219 label 0 exp_pred 0 logit  -13875
+   10 test_idx  4537 patient 06995 label 1 exp_pred 1 logit  +16572
+   11 test_idx  4844 patient 06995 label 0 exp_pred 0 logit   -3316
+   12 test_idx     3 patient 04048 label 1 exp_pred 1 logit   +5081
+   13 test_idx   361 patient 04048 label 0 exp_pred 0 logit   -3542
+   14 test_idx  1534 patient 04746 label 1 exp_pred 1 logit   +7074
+   15 test_idx  1884 patient 04746 label 0 exp_pred 0 logit  -12403
+   16 test_idx  2740 patient 05121 label 1 exp_pred 1 logit   +1071
+   17 test_idx  3443 patient 05121 label 0 exp_pred 0 logit   -8154
+   18 test_idx  5400 patient 08219 label 1 exp_pred 1 logit   +5175
+   19 test_idx  5883 patient 08219 label 0 exp_pred 0 logit  -14212
+   20 test_idx  4146 patient 06995 label 1 exp_pred 1 logit   +4626
+   21 test_idx  4640 patient 06995 label 0 exp_pred 1 logit   +3098
+   22 test_idx     5 patient 04048 label 1 exp_pred 1 logit  +10396
+   23 test_idx   279 patient 04048 label 0 exp_pred 0 logit   -4070
+   24 test_idx  1048 patient 04746 label 1 exp_pred 1 logit   +6214
+   25 test_idx  2121 patient 04746 label 0 exp_pred 0 logit  -11816
+   26 test_idx  2710 patient 05121 label 1 exp_pred 1 logit   +1959
+   27 test_idx  3711 patient 05121 label 0 exp_pred 0 logit   -6458
+   28 test_idx  5433 patient 08219 label 1 exp_pred 0 logit   -5468
+   29 test_idx  5876 patient 08219 label 0 exp_pred 0 logit   -3426
+   30 test_idx  3932 patient 06995 label 1 exp_pred 1 logit  +10276
+   31 test_idx  5331 patient 06995 label 0 exp_pred 1 logit   +1081
+[ecg_vectors] INT8 model vs label on the selection: 87.5%
