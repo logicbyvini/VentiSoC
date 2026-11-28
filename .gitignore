@@ -222,3 +222,11 @@ hw/af/backend/tech/nangate45/tlup/*.tlup
 # ...but keep the backend signoff reports (cited by spec_af sec. 11 and af_backend)
 !hw/af/backend/reports/
 !hw/af/backend/reports/**
+
+# Board bring-up (sw/board_bringup): only sources and scripts are tracked
+sw/board_bringup/**/*.bit
+sw/board_bringup/**/*.rpt
+sw/board_bringup/**/clockInfo.txt
+# LaTeX build directory of the software documentation (the PDF is tracked)
+doc/sw_docs/**/build/*
+!doc/sw_docs/**/build/*.pdf

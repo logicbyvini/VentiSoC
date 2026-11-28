@@ -1,0 +1,577 @@
+\documentclass[a4paper,11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[margin=25mm,headheight=15pt,headsep=8mm]{geometry}
+\usepackage{float}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\usepackage[unicode,hidelinks]{hyperref}
+
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric, fit, backgrounds, calc}
+
+% ==========================================
+% Document variables
+% ==========================================
+\newcommand{\specrevision}{1.0}
+\newcommand{\specdate}{November 28, 2026}
+\newcommand{\specstatus}{Released (board run closed)}
+\newcommand{\specname}{AFIB\_FPGA\_SW}
+\newcommand{\refspec}{AFIB\_ASIC\_MICRO\_SPEC Rev.~1.6}
+
+\hypersetup{
+    pdftitle={AFIB\_FPGA\_SW - FPGA Prototype and Embedded Software Report},
+    pdfsubject={NEORV32 SoC with the AFib v18 1D-CNN accelerator on the Basys 3}
+}
+\setcounter{tocdepth}{2}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+\setlist{nosep, leftmargin=*}
+\setlength{\emergencystretch}{3em}
+
+\newcommand{\spectabletitle}[2]{%
+    \refstepcounter{table}%
+    \par\medskip\noindent\textbf{Table \thetable{} -- #1}\label{#2}%
+    \par\nobreak\smallskip\nobreak\noindent\ignorespaces
+}
+\newcommand{\sig}[1]{\texttt{#1}}
+\newcommand{\file}[1]{\texttt{#1}}
+\DeclareRobustCommand{\_}{\textunderscore\allowbreak}
+
+\lstset{basicstyle=\ttfamily\small, columns=fullflexible, breaklines=true,
+        frame=single, framerule=0.3pt, xleftmargin=2pt, xrightmargin=2pt}
+
+\makeatletter
+\def\ps@spec{%
+    \def\@oddhead{\normalfont\small\specname{} \quad Rev. \specrevision{}
+        \hfil\thepage}%
+    \let\@evenhead\@oddhead
+    \def\@oddfoot{}%
+    \let\@evenfoot\@oddfoot
+}
+\makeatother
+\pagestyle{spec}
+
+\begin{document}
+
+% ==========================================
+% TITLE PAGE
+% ==========================================
+\begin{titlepage}
+    \centering
+    \vspace*{3cm}
+    {\Large \textbf{FPGA PROTOTYPE AND SOFTWARE REPORT}}\\[1.5cm]
+    {\Huge \textbf{AFIB\_FPGA\_SW}}\\[0.6cm]
+    {\LARGE AF v18 Accelerator in a NEORV32 SoC}\\[0.3cm]
+    {\large Digilent Basys 3 (xc7a35tcpg236-1) -- 50\,MHz -- Vivado 2023.2}\\[2cm]
+
+    \begin{tabular}{ll}
+        \textbf{Revision} & \specrevision \\
+        \textbf{Date} & \specdate \\
+        \textbf{Status} & \specstatus \\
+        \textbf{Reference spec} & \refspec \\
+        \textbf{Accelerator} & \texttt{afib\_target\_top} (tape-out RTL, unchanged) \\
+        \textbf{Model} & \texttt{v18\_DualLead\_ApplesToApples}, hash \texttt{4EBF3FF6} \\
+        \textbf{Processor} & NEORV32 v1.13.7.2, \texttt{rv32imc\_zicsr\_zicntr} \\
+    \end{tabular}
+
+    \vfill
+    {\large \textbf{Project Owners and Contributors}}\\[0.3cm]
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Role} & \textbf{Responsibility} \\
+        \midrule
+        Lead RTL/ASIC Engineer & Front-End Design, DSP \& Verification \\
+        FPGA / Embedded Software & SoC integration, firmware, host tools, board test \\
+        \bottomrule
+    \end{tabular}
+\end{titlepage}
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textbf{Which version runs on the FPGA.}
+The design emulated on the FPGA is the \textbf{AF v18} accelerator: model \texttt{v18\_DualLead\_ApplesToApples},
+parameter hash \texttt{4EBF3FF6} (SHA-256 \texttt{4ebf3ff6db85\ldots e62821}). The core RTL is byte-for-byte the RTL
+delivered to the v18 back end and tape-out flow (\file{hw/af/frontend/rtl}, manifest \file{doc/hw\_docs/rtl\_tapeout\_v18.sha256}).
+It is wrapped, without modification, in an AXI4-Stream adapter and driven by a NEORV32 RISC-V soft core. No earlier AF
+version (v17, v17b) and no VF design was run on the FPGA.}}
+
+\section*{Document Control}
+\spectabletitle{Revision History}{tab:revhist}
+\begin{tabularx}{\textwidth}{l l Y}
+    \toprule
+    \textbf{Rev.} & \textbf{Date} & \textbf{Description} \\
+    \midrule
+    1.0 & \specdate & First release. Consolidates the \file{sw/af\_v18} bundle (2026-11-21: co-simulation and build), the
+    board bring-up and the \file{sw/af\_v18\_stream} board run of the full internal test split (2026-11-28). \\
+    \bottomrule
+\end{tabularx}
+
+\medskip
+\noindent\textbf{Numbers.} Every figure in this report is copied from a versioned file, named next to the value.
+Bundle reports live in \file{sw/af\_v18/reports/} (in Portuguese) and board results in \file{sw/af\_v18\_stream/results/}.
+The board metrics of Section~\ref{sec:board} were recomputed from the five per-patient CSV files while this report was written, and
+they match the INT8 reference: G-Mean, sensitivity and specificity in \file{doc/ml\_spec/evidencias/export\_v18.log}, accuracy and
+confusion counts in \file{doc/ml\_spec/dados/af\_int8\_v18\_metricas.txt}. Where this report and the SPEC disagree,
+the SPEC wins and the difference is listed as a divergence (Section~\ref{sec:div}).
+
+\newpage
+\tableofcontents
+\newpage
+
+% ==========================================
+% 1. INTRODUCTION
+% ==========================================
+\section{Introduction}
+
+\subsection{Purpose and Scope}
+This report covers the software and FPGA side of VentiSoC for the atrial fibrillation (AF) application. It describes:
+\begin{itemize}
+    \item the SoC built around the tape-out accelerator \texttt{afib\_target\_top} on a Digilent Basys 3;
+    \item the NEORV32 firmware (self-test and stream mode), the PC host tool and the test-vector export;
+    \item the methodology, that is the verification ladder from RTL simulation to the board, with its pass criterion;
+    \item the results (resources, timing, latency, bit-exactness on the full test split) and the open divergences and limitations.
+\end{itemize}
+The accelerator micro-architecture is specified in \refspec{} (\file{doc/hw\_docs/spec\_af/af\_spec.tex}); its verification plan
+is \file{doc/hw\_docs/vplan\_af/af\_vplan.tex} and its ASIC implementation is \file{doc/hw\_docs/backend\_af/af\_backend.tex}.
+The model and training are in the ML specification (\file{doc/ml\_spec/main\_ml.pdf}).
+
+\subsection{Why an FPGA prototype}
+The back end closes the ASIC flow, but a gate-level simulation only exercises a few dozen windows. The FPGA prototype runs the
+same RTL at 50\,MHz, about 4.85\,ms per window, so the \emph{whole} internal test split (6\,638 windows) can be pushed through
+real hardware, driven by a real processor and firmware. It also shows the accelerator integrated next to a low-cost RISC-V SoC,
+which is the target system of the project.
+
+\subsection{Working rules}
+These rules held during the whole FPGA work and explain several choices below.
+\begin{enumerate}
+    \item \textbf{The SPEC rules.} Any difference between the SPEC and the prototype is reported as a divergence, never adjusted to fit.
+    \item \textbf{The tape-out RTL is read-only.} The core files are copied byte for byte; the tape-out tree was hashed before and after the bundle work (empty diff), and the core is checked
+          again against \file{doc/hw\_docs/rtl\_tapeout\_v18.sha256}.
+          FPGA-specific behaviour enters only through existing hooks (\sig{AFIB\_ICG\_CELL}) or outside the core (wrapper, SoC top).
+    \item \textbf{Bit-exactness is the pass criterion.} Every hardware decision must equal the bit-true INT8 model
+          (\file{ml/af/target\_hw/src/afib\_golden.py}). Clinical accuracy is reported, but is not the criterion: the model's own errors
+          must be reproduced.
+    \item \textbf{Bundles are frozen.} New behaviour goes into a new folder (\file{af\_v18\_stream} extends \file{af\_v18}) or into optional
+          arguments; each bundle carries a \file{MANIFEST.sha256}.
+    \item \textbf{The test split is the internal one.} The external databases (LTAFDB, NSRDB) are reserved for the single external evaluation
+          of the frozen model and were not used here.
+\end{enumerate}
+
+% ==========================================
+% 2. SYSTEM
+% ==========================================
+\section{System Architecture}
+
+\subsection{Overview}
+Figure~\ref{fig:soc} shows the SoC of \file{sw/af\_v18/rtl/soc\_top.vhd}. A single 50\,MHz clock domain, produced by an MMCM from the
+100\,MHz board oscillator, drives the NEORV32 processor and the accelerator. The processor's SLINK stream ports connect directly to the
+AXI4-Stream wrapper, which serialises the samples into the 8-pin interface of the core.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    blk/.style={draw, rounded corners=2pt, align=center, minimum height=1.0cm, font=\small},
+    arr/.style={-{Stealth[length=2.2mm]}, thick},
+    lbl/.style={font=\scriptsize, align=center}]
+    \node[blk, minimum width=2.2cm] (osc) {100\,MHz\\oscillator (W5)};
+    \node[blk, minimum width=2.2cm, right=1.0cm of osc] (mmcm) {MMCM\\$\times10 / 20$};
+    \node[blk, minimum width=4.6cm, minimum height=2.6cm, below=1.1cm of mmcm, xshift=-1.6cm] (cpu)
+        {\textbf{NEORV32} rv32imc\\IMEM 64\,KiB (firmware)\\DMEM 16\,KiB\\UART0 \quad GPIO\,16 \quad SLINK};
+    \node[blk, minimum width=3.2cm, minimum height=2.6cm, right=1.6cm of cpu] (wrap)
+        {\textbf{afib\_axis\_wrapper}\\s\_axis 32\,b in\\m\_axis 32\,b out\\cycle counter};
+    \node[blk, minimum width=3.2cm, minimum height=2.6cm, right=1.7cm of wrap, fill=blue!6] (core)
+        {\textbf{afib\_target\_top}\\tape-out core\\(unchanged)\\BUFGCE clock gate};
+    \node[blk, minimum width=2.2cm, below=1.0cm of cpu.south west, anchor=north west] (pc) {PC\\(FTDI UART)};
+    \node[blk, minimum width=2.2cm, below=1.0cm of cpu.south east, anchor=north east] (led) {LEDs /\\switches};
+
+    \draw[arr] (osc) -- (mmcm);
+    \draw[arr] (mmcm.south) -- ++(0,-0.45) -| node[lbl, pos=0.25, above] {50\,MHz} (cpu.north);
+    \draw[arr] (mmcm.south) -- ++(0,-0.45) -| (wrap.north);
+    \draw[arr] ([yshift=4mm]cpu.east) -- node[lbl, above] {SLINK TX} ([yshift=4mm]wrap.west);
+    \draw[arr] ([yshift=-4mm]wrap.west) -- node[lbl, below] {SLINK RX} ([yshift=-4mm]cpu.east);
+    \draw[arr] ([yshift=4mm]wrap.east) -- node[lbl, above] {8 b serial} ([yshift=4mm]core.west);
+    \draw[arr] ([yshift=-4mm]core.west) -- node[lbl, below] {pred} ([yshift=-4mm]wrap.east);
+    \draw[arr, <->] (pc.north) -- node[lbl, left] {115200 8N1} (pc.north |- cpu.south);
+    \draw[arr] (led.north |- cpu.south) -- (led.north);
+\end{tikzpicture}
+\caption{SoC of the AF v18 FPGA prototype (\file{sw/af\_v18/rtl/soc\_top.vhd}).}
+\label{fig:soc}
+\end{figure}
+
+\subsection{Components}
+\spectabletitle{SoC components}{tab:comp}
+\begin{tabularx}{\textwidth}{l Y}
+    \toprule
+    \textbf{Block} & \textbf{Configuration and source} \\
+    \midrule
+    Accelerator core & \file{afib\_target\_top} and sub-modules (\file{fsm.sv}, \file{folded\_mac.sv}, \file{shift\_reg.sv}, \file{out\_reg.sv},
+                       \file{afib\_clock\_gate.sv}, \file{afib\_pkg.sv}), plus the v18 parameter file \file{afib\_params.svh}. Byte-identical to
+                       \file{hw/af/frontend/rtl} (Section~\ref{sec:integrity}). \\
+    AXIS wrapper & \file{afib\_axis\_wrapper.sv}, with \file{afib\_axis\_top.v} as a Verilog-2001 top for IP packaging. Waits
+                   \sig{RST\_WAIT}~=~8 cycles after reset (SPEC \S8.2 asks $\geq 4$). Counts core cycles from the first accepted beat to \sig{valid\_out}. \\
+    Clock gate & \file{afib\_fpga\_icg.v}: a \sig{BUFGCE} that replaces the library ICG through the core's own \sig{AFIB\_ICG\_CELL} define.
+                 885 loads on the gated clock. \\
+    Processor & NEORV32 v1.13.7.2 (\file{rtl/neorv32/}, compile order in \file{file\_list.f}). ISA \texttt{rv32imc\_zicsr\_zicntr}, boot mode 2
+                (IMEM pre-initialised with the application, no bootloader), IMEM 64\,KiB, DMEM 16\,KiB, UART0 (RX FIFO 1, TX FIFO 16),
+                GPIO 16, SLINK (RX/TX FIFO 4). \\
+    Clocking & MMCM 100\,MHz $\rightarrow$ 50\,MHz (\sig{CLKFBOUT\_MULT\_F}~=~10, \sig{CLKOUT0\_DIVIDE\_F}~=~20), one BUFG for the system. \\
+    Board & Basys 3, \file{constraints/basys3.xdc}: W5 clock, U18 btnC (reset), B18/A18 UART RX/TX, 16 switches, 16 LEDs. Pins checked
+            against Digilent's master XDC. \\
+    \bottomrule
+\end{tabularx}
+
+\subsection{AXI4-Stream format}
+\label{sec:axis}
+\begin{itemize}
+    \item \textbf{s\_axis (CPU $\rightarrow$ accelerator):} \sig{tdata[8k+7:8k]} is the INT8 sample of index $4\cdot\textit{beat}+k$ (little endian).
+          A window is 375 beats (1\,500 samples), with \sig{tlast} on beat 375. \sig{tready} is high only with the wrapper idle and no pending result.
+    \item \textbf{m\_axis (accelerator $\rightarrow$ CPU):} one beat per window, \sig{tlast}~=~1. \sig{tdata[0]} = pred (1 = AF),
+          \sig{tdata[1]} = framing error, \sig{tdata[31:8]} = core cycles (saturated at 24 bits).
+    \item \textbf{Framing:} a \sig{tlast} before beat 375 drops the beat, resets the core (SPEC-09) and returns a result with \sig{err}~=~1.
+          A beat 375 without \sig{tlast} is processed and returns \sig{err}~=~1.
+\end{itemize}
+
+\subsection{FPGA-specific implementation choices}
+\spectabletitle{ASIC versus FPGA implementation}{tab:asicfpga}
+\begin{tabularx}{\textwidth}{l l l Y}
+    \toprule
+    \textbf{Item} & \textbf{ASIC (SPEC)} & \textbf{FPGA} & \textbf{Reason} \\
+    \midrule
+    Clock & 10\,MHz & 50\,MHz & The core alone does not close 100\,MHz on xc7a35t-1 (out of context: WNS $-1.820$\,ns). Its data path alone,
+          \sig{gap\_q} $\rightarrow$ activation mux $\rightarrow$ 8$\times$8 LUT multiplier $\rightarrow$ 21-bit adder $\rightarrow$ \sig{acc\_q},
+          takes 11.46\,ns with 14 logic levels. This is a limit of the prototype, not of the SPEC. \\
+    Clock gate & library ICG & \sig{BUFGCE} & Same ``technology view'' technique as SPEC \S11.1; the core files stay identical. \\
+    Interface & 8 serial pins & AXI4-Stream & Encapsulation outside the core only. \\
+    Host edge & falling & rising & Divergence D3 (approved): the wrapper is synchronous on the rising edge, with identical per-cycle semantics. \\
+    SVA in xsim & -- & disabled & xsim 2023.2 rejects \sig{default disable iff} (XSIM 43-3980). The core is compiled with \sig{SYNTHESIS} in
+          xsim; the assertions are checked in the VCS regression (57/57). \\
+    \bottomrule
+\end{tabularx}
+
+% ==========================================
+% 3. SOFTWARE
+% ==========================================
+\section{Software Components}
+
+\subsection{Overview}
+\spectabletitle{Software inventory}{tab:sw}
+\begin{tabularx}{\textwidth}{l l Y}
+    \toprule
+    \textbf{Component} & \textbf{Location} & \textbf{Role} \\
+    \midrule
+    Firmware v1 & \file{sw/af\_v18/firmware/main.c} & 32-window self-test against the INT8 model; the image in \file{sw/af\_v18}. \\
+    Firmware v2 & \file{sw/af\_v18\_stream/firmware/main.c} & v1 self-test, then UART stream mode. The version that ran the full test split. \\
+    Firmware v3 & \file{sw/af\_v18\_stream/firmware/v3\_nao\_validado/} & Draft: bounded wait on SLINK TX. \textbf{Not compiled, not tested.} \\
+    Test vectors & \file{ml/af/target\_hw/src/export\_ecg\_vectors.py} & Exports the 32 self-test windows (\file{ecg\_vectors.h}, 47.4\,KiB) with expected decisions and logits. \\
+    Golden model & \file{ml/af/target\_hw/src/afib\_golden.py} & Bit-true INT8 forward pass (\sig{bit\_true\_forward}) and parameter hash. \\
+    Host tool & \file{sw/af\_v18\_stream/host/afib\_live.py} & Sends test-split windows over the UART, checks every answer, live plot, CSV log. \\
+    Vivado flow & \file{sw/af\_v18/scripts/} & \file{run\_cosim.tcl}, \file{build.tcl}, \file{program.tcl}, \file{build\_bd.tcl}, \file{sources.tcl}; \file{run\_all.bat} for Windows. \\
+    Bring-up & \file{sw/board\_bringup/basys3\_blinky/} & Blink test of the board, cable and hardware manager. \\
+    \bottomrule
+\end{tabularx}
+
+\medskip
+The firmware sources are built in a NEORV32 checkout (\file{neorv32/sw/example/afib\_cosim},
+\texttt{make clean\_all \&\& make elf asm bin image}) with \texttt{riscv-none-elf-gcc} 13.2. The \file{.c} files and IMEM images versioned in
+\file{sw/} are copies pinned by SHA-256. \texttt{make install} must not be used: it would overwrite \file{rtl/core} of the NEORV32 checkout.
+
+\subsection{Firmware v1: self-test}
+For each of the 32 windows of \file{ecg\_vectors.h} the firmware streams 375 words through SLINK TX, reads the result word from SLINK RX,
+compares \sig{pred} with the expected INT8 decision and prints one line on UART0. A summary ends with \texttt{RESULT: PASS} or \texttt{FAIL}.
+The 32 windows come from the five test patients and include the model's known errors: windows 1, 21 and 31 of 06995 are false
+positives (sinus tachycardia), window 28 of 08219 is a false negative. Size: 53\,860\,B of 64\,KiB IMEM (82\,\%), 260\,B of \sig{.bss}.
+
+\paragraph{Simulation or hardware.} The firmware reads bit \sig{SOC[31]} of the NEORV32 SYSINFO register, which is 1 only in a simulator.
+In simulation it reads GPIO ``straps'' set by the testbench to pick a mode; on hardware it ignores the switches and always runs the
+32 windows at 115\,200\,baud. The first UART line prints the detected mode.
+
+\spectabletitle{Run modes of the firmware}{tab:modes}
+\begin{tabularx}{\textwidth}{l l l l Y}
+    \toprule
+    \textbf{Mode} & \textbf{Selected by} & \textbf{Windows} & \textbf{UART} & \textbf{Final LEDs (PASS)} \\
+    \midrule
+    \texttt{HARDWARE} & SYSINFO sim = 0 & 32 & 115\,200 & LD1 + LD13 \\
+    \texttt{SIMULATION/quick} & default strap & 4 & 1\,Mbaud & LD1 + LD10 \\
+    \texttt{SIMULATION/full} & \sig{gpio\_i[15]} & 32 & 1\,Mbaud & LD1 + LD13 \\
+    \texttt{SIMULATION/uart115k} & \sig{gpio\_i[14]} & 1 & 115\,200 & LD1 + LD8 \\
+    \bottomrule
+\end{tabularx}
+
+\medskip
+LEDs: LD0 heartbeat per window, LD1 PASS, LD2 FAIL, LD3 running, LD15..LD8 number of processed windows in binary.
+
+\subsection{Firmware v2: stream mode}
+On hardware only, after the unchanged v1 self-test, the firmware enters stream mode: the PC sends windows over UART0 and receives one
+result line per window (Table~\ref{tab:proto}). Size: 54\,600\,B of IMEM (83\,\%), 1\,760\,B of \sig{.bss}.
+
+\spectabletitle{Stream protocol (UART0, 115\,200 8N1)}{tab:proto}
+\begin{tabularx}{\textwidth}{l Y}
+    \toprule
+    \textbf{Direction} & \textbf{Frame} \\
+    \midrule
+    PC $\rightarrow$ FPGA, ping & \texttt{'S' 'P'} \\
+    PC $\rightarrow$ FPGA, window & \texttt{'S' 'W' seq[1] data[1500 INT8] crc16[2]}; CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF) over the data bytes, little endian \\
+    FPGA $\rightarrow$ PC & \texttt{HELLO afib\_stream v2 hash <hex> tag <tag> selftest <PASS|FAIL>} \\
+                          & \texttt{R <seq> <pred> <ferr> <hw\_cycles> <cpu\_cycles>}: result \\
+                          & \texttt{T <seq>}: accelerator timeout (4\,s); \texttt{E <seq> CRC}: bad checksum, window not run; \texttt{E <seq> RX}: inter-byte gap $>$ 50\,ms \\
+    \bottomrule
+\end{tabularx}
+
+\medskip
+The UART RX FIFO has depth 1, so the PC must wait for the answer before sending the next window. In stream mode LD1/LD2 keep the
+self-test result, LD4 shows stream mode, LD15/LD14 the last decision (AF/Normal) and LD13..LD8 the windows received (mod 64).
+At 115\,200\,baud a 1\,505-byte frame takes about 131\,ms on the wire, against 4.85\,ms of accelerator time, so the UART dominates the throughput.
+
+\subsection{Host tool: \texttt{afib\_live.py}}
+The host rebuilds the AFDB inter-patient test split with the training preprocessing (\file{dsp\_pipeline.py}: band-pass 0.5--28\,Hz, 250
+$\rightarrow$ 60\,Hz, z-score) and the INT8 quantisation, caches it, and checks that the parameter hash of \file{afib\_params.svh} is
+\texttt{4EBF3FF6}. For the selected patient it computes the expected decisions with \sig{afib\_golden.bit\_true\_forward}. It then pings
+the board, checks the hash in the \texttt{HELLO} line, sends each window and marks the answer \texttt{OK} only if \sig{pred} equals the INT8
+decision, \sig{ferr}~=~0 and \sig{hw\_cycles}~=~242\,419. Options: \texttt{--no-plot} (check only, no pacing), \texttt{--order as-is|interleave},
+\texttt{--speed}, \texttt{--csv}, \texttt{--list-patients}. Without \texttt{--no-plot} it draws the ECG as if acquired live, with the FPGA
+decision against the label. The test windows are \emph{not} contiguous in the record (the split is grouped by class, capped at 1\,000 per class),
+and the plot separates them with vertical lines.
+
+% ==========================================
+% 4. METHODOLOGY
+% ==========================================
+\section{Methodology}
+
+\subsection{Verification ladder}
+Each step only started after the previous one passed. Table~\ref{tab:ladder} lists the steps, from the out-of-context core to the board;
+the evidence for steps 0--6 is in \file{sw/af\_v18/reports/local\_logs/} and \file{local\_build/}.
+
+\spectabletitle{Verification ladder}{tab:ladder}
+\begin{tabularx}{\textwidth}{l Y Y}
+    \toprule
+    \textbf{Step} & \textbf{Check} & \textbf{Result} \\
+    \midrule
+    0 & Core out of context at 100\,MHz (xc7a35t-1) & WNS $-1.820$\,ns $\rightarrow$ SoC at 50\,MHz \\
+    1 & \file{export\_weights.py} v18 export; bit-true PyTorch vs NumPy; 21-bit overflow & 6\,638/6\,638; INT8 G-Mean 89.00\,\%; default export unchanged (582/582 files) \\
+    2 & UVM regression (VCS) on the RTL copy \file{hw/af\_soc\_v18} with v18 weights & \textbf{57/57 PASS} (19 tests $\times$ 3 seeds) \\
+    3 & AXIS wrapper TB: random \sig{tvalid} gaps and backpressure, early or missing \sig{tlast} & PASS on 3 seeds (0/0, 30/50, 90/95\,\%), 48 windows + 3 directed cases \\
+    4 & \file{ecg\_vectors.h} vs UVM vectors; firmware size & 48/48 identical; 53\,860\,B / 64\,KiB \\
+    5b & The 32 firmware windows on the RTL (AXIS TB and UVM) & 32/32 PASS in both \\
+    5 & Full-SoC co-simulation in xsim with the real firmware & \textbf{PASS}: \texttt{quick} 4/4 (727\,s), \texttt{uart115k} 1/1 (1\,133\,s); \texttt{full} not completed \\
+    5 & Synthesis, implementation, bitstream (\file{build.tcl}) & \textbf{PASS}: WNS $+6.841$\,ns, WHS $+0.055$\,ns, 0 critical warnings \\
+    6 & Latency decomposition (simulation-only counters) & core 240\,920 + wrapper 1\,499 = 242\,419 cycles (D6, resolved) \\
+    7 & Board bring-up (blinky) & PASS, 2026-11-28 \\
+    8 & Board, firmware v2: 32-window self-test & \textbf{32/32 PASS}, clinical 28/32 (Section~\ref{sec:selftest}) \\
+    9 & Board, firmware v2: stream of the whole test split & \textbf{6\,638/6\,638 bit-exact}, 0 errors (Section~\ref{sec:board}) \\
+    \bottomrule
+\end{tabularx}
+
+\subsection{Pass criterion}
+A window passes when the hardware decision equals the decision of the bit-true INT8 model on the same quantised input, with no framing error
+and with the expected cycle count. Clinical accuracy against the medical label is computed and reported but is not a pass criterion, because
+the hardware must reproduce the model exactly, errors included. A single mismatch would be a hardware or integration bug.
+
+\subsection{Data}
+All windows come from the internal test split of the MIT-BIH AFDB with the inter-patient split fixed since v09 (5 test patients:
+04048, 04746, 05121, 06995, 08219), 25\,s windows at 60\,Hz (1\,500 samples), INT8 input with \sig{scale\_x}~=~0.052807 (the value in \file{conformidade.md} and the one recomputed by the host, 0.0528065). This split was
+consulted during model selection, so its clinical numbers are optimistic; the single external evaluation (LTAFDB/NSRDB) is still pending and
+was deliberately not used on the board.
+
+\subsection{Tape-out RTL integrity}
+\label{sec:integrity}
+The SHA-256 manifest of the tape-out tree (1\,542 files) was taken before and after the FPGA work; the diff is empty
+(\file{sw/af\_v18/reports/tapeout\_integrity/}). The eight core files of the bundle are listed in \file{doc/hw\_docs/rtl\_tapeout\_v18.sha256};
+\texttt{sha256sum -c} against \file{hw/af/frontend/rtl} passes for all eight, and the bundle copies in \file{sw/af\_v18/rtl/afib/} have the same hashes.
+The RTL that ran on the board is therefore the RTL of the v18 back end.
+
+% ==========================================
+% 5. RESULTS
+% ==========================================
+\section{Results}
+
+\subsection{Resources and timing}
+\spectabletitle{Post-route utilisation, xc7a35tcpg236-1 (\file{sw/af\_v18/reports/recursos.md})}{tab:util}
+\begin{tabularx}{\textwidth}{Y r r r r}
+    \toprule
+    \textbf{Block} & \textbf{LUT} & \textbf{FF} & \textbf{BRAM36} & \textbf{DSP} \\
+    \midrule
+    Accelerator (core + AXIS wrapper) & 1\,173 & 1\,065 & 0 & 0 \\
+    NEORV32 (CPU, UART0, GPIO, SLINK, IMEM, DMEM) & 1\,973 & 1\,402 & 21 & 0 \\
+    \textbf{Total} & \textbf{3\,147 (15.1\,\%)} & \textbf{2\,470 (5.9\,\%)} & \textbf{21 (42\,\%)} & \textbf{0} \\
+    Available & 20\,800 & 41\,600 & 50 & 90 \\
+    \bottomrule
+\end{tabularx}
+
+\medskip
+Other resources: one MMCME2, three BUFGCTRL (system clock, \sig{BUFGCE} of the clock gate, MMCM feedback), no latch. The 8$\times$8 multiplier
+is mapped to LUTs, so no DSP is used. Timing at 50\,MHz: WNS $+6.841$\,ns, WHS $+0.055$\,ns, TNS 0
+(\file{local\_build/timing\_summary.rpt}). In the SoC the worst path is \sig{u\_fsm/idx\_q[ic]} $\rightarrow$ weight ROM $\rightarrow$ MAC
+$\rightarrow$ \sig{acc\_q[20]}, 13.2\,ns.
+
+\subsection{Latency}
+The accelerator takes 242\,419 cycles per window, 4.85\,ms at 50\,MHz, against 25\,s of acquisition. The CPU-measured time per window
+(\sig{mcycle}, sending and waiting included) is 242\,561 cycles on the board. The schedule does not depend on the data: all 6\,638 board
+windows report the same \sig{hw\_cycles}. The core part, 240\,920 cycles, is exactly the budget of the SPEC since Rev.~1.4
+(flush 2/2/2); the other 1\,499 cycles are the wrapper's one IDLE cycle per sample, a consequence of the approved divergence D3.
+See D6 in Section~\ref{sec:div}.
+
+\subsection{Board self-test}
+\label{sec:selftest}
+At reset the v2 firmware ran the 32-window self-test on the board before entering stream mode. The terminal output is in
+\file{sw/af\_v18\_stream/results/board\_selftest\_uart.txt}: first line \texttt{afib\_cosim mode: HARDWARE (SYSINFO sim=0, switches ignored)},
+which confirms that the simulation-only logic of NEORV32 was removed by synthesis; then \texttt{windows 32, match 32, mismatch 0,
+framing/timeout errors 0}, \texttt{clinical (got vs label): 28/32}, \texttt{RESULT: PASS} and
+\texttt{HELLO afib\_stream v2 hash 4ebf3ff6 tag v18\_DualLead\_ApplesToApples selftest PASS}. The four clinical misses are the model's known
+errors (false positives on windows 1, 21, 31 of 06995, false negative on window 28 of 08219), reproduced as required. Every window reports
+\sig{hw\_cycles}~=~242\,419 and \sig{cpu\_cycles}~=~242\,561.
+
+The log is a verbatim copy of the terminal. In its line for window 1 the \emph{expected} field reads 0, while \file{ecg\_vectors.h} has
+\sig{exp\_pred}~=~1 for that window. The same line shows logit $+1577$, \sig{got}~=~1 and status \texttt{OK}, which the firmware can only print
+when \sig{got} equals the expected value, and the summary (32 matches, 28/32 clinical) also requires 1; the co-simulation prints
+\texttt{1 06995 0 1 +1577}. This is a copy artefact of the log, not a board result. The other 31 lines match the vectors field by field.
+
+\subsection{Board run of the full test split}
+\label{sec:board}
+On 2026-11-28 the v2 image was built with the unchanged \file{sw/af\_v18} scripts, programmed into a Basys 3 and driven by
+\file{afib\_live.py --no-plot --order as-is}, one run per patient. Every one of the 6\,638 windows returned \texttt{OK}.
+
+\spectabletitle{Board results per patient (\file{sw/af\_v18\_stream/results/full\_<patient>.csv})}{tab:board}
+\begin{tabularx}{\textwidth}{l R R R R R R R R}
+    \toprule
+    \textbf{Patient} & \textbf{Win.} & \textbf{OK} & \textbf{TP} & \textbf{FN} & \textbf{TN} & \textbf{FP} & \textbf{Sens} & \textbf{Spec} \\
+    \midrule
+    04048 & 1\,007 & 1\,007 & 7 & 0 & 947 & 53 & 100.00 & 94.70 \\
+    04746 & 1\,463 & 1\,463 & 773 & 6 & 684 & 0 & 99.23 & 100.00 \\
+    05121 & 1\,428 & 1\,428 & 744 & 164 & 502 & 18 & 81.94 & 96.54 \\
+    06995 & 1\,464 & 1\,464 & 689 & 0 & 268 & 507 & 100.00 & 34.58 \\
+    08219 & 1\,276 & 1\,276 & 262 & 14 & 985 & 15 & 94.93 & 98.50 \\
+    \midrule
+    \textbf{Total} & \textbf{6\,638} & \textbf{6\,638} & \textbf{2\,475} & \textbf{184} & \textbf{3\,386} & \textbf{593} & \textbf{93.08} & \textbf{85.10} \\
+    \bottomrule
+\end{tabularx}
+
+\medskip
+\spectabletitle{Board versus INT8 model (internal test, 6\,638 windows)}{tab:metrics}
+\begin{tabularx}{\textwidth}{Y r r}
+    \toprule
+    \textbf{Metric} & \textbf{FPGA board} & \textbf{INT8 bit-true model} \\
+    \midrule
+    Bit-exact decisions & 6\,638 / 6\,638 & -- \\
+    Sensitivity (AF) & 93.08\,\% & 93.08\,\% \\
+    Specificity & 85.10\,\% & 85.10\,\% \\
+    G-Mean & \textbf{89.00\,\%} & \textbf{89.00\,\%} \\
+    Accuracy & 88.29\,\% & 88.29\,\% \\
+    TP / FN / TN / FP & 2475 / 184 / 3386 / 593 & 2475 / 184 / 3386 / 593 \\
+    \bottomrule
+\end{tabularx}
+
+\medskip
+The board reproduces the INT8 model exactly, so its clinical numbers are the model's. Patient 06995 alone holds 507 of the 593 false positives
+(85\,\%), with a specificity of 34.58\,\%; this is a known limitation of the model (sinus tachycardia read as AF), not of the hardware.
+
+% ==========================================
+% 6. DIVERGENCES
+% ==========================================
+\section{Divergences from the SPEC}
+\label{sec:div}
+The conformance check of the bundle (\file{sw/af\_v18/reports/conformidade.md}) was done against SPEC Rev.~1.3, the revision current when the
+bundle was built on 2026-11-21. None of the divergences is in the core. The bundle files are frozen, so they still call D6 ``open'';
+its resolution is recorded here and as D5 in \file{doc/ml\_spec/divergencias\_tcc.md} (the thesis numbering).
+
+\spectabletitle{Recorded divergences}{tab:div}
+\begin{tabularx}{\textwidth}{l Y Y}
+    \toprule
+    \textbf{\#} & \textbf{Divergence} & \textbf{Treatment} \\
+    \midrule
+    D1 & The SPEC \sig{\textbackslash versiontag} named v17 while its metrics and the tape-out RTL were v17b. & Reported only; the prototype uses v18 (approved). \\
+    D2 & A comment in \file{afib\_target\_top.sv} says to wait 2 cycles after reset; SPEC \S8.2 asks $\geq 4$. & The wrapper waits 8. \\
+    D3 & SPEC \S3.1 has the host launching on the falling edge; the wrapper launches on the rising edge. & \textbf{Approved}; per-cycle semantics identical, deviation only in the wrapper. \\
+    D4 & The INT8 column of the SPEC metrics table was empty. & INT8 v18 values reported in the conformance file. \\
+    D5 & The core has only the 1-bit \sig{pred\_out} pin; the logit is an internal DV net. & AXIS returns the class; the logit was checked bit-exact in simulation (UVM CP8, wrapper TB probe). \\
+    D6 & 242\,419 cycles per window against 239\,925 in SPEC Rev.~1.3 (+2\,494, +1.04\,\%): +995 from the core (flush 2/2/2,
+         \sig{FLUSH\_CYCLES}~=~\sig{PAD} in \file{afib\_pkg.sv}, against the minimal 2/0/1 of Rev.~1.3 \S6.4) and +1\,499 from the wrapper
+         (one IDLE cycle per sample, a consequence of D3). The +995 also explained the +997 of the GLS that Rev.~1.3 \S11.3 attributed to busy polling. &
+         \textbf{Resolved} on 2026-11-21: SPEC Rev.~1.4 (commit \texttt{c54bdd7}) adopted the RTL flush 2/2/2, so the budget is 240\,920 cycles
+         and the core matches it; RTL unchanged; 2/0/1 ($-995$ cycles) is a future optimisation. The wrapper's +1\,499 remain, covered by D3.
+         Measurement: \file{sw/af\_v18/reports/divergencia\_latencia.md}. \\
+    \bottomrule
+\end{tabularx}
+
+% ==========================================
+% 7. LIMITATIONS
+% ==========================================
+\section{Limitations and Open Items}
+\begin{itemize}
+    \item \textbf{The host does not check the self-test.} \file{afib\_live.py} checks the parameter hash in the \texttt{HELLO} line but not
+          \texttt{selftest PASS}; the self-test evidence is the terminal log saved by hand (Section~\ref{sec:selftest}).
+    \item \textbf{The \texttt{full} co-simulation (32 windows) did not finish} (interrupted after window 7, with 0--7 OK). The 32 windows are
+          covered on the RTL (AXIS TB and UVM, 32/32) and now on the board.
+    \item \textbf{Firmware v3} (bounded SLINK TX wait) is a draft, neither compiled nor tested.
+    \item \textbf{Vivado 2023.2 only.} \file{run\_all.bat} on Windows was reviewed statically, not run.
+    \item \textbf{Clock.} 50\,MHz is a prototype limit; 100\,MHz does not close on Artix-7 -1 (Table~\ref{tab:asicfpga}).
+    \item \textbf{Internal test split only.} The external single evaluation (LTAFDB/NSRDB) is pending and was kept off the board.
+    \item \textbf{Latency.} The wrapper adds 1\,499 cycles per window (D3). A combinational \sig{busy} $\rightarrow$ \sig{valid\_in} path in the wrapper
+          would remove them without touching the core; it was not done. The vPlan still has no item that checks cycles per window against the SPEC.
+    \item \textbf{VF.} No VF design was run on the FPGA. \file{sw/vf/} holds the legacy firmware of the legacy VF model, which was trained with
+          invalid labels and selected on the test set; it is kept as a record only.
+\end{itemize}
+
+% ==========================================
+% 8. REPRODUCTION
+% ==========================================
+\section{Reproduction}
+
+\subsection{Self-test bundle (\file{sw/af\_v18})}
+\begin{lstlisting}
+cd sw/af_v18                                     # Windows: run_all.bat
+vivado -mode batch -source scripts/run_cosim.tcl # COSIM RESULT: PASS
+vivado -mode batch -source scripts/build.tcl     # BUILD RESULT: PASS
+vivado -mode batch -source scripts/program.tcl
+# terminal 115200 8N1, btnC -> "afib_cosim mode: HARDWARE ...", RESULT: PASS, LD1 + LD13
+\end{lstlisting}
+
+\subsection{Stream mode (\file{sw/af\_v18\_stream})}
+\begin{lstlisting}
+cp -r sw/af_v18 ~/work/af_v18_stream_build
+cp sw/af_v18_stream/firmware/neorv32_imem_image.vhd ~/work/af_v18_stream_build/rtl/neorv32/
+cd ~/work/af_v18_stream_build
+vivado -mode batch -source scripts/build.tcl && vivado -mode batch -source scripts/program.tcl
+# btnC -> self-test PASS, then "HELLO afib_stream v2 ..."
+python sw/af_v18_stream/host/afib_live.py --no-plot --order as-is --patient 04048 \
+       --max-windows 100000 --csv full_04048.csv          # repeat for each patient
+python sw/af_v18_stream/host/afib_live.py --patient 06995 --speed 5 --max-windows 12  # demo
+\end{lstlisting}
+The host needs \texttt{wfdb}, \texttt{numpy}, \texttt{matplotlib}, \texttt{pyserial} and the training dependencies of
+\file{ml/af/target\_hw/src}. The default port is \file{/dev/ttyUSB1} (\texttt{--port}).
+
+\subsection{Integrity checks}
+\begin{lstlisting}
+(cd sw/af_v18 && sha256sum -c MANIFEST.sha256)
+(cd sw/af_v18_stream && sha256sum -c MANIFEST.sha256)
+sha256sum -c doc/hw_docs/rtl_tapeout_v18.sha256       # from the repository root
+\end{lstlisting}
+
+% ==========================================
+% 9. TRACEABILITY
+% ==========================================
+\section{Traceability}
+\spectabletitle{Where each claim comes from}{tab:trace}
+\begin{tabularx}{\textwidth}{>{\hsize=0.7\hsize}Y >{\hsize=1.3\hsize}Y}
+    \toprule
+    \textbf{Claim} & \textbf{Source} \\
+    \midrule
+    Model v18, hash \texttt{4EBF3FF6} & \file{sw/af\_v18/rtl/afib/afib\_params.svh} \\
+    Core = tape-out RTL & \file{doc/hw\_docs/rtl\_tapeout\_v18.sha256}, \file{sw/af\_v18/reports/tapeout\_integrity/} \\
+    Conformance, D1--D6 & \file{sw/af\_v18/reports/conformidade.md} \\
+    Latency decomposition & \file{sw/af\_v18/reports/divergencia\_latencia.md}, \file{local\_logs/phase6\_*.log} \\
+    Resources, timing & \file{sw/af\_v18/reports/recursos.md}, \file{local\_build/*.rpt} \\
+    Verification ladder 0--6 & \file{sw/af\_v18/reports/README\_reports.md}, \file{local\_logs/} \\
+    Board self-test, 32 windows & \file{sw/af\_v18\_stream/results/board\_selftest\_uart.txt} \\
+    Board, 6\,638 windows & \file{sw/af\_v18\_stream/results/full\_*.csv} \\
+    INT8 reference metrics & \file{doc/ml\_spec/evidencias/export\_v18.log} (G-Mean, Se, Sp), \file{doc/ml\_spec/dados/af\_int8\_v18\_metricas.txt} (accuracy, TP/FP/TN/FN) \\
+    \bottomrule
+\end{tabularx}
+
+\end{document}

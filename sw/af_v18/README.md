@@ -1,60 +1,60 @@
-# af_v18 — Acelerador de FA (SystemVerilog) + NEORV32 via AXI4-Stream na Basys 3
+# af_v18: AF accelerator (SystemVerilog) + NEORV32 over AXI4-Stream on the Basys 3
 
-Pacote autossuficiente para rodar num Vivado em Windows: co-simulação do SoC
-completo, síntese, implementação, bitstream e programação. Não é preciso
-toolchain RISC-V nem acesso aos repositórios: o firmware já vem embutido na
-IMEM (`rtl/neorv32/neorv32_imem_image.vhd`).
+Self-contained bundle for a Vivado installation on Windows: full-SoC co-simulation, synthesis,
+implementation, bitstream and programming. No RISC-V toolchain and no access to the repositories are
+needed: the firmware is already embedded in the IMEM (`rtl/neorv32/neorv32_imem_image.vhd`).
 
-- **Modelo:** `v18_DualLead_ApplesToApples`, hash dos parâmetros `4EBF3FF6`, INT8 bit-true com G-Mean de 89,00 % no teste.
-- **Placa:** Digilent Basys 3 (xc7a35tcpg236-1), oscilador de 100 MHz e SoC a **50 MHz** (MMCM).
-- **Vivado:** validado **somente com a 2023.2** (Linux, local). **Versões mais antigas não foram testadas.** Os scripts só usam comandos que existem de 2020.2 a 2024.x, mas isso vem de revisão estática, não de execução.
+- **Model:** `v18_DualLead_ApplesToApples`, parameter hash `4EBF3FF6`, bit-true INT8 with a test G-Mean of 89.00 %.
+- **Board:** Digilent Basys 3 (xc7a35tcpg236-1), 100 MHz oscillator, SoC at **50 MHz** (MMCM).
+- **Vivado:** validated **only with 2023.2** (Linux, local). **Older versions were not tested.** The scripts only use commands that exist from 2020.2 to 2024.x, but that comes from static review, not from a run.
+- **Board run (2026-11-28):** this SoC, built with these scripts but with the v2 image of [`../af_v18_stream/`](../af_v18_stream/README.md) (self-test + stream mode), was run on a Basys 3 (self-test 32/32 PASS, log in `../af_v18_stream/results/board_selftest_uart.txt`). The whole internal test split (6 638 windows) came back bit-exact with the INT8 model. Full write-up: [`doc/sw_docs/fpga_af/`](../../doc/sw_docs/fpga_af/build/af_fpga.pdf).
 
-## 1. Passo a passo no Windows
+## 1. Step by step on Windows
 
-1. **Copie a pasta** `af_v18` (ou extraia `af_v18_bundle.zip`) para um caminho **curto, sem espaços e sem acentos**, por exemplo `C:\work\af_v18`. A raiz pode ter **no máximo 100 caracteres**: o Vivado gera caminhos de até 92 caracteres abaixo dela (medido em `build\bd\...\ipshared\...`), e o limite do Windows é 260.
-2. **Abra um Prompt de Comando** (`cmd.exe`) e carregue o ambiente do Vivado:
+1. **Copy the folder** `af_v18` (or extract `af_v18_bundle.zip`) to a **short path without spaces or accents**, for example `C:\work\af_v18`. The root may have **at most 100 characters**: Vivado creates paths of up to 92 characters below it (measured in `build\bd\...\ipshared\...`), and the Windows limit is 260.
+2. **Open a Command Prompt** (`cmd.exe`) and load the Vivado environment:
    ```bat
    C:\Xilinx\Vivado\2023.2\settings64.bat
    cd /d C:\work\af_v18
    ```
-   Troque `2023.2` pela sua versão. Se você pular o `settings64.bat`, o `run_all.bat` procura sozinho o Vivado mais novo em `C:\Xilinx\Vivado\*`.
-   Também dá para usar o atalho **"Vivado 20xx.x Tcl Shell"**: dentro dele, `cd C:/work/af_v18` e depois `exec cmd /c run_all.bat`. Nesse caso a saída só aparece no fim.
-3. **Rode o fluxo:**
+   Replace `2023.2` with your version. If you skip `settings64.bat`, `run_all.bat` looks for the newest Vivado under `C:\Xilinx\Vivado\*` by itself.
+   The **"Vivado 20xx.x Tcl Shell"** shortcut also works: inside it, `cd C:/work/af_v18` and then `exec cmd /c run_all.bat`. In that case the output only appears at the end.
+3. **Run the flow:**
    ```bat
    run_all.bat
    ```
-   - **[1/2] Co-simulação.** `scripts\run_cosim.tcl` roda o SoC completo no xsim com o firmware real e decodifica a UART. Por padrão (`quick`) usa 4 janelas: as duas do paciente 06995 e duas do 04048. **Precisa imprimir `COSIM RESULT: PASS`** e gravar `PASS` em `reports\cosim_status.txt`; se não, o build não começa. O `run_all.bat` exige as duas condições e não depende só do código de saída do `vivado.bat`.
-     - Duração: cerca de 25 min (referência local com Vivado 2023.2: ver `reports\README_reports.md`). O tempo é dominado pelo acelerador (4 × 242 419 ciclos a 50 MHz). No modo `quick` a UART roda a 1 Mbaud.
-     - `run_all.bat full`: as 32 janelas, a 1 Mbaud. São cerca de 160 ms simulados, umas 3 horas. **Esse modo não foi validado até o fim localmente** (rodada interrompida depois da janela 7, com 0–7 OK). As 32 janelas foram cobertas no RTL pelo TB AXIS e pela UVM (32/32); ver `reports\README_reports.md`.
-     - `run_all.bat uart115k`: 1 janela com a UART a **115200**, exatamente o caminho da placa. Leva uns 30 min.
-     - O firmware sabe que está em simulação pelo registrador **SYSINFO do NEORV32** (bit `SOC[31]`, que só vale 1 num simulador). Só nesse caso ele lê os "straps" que o testbench coloca nas entradas GPIO para escolher o modo.
-   - **[2/2] Build.** `scripts\build.tcl` faz síntese, implementação e `build\impl\soc_top.bit`. **Precisa imprimir `BUILD RESULT: PASS`** (e `reports\build_status.txt` = `PASS`), o que exige timing fechado (WNS ≥ 0 e WHS ≥ 0). Leva cerca de 10 min.
-4. **Programe a placa.** Ligue a Basys 3 pelo cabo micro-USB (PROG/UART) e a chave POWER; o JTAG funciona com o JP1 em qualquer posição. Rode:
+   - **[1/2] Co-simulation.** `scripts\run_cosim.tcl` runs the full SoC in xsim with the real firmware and decodes the UART. By default (`quick`) it uses 4 windows: the two of patient 06995 and two of 04048. **It must print `COSIM RESULT: PASS`** and write `PASS` to `reports\cosim_status.txt`; otherwise the build does not start. `run_all.bat` requires both conditions and does not rely only on the exit code of `vivado.bat`.
+     - Duration: about 25 min (local reference with Vivado 2023.2: see `reports\README_reports.md`). The time is dominated by the accelerator (4 × 242 419 cycles at 50 MHz). In `quick` mode the UART runs at 1 Mbaud.
+     - `run_all.bat full`: all 32 windows, at 1 Mbaud. About 160 ms simulated, roughly 3 hours. **This mode was not validated to the end locally** (run interrupted after window 7, with 0–7 OK). The 32 windows were covered on the RTL by the AXIS TB and by the UVM (32/32), and later on the board; see `reports\README_reports.md`.
+     - `run_all.bat uart115k`: 1 window with the UART at **115200**, exactly the board path. Takes about 30 min.
+     - The firmware knows it is running in simulation through the **NEORV32 SYSINFO** register (bit `SOC[31]`, which is 1 only in a simulator). Only in that case does it read the "straps" the testbench drives on the GPIO inputs to select the mode.
+   - **[2/2] Build.** `scripts\build.tcl` runs synthesis, implementation and `build\impl\soc_top.bit`. **It must print `BUILD RESULT: PASS`** (and `reports\build_status.txt` = `PASS`), which requires timing closure (WNS ≥ 0 and WHS ≥ 0). Takes about 10 min.
+4. **Program the board.** Connect the Basys 3 through the micro-USB cable (PROG/UART) and turn on the POWER switch; JTAG works with JP1 in any position. Run:
    ```bat
    vivado -mode batch -source scripts\program.tcl
    ```
-   A programação vai para a SRAM e se perde ao desligar. **As chaves não importam:** no hardware o firmware as ignora e sempre roda as 32 janelas a 115200.
-5. **Abra o terminal serial:** porta COM da Basys 3 (o "USB Serial Port" de número maior, do FTDI), **115200 baud, 8N1, sem controle de fluxo**. Pode ser PuTTY, Tera Term ou o Serial Monitor do Arduino.
-6. **Aperte o btnC** (botão central, o reset). O firmware roda as 32 janelas em cerca de 0,3 s e imprime o relatório.
+   Programming goes to SRAM and is lost at power-off. **The switches do not matter:** on hardware the firmware ignores them and always runs the 32 windows at 115200.
+5. **Open the serial terminal:** the Basys 3 COM port (the higher-numbered "USB Serial Port", from the FTDI), **115200 baud, 8N1, no flow control**. PuTTY, Tera Term or the Arduino Serial Monitor all work.
+6. **Press btnC** (centre button, the reset). The firmware runs the 32 windows in about 0.3 s and prints the report.
 
-Comandos individuais, a partir da pasta do pacote:
+Individual commands, from the bundle folder:
 ```bat
-vivado -mode batch -source scripts\run_cosim.tcl              & rem co-sim rápida (4 janelas)
-vivado -mode batch -source scripts\run_cosim.tcl -tclargs full & rem co-sim com 32 janelas
+vivado -mode batch -source scripts\run_cosim.tcl              & rem quick co-sim (4 windows)
+vivado -mode batch -source scripts\run_cosim.tcl -tclargs full & rem co-sim with 32 windows
 vivado -mode batch -source scripts\build.tcl
 vivado -mode batch -source scripts\program.tcl
-vivado -mode batch -source scripts\build_bd.tcl               & rem opcional: block design
+vivado -mode batch -source scripts\build_bd.tcl               & rem optional: block design
 ```
 
-## 2. Saída esperada na placa (115200 baud)
+## 2. Expected output on the board (115200 baud)
 
-As colunas são: `id paciente rótulo esperado logit_esperado obtido erro_framing ciclos_hw ciclos_cpu status`.
-- `esperado` e `logit` vêm do modelo INT8 bit-exato.
-- `obtido` é o `pred` lido do acelerador.
-- `ciclos_hw` é medido pelo wrapper e é sempre 242419 (o schedule do núcleo não depende dos dados).
-- `ciclos_cpu` é o `mcycle` medido pela CPU, com envio e espera incluídos. Os valores abaixo são aproximados.
+The columns are: `id patient label expected logit_expected got framing_error hw_cycles cpu_cycles status`.
+- `expected` and `logit` come from the bit-exact INT8 model.
+- `got` is the `pred` read from the accelerator.
+- `hw_cycles` is measured by the wrapper and is always 242419 (the core schedule does not depend on the data).
+- `cpu_cycles` is the `mcycle` measured by the CPU, including sending and waiting. The values below are approximate.
 
-A **primeira linha** sempre mostra o modo detectado. Na placa ela precisa dizer `HARDWARE ... switches ignored`; se disser `SIMULATION`, o bitstream não é o gerado pelo `build.tcl`.
+The **first line** always shows the detected mode. On the board it must say `HARDWARE ... switches ignored`; if it says `SIMULATION`, the bitstream is not the one produced by `build.tcl`.
 
 ```
 afib_cosim mode: HARDWARE (SYSINFO sim=0, switches ignored), 32 windows, 115200 baud
@@ -75,94 +75,96 @@ clinical (got vs label): 28/32
 RESULT: PASS
 ```
 
-O critério de PASS é **hardware = modelo INT8 bit-exato** (32/32), não acurácia clínica. A linha `clinical` (28/32 = 87,5 %) só informa os acertos contra o rótulo médico. Os erros do próprio modelo também precisam ser reproduzidos: as janelas 1, 21 e 31 do 06995 são falsos positivos conhecidos (taquicardia sinusal), e a janela 28 do 08219 é um falso negativo.
+The PASS criterion is **hardware = bit-exact INT8 model** (32/32), not clinical accuracy. The `clinical` line (28/32 = 87.5 %) only reports the hits against the medical label. The model's own errors must be reproduced as well: windows 1, 21 and 31 of 06995 are known false positives (sinus tachycardia), and window 28 of 08219 is a false negative.
 
-As linhas de janela 0 a 3 acima saíram exatamente assim na co-simulação local (`reports/local_logs/`); a primeira linha lá diz `SIMULATION/...`. O `run_all.bat` grava a sua em `reports/cosim_uart0_<modo>.log`.
+Window lines 0 to 3 above came out exactly like this in the local co-simulation (`reports/local_logs/`); there the first line says `SIMULATION/...`. `run_all.bat` writes yours to `reports/cosim_uart0_<mode>.log`.
 
-O `hw_cycles` de 242 419 está 1,04 % acima do orçamento de 239 925 da SPEC. É a **divergência aberta D6** (`reports/divergencia_latencia.md`): +995 ciclos vêm do núcleo (flush 2/2/2 no RTL contra 2/0/1 na SPEC) e +1 499 do wrapper. Não há impacto funcional.
+The `hw_cycles` of 242 419 is 1.04 % above the SPEC budget of 239 925. This is the divergence D6 (`reports/divergencia_latencia.md`): +995 cycles come from the core (flush 2/2/2 in the RTL against 2/0/1 in the SPEC) and +1 499 from the wrapper. There is no functional impact.
+
+> **Note (2026-11-28):** the reports of this bundle predate SPEC rev. 1.4 and still call D6 open. Rev. 1.4 adopted the RTL flush 2/2/2, so the SPEC budget is now 240 920 cycles and the core matches it. The remaining 1 499 cycles belong to the wrapper (approved divergence D3).
 
 ## 3. LEDs
 
-| LED | Significado |
+| LED | Meaning |
 |---|---|
-| LD0 | heartbeat: alterna a cada janela processada |
-| LD1 | **PASS**: todas as janelas iguais ao modelo INT8 |
-| LD2 | **FAIL**: pelo menos uma divergência, erro de framing ou timeout |
-| LD3 | rodando (aceso do reset até o fim do teste) |
-| LD15..LD8 | número de janelas processadas, em binário (32 = `00100000` → só LD13 aceso) |
+| LD0 | heartbeat: toggles on every processed window |
+| LD1 | **PASS**: every window equal to the INT8 model |
+| LD2 | **FAIL**: at least one divergence, framing error or timeout |
+| LD3 | running (on from reset to the end of the test) |
+| LD15..LD8 | number of processed windows, in binary (32 = `00100000` → only LD13 on) |
 
-Padrão final de LEDs por modo:
+Final LED pattern per mode:
 
-| Modo (primeira linha da UART) | Janelas | LEDs no fim (PASS) |
+| Mode (first UART line) | Windows | LEDs at the end (PASS) |
 |---|---|---|
-| `HARDWARE` (a placa, sempre) | 32 | **LD1 + LD13** |
+| `HARDWARE` (the board, always) | 32 | **LD1 + LD13** |
 | `SIMULATION/quick` | 4 | LD1 + LD10 |
 | `SIMULATION/full` | 32 | LD1 + LD13 |
 | `SIMULATION/uart115k` | 1 | LD1 + LD8 |
 
-Em FAIL, LD2 acende no lugar de LD1. Durante a execução ficam acesos LD3 e o contador; LD0 pisca.
+On FAIL, LD2 lights instead of LD1. During the run LD3 and the counter are on and LD0 blinks.
 
-**Chaves:** nenhuma é usada na placa. O firmware só lê as entradas GPIO quando o SYSINFO indica simulação.
+**Switches:** none is used on the board. The firmware only reads the GPIO inputs when SYSINFO reports a simulation.
 
-## 4. Em caso de FAIL
+## 4. In case of FAIL
 
-| Sintoma | O que verificar |
+| Symptom | What to check |
 |---|---|
-| `COSIM RESULT: FAIL` | `reports\cosim_simulate_quick.log`: a última linha `[UART]` mostra onde parou. `ERROR: timeout` sem nenhuma linha UART indica que a CPU não bootou; confira se `rtl\neorv32\neorv32_imem_image.vhd` é o do pacote (sha256 no `MANIFEST.sha256`). Rode `certutil -hashfile <arquivo> SHA256` para comparar os arquivos. |
-| Erro de compilação no xsim ou na síntese | Só a 2023.2 foi testada. Em outra versão, mande o log (`reports\vivado_cosim.log` ou `vivado_build.log`). Confira também os arquivos contra o `MANIFEST.sha256`. |
-| `BUILD RESULT: FAIL (timing not met)` | `reports\timing_summary.rpt`. Localmente o WNS foi +6,84 ns a 50 MHz, então uma falha aqui indica outra versão ou part. Confira o part `xc7a35tcpg236-1`. |
-| Terminal sem nada | Porta COM errada (use a de número maior), baud diferente de 115200, ou faltou apertar o btnC depois de abrir o terminal. |
-| Linhas com `MISMATCH` | O hardware divergiu do modelo INT8. Anote id, paciente, obtido e esperado, guarde o log serial e me envie junto com `reports\` inteiro. |
-| `TIMEOUT` ou `err=1` | O acelerador não respondeu ou houve erro de framing. Aperte o btnC e repita. Se persistir, envie o log. |
-| LD2 aceso sem saída serial | Rode a co-simulação e o terminal de novo e me envie `reports\`. |
+| `COSIM RESULT: FAIL` | `reports\cosim_simulate_quick.log`: the last `[UART]` line shows where it stopped. `ERROR: timeout` with no UART line means the CPU did not boot; check that `rtl\neorv32\neorv32_imem_image.vhd` is the bundle's (sha256 in `MANIFEST.sha256`). Run `certutil -hashfile <file> SHA256` to compare files. |
+| Compilation error in xsim or synthesis | Only 2023.2 was tested. With another version, send the log (`reports\vivado_cosim.log` or `vivado_build.log`). Also check the files against `MANIFEST.sha256`. |
+| `BUILD RESULT: FAIL (timing not met)` | `reports\timing_summary.rpt`. Locally the WNS was +6.84 ns at 50 MHz, so a failure here points to another version or part. Check the part `xc7a35tcpg236-1`. |
+| Empty terminal | Wrong COM port (use the higher number), baud other than 115200, or btnC was not pressed after opening the terminal. |
+| Lines with `MISMATCH` | The hardware diverged from the INT8 model. Write down id, patient, got and expected, keep the serial log and send it together with the whole `reports\` folder. |
+| `TIMEOUT` or `err=1` | The accelerator did not answer or there was a framing error. Press btnC and repeat. If it persists, send the log. |
+| LD2 on with no serial output | Run the co-simulation and the terminal again and send `reports\`. |
 
-Para qualquer FAIL, mande a pasta `reports\` (inclui `vivado_cosim.log`, `vivado_build.log`, `cosim_*.log` e `*.rpt`) e o texto do terminal serial.
+For any FAIL, send the `reports\` folder (it includes `vivado_cosim.log`, `vivado_build.log`, `cosim_*.log` and `*.rpt`) and the serial terminal text.
 
-## 5. Arquitetura
+## 5. Architecture
 
 ```
 100 MHz (W5) -> MMCM -> 50 MHz -----------------------------+
                                                             |
-NEORV32 rv32imc (IMEM 64 KiB ROM c/ firmware, DMEM 16 KiB)  |
-  UART0 -> RsTx/RsRx (A18/B18)       GPIO -> LEDs / chaves  |
+NEORV32 rv32imc (IMEM 64 KiB ROM w/ firmware, DMEM 16 KiB)  |
+  UART0 -> RsTx/RsRx (A18/B18)       GPIO -> LEDs / switches|
   SLINK TX ==AXI4-Stream 32b==> afib_axis_wrapper ---------+
   SLINK RX <==AXI4-Stream 32b== afib_axis_wrapper
-                                    |  serial 8 bits MSB-first (en/valid_in/data_in, busy/valid_out/pred_out)
+                                    |  8-bit serial, MSB first (en/valid_in/data_in, busy/valid_out/pred_out)
                                     v
-                          afib_target_top (núcleo do tape-out, inalterado; só os pesos são v18)
+                          afib_target_top (tape-out core, unchanged; only the weights are v18)
 ```
 
-- **s_axis:** 4 amostras INT8 por word (little endian), 375 words por janela, `tlast` no último.
-- **m_axis:** um word por janela: `[0]` pred, `[1]` erro de framing, `[31:8]` ciclos. `tlast = 1`.
-- **Clock gate do datapath:** um `BUFGCE`, via hook `AFIB_ICG_CELL` do próprio núcleo (`rtl/afib/afib_fpga_icg.v`). Os arquivos do núcleo não foram alterados.
-- **Divergência D3 (aprovada):** a SPEC §3.1 prevê o host lançando na borda de descida. Aqui o host é o wrapper, síncrono na borda de subida, com semântica por ciclo idêntica. O desvio fica só no wrapper; o núcleo é idêntico ao tape-out.
-- **50 MHz é limitação do protótipo em FPGA, não da SPEC do ASIC (10 MHz).** A 100 MHz o núcleo não fecha (WNS −1,82 ns). O caminho crítico é `gap_q` → mux de ativação → multiplicador 8×8 em LUT → somador 21 bits → `acc_q` (11,5 ns, 14 níveis lógicos). Medido fora de contexto com o latch comportamental, mas só o caminho de dados (11,46 ns) já passa do período de 10 ns: a limitação é intrínseca ao núcleo e não tem relação com o latch nem com o `BUFGCE`.
-- **Detalhes:** `reports/conformidade.md` e `reports/recursos.md`.
+- **s_axis:** 4 INT8 samples per word (little endian), 375 words per window, `tlast` on the last one.
+- **m_axis:** one word per window: `[0]` pred, `[1]` framing error, `[31:8]` cycles. `tlast = 1`.
+- **Datapath clock gate:** a `BUFGCE`, through the core's own `AFIB_ICG_CELL` hook (`rtl/afib/afib_fpga_icg.v`). The core files were not changed.
+- **Divergence D3 (approved):** SPEC §3.1 has the host launching on the falling edge. Here the host is the wrapper, synchronous on the rising edge, with identical per-cycle semantics. The deviation lives only in the wrapper; the core is identical to the tape-out.
+- **50 MHz is a limit of the FPGA prototype, not of the ASIC SPEC (10 MHz).** At 100 MHz the core does not close (WNS −1.82 ns). The critical path is `gap_q` → activation mux → 8×8 LUT multiplier → 21-bit adder → `acc_q` (11.5 ns, 14 logic levels). It was measured out of context with the behavioural latch, but the data path alone (11.46 ns) already exceeds the 10 ns period: the limit is intrinsic to the core and unrelated to the latch or the `BUFGCE`.
+- **Details:** `reports/conformidade.md` and `reports/recursos.md`.
 
-## 6. Conteúdo
+## 6. Contents
 
-| Pasta | Conteúdo |
+| Folder | Contents |
 |---|---|
-| `rtl/afib/` | Núcleo (cópia byte a byte do RTL de tape-out, mais `afib_params.svh` v18), `afib_axis_wrapper.sv`, `afib_axis_top.v` (top Verilog-2001 para IP), `afib_fpga_icg.v` |
-| `rtl/neorv32/` | NEORV32 v1.13.7.2 (`file_list.f` = ordem oficial de compilação, library `neorv32`) com a imagem `afib_cosim` |
-| `rtl/neorv32_ip/` | `neorv32_vivado_ip.vhd` e a ponte AXI, usados só pelo `build_bd.tcl` |
-| `rtl/soc_top.vhd` | Top do SoC: MMCM, reset, NEORV32 e acelerador ligados direto pelo AXIS |
-| `constraints/basys3.xdc` | Pinos conferidos com o Basys-3-Master.xdc da Digilent |
-| `scripts/` | `run_cosim.tcl`, `build.tcl` (non-project), `program.tcl`, `build_bd.tcl` (opcional) e `sources.tcl` (listas de arquivos) |
-| `sim/tb_soc.sv` | Testbench do SoC (clock, reset, straps de modo, decodificador UART, PASS/FAIL) |
-| `sim/tb_afib_axis.sv` | Referência: TB do wrapper usado localmente com VCS (gaps, backpressure, framing, decomposição de latência) |
-| `firmware/` | `main.c`, `Makefile`, `ecg_vectors.h`, `main.elf`, `neorv32_raw_exe.bin`, `main.asm`. Só referência: o servidor não recompila |
-| `reports/` | Conformidade, recursos, métricas, logs e relatórios das validações locais |
-| `MANIFEST.sha256` | sha256 de todos os arquivos do pacote |
+| `rtl/afib/` | Core (byte-for-byte copy of the tape-out RTL, plus the v18 `afib_params.svh`), `afib_axis_wrapper.sv`, `afib_axis_top.v` (Verilog-2001 top for IP packaging), `afib_fpga_icg.v` |
+| `rtl/neorv32/` | NEORV32 v1.13.7.2 (`file_list.f` = official compile order, library `neorv32`) with the `afib_cosim` image |
+| `rtl/neorv32_ip/` | `neorv32_vivado_ip.vhd` and the AXI bridge, used only by `build_bd.tcl` |
+| `rtl/soc_top.vhd` | SoC top: MMCM, reset, NEORV32 and accelerator wired directly through AXIS |
+| `constraints/basys3.xdc` | Pins checked against Digilent's Basys-3-Master.xdc |
+| `scripts/` | `run_cosim.tcl`, `build.tcl` (non-project), `program.tcl`, `build_bd.tcl` (optional) and `sources.tcl` (file lists) |
+| `sim/tb_soc.sv` | SoC testbench (clock, reset, mode straps, UART decoder, PASS/FAIL) |
+| `sim/tb_afib_axis.sv` | Reference: the wrapper TB used locally with VCS (gaps, backpressure, framing, latency decomposition) |
+| `firmware/` | `main.c`, `Makefile`, `ecg_vectors.h`, `main.elf`, `neorv32_raw_exe.bin`, `main.asm`. Reference only: the Windows flow does not recompile |
+| `reports/` | Conformance, resources, metrics, logs and reports of the local validations (in Portuguese) |
+| `MANIFEST.sha256` | sha256 of every file in the bundle |
 
-### Caminho opcional: block design
+### Optional path: block design
 
-`scripts\build_bd.tcl` empacota o `afib_axis_top` e o NEORV32 como IP e monta o BD `soc_bd`: clk_wiz, proc_sys_reset, NEORV32 `s0_axis` → afib `s_axis` e afib `m_axis` → NEORV32 `s1_axis`. Depois valida o BD e gera o wrapper. Abra `build\bd\bd.xpr` na GUI para ver as conexões. Esse caminho **não** é o de validação e não gera bitstream. Localmente, o BD foi validado e sintetizado.
+`scripts\build_bd.tcl` packages `afib_axis_top` and NEORV32 as IP and builds the `soc_bd` BD: clk_wiz, proc_sys_reset, NEORV32 `s0_axis` → afib `s_axis` and afib `m_axis` → NEORV32 `s1_axis`. It then validates the BD and generates the wrapper. Open `build\bd\bd.xpr` in the GUI to see the connections. This path is **not** the validation path and does not produce a bitstream. Locally, the BD was validated and synthesised.
 
-### Regerar o firmware (só no Linux, com o repositório NEORV32)
+### Regenerating the firmware (Linux only, with the NEORV32 repository)
 
 ```
 cd neorv32/sw/example/afib_cosim && make clean_all && make elf asm bin image
-cp neorv32_imem_image.vhd <pacote>/rtl/neorv32/
+cp neorv32_imem_image.vhd <bundle>/rtl/neorv32/
 ```
-Não use `make install`: ele sobrescreveria o `rtl/core` do repositório NEORV32. Os vetores vêm de `ml/af/target_hw/src/export_ecg_vectors.py`.
+Do not use `make install`: it would overwrite `rtl/core` of the NEORV32 repository. The vectors come from `ml/af/target_hw/src/export_ecg_vectors.py`.
