@@ -1,0 +1,8 @@
+0e63a0236276a48122a54a0858070aeb3a3f5d9f2aed69562ae1f1fd8df6d55a  hw/af/frontend/rtl/afib_pkg.sv
+b2fd0ab732d28e9caf7520f6df243c747f7555f90429869743164d572af96839  hw/af/frontend/rtl/afib_clock_gate.sv
+57790b514fcd0acf975073a0e1d54625b77f9dc23dfebeed0e2d0d52d2766144  hw/af/frontend/rtl/shift_reg.sv
+0a0adf2a89df96ad4516f6ecd4a4a0bb2864badb3441724f409ede283fd01929  hw/af/frontend/rtl/folded_mac.sv
+782f49fa2ff907aa57827024d60a7823784bb34fd843acba668b090f3ea0a5e9  hw/af/frontend/rtl/fsm.sv
+0481fffa88ae62f9d433cd749635439008757b45576eac059fdbc66bc875a22f  hw/af/frontend/rtl/out_reg.sv
+14aa5ddf37dcba9027a139615c7dd63413fb3d1484a53bb164b631b65d2f272a  hw/af/frontend/rtl/afib_target_top.sv
+798fb3188a2207b0067e9a2d0eb25b5ab8bf069392a9193322f05f0e936157a9  hw/af/frontend/rtl/afib_params.svh
