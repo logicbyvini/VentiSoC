@@ -1,0 +1,21 @@
+# fpga_full_split_metrics.py: placa Basys 3, AF v18 (4EBF3FF6), teste inter-paciente completo
+# arquivos (sha256):
+#   927c6b8bf6925bf07f16a145919e4996208fe5a635521abb151ff30c0fe1c11c  sw/af_v18_stream/results/full_04048.csv
+#   1dd9c2567a12edbc95dbfb3ae4cc3fb8b363884772ada172054b5599d65724bf  sw/af_v18_stream/results/full_04746.csv
+#   2475912382ae10ce46a7cf39af794d6a8d3558de090f7069dc69327ab5a5b99e  sw/af_v18_stream/results/full_05121.csv
+#   904ba599d6466c901678a317edeb02a180b3b084cbc1775632ec4633eb8cf17d  sw/af_v18_stream/results/full_06995.csv
+#   d467318dc69e76f8deda76c2202702471b7d7b0806bb33fe1f469c9c261a3c68  sw/af_v18_stream/results/full_08219.csv
+
+janelas 6638 | status OK 6638 | mesma decisão (got == exp_pred) 6638 | ferr != 0: 0 | hw_cycles != 242419: 0
+
+paciente  janelas    TP    FN    TN    FP     Sens     Spec   G-Mean      Acc
+   04048     1007     7     0   947    53  100.00%   94.70%   97.31%   94.74%
+   04746     1463   773     6   684     0   99.23%  100.00%   99.61%   99.59%
+   05121     1428   744   164   502    18   81.94%   96.54%   88.94%   87.25%
+   06995     1464   689     0   268   507  100.00%   34.58%   58.81%   65.37%
+   08219     1276   262    14   985    15   94.93%   98.50%   96.70%   97.73%
+   total     6638  2475   184  3386   593   93.08%   85.10%   89.00%   88.29%
+
+conferência SPEC (af_spec.tex, Classification Metrics, coluna INT8): CONFERE
+conferência ml_spec (export_v18.log + af_int8_v18_metricas.txt): CONFERE
+RESULTADO: CONFERE
