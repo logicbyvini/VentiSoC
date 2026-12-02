@@ -20,8 +20,8 @@
 % ==========================================
 % Document variables
 % ==========================================
-\newcommand{\specrevision}{1.0}
-\newcommand{\specdate}{November 28, 2026}
+\newcommand{\specrevision}{1.1}
+\newcommand{\specdate}{December 2, 2026}
 \newcommand{\specstatus}{Released (board run closed)}
 \newcommand{\specname}{AFIB\_FPGA\_SW}
 \newcommand{\refspec}{AFIB\_ASIC\_MICRO\_SPEC Rev.~1.6}
@@ -108,8 +108,12 @@ version (v17, v17b) and no VF design was run on the FPGA.}}
     \toprule
     \textbf{Rev.} & \textbf{Date} & \textbf{Description} \\
     \midrule
-    1.0 & \specdate & First release. Consolidates the \file{sw/af\_v18} bundle (2026-11-21: co-simulation and build), the
+    1.0 & November 28, 2026 & First release. Consolidates the \file{sw/af\_v18} bundle (2026-11-21: co-simulation and build), the
     board bring-up and the \file{sw/af\_v18\_stream} board run of the full internal test split (2026-11-28). \\
+    1.1 & \specdate & Board self-test log renamed \file{board\_selftest\_uart\_manual.txt}; window-1 \emph{expected} discrepancy closed as not
+    reproduced, cause not determined (Section~\ref{sec:selftest}). ``Bit-exact'' on the board replaced by ``same decision'': the host compares
+    only \sig{pred} (Section~\ref{sec:board}). Latency: the 4.85\,ms of the demo is a constant; 242\,419 cycles are the measured value
+    (Section~\ref{sec:lat}). CSV provenance and the metrics script \file{fpga\_full\_split\_metrics.py} added. \\
     \bottomrule
 \end{tabularx}
 
@@ -136,7 +140,7 @@ This report covers the software and FPGA side of VentiSoC for the atrial fibrill
     \item the SoC built around the tape-out accelerator \texttt{afib\_target\_top} on a Digilent Basys 3;
     \item the NEORV32 firmware (self-test and stream mode), the PC host tool and the test-vector export;
     \item the methodology, that is the verification ladder from RTL simulation to the board, with its pass criterion;
-    \item the results (resources, timing, latency, bit-exactness on the full test split) and the open divergences and limitations.
+    \item the results (resources, timing, latency, decision equality on the full test split) and the open divergences and limitations.
 \end{itemize}
 The accelerator micro-architecture is specified in \refspec{} (\file{doc/hw\_docs/spec\_af/af\_spec.tex}); its verification plan
 is \file{doc/hw\_docs/vplan\_af/af\_vplan.tex} and its ASIC implementation is \file{doc/hw\_docs/backend\_af/af\_backend.tex}.
@@ -155,7 +159,7 @@ These rules held during the whole FPGA work and explain several choices below.
     \item \textbf{The tape-out RTL is read-only.} The core files are copied byte for byte; the tape-out tree was hashed before and after the bundle work (empty diff), and the core is checked
           again against \file{doc/hw\_docs/rtl\_tapeout\_v18.sha256}.
           FPGA-specific behaviour enters only through existing hooks (\sig{AFIB\_ICG\_CELL}) or outside the core (wrapper, SoC top).
-    \item \textbf{Bit-exactness is the pass criterion.} Every hardware decision must equal the bit-true INT8 model
+    \item \textbf{Decision equality is the pass criterion.} Every hardware decision must equal the decision of the bit-true INT8 model
           (\file{ml/af/target\_hw/src/afib\_golden.py}). Clinical accuracy is reported, but is not the criterion: the model's own errors
           must be reproduced.
     \item \textbf{Bundles are frozen.} New behaviour goes into a new folder (\file{af\_v18\_stream} extends \file{af\_v18}) or into optional
@@ -364,7 +368,7 @@ the evidence for steps 0--6 is in \file{sw/af\_v18/reports/local\_logs/} and \fi
     6 & Latency decomposition (simulation-only counters) & core 240\,920 + wrapper 1\,499 = 242\,419 cycles (D6, resolved) \\
     7 & Board bring-up (blinky) & PASS, 2026-11-28 \\
     8 & Board, firmware v2: 32-window self-test & \textbf{32/32 PASS}, clinical 28/32 (Section~\ref{sec:selftest}) \\
-    9 & Board, firmware v2: stream of the whole test split & \textbf{6\,638/6\,638 bit-exact}, 0 errors (Section~\ref{sec:board}) \\
+    9 & Board, firmware v2: stream of the whole test split & \textbf{6\,638/6\,638 same decision}, 0 errors (Section~\ref{sec:board}) \\
     \bottomrule
 \end{tabularx}
 
@@ -411,7 +415,12 @@ is mapped to LUTs, so no DSP is used. Timing at 50\,MHz: WNS $+6.841$\,ns, WHS $
 $\rightarrow$ \sig{acc\_q[20]}, 13.2\,ns.
 
 \subsection{Latency}
-The accelerator takes 242\,419 cycles per window, 4.85\,ms at 50\,MHz, against 25\,s of acquisition. The CPU-measured time per window
+\label{sec:lat}
+The wrapper measures 242\,419 cycles per window (\sig{m\_axis.tdata[31:8]}), 4.848\,ms at 50\,MHz, against 25\,s of acquisition.
+The ``4.85\,ms'' shown by the live demo is not a measurement: \file{afib\_live.py:275} prints the constant \sig{EXPECTED\_HW\_CYCLES}~/~50e3,
+with \sig{EXPECTED\_HW\_CYCLES}~=~242\,419 (\texttt{:34}); the measured value is only checked against it (\texttt{:258}). The core alone takes
+240\,920 cycles (4.818\,ms); the 240\,922 of the GLS are the same plus 2 cycles of the GLS host counting convention. At the ASIC clock
+(10\,MHz) the core takes 24.09\,ms. The CPU-measured time per window
 (\sig{mcycle}, sending and waiting included) is 242\,561 cycles on the board. The schedule does not depend on the data: all 6\,638 board
 windows report the same \sig{hw\_cycles}. The core part, 240\,920 cycles, is exactly the budget of the SPEC since Rev.~1.4
 (flush 2/2/2); the other 1\,499 cycles are the wrapper's one IDLE cycle per sample, a consequence of the approved divergence D3.
@@ -420,22 +429,35 @@ See D6 in Section~\ref{sec:div}.
 \subsection{Board self-test}
 \label{sec:selftest}
 At reset the v2 firmware ran the 32-window self-test on the board before entering stream mode. The terminal output is in
-\file{sw/af\_v18\_stream/results/board\_selftest\_uart.txt}: first line \texttt{afib\_cosim mode: HARDWARE (SYSINFO sim=0, switches ignored)},
+\file{sw/af\_v18\_stream/results/board\_selftest\_uart\_manual.txt} (copied by hand from the terminal, unedited): first line \texttt{afib\_cosim mode: HARDWARE (SYSINFO sim=0, switches ignored)},
 which confirms that the simulation-only logic of NEORV32 was removed by synthesis; then \texttt{windows 32, match 32, mismatch 0,
 framing/timeout errors 0}, \texttt{clinical (got vs label): 28/32}, \texttt{RESULT: PASS} and
 \texttt{HELLO afib\_stream v2 hash 4ebf3ff6 tag v18\_DualLead\_ApplesToApples selftest PASS}. The four clinical misses are the model's known
 errors (false positives on windows 1, 21, 31 of 06995, false negative on window 28 of 08219), reproduced as required. Every window reports
 \sig{hw\_cycles}~=~242\,419 and \sig{cpu\_cycles}~=~242\,561.
 
-The log is a verbatim copy of the terminal. In its line for window 1 the \emph{expected} field reads 0, while \file{ecg\_vectors.h} has
-\sig{exp\_pred}~=~1 for that window. The same line shows logit $+1577$, \sig{got}~=~1 and status \texttt{OK}, which the firmware can only print
-when \sig{got} equals the expected value, and the summary (32 matches, 28/32 clinical) also requires 1; the co-simulation prints
-\texttt{1 06995 0 1 +1577}. This is a copy artefact of the log, not a board result. The other 31 lines match the vectors field by field.
+\textbf{Unexplained discrepancy in the \emph{expected} column of window 1.} The log reads 0, while the firmware image has
+\sig{exp\_pred}~=~1 for that window (\file{ecg\_vectors.h}; byte \texttt{0x01} at \sig{ecg\_meta}~+~\texttt{0x1D} in the v2 \file{main.elf}).
+The \texttt{OK} verdict is computed on the board from \sig{exp\_pred} in memory (\file{firmware/main.c:223},
+\texttt{pass = !timeout \&\& !ferr \&\& (got == m->exp\_pred)}) and does not depend on the printed field, which \file{main.c:228} prints
+afterwards from the same \sig{m->exp\_pred}. The other 31 lines match the vectors field by field. The log comes from firmware v2 (it ends with the
+stream-mode lines, and the bitstream was built from the v2 IMEM image, SHA-256 \texttt{a8db0dbf\ldots}). Firmware v1 prints the same columns in the
+same order (\file{sw/af\_v18/firmware/main.c:119}, commit \texttt{97beb52}; v2: \file{main.c:228}, commit \texttt{4b832c6}), so the firmware
+version does not explain the discrepancy. \textbf{Closed (2026-12-02):} raw capture not performed (board unavailable); not reproduced; cause not
+determined (isolated UART bit flip or transcription error). Note: the full evaluation (6\,638 windows, Section~\ref{sec:board}) came back over the
+same UART, without CRC on the board-to-PC lines, with 0 mismatches.
 
 \subsection{Board run of the full test split}
 \label{sec:board}
 On 2026-11-28 the v2 image was built with the unchanged \file{sw/af\_v18} scripts, programmed into a Basys 3 and driven by
-\file{afib\_live.py --no-plot --order as-is}, one run per patient. Every one of the 6\,638 windows returned \texttt{OK}.
+\file{afib\_live.py --no-plot --order as-is}, one run per patient. Every one of the 6\,638 windows returned \texttt{OK}. The host declares \texttt{OK} when the decision matches
+(\file{host/afib\_live.py:256}, \texttt{ok = (ferr == 0) and (pred == exp\_pred[k])}); it appends \texttt{\_HWCYC} to the status when
+\sig{hw\_cycles} differs from 242\,419 (\texttt{:258--259}). The logit is not compared: the expected logit is computed (\texttt{:229}) and logged, but
+the board does not return it (D5). The expected decision is computed on the host by \sig{afib\_golden.bit\_true\_forward}
+(\file{ml/af/target\_hw/src/afib\_golden.py:89}, \texttt{pred = acc\_fc >= 0} at \texttt{:140}) with the parameters of
+\file{sw/af\_v18/rtl/afib/afib\_params.svh} (\texttt{afib\_live.py:207}); the parameter hash must be \texttt{4EBF3FF6} in the file, after
+parsing (\texttt{:44--47}) and in the board's \texttt{HELLO} line (\texttt{:237}). The CSVs were written in \file{\textasciitilde/fpga\_runs/af\_v18/host/}
+on 2026-11-28 (17:03--17:16) and copied unchanged; \file{doc/ml\_spec/scripts/fpga\_full\_split\_metrics.py} recomputes the tables below.
 
 \spectabletitle{Board results per patient (\file{sw/af\_v18\_stream/results/full\_<patient>.csv})}{tab:board}
 \begin{tabularx}{\textwidth}{l R R R R R R R R}
@@ -458,7 +480,7 @@ On 2026-11-28 the v2 image was built with the unchanged \file{sw/af\_v18} script
     \toprule
     \textbf{Metric} & \textbf{FPGA board} & \textbf{INT8 bit-true model} \\
     \midrule
-    Bit-exact decisions & 6\,638 / 6\,638 & -- \\
+    Same decision as the INT8 model & 6\,638 / 6\,638 & -- \\
     Sensitivity (AF) & 93.08\,\% & 93.08\,\% \\
     Specificity & 85.10\,\% & 85.10\,\% \\
     G-Mean & \textbf{89.00\,\%} & \textbf{89.00\,\%} \\
@@ -468,7 +490,7 @@ On 2026-11-28 the v2 image was built with the unchanged \file{sw/af\_v18} script
 \end{tabularx}
 
 \medskip
-The board reproduces the INT8 model exactly, so its clinical numbers are the model's. Patient 06995 alone holds 507 of the 593 false positives
+The board reproduces every decision of the INT8 model, so its clinical numbers are the model's. Patient 06995 alone holds 507 of the 593 false positives
 (85\,\%), with a specificity of 34.58\,\%; this is a known limitation of the model (sinus tachycardia read as AF), not of the hardware.
 
 % ==========================================
@@ -568,7 +590,7 @@ sha256sum -c doc/hw_docs/rtl_tapeout_v18.sha256       # from the repository root
     Latency decomposition & \file{sw/af\_v18/reports/divergencia\_latencia.md}, \file{local\_logs/phase6\_*.log} \\
     Resources, timing & \file{sw/af\_v18/reports/recursos.md}, \file{local\_build/*.rpt} \\
     Verification ladder 0--6 & \file{sw/af\_v18/reports/README\_reports.md}, \file{local\_logs/} \\
-    Board self-test, 32 windows & \file{sw/af\_v18\_stream/results/board\_selftest\_uart.txt} \\
+    Board self-test, 32 windows & \file{sw/af\_v18\_stream/results/board\_selftest\_uart\_manual.txt} \\
     Board, 6\,638 windows & \file{sw/af\_v18\_stream/results/full\_*.csv} \\
     INT8 reference metrics & \file{doc/ml\_spec/evidencias/export\_v18.log} (G-Mean, Se, Sp), \file{doc/ml\_spec/dados/af\_int8\_v18\_metricas.txt} (accuracy, TP/FP/TN/FN) \\
     \bottomrule

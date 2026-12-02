@@ -51,7 +51,7 @@ State of the repository on 2026-11-28 (branch `fpga-af-v18`).
 | AF model `v18_DualLead_ApplesToApples` | ✅ Official | INT8 G-Mean **89.00 %**, Se 93.08 %, Sp 85.10 % (internal test, consulted during selection: optimistic) | [`export_v18.log`](doc/ml_spec/evidencias/export_v18.log) |
 | AF tape-out RTL + UVM | ✅ v18 | **57/57 PASS** (19 tests × 3 seeds); raw functional coverage **95.25 %** | [`evidencias/regress_v18/`](doc/ml_spec/evidencias/regress_v18/) |
 | AF back end (Synopsys, Nangate45) | ✅ v18 | Formality 945/945; post-route GLS 48/48; **8 580.91 µm²**; **4.61 µJ / inference** | [`README_v18.md`](hw/af/backend_v18/README_v18.md), [`af_backend.pdf`](doc/hw_docs/backend_af/build/af_backend.pdf) |
-| AF FPGA prototype (Basys 3 + NEORV32) | ✅ Run on the board | **6 638 / 6 638 test windows bit-exact on the board** (G-Mean 89.00 %, = INT8 model); 50 MHz, WNS +6.841 ns | [`af_v18_stream/`](sw/af_v18_stream/README.md), [`af_fpga.pdf`](doc/sw_docs/fpga_af/build/af_fpga.pdf) |
+| AF FPGA prototype (Basys 3 + NEORV32) | ✅ Run on the board | **6 638 / 6 638 test windows with the same decision as the INT8 model on the board** (G-Mean 89.00 %); 50 MHz, WNS +6.841 ns | [`af_v18_stream/`](sw/af_v18_stream/README.md), [`af_fpga.pdf`](doc/sw_docs/fpga_af/build/af_fpga.pdf) |
 | AF external test (LTAFDB / NSRDB) | ⏳ Pending | Single evaluation of the frozen v18, still to be run | [`lacunas.md`](doc/ml_spec/lacunas.md) |
 | VF baselines, revalidated labels | ✅ Done | Strict split, corrected labels: accuracy 0.906 ± 0.006, VT/VF recall 0.862 ± 0.011 (5 seeds) | [`ml/vf/baseline_rotulos/`](ml/vf/baseline_rotulos/PROTOCOLO.md) |
 | VF `target_hw_v2` (pre-registered retraining) | 🟡 Test opened once | Pruned 6/12/19 model, FP32: S 0.9765, Se 0.9628, Sp 0.9904; not yet in chapter 7 | [`teste_resumo.txt`](ml/vf/target_hw_v2/results/fase4/teste_resumo.txt) |
@@ -198,7 +198,7 @@ Limits of these numbers:
 | Build | BUILD PASS, WNS +6.841 ns, WHS +0.055 ns |
 | Latency per window | 242 419 cycles = 240 920 (core) + 1 499 (wrapper, approved divergence D3) |
 | Tape-out RTL integrity | sha256 manifest diff empty, 1 542 files ([`tapeout_integrity/`](sw/af_v18/reports/tapeout_integrity/)) |
-| Board run (2026-11-28) | Self-test 32/32 PASS ([log](sw/af_v18_stream/results/board_selftest_uart.txt)); **6 638 / 6 638 windows bit-exact** with the INT8 model, 0 errors; Se 93.08 %, Sp 85.10 %, G-Mean 89.00 %, identical to the INT8 export; `hw_cycles` 242 419 on every window ([`results/`](sw/af_v18_stream/results/)) |
+| Board run (2026-11-28) | Self-test 32/32 PASS ([log](sw/af_v18_stream/results/board_selftest_uart_manual.txt)); **6 638 / 6 638 windows with the same decision** as the bit-true INT8 model (the board returns only the decision), 0 errors; Se 93.08 %, Sp 85.10 %, G-Mean 89.00 %, identical to the INT8 export; `hw_cycles` 242 419 on every window ([`results/`](sw/af_v18_stream/results/)) |
 
 > [!NOTE]
 > The bundle documents (`README.md`, `divergencia_latencia.md`) predate spec rev. 1.4 and still compare the latency to 239 925 cycles, calling the gap divergence "D6, open" (the bundle's own numbering). Spec rev. 1.4 aligned the specification to the RTL flush (2/2/2, 240 920 cycles), which resolved it (D5 in [`divergencias_tcc.md`](doc/ml_spec/divergencias_tcc.md)).
@@ -262,7 +262,7 @@ Legacy reported metrics (accuracy 0.8765, VF sensitivity 0.9864) are in [`perfor
 | AF microarchitecture spec (`AFIB_ASIC_MICRO`) | Interface, protocol, FSM, quantization, cycle budget, back end §11 | 1.6 | [`af_spec.tex`](doc/hw_docs/spec_af/af_spec.tex) · [PDF](doc/hw_docs/spec_af/build/af_spec.pdf) |
 | AF verification plan | UVM architecture, checkpoints CP0–CP9, coverage | 2.0 | [`af_vplan.tex`](doc/hw_docs/vplan_af/af_vplan.tex) · [PDF](doc/hw_docs/vplan_af/build/af_vplan.pdf) |
 | AF back-end report (`AFIB_ASIC_BACKEND`) | Scripts, v18 signoff, v17/v18 comparison, bring-up issues BE-01..BE-19 | 2.0 | [`af_backend.tex`](doc/hw_docs/backend_af/af_backend.tex) · [PDF](doc/hw_docs/backend_af/build/af_backend.pdf) |
-| AF FPGA and software report (`AFIB_FPGA_SW`) | SoC, firmware, stream protocol, host, methodology, board results, divergences | 1.0 | [`af_fpga.tex`](doc/sw_docs/fpga_af/af_fpga.tex) · [PDF](doc/sw_docs/fpga_af/build/af_fpga.pdf) |
+| AF FPGA and software report (`AFIB_FPGA_SW`) | SoC, firmware, stream protocol, host, methodology, board results, divergences | 1.1 | [`af_fpga.tex`](doc/sw_docs/fpga_af/af_fpga.tex) · [PDF](doc/sw_docs/fpga_af/build/af_fpga.pdf) |
 | AF FPGA bundles | Windows/Vivado step-by-step, evidence, conformance | — | [`sw/README.md`](sw/README.md) |
 | AF training RCAs | v1 → v04 root causes, metrics per tag | — | [`af_training_rca/`](doc/ml_docs/af_training_rca/README.md) |
 | VF testplan (legacy) | Functional spec of the legacy VF RTL | — | [`TESTPLAN_AND_SPECS.md`](doc/hw_docs/spec_vf/TESTPLAN_AND_SPECS.md) |
@@ -382,7 +382,7 @@ The v2 test evaluation (`src/avalia_teste.py`) has already run and **refuses to 
 │   │   ├── backend_af/             # AF back-end report, rev. 2.0 (+ frozen v17)
 │   │   └── spec_vf/                # Legacy VF testplan
 │   ├── ml_docs/af_training_rca/    # AF training RCAs and per-tag metrics
-│   ├── sw_docs/fpga_af/            # AF FPGA prototype and software report, rev. 1.0
+│   ├── sw_docs/fpga_af/            # AF FPGA prototype and software report, rev. 1.1
 │   ├── dv_docs/root_cause_analysis/# VF verification RCAs
 │   └── architecture.md
 │
