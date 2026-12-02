@@ -6,7 +6,7 @@
 
 **Version emulated on the FPGA:** AF **v18** (`v18_DualLead_ApplesToApples`, hash `4EBF3FF6`). The core RTL is
 byte-for-byte the v18 tape-out RTL (`doc/hw_docs/rtl_tapeout_v18.sha256`). On 2026-11-28 the board ran the full
-internal test split, and 6 638 of 6 638 windows gave the same decision as the bit-true INT8 model (G-Mean 89.00 %).
+internal test split, and 6 638 of 6 638 windows gave the same decision as the bit-true INT8 model (G-Mean 89.00 %). Handoff of this front (Portuguese): [`HANDOFF_fpga_af.md`](HANDOFF_fpga_af.md).
 
 Build: `cd fpga_af && ./compile.sh` (pdflatex, two passes; `./compile.sh clean` removes `build/`). Only the PDF in
 `build/` is versioned.

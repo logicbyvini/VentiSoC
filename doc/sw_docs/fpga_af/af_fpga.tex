@@ -290,7 +290,7 @@ The firmware sources are built in a NEORV32 checkout (\file{neorv32/sw/example/a
 For each of the 32 windows of \file{ecg\_vectors.h} the firmware streams 375 words through SLINK TX, reads the result word from SLINK RX,
 compares \sig{pred} with the expected INT8 decision and prints one line on UART0. A summary ends with \texttt{RESULT: PASS} or \texttt{FAIL}.
 The 32 windows come from the five test patients and include the model's known errors: windows 1, 21 and 31 of 06995 are false
-positives (sinus tachycardia), window 28 of 08219 is a false negative. Size: 53\,860\,B of 64\,KiB IMEM (82\,\%), 260\,B of \sig{.bss}.
+positives, window 28 of 08219 is a false negative. Size: 53\,860\,B of 64\,KiB IMEM (82\,\%), 260\,B of \sig{.bss}.
 
 \paragraph{Simulation or hardware.} The firmware reads bit \sig{SOC[31]} of the NEORV32 SYSINFO register, which is 1 only in a simulator.
 In simulation it reads GPIO ``straps'' set by the testbench to pick a mode; on hardware it ignores the switches and always runs the
@@ -491,7 +491,9 @@ on 2026-11-28 (17:03--17:16) and copied unchanged; \file{doc/ml\_spec/scripts/fp
 
 \medskip
 The board reproduces every decision of the INT8 model, so its clinical numbers are the model's. Patient 06995 alone holds 507 of the 593 false positives
-(85\,\%), with a specificity of 34.58\,\%; this is a known limitation of the model (sinus tachycardia read as AF), not of the hardware.
+(85\,\%), with a specificity of 34.58\,\% and a sensitivity of 100\,\%; this is a limitation of the model, not of the hardware. Its cause was not
+measured: the ``sinus tachycardia'' label once given to 06995 is not confirmed by the reference annotation (median normal heart rate 84\,bpm;
+\file{doc/ml\_spec/capitulos/05\_fa\_iteracoes.tex}, l.~183 and 406).
 
 % ==========================================
 % 6. DIVERGENCES

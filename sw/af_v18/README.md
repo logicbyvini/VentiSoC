@@ -75,7 +75,7 @@ clinical (got vs label): 28/32
 RESULT: PASS
 ```
 
-The PASS criterion is **hardware decision = decision of the bit-true INT8 model** (32/32), not clinical accuracy; the board returns only the decision, not the logit. The `clinical` line (28/32 = 87.5 %) only reports the hits against the medical label. The model's own errors must be reproduced as well: windows 1, 21 and 31 of 06995 are known false positives (sinus tachycardia), and window 28 of 08219 is a false negative.
+The PASS criterion is **hardware decision = decision of the bit-true INT8 model** (32/32), not clinical accuracy; the board returns only the decision, not the logit. The `clinical` line (28/32 = 87.5 %) only reports the hits against the medical label. The model's own errors must be reproduced as well: windows 1, 21 and 31 of 06995 are known false positives (cause not measured; the "sinus tachycardia" label is not confirmed by the reference annotation, see `doc/ml_spec/capitulos/05_fa_iteracoes.tex`), and window 28 of 08219 is a false negative.
 
 Window lines 0 to 3 above came out exactly like this in the local co-simulation (`reports/local_logs/`); there the first line says `SIMULATION/...`. `run_all.bat` writes yours to `reports/cosim_uart0_<mode>.log`.
 
