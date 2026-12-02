@@ -7,7 +7,7 @@ needed: the firmware is already embedded in the IMEM (`rtl/neorv32/neorv32_imem_
 - **Model:** `v18_DualLead_ApplesToApples`, parameter hash `4EBF3FF6`, bit-true INT8 with a test G-Mean of 89.00 %.
 - **Board:** Digilent Basys 3 (xc7a35tcpg236-1), 100 MHz oscillator, SoC at **50 MHz** (MMCM).
 - **Vivado:** validated **only with 2023.2** (Linux, local). **Older versions were not tested.** The scripts only use commands that exist from 2020.2 to 2024.x, but that comes from static review, not from a run.
-- **Board run (2026-11-28):** this SoC, built with these scripts but with the v2 image of [`../af_v18_stream/`](../af_v18_stream/README.md) (self-test + stream mode), was run on a Basys 3 (self-test 32/32 PASS, log in `../af_v18_stream/results/board_selftest_uart.txt`). The whole internal test split (6 638 windows) came back bit-exact with the INT8 model. Full write-up: [`doc/sw_docs/fpga_af/`](../../doc/sw_docs/fpga_af/build/af_fpga.pdf).
+- **Board run (2026-11-28):** this SoC, built with these scripts but with the v2 image of [`../af_v18_stream/`](../af_v18_stream/README.md) (self-test + stream mode), was run on a Basys 3 (self-test 32/32 PASS, log in `../af_v18_stream/results/board_selftest_uart_manual.txt`). On the whole internal test split (6 638 windows) the board gave the same decision as the bit-true INT8 model. Full write-up: [`doc/sw_docs/fpga_af/`](../../doc/sw_docs/fpga_af/build/af_fpga.pdf).
 
 ## 1. Step by step on Windows
 
@@ -49,7 +49,7 @@ vivado -mode batch -source scripts\build_bd.tcl               & rem optional: bl
 ## 2. Expected output on the board (115200 baud)
 
 The columns are: `id patient label expected logit_expected got framing_error hw_cycles cpu_cycles status`.
-- `expected` and `logit` come from the bit-exact INT8 model.
+- `expected` and `logit` come from the bit-true INT8 model (the logit is the expected one; the board does not return it).
 - `got` is the `pred` read from the accelerator.
 - `hw_cycles` is measured by the wrapper and is always 242419 (the core schedule does not depend on the data).
 - `cpu_cycles` is the `mcycle` measured by the CPU, including sending and waiting. The values below are approximate.
@@ -75,7 +75,7 @@ clinical (got vs label): 28/32
 RESULT: PASS
 ```
 
-The PASS criterion is **hardware = bit-exact INT8 model** (32/32), not clinical accuracy. The `clinical` line (28/32 = 87.5 %) only reports the hits against the medical label. The model's own errors must be reproduced as well: windows 1, 21 and 31 of 06995 are known false positives (sinus tachycardia), and window 28 of 08219 is a false negative.
+The PASS criterion is **hardware decision = decision of the bit-true INT8 model** (32/32), not clinical accuracy; the board returns only the decision, not the logit. The `clinical` line (28/32 = 87.5 %) only reports the hits against the medical label. The model's own errors must be reproduced as well: windows 1, 21 and 31 of 06995 are known false positives (cause not measured; the "sinus tachycardia" label is not confirmed by the reference annotation, see `doc/ml_spec/capitulos/05_fa_iteracoes.tex`), and window 28 of 08219 is a false negative.
 
 Window lines 0 to 3 above came out exactly like this in the local co-simulation (`reports/local_logs/`); there the first line says `SIMULATION/...`. `run_all.bat` writes yours to `reports/cosim_uart0_<mode>.log`.
 
