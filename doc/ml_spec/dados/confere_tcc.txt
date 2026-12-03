@@ -1,0 +1,50 @@
+# confere_tcc.py v0 sobre lopes_sistema_fpga_analise_ecg_desfibrilacao.tex (11 arquivos, 1093 linhas sem comentários e sem listagens)
+# valores das fontes: gm_fp32=89.07, gm_int8=89.00, jan_teste=6638, mesma_dec=6638, cic_placa=242419, jan_gls=48, jan_fw=32, jan_dist=77, cic_nucleo=240920, cic_gls=240922, cob_bruta=95.25, testes=57, lat_placa_ms=4.848
+
+A. Proibições (mapa do TCC2, seção 5)
+  FALHA [A] número do TCC1 invalidado (89,90): pretextuais/resumo.tex:7: Na etapa de avaliação em \textit{software}, o modelo obteve acurácia global de 89,90\%, sensibilidade de 91,34\% na detecção de FV e especificidade de 85,76\%.
+  FALHA [A] número do TCC1 invalidado (91,34): pretextuais/resumo.tex:7: Na etapa de avaliação em \textit{software}, o modelo obteve acurácia global de 89,90\%, sensibilidade de 91,34\% na detecção de FV e especificidade de 85,76\%.
+  FALHA [A] número do TCC1 invalidado (85,76): pretextuais/resumo.tex:7: Na etapa de avaliação em \textit{software}, o modelo obteve acurácia global de 89,90\%, sensibilidade de 91,34\% na detecção de FV e especificidade de 85,76\%.
+  FALHA [A] número do TCC1 invalidado (2,836): pretextuais/resumo.tex:7: A partir da adoção de quantização em precisão mista (\verb|ap_fixed<16,6>| e \verb|ap_fixed<18,8>|) e da aplicação de um fator de reúso igual a 176, o consumo d
+  FALHA [A] RF 176 do TCC1: pretextuais/resumo.tex:7: A partir da adoção de quantização em precisão mista (\verb|ap_fixed<16,6>| e \verb|ap_fixed<18,8>|) e da aplicação de um fator de reúso igual a 176, o consumo d
+  FALHA [A] 168 % de BRAM do TCC1: pretextuais/resumo.tex:7: Embora o consumo de blocos de memória (BRAM) tenha excedido a capacidade física da plataforma (168\%), apontando para a necessidade de otimizações posteriores, 
+  FALHA [A] Phukan 1,94 ms: capitulos/01_intro.tex:8: No entanto, embora os autores tenham alcançado uma latência de 1,94 ms, a complexidade do algoritmo exigiu a utilização de um Raspberry Pi 4 operando a 1,5 GHz,
+  FALHA [A] Phukan 78,26 mA: capitulos/01_intro.tex:8: No entanto, embora os autores tenham alcançado uma latência de 1,94 ms, a complexidade do algoritmo exigiu a utilização de um Raspberry Pi 4 operando a 1,5 GHz,
+  FALHA [A] PYNQ-Z2 como plataforma implementada (só alvo da FV): capitulos/01_intro.tex:10: Modelos como a PYNQ-Z2(Zynq-7020), por exemplo, mostram-se aderentes a esse tipo de projeto \cite{vidhya2025energy, robert2025deployable}.
+  FALHA [A] PYNQ-Z2 como plataforma implementada (só alvo da FV): capitulos/01_intro.tex:25: Consequentemente, o núcleo central do projeto, correspondente ao acelerador de inferência da rede neural para detecção da arritmia, será executado integralmente
+  FALHA [A] PYNQ-Z2 como plataforma implementada (só alvo da FV): capitulos/02_fundamentacao.tex:128: Na família Zynq-7000 da Xilinx (como é o caso da plataforma Pynq), o AXI atua como a interface nativa de comunicação entre o Sistema de Processamento (PS), que 
+  FALHA [A] 'anotações clínicas precisas': capitulos/03_metodologia.tex:10: A escolha dessas bases justifica-se pela presença de anotações clínicas precisas correspondentes aos episódios de fibrilação ventricular (FV).
+  FALHA [A] PYNQ-Z2 como plataforma implementada (só alvo da FV): capitulos/03_metodologia.tex:146: \caption{Arquitetura de co-projeto de \textit{hardware/software} utilizando o SoC Zynq-7020 (Pynq-Z2).
+  FALHA [A] número do TCC1 invalidado (89,90): capitulos/04_resultados.tex:14: Acurácia Global & 89,90
+  FALHA [A] número do TCC1 invalidado (91,34): capitulos/04_resultados.tex:15: Sensibilidade (Recall) -- FV & 91,34
+  FALHA [A] número do TCC1 invalidado (91,34): capitulos/04_resultados.tex:16: Precisão -- FV & 91,34
+  FALHA [A] número do TCC1 invalidado (85,76): capitulos/04_resultados.tex:17: Especificidade -- Ritmo Normal & 85,76
+  FALHA [A] RF 176 do TCC1: capitulos/04_resultados.tex:64: Ainda nessa Tabela, visando avaliar diferentes cenários, foram adotadas duas estratégias de compilação, uma com fator de reuso unitário (totalmente paralelizada
+  FALHA [A] número do TCC1 invalidado (2,836): capitulos/04_resultados.tex:66: Por outro lado, com a segunda estratégia, embora a latência tenha aumentado para 2,836 ms, o consumo de DSP48E foi reduzido para um pouco mais da metade da capa
+  FALHA [A] RF 176 do TCC1: capitulos/04_resultados.tex:78: & & \textbf{(Reúso = 1)} & \textbf{(Reúso = 176)}
+  FALHA [A] 168 % de BRAM do TCC1: capitulos/04_resultados.tex:83: Memória em Bloco (BRAM\_18K) & 280 & 1.712 (611\%) & 472 (168\%)
+  FALHA [A] número do TCC1 invalidado (2,836): capitulos/04_resultados.tex:90: Latência Absoluta & -- & 0,210 ms & 2,836 ms
+  FALHA [A] número do TCC1 invalidado (89,90): capitulos/05_conclusao.tex:6: Nessa etapa, o modelo ultraleve desenvolvido alcançou resultados promissores, registrando uma acurácia global de 89,90\% e uma sensibilidade de 91,34\% para a c
+  FALHA [A] número do TCC1 invalidado (91,34): capitulos/05_conclusao.tex:6: Nessa etapa, o modelo ultraleve desenvolvido alcançou resultados promissores, registrando uma acurácia global de 89,90\% e uma sensibilidade de 91,34\% para a c
+  FALHA [A] número do TCC1 invalidado (85,76): capitulos/05_conclusao.tex:6: Além disso, a especificidade de 85,76\% comprovou a capacidade da rede em reconhecer o ritmo sinusal normal, o que foi crítico para a minimização de falsos posi
+  FALHA [A] número do TCC1 invalidado (2,836): capitulos/05_conclusao.tex:8: Em contrapartida, a redução da paralelização através de um fator de reúso igual a 176 reduziu drasticamente o consumo de DSPs para 51\%, resultando em uma latên
+  FALHA [A] RF 176 do TCC1: capitulos/05_conclusao.tex:8: Em contrapartida, a redução da paralelização através de um fator de reúso igual a 176 reduziu drasticamente o consumo de DSPs para 51\%, resultando em uma latên
+
+B. Pares número <-> contexto (mesma frase ou linha de tabela)
+  OK    G-Mean FP32 89.07: 0 ocorrência(s)
+  OK    G-Mean INT8 89.00: 0 ocorrência(s)
+  OK    ciclos do núcleo 240920: 0 ocorrência(s)
+  OK    ciclos medidos na placa 242419: 0 ocorrência(s)
+  OK    ciclos medidos no GLS 240922: 0 ocorrência(s)
+  OK    latência medida 4.848 ms: 0 ocorrência(s)
+  OK    cobertura bruta 95.25: 0 ocorrência(s)
+  OK    6638 janelas de teste: 0 ocorrência(s)
+  OK    6638/6638 mesma decisão: 0 ocorrência(s)
+  OK    48/48 janelas do GLS/RTL: 0 ocorrência(s)
+  OK    32/32 janelas do firmware: 0 ocorrência(s)
+  OK    57/57 regressão: 0 ocorrência(s)
+
+C. Avisos (não falham)
+  OK    separador de milhar: {'.': 12}
+
+RESULTADO: 27 FALHA(S)
