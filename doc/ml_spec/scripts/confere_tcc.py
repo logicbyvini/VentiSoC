@@ -152,7 +152,8 @@ PROIBIDO = [
       for x in ("88,43", "95,94", "81,50", "97,08", "89,13", "69,43", "69,37")],
     ("cobertura com waivers do v17/v18 (95,9x)", ANTES + "95" + P + "97" + r"(?!\d)", None),
     ("cobertura do v17 (99,1x)", ANTES + "99" + P + "17" + r"(?!\d)", None),
-    ("taquicardia/taquicárdico (06995)", r"taquic[aá]rd", None),
+    # "taquicardia ventricular" (TV) é termo da FV e não conta; a proibição é o rótulo do 06995 na FA
+    ("taquicardia/taquicárdico (06995)", r"taquic[aá]rd\w*\b(?!\s+ventricular)", None),
     ("'o modelo usa a FC' (sem ablação)", r"modelo\s+usa\s+a\s+(FC|frequ[êe]ncia card)", None),
     ("80 janelas no RTL (são 77 distintas)", r"(?<![\d.,])80\s+janelas", None),
     ("4,85 ms como medida", ANTES + "4" + P + r"85(?!\d)\s*(\\,|~|\s)*ms", None),
@@ -271,6 +272,7 @@ A PYNQ-Z2 é o alvo da FV. O hash dos parâmetros é 4EBF3FF6.
 \begin{{lstlisting}}
 open("treino.py")  # 240922
 \end{{lstlisting}}
+A taquicardia ventricular fica fora das classes.
 """
 CASOS_ERRO = [  # (frase, trecho do rótulo esperado)
     (rf"O G-Mean na placa foi {V['gm_fp32'].replace('.', ',')}\,\%.", "G-Mean FP32"),
@@ -292,6 +294,7 @@ CASOS_ERRO = [  # (frase, trecho do rótulo esperado)
     (rf"A acurácia foi {_c('89', '90')}\,\%.", "TCC1 invalidado"),
     (r"A saída na FPGA é bit-exata.", "bit-exato"),
     (r"O registro 06995 é taquicárdico.", "taquic"),
+    (r"O registro 06995 tem taquicardia sinusal.", "taquic"),
     (r"O sistema foi implementado na PYNQ-Z2.", "PYNQ"),
     (r"O teste da FA é independente.", "independente"),
     (r"Ver \nolinkurl{x/y}.", "nolinkurl"),
