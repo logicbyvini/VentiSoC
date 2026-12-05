@@ -4,7 +4,11 @@
 Uso (da raiz do repo):
     python3 -I -B doc/ml_spec/scripts/confere_tcc.py <caminho do .tex principal do TCC> [--saida ARQ]
     python3 -I -B doc/ml_spec/scripts/confere_tcc.py --autoteste   (casos certos e errados gerados na hora)
-Saída padrão: doc/ml_spec/dados/confere_tcc.txt. Código 0 só se nenhuma regra falhar.
+    python3 -I -B doc/ml_spec/scripts/confere_tcc.py <.tex principal> --grava-base   (regrava a lista de falhas conhecidas)
+Saída padrão: doc/ml_spec/dados/confere_tcc.txt.
+Falhas conhecidas: doc/ml_spec/dados/confere_tcc_conhecidas.tsv (outra com --base ARQ) guarda as falhas do texto antigo
+do TCC1 (rótulo, arquivo, frase), gravada uma vez com --grava-base. Uma falha que está na lista é relatada como conhecida e
+não reprova; código 0 só se não houver falha nova. A comparação usa a frase, não o número da linha, e conta repetições.
 
 O .tex principal é lido junto com os arquivos de \\input/\\include, sem comentários e sem o conteúdo
 de lstlisting/verbatim (código dos apêndices). A unidade de contexto é a frase (ou a linha de tabela).
@@ -317,6 +321,17 @@ def autoteste():
             _, ach = confere(t)
             if not any(esperado in a[1] for a in ach):
                 erros.append(f"não pegou ({esperado}): {frase} -> {[a[1] for a in ach]}")
+        t = Path(d) / "base.tex"
+        t.write_text("O RTL reproduziu 80 janelas.\n", encoding="utf-8")
+        _, ach = confere(t)
+        b = Path(d) / "base.tsv"
+        b.write_text("".join(f"{chave(a)}\n" for a in ach), encoding="utf-8")
+        if compara_base(ach, b)[0]:
+            erros.append("lista de conhecidas não absorveu a própria falha")
+        t.write_text("O RTL reproduziu 80 janelas.\nA latência foi de 4,85 ms.\n", encoding="utf-8")
+        novas = compara_base(confere(t)[1], b)[0]
+        if len(novas) != 1 or "4,85" not in novas[0][1]:
+            erros.append(f"lista de conhecidas: esperada 1 falha nova (4,85 ms), veio {[a[1] for a in novas]}")
     print(f"autoteste: {1 + len(CASOS_ERRO)} casos (1 arquivo que deve passar, {len(CASOS_ERRO)} frases que devem falhar)")
     for e in erros:
         print("  FALHA", e)
@@ -329,17 +344,56 @@ def main():
     if args == ["--autoteste"]:
         return autoteste()
     saida = ML / "dados/confere_tcc.txt"
-    if "--saida" in args:
-        i = args.index("--saida")
-        saida = Path(args[i + 1])
-        del args[i:i + 2]
+    base = ML / "dados/confere_tcc_conhecidas.tsv"
+    grava = "--grava-base" in args
+    if grava:
+        args.remove("--grava-base")
+    for opt in ("--saida", "--base"):
+        if opt in args:
+            i = args.index(opt)
+            if opt == "--saida":
+                saida = Path(args[i + 1])
+            else:
+                base = Path(args[i + 1])
+            del args[i:i + 2]
     if len(args) != 1:
         raise SystemExit(__doc__)
     out, ach = confere(Path(args[0]).expanduser().resolve())
+    if grava:
+        base.write_text("".join(f"{chave(a)}\n" for a in ach), encoding="utf-8")
+        print(f"lista de falhas conhecidas gravada: {base} ({len(ach)} falhas)")
+    novas, n_conh, sumidas = compara_base(ach, base)
+    out = out[:-1]  # troca a linha RESULTADO
+    out.append(f"\nD. Falhas conhecidas do texto antigo ({base.name})")
+    out.append(f"  {n_conh} falha(s) casada(s) com a lista; {sumidas} item(ns) da lista não ocorreram mais")
+    for a in novas:
+        out.append(f"  NOVA  [{a[0]}] {a[1]}: {a[2]}:{a[3]}: {' '.join(a[4].split())[:160]}")
+    out.append(f"\nRESULTADO: {'CONFERE' if not novas else f'{len(novas)} FALHA(S) NOVA(S)'}"
+               f" ({len(ach)} falha(s) no total, {n_conh} conhecida(s))")
     saida.parent.mkdir(parents=True, exist_ok=True)
     saida.write_text("\n".join(out) + "\n", encoding="utf-8")
     print("\n".join(out))
-    return 1 if ach else 0
+    return 1 if novas else 0
+
+
+def chave(a):
+    """Chave estável de um achado: rótulo, arquivo e frase normalizada (sem número de linha)."""
+    return "\t".join((a[1], str(a[2]), " ".join(a[4].split())))
+
+
+def compara_base(ach, base):
+    """Devolve (achados novos, nº de achados conhecidos, nº de itens da lista sem ocorrência)."""
+    from collections import Counter
+    resto = Counter(base.read_text(encoding="utf-8").splitlines()) if base.exists() else Counter()
+    novas, n_conh = [], 0
+    for a in ach:
+        k = chave(a)
+        if resto[k] > 0:
+            resto[k] -= 1
+            n_conh += 1
+        else:
+            novas.append(a)
+    return novas, n_conh, sum(resto.values())
 
 
 if __name__ == "__main__":
