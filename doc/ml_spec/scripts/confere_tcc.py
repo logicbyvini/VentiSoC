@@ -23,8 +23,16 @@ Regras (v0):
        evidencias/backend_v18/gls_sim.log             ciclos medidos no GLS
        evidencias/regress_v18/urg_dashboard_raw.txt   cobertura bruta (GROUP) e número de testes
      48 e 32 isolados nunca são casados; só as formas compostas (48/48, 32/32, N janelas distintas).
+     FV (v1), métricas em % com 2 casas derivadas do valor completo da fonte (arredondamento único):
+       ml/vf/baseline_rotulos/results/avaliacao_{corrigido,original}.txt   réplica local: acurácia, recall, inflação
+       dados/fv_parametros_macs.txt, dados/fv_phukan_contagem.txt          parâmetros e MACs; parâmetros do artigo
+       ml/vf/target_hw_v2/results/cv_resumo.json, fase4/teste_resumo.json  validação cruzada, poda e teste da v2
+     target_hw_v2 não é versionado: se faltar, os pares da v2 (e os seus casos no autoteste) são pulados com AVISO.
+     Números iguais com significados diferentes (ex.: S do denso no teste = S da dobra 2) formam um grupo de colisão:
+     basta o contexto de um deles. Valores sem informação (100,00, 0,00) não viram par.
+     Métrica da FV escrita em fração (0,9898) falha em A: 4 casas em qualquer frase, 3 casas só em frase da FV.
   C. Aviso (não falha): separador de milhar não uniforme no documento.
-Fora do v0: números da FV, integração com confere_cobertura_docs.py e leitura do .log de compilação.
+Fora: integração com confere_cobertura_docs.py e leitura do .log de compilação.
 """
 import re
 import sys
@@ -172,6 +180,9 @@ PROIBIDO = [
     ("referência interna: handoff/transcript/sessão", r"\bhandoff|\btranscript|\bsess[ãa]o\b", None),
     ("referência interna: lacunas.md / D1–D11", r"lacunas|(?-i:(?<![\w(])D(?:1[01]|[1-9])\b)", None),
     ("referência interna: itens numerados da Tab. 7.x", r"(?<!\\)\bite(?:m|ns)\s+\d+[a-z]?\b", None),
+    ("poda 'sem comprometer' o desempenho", r"sem\s+comprometer", None),
+    ("label smoothing / AdamW 'essenciais'",
+     r"(AdamW|label\s+smoothing)[^.]*essenci|essenci[^.]*(AdamW|label\s+smoothing)", None),
 ]
 BITEXATO = (r"bit[- ]exa(t|ct)", r"placa|FPGA|Basys")
 PYNQ = (r"pynq", r"\bFV\b|ventricular|alvo")   # PYNQ-Z2 só pode aparecer como alvo da FV
@@ -197,6 +208,147 @@ PARES = [
 ]
 
 
+# ---- FV: valores das fontes; métricas em % com 2 casas, derivadas do valor completo da fonte ------------------
+VF = R / "ml/vf"
+V2 = VF / "target_hw_v2/results"   # não versionado: sem ele, os pares da v2 são pulados com AVISO
+TEM_V2 = (V2 / "cv_resumo.json").exists() and (V2 / "fase4/teste_resumo.json").exists()
+
+
+def pct(x):
+    """Fração -> texto em % com 2 casas ('98.98'), arredondamento único (meio para cima) do valor da fonte."""
+    from decimal import Decimal, ROUND_HALF_UP
+    return str((Decimal(repr(float(x))) * 100).quantize(Decimal("0.01"), ROUND_HALF_UP))
+
+
+def bloco(txt, cab):
+    i = txt.index("== " + cab)
+    j = txt.find("\n==", i + 3)
+    return txt[i:j if j >= 0 else None]
+
+
+def media(txt, cab, met):
+    return float(g(bloco(txt, cab), rf"^\s*{met}\s+média ([\d.]+)", fonte=f"avaliacao {cab} {met}"))
+
+
+def custo(txt, modelo):
+    m = re.search(rf"^{re.escape(modelo)}\s+\|\s*\d+\s*\|[^|]*\|\s*([\d ]+?)\s*\|\s*([\d ]+?)\s*\|", txt, re.M)
+    if not m:
+        raise SystemExit(f"fv_parametros_macs.txt: modelo não encontrado: {modelo}")
+    return int(m.group(1).replace(" ", "")), int(m.group(2).replace(" ", ""))
+
+
+BRC = rd(VF / "baseline_rotulos/results/avaliacao_corrigido.txt")
+BRO = rd(VF / "baseline_rotulos/results/avaliacao_original.txt")
+PMC = rd(ML / "dados/fv_parametros_macs.txt")
+PHK = rd(ML / "dados/fv_phukan_contagem.txt")
+_inf = re.search(r"inflação recall_0 corrigido ([+-][\d.]+)\s+IC95 \[([+-][\d.]+); ([+-][\d.]+)\]", BRC)
+_info = re.search(r"inflação recall_0 original\s+([+-][\d.]+)\s+IC95 \[([+-][\d.]+); ([+-][\d.]+)\]", BRC)
+if not (_inf and _info):
+    raise SystemExit("avaliacao_corrigido.txt: linhas de inflação não encontradas")
+FV = {
+    "acc_reg": media(BRC, "strict / corrigido", "acuracia"),
+    "acc_reg_orig": media(BRO, "strict / original", "acuracia"),
+    "rec_reg": media(BRC, "strict / corrigido", "recall_0"),
+    "rec_reg_orig": media(BRO, "strict / original", "recall_0"),
+    "acc_ale": media(BRC, "leakage / corrigido", "acuracia"),
+    "acc_ale_orig": media(BRO, "leakage / original", "acuracia"),
+    "rec_ale": media(BRC, "leakage / corrigido", "recall_0"),
+    "rec_ale_orig": media(BRO, "leakage / original", "recall_0"),
+    "inf_rec": float(_inf.group(1)), "inf_rec_ic": (float(_inf.group(2)), float(_inf.group(3))),
+    "inf_rec_orig": float(_info.group(1)), "inf_rec_orig_ic": (float(_info.group(2)), float(_info.group(3))),
+}
+FV["inf_acc"] = round(FV["acc_ale"] - FV["acc_reg"], 4)
+FV["par_rep"], FV["mac_rep"] = custo(PMC, "baseline")
+FV["par_den"], FV["mac_den"] = custo(PMC, "target_hw_v2, denso (final)")
+FV["par_pod"], FV["mac_pod"] = custo(PMC, "target_hw_v2, podado (final)")
+FV["par_art"] = g(PHK, r"5 camadas, núcleo 3x1: artigo\s+(\d+)", int, "fv_phukan_contagem.txt")
+FV["par_art_d1"] = g(PHK, r"densa 5120->128\s+(\d+)", int, "fv_phukan_contagem.txt")
+
+REG, ALE = r"registro", r"aleat|segmento|leakage"
+DEN, POD = r"dens|semente\s*0", r"podad|0(?:[,.]|\{,\})40|6/12/19"
+CAN = r"\d+/\d+/\d+"   # linha da tabela de retenções (canais)
+FV_PARES = [  # (rótulo, valor: str em % ou int, contexto)
+    ("FV acurácia por registro", pct(FV["acc_reg"]), REG),
+    ("FV recall TV/FV por registro, corrigido", pct(FV["rec_reg"]), REG),
+    ("FV recall TV/FV por registro, original", pct(FV["rec_reg_orig"]), REG),
+    ("FV acurácia aleatória, corrigido", pct(FV["acc_ale"]), ALE),
+    ("FV acurácia aleatória, original", pct(FV["acc_ale_orig"]), ALE),
+    ("FV recall TV/FV aleatória, corrigido", pct(FV["rec_ale"]), ALE),
+    ("FV recall TV/FV aleatória, original", pct(FV["rec_ale_orig"]), ALE),
+    ("FV inflação da acurácia (pp)", pct(FV["inf_acc"]), r"infla|acur"),
+    ("FV inflação do recall, corrigido (pp)", pct(FV["inf_rec"]), r"infla|recall|sensibilidade"),
+    ("FV IC da inflação, corrigido (inf.)", pct(-FV["inf_rec_ic"][0]), r"IC|intervalo|infla"),
+    ("FV IC da inflação, corrigido (sup.)", pct(FV["inf_rec_ic"][1]), r"IC|intervalo|infla"),
+    ("FV inflação do recall, original (pp)", pct(FV["inf_rec_orig"]), r"original|infla"),
+    ("FV parâmetros da réplica", FV["par_rep"], r"r[ée]plica|baseline"),
+    ("FV MACs da réplica", FV["mac_rep"], r"r[ée]plica|baseline"),
+    # linha de tabela com denso e podado lado a lado (colunas Denso / Podado): um número é contexto do outro
+    ("FV parâmetros do denso", FV["par_den"], DEN + "|16/32/48|" + inteiro(FV["par_pod"])),
+    ("FV MACs do denso", FV["mac_den"], DEN + "|16/32/48|" + inteiro(FV["mac_pod"])),
+    ("FV parâmetros do podado", FV["par_pod"], POD + "|" + inteiro(FV["par_den"])),
+    ("FV MACs do podado", FV["mac_pod"], POD + "|" + inteiro(FV["mac_den"])),
+    ("FV parâmetros do artigo (Phukan 2025)", FV["par_art"], r"artigo|Phukan|publicad|refer[êe]ncia"),
+    ("FV parâmetros da 1ª densa do artigo", FV["par_art_d1"], r"artigo|Phukan|densa"),
+]
+
+if TEM_V2:
+    import json
+    CV = json.loads(rd(V2 / "cv_resumo.json"))
+    TE = json.loads(rd(V2 / "fase4/teste_resumo.json"))
+    TEt, CVt = rd(V2 / "fase4/teste_resumo.txt"), rd(V2 / "cv_resumo.txt")
+    M = {k: TE["modelos"][k] for k in ("denso_final", "denso_s1", "denso_s2", "podado_final")}
+    # o .json (precisão completa) tem de bater com o .txt (4 casas) que o resumo publica
+    for t, v in ((g(bloco(TEt, "denso_final"), r"^\s*S ([\d.]+);"), M["denso_final"]["global"]["S"]),
+                 (g(bloco(TEt, "podado_final"), r"^\s*S ([\d.]+);"), M["podado_final"]["global"]["S"]),
+                 (g(CVt, r"denso S\s+([\d.]+)"), CV["denso"]["S"]["media"])):
+        if t != f"{v:.4f}":
+            raise SystemExit(f"target_hw_v2: .txt ({t}) e .json ({v}) divergem")
+    PT = CV["poda"]["tabela"]
+    LIM = (CV["denso"]["S"]["media"] - 0.01, CV["denso"]["se_fv_macro"]["media"] - 0.02)  # regra de poda (3.9)
+    B = TE["bootstrap"]
+    FV_PARES += [
+        ("FV S do denso na validação cruzada", pct(CV["denso"]["S"]["media"]), r"valida[çc][ãa]o cruzada|dobras|" + DEN),
+        ("FV S da dobra 2 (validação cruzada)", pct(CV["denso_por_dobra"]["fold2"]["S"]["media"]), r"dobra|fold"),
+        *[(f"FV S da retenção {r} (validação cruzada)", pct(PT[r]["S"]["media"]), CAN + "|reten")
+          for r in ("1.00", "0.75", "0.50", "0.40", "0.30", "0.25", "0.20")],
+        ("FV limiar de S da regra de poda", pct(LIM[0]), r"limiar|regra|toler"),
+        ("FV limiar de Se da regra de poda", pct(LIM[1]), r"limiar|regra|toler"),
+        ("FV Se macro VFDB fora da dobra, denso", pct(CV["oof_vfdb_denso"]["s0"]["se_fv_macro"]), r"VFDB"),
+        ("FV Sp VFDB fora da dobra, denso", pct(CV["oof_vfdb_denso"]["s0"]["sp_fv"]), r"VFDB"),
+        ("FV Sp VFDB fora da dobra, podado", pct(CV["oof_vfdb_podado_s0"]["sp_fv"]), r"VFDB"),
+        ("FV Sp global fora da dobra", pct(CV["oof_global_denso_s0"]["sp_fv"]), r"global|fora da dobra|todos os sujeitos"),
+        ("FV S do denso no teste", pct(M["denso_final"]["global"]["S"]), DEN),
+        ("FV Se macro do denso no teste", pct(M["denso_final"]["global"]["se_fv_macro"]), DEN),
+        ("FV Sp do denso no teste", pct(M["denso_final"]["global"]["sp_fv"]), DEN),
+        ("FV S do podado no teste", pct(M["podado_final"]["global"]["S"]), POD),
+        ("FV Se macro do podado no teste", pct(M["podado_final"]["global"]["se_fv_macro"]), POD),
+        ("FV Sp do podado no teste", pct(M["podado_final"]["global"]["sp_fv"]), POD),
+        ("FV S da semente 1 no teste", pct(M["denso_s1"]["global"]["S"]), r"semente\s*1\b"),
+        ("FV S da semente 2 no teste", pct(M["denso_s2"]["global"]["S"]), r"semente\s*2\b"),
+        ("FV Sp da semente 2 no teste", pct(M["denso_s2"]["global"]["sp_fv"]), r"semente\s*2\b"),
+        ("FV IC de S do denso (inf.)", pct(B["denso_final"]["S"][0]), r"IC|intervalo|" + DEN),
+        ("FV IC de S do podado (inf.)", pct(B["podado_final"]["S"][0]), r"IC|intervalo|" + POD),
+        ("FV IC de S do podado (sup.)", pct(B["podado_final"]["S"][1]), r"IC|intervalo|" + POD),
+        ("FV IC da diferença de S (inf.)", pct(-B["diferenca_podado_menos_denso"]["S"][0]), r"diferen|\\Delta|IC"),
+        ("FV falsos alarmes por hora, denso", pct(M["denso_final"]["falsos_alarmes"]["total"]["fa_por_hora"] / 100),
+         r"alarme|/\s*h\b|hora"),
+        ("FV falsos alarmes por hora, podado", pct(M["podado_final"]["falsos_alarmes"]["total"]["fa_por_hora"] / 100),
+         r"alarme|/\s*h\b|hora"),
+        ("FV TV classificada como FV, por janela", pct(M["denso_final"]["vt"]["por_janela"]), r"\bTV\b|taquicardia"),
+        ("FV TV classificada como FV, macro", pct(M["denso_final"]["vt"]["macro"]), r"\bTV\b|taquicardia"),
+    ]
+    FV.update({"S_den": pct(M["denso_final"]["global"]["S"]), "S_pod": pct(M["podado_final"]["global"]["S"])})
+
+FV_GENERICO = {"100.00", "0.00"}   # valores sem informação: não viram par
+PARES += [(rot, decimal(v) if isinstance(v, str) else inteiro(v), ctx)
+          for rot, v, ctx in FV_PARES if not (isinstance(v, str) and v in FV_GENERICO)]
+# métrica da FV escrita em fração (o texto usa %): 4 casas em qualquer frase, 3 casas só em frase da FV
+# (3 casas sozinhas colidem com pesos e constantes da FA, ex. o peso de classe 0,994)
+_fr = [float(v) / 100 for _, v, _ in FV_PARES if isinstance(v, str) and v not in FV_GENERICO and 0.5 <= float(v) / 100 < 1]
+FV_FRACAO = sorted({f"{x:.4f}" for x in _fr}) + sorted({f"{x:.3f}" for x in _fr})
+CTX_FV = r"\bFV\b|ventricular|podad|VFDB|CUDB|\bTV\b|r[ée]plica|baseline"
+
+
 def confere(tex):
     """Devolve (linhas do relatório, achados); achado = (seção, rótulo, arquivo, linha, frase)."""
     linhas = ler(tex, tex.parent, set())
@@ -205,6 +357,7 @@ def confere(tex):
     out.append(f"# confere_tcc.py v0 sobre {tex.name} ({len({a for a, _, _ in linhas})} arquivos, "
                f"{len(linhas)} linhas sem comentários e sem listagens)")
     out.append("# valores das fontes: " + ", ".join(f"{k}={v}" for k, v in V.items()))
+    out.append("# FV (% com 2 casas): " + ", ".join(f"{r.removeprefix('FV ')}={v}" for r, v, _ in FV_PARES))
 
     def achado(sec, rot, arq, n, f):
         ach.append((sec, rot, arq, n, f))
@@ -225,17 +378,30 @@ def confere(tex):
         for m in re.finditer(r"(\d+)\s+janelas\s+distintas", f):
             if int(m.group(1)) != V["jan_dist"]:
                 achado("A", f"janelas distintas = {m.group(1)} (fonte: {V['jan_dist']})", arq, n, f)
+        for x in FV_FRACAO:
+            if re.search(decimal(x), f) and (len(x) == 6 or tem(CTX_FV, f)):
+                achado("A", f"métrica da FV em fração ({x.replace('.', ',')}); o texto usa %", arq, n, f)
     if not ach:
         out.append("  OK    nenhuma ocorrência")
 
     out.append("\nB. Pares número <-> contexto (mesma frase ou linha de tabela)")
+    if not TEM_V2:
+        out.append(f"  AVISO {V2.relative_to(R)} ausente: pares da FV v2 (validação cruzada e teste) pulados")
+    # números iguais com significados diferentes (colisões) formam um grupo: basta um dos contextos
+    grupos = {}
     for rot, pat, ctx in PARES:
+        grupos.setdefault(pat, []).append((rot, ctx))
+    for pat, membros in grupos.items():
+        rot = " = ".join(r for r, _ in membros)
+        ctx = "|".join(c for _, c in membros)
         ocs = [(a, n, f) for a, n, f in lista if re.search(pat, f)]
-        ruins = [(a, n, f) for a, n, f in ocs if not tem(ctx, f)]
+        ruins = [(a, n, f) for a, n, f in ocs if not any(tem(c, f) for _, c in membros)]
         for a, n, f in ruins:
             achado("B", f"{rot} sem contexto /{ctx}/", a, n, f)
         if not ruins:
-            out.append(f"  OK    {rot}: {len(ocs)} ocorrência(s)")
+            out.extend(f"  OK    {r}: {len(ocs)} ocorrência(s)" for r, _ in membros)
+        if len(membros) > 1:
+            out.append(f"  (colisão: {rot})")
 
     out.append("\nC. Avisos (não falham)")
     estilos = {}
@@ -304,6 +470,64 @@ CASOS_ERRO = [  # (frase, trecho do rótulo esperado)
     (r"A divergência D5 foi resolvida.", "D1–D11"),
     (r"Conforme o item 17a.", "itens numerados"),
 ]
+
+
+# ---- autoteste da FV: valores em % gerados das fontes; os da v2 só com target_hw_v2 presente ----------------
+def _v(rot):
+    """Valor de FV_PARES pelo rótulo, como o texto escreve: '98,98' ou '1\\,875'."""
+    v = next(v for r, v, _ in FV_PARES if r == "FV " + rot)
+    return v.replace(".", ",") if isinstance(v, str) else inteiro(v, True).replace(SEP, r"\,")
+
+
+def _mil(n):
+    s = f"{n:,}".replace(",", r"\,")
+    return s
+
+
+CASOS_OK += rf"""
+Na divisão por registro, a acurácia foi {_v('acurácia por registro')}\,\% e o recall de TV/FV, {_v('recall TV/FV por registro, corrigido')}\,\% (original {_v('recall TV/FV por registro, original')}\,\%).
+Na divisão aleatória, a acurácia foi {_v('acurácia aleatória, corrigido')}\,\% ({_v('acurácia aleatória, original')}\,\% no original) e o recall, {_v('recall TV/FV aleatória, corrigido')}\,\% ({_v('recall TV/FV aleatória, original')}\,\% no original).
+A inflação da acurácia foi de {_v('inflação da acurácia (pp)')} pontos. A do recall foi de {_v('inflação do recall, corrigido (pp)')} pontos, com IC de $-{_v('IC da inflação, corrigido (inf.)')}$ a $+{_v('IC da inflação, corrigido (sup.)')}$. No rótulo original, a inflação foi de {_v('inflação do recall, original (pp)')} pontos.
+A réplica local tem {_mil(FV['par_rep'])} parâmetros e {_mil(FV['mac_rep'])} MACs. O artigo informa {_mil(FV['par_art'])} parâmetros, {_mil(FV['par_art_d1'])} deles na primeira densa.
+O denso tem {_mil(FV['par_den'])} parâmetros e {_mil(FV['mac_den'])} MACs, e o podado, {_mil(FV['par_pod'])} e {_mil(FV['mac_pod'])}.
+Parâmetros & {_mil(FV['par_den'])} & {_mil(FV['par_pod'])} \\
+MACs por janela & {_mil(FV['mac_den'])} & {_mil(FV['mac_pod'])} \\
+Na FA, o peso de classe normal é {FV['rec_reg']:.3f}.
+""".replace(f"{FV['rec_reg']:.3f}", f"{FV['rec_reg']:.3f}".replace(".", ","))
+CASOS_OK += rf"""
+Na validação cruzada, o denso teve $S$ de {_v('S do denso na validação cruzada')}\,\%. Na dobra 2, {_v('S da dobra 2 (validação cruzada)')}\,\%.
+1,00 & 16/32/48 & {_v('S da retenção 1.00 (validação cruzada)')} \\ 0,75 & 12/24/36 & {_v('S da retenção 0.75 (validação cruzada)')} \\ 0,50 & 8/16/24 & {_v('S da retenção 0.50 (validação cruzada)')} \\
+0,40 & 6/12/19 & {_v('S da retenção 0.40 (validação cruzada)')} \\ 0,30 & 4/9/14 & {_v('S da retenção 0.30 (validação cruzada)')} \\ 0,25 & 4/8/12 & {_v('S da retenção 0.25 (validação cruzada)')} \\ 0,20 & 3/6/9 & {_v('S da retenção 0.20 (validação cruzada)')} \\
+Os limiares da regra são {_v('limiar de S da regra de poda')}\,\% e {_v('limiar de Se da regra de poda')}\,\%.
+Nos sujeitos da VFDB, fora da dobra, a Se macro foi {_v('Se macro VFDB fora da dobra, denso')}\,\% e a Sp, {_v('Sp VFDB fora da dobra, denso')}\,\% no denso e {_v('Sp VFDB fora da dobra, podado')}\,\% no podado.
+A Sp global fora da dobra foi {_v('Sp global fora da dobra')}\,\%.
+No teste, o denso teve $S$ de {_v('S do denso no teste')}\,\%, Se macro de {_v('Se macro do denso no teste')}\,\% e Sp de {_v('Sp do denso no teste')}\,\%.
+O podado teve $S$ de {_v('S do podado no teste')}\,\%, Se macro de {_v('Se macro do podado no teste')}\,\% e Sp de {_v('Sp do podado no teste')}\,\%.
+A semente 1 teve $S$ de {_v('S da semente 1 no teste')}\,\%. A semente 2 teve $S$ de {_v('S da semente 2 no teste')}\,\% e Sp de {_v('Sp da semente 2 no teste')}\,\%.
+O IC de $S$ vai de {_v('IC de S do denso (inf.)')} no denso e de {_v('IC de S do podado (inf.)')} a {_v('IC de S do podado (sup.)')} no podado. O IC da diferença começa em $-{_v('IC da diferença de S (inf.)')}$.
+Os falsos alarmes foram {_v('falsos alarmes por hora, denso')} por hora no denso e {_v('falsos alarmes por hora, podado')} por hora no podado.
+Das janelas de TV, {_v('TV classificada como FV, por janela')}\,\% foram classificadas como FV, ou {_v('TV classificada como FV, macro')}\,\% na média por sujeito.
+""" if TEM_V2 else ""
+CASOS_ERRO += [
+    (rf"O podado teve acurácia de {_v('acurácia aleatória, corrigido')}\,\%.", "FV acurácia aleatória"),
+    (rf"O modelo tem {_mil(FV['par_pod'])} parâmetros.", "FV parâmetros do podado"),
+    (rf"O artigo tem {_mil(FV['par_rep'])} parâmetros.", "FV parâmetros da réplica"),
+    (rf"O modelo usa {_mil(FV['par_art'])} parâmetros.", "FV parâmetros do artigo"),
+    (rf"A acurácia foi {FV['acc_reg']:.4f}.".replace(".", ",", 1), "em fração"),
+    (rf"A sensibilidade de FV foi {FV['rec_reg']:.3f}.".replace(".", ",", 1), "em fração"),
+    (r"A poda foi feita sem comprometer a acurácia.", "sem comprometer"),
+    (r"O label smoothing e o AdamW foram essenciais.", "essenciais"),
+]
+if TEM_V2:
+    CASOS_ERRO += [
+        (rf"O podado teve $S$ de {_v('S do denso no teste')}\,\%.", "FV S do denso no teste"),   # colisão com a dobra 2
+        (rf"O denso teve Sp de {_v('Sp do podado no teste')}\,\%.", "FV Sp do podado no teste"),  # colisão com a semente 2
+        (rf"A semente 1 teve $S$ de {_v('S da semente 2 no teste')}\,\%.", "FV S da semente 2"),
+        (rf"Foram {_v('falsos alarmes por hora, denso')} janelas.", "FV falsos alarmes"),
+        (rf"O denso teve $S$ de {_v('S do denso na validação cruzada')}\,\% no teste.".replace("denso", "modelo"),
+         "FV S do denso na validação cruzada"),
+        (rf"A Sp foi {_v('Sp VFDB fora da dobra, denso')}\,\%.", "FV limiar de Se"),
+    ]
 
 
 def autoteste():
