@@ -150,6 +150,9 @@ def tem(pat, f):
 
 
 HIST = r"v17|descartad|hist[óo]ric"
+# linha da FV sem G-Mean nem cobertura: números do v17 (97,08) e 99,17 coincidem com métricas da FV (Se macro de
+# r = 0,20 e Sp da semente 1); nessa linha não são do v17
+FV_LINHA = r"^(?!.*(G-Mean|cobertura))(?=.*(\bFV\b|\bTV\b|podad|semente\s+[012]\b|VFDB|CUDB|\d+/\d+/\d+))"
 TCC1_INVAL = r"(?=.*(TCC1|TCC\s*1|primeira etapa))(?=.*invalidad)"  # "relatado no TCC1, invalidado"
 HEX = re.compile(r"\b(?=[0-9a-fA-F]*[a-fA-F])(?=[0-9a-fA-F]*\d)[0-9a-fA-F]{7,40}\b")
 P = "[,.]"  # vírgula ou ponto decimal; literais partidos para o arquivo não casar consigo mesmo
@@ -157,9 +160,10 @@ P = "[,.]"  # vírgula ou ponto decimal; literais partidos para o arquivo não c
 PROIBIDO = [
     # (rótulo, padrão, exceção na mesma frase ou None)
     *[(f"métrica do v17/v17b como atual ({x})", ANTES + x.replace(",", P) + r"(?!\d)", HIST)
-      for x in ("88,43", "95,94", "81,50", "97,08", "89,13", "69,43", "69,37")],
+      for x in ("88,43", "95,94", "81,50", "89,13", "69,43", "69,37")],
+    ("métrica do v17/v17b como atual (97,08)", ANTES + "97" + P + r"08(?!\d)", HIST + "|" + FV_LINHA),
     ("cobertura com waivers do v17/v18 (95,9x)", ANTES + "95" + P + "97" + r"(?!\d)", None),
-    ("cobertura do v17 (99,1x)", ANTES + "99" + P + "17" + r"(?!\d)", None),
+    ("cobertura do v17 (99,1x)", ANTES + "99" + P + "17" + r"(?!\d)", FV_LINHA),
     # "taquicardia ventricular" (TV) é termo da FV e não conta; a proibição é o rótulo do 06995 na FA
     ("taquicardia/taquicárdico (06995)", r"taquic[aá]rd\w*\b(?!\s+ventricular)", None),
     ("'o modelo usa a FC' (sem ablação)", r"modelo\s+usa\s+a\s+(FC|frequ[êe]ncia card)", None),
@@ -264,7 +268,8 @@ FV["par_pod"], FV["mac_pod"] = custo(PMC, "target_hw_v2, podado (final)")
 FV["par_art"] = g(PHK, r"5 camadas, núcleo 3x1: artigo\s+(\d+)", int, "fv_phukan_contagem.txt")
 FV["par_art_d1"] = g(PHK, r"densa 5120->128\s+(\d+)", int, "fv_phukan_contagem.txt")
 
-REG, ALE = r"registro", r"aleat|segmento|leakage"
+# réplica: "divisão" basta (frase que compara as duas divisões, "de 90,59 % para 99,25 %")
+REG, ALE = r"registro|divis[ãa]o", r"aleat|segmento|leakage|divis[ãa]o"
 DEN, POD = r"dens|semente\s*0", r"podad|0(?:[,.]|\{,\})40|6/12/19"
 CAN = r"\d+/\d+/\d+"   # linha da tabela de retenções (canais)
 FV_PARES = [  # (rótulo, valor: str em % ou int, contexto)
@@ -323,12 +328,13 @@ if TEM_V2:
         ("FV S do podado no teste", pct(M["podado_final"]["global"]["S"]), POD),
         ("FV Se macro do podado no teste", pct(M["podado_final"]["global"]["se_fv_macro"]), POD),
         ("FV Sp do podado no teste", pct(M["podado_final"]["global"]["sp_fv"]), POD),
-        ("FV S da semente 1 no teste", pct(M["denso_s1"]["global"]["S"]), r"semente\s*1\b"),
-        ("FV S da semente 2 no teste", pct(M["denso_s2"]["global"]["S"]), r"semente\s*2\b"),
-        ("FV Sp da semente 2 no teste", pct(M["denso_s2"]["global"]["sp_fv"]), r"semente\s*2\b"),
+        ("FV S da semente 1 no teste", pct(M["denso_s1"]["global"]["S"]), r"sementes?\s+1\b"),
+        ("FV S da semente 2 no teste", pct(M["denso_s2"]["global"]["S"]), r"sementes?\s+(?:1\s+e\s+)?2\b"),
+        ("FV Sp da semente 2 no teste", pct(M["denso_s2"]["global"]["sp_fv"]), r"sementes?\s+(?:1\s+e\s+)?2\b"),
         ("FV IC de S do denso (inf.)", pct(B["denso_final"]["S"][0]), r"IC|intervalo|" + DEN),
         ("FV IC de S do podado (inf.)", pct(B["podado_final"]["S"][0]), r"IC|intervalo|" + POD),
         ("FV IC de S do podado (sup.)", pct(B["podado_final"]["S"][1]), r"IC|intervalo|" + POD),
+        ("FV IC de Se macro do podado (sup.)", pct(B["podado_final"]["se_fv_macro"][1]), r"IC|intervalo|" + POD),
         ("FV IC da diferença de S (inf.)", pct(-B["diferenca_podado_menos_denso"]["S"][0]), r"diferen|\\Delta|IC"),
         ("FV falsos alarmes por hora, denso", pct(M["denso_final"]["falsos_alarmes"]["total"]["fa_por_hora"] / 100),
          r"alarme|/\s*h\b|hora"),
@@ -353,6 +359,7 @@ def confere(tex):
     """Devolve (linhas do relatório, achados); achado = (seção, rótulo, arquivo, linha, frase)."""
     linhas = ler(tex, tex.parent, set())
     lista = list(frases(linhas))
+    lista2 = [(a, n, f, lista[i - 1][2] if i and lista[i - 1][:2] == (a, n) else "") for i, (a, n, f) in enumerate(lista)]
     out, ach = [], []
     out.append(f"# confere_tcc.py v0 sobre {tex.name} ({len({a for a, _, _ in linhas})} arquivos, "
                f"{len(linhas)} linhas sem comentários e sem listagens)")
@@ -394,8 +401,10 @@ def confere(tex):
     for pat, membros in grupos.items():
         rot = " = ".join(r for r, _ in membros)
         ctx = "|".join(c for _, c in membros)
-        ocs = [(a, n, f) for a, n, f in lista if re.search(pat, f)]
-        ruins = [(a, n, f) for a, n, f in ocs if not any(tem(c, f) for _, c in membros)]
+        # pares da FV: o contexto pode estar também na frase anterior da mesma linha (frase de continuação)
+        ocs = [(a, n, f, ant) for a, n, f, ant in lista2 if re.search(pat, f)]
+        ruins = [(a, n, f) for a, n, f, ant in ocs
+                 if not any(tem(c, f) or (r.startswith("FV ") and tem(c, ant)) for r, c in membros)]
         for a, n, f in ruins:
             achado("B", f"{rot} sem contexto /{ctx}/", a, n, f)
         if not ruins:
@@ -507,8 +516,21 @@ A semente 1 teve $S$ de {_v('S da semente 1 no teste')}\,\%. A semente 2 teve $S
 O IC de $S$ vai de {_v('IC de S do denso (inf.)')} no denso e de {_v('IC de S do podado (inf.)')} a {_v('IC de S do podado (sup.)')} no podado. O IC da diferença começa em $-{_v('IC da diferença de S (inf.)')}$.
 Os falsos alarmes foram {_v('falsos alarmes por hora, denso')} por hora no denso e {_v('falsos alarmes por hora, podado')} por hora no podado.
 Das janelas de TV, {_v('TV classificada como FV, por janela')}\,\% foram classificadas como FV, ou {_v('TV classificada como FV, macro')}\,\% na média por sujeito.
+As sementes 1 e 2 do denso tiveram $S$ de {_v('S da semente 1 no teste')}\,\% e {_v('S da semente 2 no teste')}\,\%.
+O IC da Se macro do podado vai até {_v('IC de Se macro do podado (sup.)')}\,\%.
+0,20 & 3/6/9 & 510 & 69\,027 & 97,06 & 97,08 \\
+Denso, semente 1 & 97,61 & 99,17 \\
 """ if TEM_V2 else ""
+CASOS_OK += rf"""
+Com o rótulo corrigido, a divisão aleatória eleva a acurácia de {_v('acurácia por registro')}\,\% para {_v('acurácia aleatória, corrigido')}\,\%. A sensibilidade sobe de {_v('recall TV/FV por registro, corrigido')}\,\% para {_v('recall TV/FV aleatória, corrigido')}\,\%.
+"""
 CASOS_ERRO += [
+    (rf"A sensibilidade sobe de {_v('recall TV/FV por registro, corrigido')}\,\%.", "FV recall TV/FV por registro"),
+    # contexto na linha anterior não vale (só a frase anterior da mesma linha)
+    ("Na divisão por registro, a acurácia caiu.\n" + rf"A sensibilidade foi {_v('recall TV/FV por registro, corrigido')}\,\%.",
+     "FV recall TV/FV por registro"),
+    (rf"O G-Mean do modelo podado foi {_c('97', '08')}\,\%.", "métrica do v17"),
+    (rf"A cobertura da FV foi {_c('99', '17')}\,\%.", "cobertura do v17"),
     (rf"O podado teve acurácia de {_v('acurácia aleatória, corrigido')}\,\%.", "FV acurácia aleatória"),
     (rf"O modelo tem {_mil(FV['par_pod'])} parâmetros.", "FV parâmetros do podado"),
     (rf"O artigo tem {_mil(FV['par_rep'])} parâmetros.", "FV parâmetros da réplica"),
