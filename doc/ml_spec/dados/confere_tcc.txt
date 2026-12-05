@@ -1,4 +1,4 @@
-# confere_tcc.py v0 sobre lopes_sistema_fpga_analise_ecg_desfibrilacao.tex (24 arquivos, 2689 linhas sem comentários e sem listagens)
+# confere_tcc.py v0 sobre lopes_sistema_fpga_analise_ecg_desfibrilacao.tex (24 arquivos, 2724 linhas sem comentários e sem listagens)
 # valores das fontes: gm_fp32=89.07, gm_int8=89.00, jan_teste=6638, mesma_dec=6638, cic_placa=242419, jan_gls=48, jan_fw=32, jan_dist=77, cic_nucleo=240920, cic_gls=240922, cob_bruta=95.25, testes=57, lat_placa_ms=4.848
 # FV (% com 2 casas): acurácia por registro=90.59, recall TV/FV por registro, corrigido=86.19, recall TV/FV por registro, original=74.95, acurácia aleatória, corrigido=99.25, acurácia aleatória, original=99.18, recall TV/FV aleatória, corrigido=93.60, recall TV/FV aleatória, original=99.01, inflação da acurácia (pp)=8.66, inflação do recall, corrigido (pp)=7.41, IC da inflação, corrigido (inf.)=10.64, IC da inflação, corrigido (sup.)=21.73, inflação do recall, original (pp)=24.06, parâmetros da réplica=54115, MACs da réplica=1074120, parâmetros do denso=11859, MACs do denso=1200144, parâmetros do podado=1875, MACs do podado=212457, parâmetros do artigo (Phukan 2025)=699427, parâmetros da 1ª densa do artigo=655488, S do denso na validação cruzada=99.41, S da dobra 2 (validação cruzada)=98.98, S da retenção 1.00 (validação cruzada)=99.43, S da retenção 0.75 (validação cruzada)=99.27, S da retenção 0.50 (validação cruzada)=99.22, S da retenção 0.40 (validação cruzada)=99.06, S da retenção 0.30 (validação cruzada)=98.32, S da retenção 0.25 (validação cruzada)=98.03, S da retenção 0.20 (validação cruzada)=97.06, limiar de S da regra de poda=98.41, limiar de Se da regra de poda=97.43, Se macro VFDB fora da dobra, denso=99.84, Sp VFDB fora da dobra, denso=97.43, Sp VFDB fora da dobra, podado=96.00, Sp global fora da dobra=99.26, S do denso no teste=98.98, Se macro do denso no teste=98.82, Sp do denso no teste=99.15, S do podado no teste=97.65, Se macro do podado no teste=96.28, Sp do podado no teste=99.04, S da semente 1 no teste=97.61, S da semente 2 no teste=98.37, Sp da semente 2 no teste=99.04, IC de S do denso (inf.)=97.98, IC de S do podado (inf.)=95.53, IC de S do podado (sup.)=99.42, IC de Se macro do podado (sup.)=99.26, IC da diferença de S (inf.)=3.60, falsos alarmes por hora, denso=7.66, falsos alarmes por hora, podado=8.66, TV classificada como FV, por janela=97.74, TV classificada como FV, macro=72.79
 
@@ -9,10 +9,6 @@ A. Proibições (mapa do TCC2, seção 5)
   FALHA [A] número do TCC1 invalidado (2,836): pretextuais/resumo.tex:7: A partir da adoção de quantização em precisão mista (\verb|ap_fixed<16,6>| e \verb|ap_fixed<18,8>|) e da aplicação de um fator de reúso igual a 176, o consumo d
   FALHA [A] RF 176 do TCC1: pretextuais/resumo.tex:7: A partir da adoção de quantização em precisão mista (\verb|ap_fixed<16,6>| e \verb|ap_fixed<18,8>|) e da aplicação de um fator de reúso igual a 176, o consumo d
   FALHA [A] 168 % de BRAM do TCC1: pretextuais/resumo.tex:7: Embora o consumo de blocos de memória (BRAM) tenha excedido a capacidade física da plataforma (168\%), apontando para a necessidade de otimizações posteriores, 
-  FALHA [A] Phukan 1,94 ms: capitulos/01_intro.tex:8: No entanto, embora os autores tenham alcançado uma latência de 1,94 ms, a complexidade do algoritmo exigiu a utilização de um Raspberry Pi 4 operando a 1,5 GHz,
-  FALHA [A] Phukan 78,26 mA: capitulos/01_intro.tex:8: No entanto, embora os autores tenham alcançado uma latência de 1,94 ms, a complexidade do algoritmo exigiu a utilização de um Raspberry Pi 4 operando a 1,5 GHz,
-  FALHA [A] PYNQ-Z2 como plataforma implementada (só alvo da FV): capitulos/01_intro.tex:10: Modelos como a PYNQ-Z2(Zynq-7020), por exemplo, mostram-se aderentes a esse tipo de projeto \cite{vidhya2025energy, robert2025deployable}.
-  FALHA [A] PYNQ-Z2 como plataforma implementada (só alvo da FV): capitulos/01_intro.tex:25: Consequentemente, o núcleo central do projeto, correspondente ao acelerador de inferência da rede neural para detecção da arritmia, será executado integralmente
   FALHA [A] PYNQ-Z2 como plataforma implementada (só alvo da FV): capitulos/02_fundamentacao.tex:128: Na família Zynq-7000 da Xilinx (como é o caso da plataforma Pynq), o AXI atua como a interface nativa de comunicação entre o Sistema de Processamento (PS), que 
   FALHA [A] número do TCC1 invalidado (89,90): capitulos/05_conclusao.tex:6: Nessa etapa, o modelo ultraleve desenvolvido alcançou resultados promissores, registrando uma acurácia global de 89,90\% e uma sensibilidade de 91,34\% para a c
   FALHA [A] número do TCC1 invalidado (91,34): capitulos/05_conclusao.tex:6: Nessa etapa, o modelo ultraleve desenvolvido alcançou resultados promissores, registrando uma acurácia global de 89,90\% e uma sensibilidade de 91,34\% para a c
@@ -29,7 +25,7 @@ B. Pares número <-> contexto (mesma frase ou linha de tabela)
   OK    ciclos medidos no GLS 240922: 3 ocorrência(s)
   OK    latência medida 4.848 ms: 2 ocorrência(s)
   OK    cobertura bruta 95.25: 2 ocorrência(s)
-  OK    6638 janelas de teste: 11 ocorrência(s)
+  OK    6638 janelas de teste: 12 ocorrência(s)
   OK    6638/6638 mesma decisão: 2 ocorrência(s)
   OK    48/48 janelas do GLS/RTL: 2 ocorrência(s)
   OK    32/32 janelas do firmware: 2 ocorrência(s)
@@ -52,9 +48,9 @@ B. Pares número <-> contexto (mesma frase ou linha de tabela)
   OK    FV MACs da réplica: 3 ocorrência(s)
   OK    FV parâmetros do denso: 3 ocorrência(s)
   OK    FV MACs do denso: 3 ocorrência(s)
-  OK    FV parâmetros do podado: 4 ocorrência(s)
+  OK    FV parâmetros do podado: 5 ocorrência(s)
   OK    FV MACs do podado: 4 ocorrência(s)
-  OK    FV parâmetros do artigo (Phukan 2025): 4 ocorrência(s)
+  OK    FV parâmetros do artigo (Phukan 2025): 5 ocorrência(s)
   OK    FV parâmetros da 1ª densa do artigo: 1 ocorrência(s)
   OK    FV S do denso na validação cruzada: 1 ocorrência(s)
   OK    FV S da dobra 2 (validação cruzada): 3 ocorrência(s)
@@ -94,9 +90,9 @@ B. Pares número <-> contexto (mesma frase ou linha de tabela)
   OK    FV TV classificada como FV, macro: 1 ocorrência(s)
 
 C. Avisos (não falham)
-  AVISO separador de milhar não uniforme: {'\\,': 219, '{,}': 7, '.': 1}
+  AVISO separador de milhar não uniforme: {'\\,': 227, '{,}': 7, '.': 1}
 
 D. Falhas conhecidas do texto antigo (confere_tcc_conhecidas.tsv)
-  17 falha(s) casada(s) com a lista; 0 item(ns) da lista não ocorreram mais
+  13 falha(s) casada(s) com a lista; 0 item(ns) da lista não ocorreram mais
 
-RESULTADO: CONFERE (17 falha(s) no total, 17 conhecida(s))
+RESULTADO: CONFERE (13 falha(s) no total, 13 conhecida(s))
