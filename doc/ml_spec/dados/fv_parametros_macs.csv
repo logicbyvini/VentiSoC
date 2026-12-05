@@ -1,0 +1,10 @@
+modelo,janela,canais,parametros,macs,arquivo,sha256_8,nota
+baseline,1250,8/16/32/64/128,54115,1074120,ml/vf/baseline/models/baseline_paper_exact_model.h5,1a469b28,"Keras; 5 Conv1D(k3)+MaxPool(3), Dense 32/16/8/3"
+baseline_leakage,1250,8/16/32/64/128,54115,1074120,ml/vf/baseline_leakage/models/phukan_2025_leakage.h5,c90f500e,Keras; mesma topologia do baseline
+"target_hw TCC1, denso",1250,16/32/48,11779,1500144,(sem pesos; canais do código),-,canais de prune_cnn_vf.py; nenhum checkpoint com essa forma no repo
+"target_hw TCC1, checkpoint 'denso' do disco",1250,16/32 + FC 1600,7587,,ml/vf/target_hw/weights/cnn_fv_pytorch_melhor_3classes.pt,4d5dda98,forma incompatível com prune_cnn_vf.py (conv1/conv2/fc); MACs não calculados: arquitetura não definida no repo
+"target_hw TCC1, podado (inicial)",1250,6/12/19,1844,265557,ml/vf/target_hw/weights/cnn_fv_podada_30.pt,7ade6098,saída de prune_cnn_vf.py (retém 40 %)
+"target_hw TCC1, podado (ajustado)",1250,6/12/19,1844,265557,ml/vf/target_hw/weights/cnn_fv_pytorch_melhor_3classes_PODADA.pt,f99adf65,após fine-tune em model.py
+"target_hw TCC1, golden (TorchScript)",1250,6/12/19,1844,265557,ml/vf/target_hw/weights/cnn_fv_golden.pt,d1eba8ff,modelo exportado para o HLS
+"target_hw_v2, denso (final)",1000,16/32/48,11859,1200144,ml/vf/target_hw_v2/weights/denso_c16-32-48_f4_s0_20261122.pt,c861d465,"denso_final do teste (fold4, semente 0)"
+"target_hw_v2, podado (final)",1000,6/12/19,1875,212457,ml/vf/target_hw_v2/weights/poda_r0.40_f4_s0_20261122.pt,ce58ca8e,"podado_final do teste; r = 0,40"

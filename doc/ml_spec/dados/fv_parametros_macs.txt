@@ -1,0 +1,101 @@
+Item 18: parâmetros e MACs por janela dos modelos de FV
+gerado por doc/ml_spec/scripts/fv_parametros_macs.py
+parâmetros = treináveis (BN: gamma+beta); MACs = conv + densa, padding same; BN/ativação/pooling fora
+
+modelo                                       | janela | canais                 | parâmetros | MACs/janela  | arquivo (sha256[:8]) | nota
+baseline                                     | 1250   | 8/16/32/64/128         | 54 115     | 1 074 120    | ml/vf/baseline/models/baseline_paper_exact_model.h5 (1a469b28) | Keras; 5 Conv1D(k3)+MaxPool(3), Dense 32/16/8/3
+baseline_leakage                             | 1250   | 8/16/32/64/128         | 54 115     | 1 074 120    | ml/vf/baseline_leakage/models/phukan_2025_leakage.h5 (c90f500e) | Keras; mesma topologia do baseline
+target_hw TCC1, denso                        | 1250   | 16/32/48               | 11 779     | 1 500 144    | (sem pesos; canais do código) (-) | canais de prune_cnn_vf.py; nenhum checkpoint com essa forma no repo
+target_hw TCC1, checkpoint 'denso' do disco  | 1250   | 16/32 + FC 1600        | 7 587      | -            | ml/vf/target_hw/weights/cnn_fv_pytorch_melhor_3classes.pt (4d5dda98) | forma incompatível com prune_cnn_vf.py (conv1/conv2/fc); MACs não calculados: arquitetura não definida no repo
+target_hw TCC1, podado (inicial)             | 1250   | 6/12/19                | 1 844      | 265 557      | ml/vf/target_hw/weights/cnn_fv_podada_30.pt (7ade6098) | saída de prune_cnn_vf.py (retém 40 %)
+target_hw TCC1, podado (ajustado)            | 1250   | 6/12/19                | 1 844      | 265 557      | ml/vf/target_hw/weights/cnn_fv_pytorch_melhor_3classes_PODADA.pt (f99adf65) | após fine-tune em model.py
+target_hw TCC1, golden (TorchScript)         | 1250   | 6/12/19                | 1 844      | 265 557      | ml/vf/target_hw/weights/cnn_fv_golden.pt (d1eba8ff) | modelo exportado para o HLS
+target_hw_v2, denso (final)                  | 1000   | 16/32/48               | 11 859     | 1 200 144    | ml/vf/target_hw_v2/weights/denso_c16-32-48_f4_s0_20261122.pt (c861d465) | denso_final do teste (fold4, semente 0)
+target_hw_v2, podado (final)                 | 1000   | 6/12/19                | 1 875      | 212 457      | ml/vf/target_hw_v2/weights/poda_r0.40_f4_s0_20261122.pt (ce58ca8e) | podado_final do teste; r = 0,40
+
+[OK] v2 podada = referência do mapa (1875, 212457): obtido (1875, 212457)
+
+Formas lidas:
+  baseline: conv1d kernel (3, 1, 8) params 32
+  baseline: conv1d_1 kernel (3, 8, 16) params 400
+  baseline: conv1d_2 kernel (3, 16, 32) params 1568
+  baseline: conv1d_3 kernel (3, 32, 64) params 6208
+  baseline: conv1d_4 kernel (3, 64, 128) params 24704
+  baseline: dense kernel (640, 32) params 20512
+  baseline: dense_1 kernel (32, 16) params 528
+  baseline: dense_2 kernel (16, 8) params 136
+  baseline: dense_3 kernel (8, 3) params 27
+  baseline_leakage: conv1d kernel (3, 1, 8) params 32
+  baseline_leakage: conv1d_1 kernel (3, 8, 16) params 400
+  baseline_leakage: conv1d_2 kernel (3, 16, 32) params 1568
+  baseline_leakage: conv1d_3 kernel (3, 32, 64) params 6208
+  baseline_leakage: conv1d_4 kernel (3, 64, 128) params 24704
+  baseline_leakage: dense kernel (640, 32) params 20512
+  baseline_leakage: dense_1 kernel (32, 16) params 528
+  baseline_leakage: dense_2 kernel (16, 8) params 136
+  baseline_leakage: dense_3 kernel (8, 3) params 27
+  target_hw TCC1, checkpoint 'denso' do disco: conv1.weight (16, 1, 11)
+  target_hw TCC1, checkpoint 'denso' do disco: conv1.bias (16,)
+  target_hw TCC1, checkpoint 'denso' do disco: conv2.weight (32, 16, 5)
+  target_hw TCC1, checkpoint 'denso' do disco: conv2.bias (32,)
+  target_hw TCC1, checkpoint 'denso' do disco: fc.weight (3, 1600)
+  target_hw TCC1, checkpoint 'denso' do disco: fc.bias (3,)
+  target_hw TCC1, podado (inicial): features.0.weight (6, 1, 11)
+  target_hw TCC1, podado (inicial): features.1.weight (6,)
+  target_hw TCC1, podado (inicial): features.1.bias (6,)
+  target_hw TCC1, podado (inicial): features.4.weight (12, 6, 7)
+  target_hw TCC1, podado (inicial): features.5.weight (12,)
+  target_hw TCC1, podado (inicial): features.5.bias (12,)
+  target_hw TCC1, podado (inicial): features.8.weight (19, 12, 5)
+  target_hw TCC1, podado (inicial): features.9.weight (19,)
+  target_hw TCC1, podado (inicial): features.9.bias (19,)
+  target_hw TCC1, podado (inicial): classifier.2.weight (3, 19)
+  target_hw TCC1, podado (inicial): classifier.2.bias (3,)
+  target_hw TCC1, podado (ajustado): features.0.weight (6, 1, 11)
+  target_hw TCC1, podado (ajustado): features.1.weight (6,)
+  target_hw TCC1, podado (ajustado): features.1.bias (6,)
+  target_hw TCC1, podado (ajustado): features.4.weight (12, 6, 7)
+  target_hw TCC1, podado (ajustado): features.5.weight (12,)
+  target_hw TCC1, podado (ajustado): features.5.bias (12,)
+  target_hw TCC1, podado (ajustado): features.8.weight (19, 12, 5)
+  target_hw TCC1, podado (ajustado): features.9.weight (19,)
+  target_hw TCC1, podado (ajustado): features.9.bias (19,)
+  target_hw TCC1, podado (ajustado): classifier.2.weight (3, 19)
+  target_hw TCC1, podado (ajustado): classifier.2.bias (3,)
+  target_hw TCC1, golden (TorchScript): features.0.weight (6, 1, 11)
+  target_hw TCC1, golden (TorchScript): features.1.weight (6,)
+  target_hw TCC1, golden (TorchScript): features.1.bias (6,)
+  target_hw TCC1, golden (TorchScript): features.4.weight (12, 6, 7)
+  target_hw TCC1, golden (TorchScript): features.5.weight (12,)
+  target_hw TCC1, golden (TorchScript): features.5.bias (12,)
+  target_hw TCC1, golden (TorchScript): features.8.weight (19, 12, 5)
+  target_hw TCC1, golden (TorchScript): features.9.weight (19,)
+  target_hw TCC1, golden (TorchScript): features.9.bias (19,)
+  target_hw TCC1, golden (TorchScript): classifier.2.weight (3, 19)
+  target_hw TCC1, golden (TorchScript): classifier.2.bias (3,)
+  target_hw_v2, denso (final): f.0.weight (16, 1, 11)
+  target_hw_v2, denso (final): f.1.weight (16,)
+  target_hw_v2, denso (final): f.1.bias (16,)
+  target_hw_v2, denso (final): f.4.weight (32, 16, 7)
+  target_hw_v2, denso (final): f.4.bias (32,)
+  target_hw_v2, denso (final): f.5.weight (32,)
+  target_hw_v2, denso (final): f.5.bias (32,)
+  target_hw_v2, denso (final): f.8.weight (48, 32, 5)
+  target_hw_v2, denso (final): f.8.bias (48,)
+  target_hw_v2, denso (final): f.9.weight (48,)
+  target_hw_v2, denso (final): f.9.bias (48,)
+  target_hw_v2, denso (final): f.14.weight (3, 48)
+  target_hw_v2, denso (final): f.14.bias (3,)
+  target_hw_v2, podado (final): f.0.weight (6, 1, 11)
+  target_hw_v2, podado (final): f.1.weight (6,)
+  target_hw_v2, podado (final): f.1.bias (6,)
+  target_hw_v2, podado (final): f.4.weight (12, 6, 7)
+  target_hw_v2, podado (final): f.4.bias (12,)
+  target_hw_v2, podado (final): f.5.weight (12,)
+  target_hw_v2, podado (final): f.5.bias (12,)
+  target_hw_v2, podado (final): f.8.weight (19, 12, 5)
+  target_hw_v2, podado (final): f.8.bias (19,)
+  target_hw_v2, podado (final): f.9.weight (19,)
+  target_hw_v2, podado (final): f.9.bias (19,)
+  target_hw_v2, podado (final): f.14.weight (3, 19)
+  target_hw_v2, podado (final): f.14.bias (3,)
