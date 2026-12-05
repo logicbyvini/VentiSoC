@@ -1,0 +1,5 @@
+urg_groups_raw.txt e urg_grpinfo_raw.txt: copias sem alteracao de hw/af/frontend/build/urgReport_raw/{groups,grpinfo}.txt
+(build/ e gitignorado), copiadas em 2026-12-05 como fonte dos bins nao cobertos citados no TCC2 (cap. 4, secao da FA).
+Mesma rodada de urg_dashboard_raw.txt (Date: Sat Nov 21 13:54:43 2026; mtime dos dois arquivos 2026-11-21 13:54:43 -0300),
+relatorio bruto, sem exclusoes (GROUP 95,25). A reproducao em build limpo (cache_vcs/, regress_57_16bf0d8/) conferiu a
+linha Total, identica; os bins por grupo nao foram reconferidos nessas rodadas.

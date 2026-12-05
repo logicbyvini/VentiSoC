@@ -1,0 +1,2114 @@
+Group : afib_env_pkg::afib_cov::cg_gap
+
+===============================================================================
+Group : afib_env_pkg::afib_cov::cg_gap
+===============================================================================
+SCORE  INSTANCES WEIGHT GOAL   AT LEAST PER INSTANCE AUTO BIN MAX PRINT MISSING 
+ 70.83  70.83    1      100    1        1            64           64            
+
+
+Source File(s) : 
+
+/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/tb/env/afib_cov.sv
+
+1 Instances:
+
+SCORE  WEIGHT GOAL   AT LEAST AUTO BIN MAX PRINT MISSING NAME                          
+ 70.83 1      100    1        64           64            tb_afib_top.m_inst.obj.cg_gap 
+
+
+
+
+-------------------------------------------------------------------------------
+
+Summary for Group   afib_env_pkg::afib_cov::cg_gap
+
+
+
+CATEGORY  EXPECTED UNCOVERED COVERED PERCENT 
+Variables 7        2         5       70.83   
+
+
+Variables for Group  afib_env_pkg::afib_cov::cg_gap
+
+
+VARIABLE   EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST AUTO BIN MAX COMMENT 
+cp_sum     4        1         3       75.00   100  1      1        0                    
+cp_shifted 3        1         2       66.67   100  1      1        0                    
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_sum
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 4        1         3       75.00   
+
+
+User Defined Bins for cp_sum
+
+
+Uncovered bins
+
+NAME COUNT AT LEAST NUMBER 
+high 0     1        1      
+
+
+Covered bins
+
+NAME COUNT AT LEAST 
+mid  90    1        
+low  4522  1        
+zero 284   1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_shifted
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 3        1         2       66.67   
+
+
+User Defined Bins for cp_shifted
+
+
+Uncovered bins
+
+NAME  COUNT AT LEAST NUMBER 
+ge100 0     1        1      
+
+
+Covered bins
+
+NAME COUNT AT LEAST 
+mid  4321  1        
+zero 575   1        
+
+
+-------------------------------------------------------------------------------
+===============================================================================
+Group Instance : tb_afib_top.m_inst.obj.cg_gap
+===============================================================================
+SCORE  WEIGHT GOAL   AT LEAST AUTO BIN MAX PRINT MISSING 
+ 70.83 1      100    1        64           64            
+
+
+Group:
+
+SCORE  INSTANCES WEIGHT GOAL   AT LEAST PER INSTANCE AUTO BIN MAX PRINT MISSING COMMENT NAME                           
+ 70.83  70.83    1      100    1        1            64           64                    afib_env_pkg::afib_cov::cg_gap 
+
+
+
+-------------------------------------------------------------------------------
+
+Summary for Group Instance   tb_afib_top.m_inst.obj.cg_gap
+
+
+
+CATEGORY  EXPECTED UNCOVERED COVERED PERCENT 
+Variables 7        2         5       70.83   
+
+
+Variables for Group Instance  tb_afib_top.m_inst.obj.cg_gap
+
+
+VARIABLE   EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST AUTO BIN MAX COMMENT 
+cp_sum     4        1         3       75.00   100  1      1        0                    
+cp_shifted 3        1         2       66.67   100  1      1        0                    
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_sum
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 4        1         3       75.00   
+
+
+User Defined Bins for cp_sum
+
+
+Uncovered bins
+
+NAME COUNT AT LEAST NUMBER 
+high 0     1        1      
+
+
+Covered bins
+
+NAME COUNT AT LEAST 
+mid  90    1        
+low  4522  1        
+zero 284   1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_shifted
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 3        1         2       66.67   
+
+
+User Defined Bins for cp_shifted
+
+
+Uncovered bins
+
+NAME  COUNT AT LEAST NUMBER 
+ge100 0     1        1      
+
+
+Covered bins
+
+NAME COUNT AT LEAST 
+mid  4321  1        
+zero 575   1        
+
+
+Group : afib_env_pkg::afib_cov::cg_acc
+
+===============================================================================
+Group : afib_env_pkg::afib_cov::cg_acc
+===============================================================================
+SCORE  INSTANCES WEIGHT GOAL   AT LEAST PER INSTANCE AUTO BIN MAX PRINT MISSING 
+ 88.33  88.33    1      100    1        1            64           64            
+
+
+Source File(s) : 
+
+/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/tb/env/afib_cov.sv
+
+1 Instances:
+
+SCORE  WEIGHT GOAL   AT LEAST AUTO BIN MAX PRINT MISSING NAME                          
+ 88.33 1      100    1        64           64            tb_afib_top.m_inst.obj.cg_acc 
+
+
+
+
+-------------------------------------------------------------------------------
+
+Summary for Group   afib_env_pkg::afib_cov::cg_acc
+
+
+
+CATEGORY  EXPECTED UNCOVERED COVERED PERCENT 
+Variables 9        0         9       100.00  
+Crosses   20       7         13      65.00   
+
+
+Variables for Group  afib_env_pkg::afib_cov::cg_acc
+
+
+VARIABLE EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST AUTO BIN MAX COMMENT 
+cp_layer 4        0         4       100.00  100  1      1        0                    
+cp_bin   5        0         5       100.00  100  1      1        0                    
+
+
+Crosses for Group  afib_env_pkg::afib_cov::cg_acc
+
+
+CROSS       EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST PRINT MISSING COMMENT 
+x_layer_bin 20       7         13      65.00   100  1      1        0                     
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_layer
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 4        0         4       100.00  
+
+
+User Defined Bins for cp_layer
+
+
+Bins
+
+NAME  COUNT   AT LEAST 
+fc    306     1        
+conv3 824384  1        
+conv2 1242656 1        
+conv1 1864576 1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_bin
+
+
+CATEGORY                     EXPECTED UNCOVERED COVERED PERCENT 
+Automatically Generated Bins 5        0         5       100.00  
+
+
+Automatically Generated Bins for cp_bin
+
+
+Bins
+
+NAME          COUNT   AT LEAST 
+auto_ACC_LOW5 1002    1        
+auto_ACC_NEG  1932154 1        
+auto_ACC_ZERO 1291    1        
+auto_ACC_POS  1996465 1        
+auto_ACC_TOP5 1010    1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Cross x_layer_bin
+
+
+Samples crossed: cp_layer cp_bin
+CATEGORY                           EXPECTED UNCOVERED COVERED PERCENT MISSING 
+Automatically Generated Cross Bins 20       7         13      65.00   7       
+
+
+Automatically Generated Cross Bins for x_layer_bin
+
+
+Uncovered bins
+
+cp_layer        cp_bin          COUNT AT LEAST NUMBER 
+[fc]            [auto_ACC_LOW5] 0     1        1      
+[fc]            [auto_ACC_ZERO] 0     1        1      
+[fc]            [auto_ACC_TOP5] 0     1        1      
+[conv3 , conv2] [auto_ACC_LOW5] --    --       2      
+[conv3 , conv2] [auto_ACC_TOP5] --    --       2      
+
+
+Covered bins
+
+cp_layer cp_bin        COUNT   AT LEAST 
+fc       auto_ACC_NEG  158     1        
+fc       auto_ACC_POS  148     1        
+conv3    auto_ACC_NEG  493241  1        
+conv3    auto_ACC_ZERO 240     1        
+conv3    auto_ACC_POS  330903  1        
+conv2    auto_ACC_NEG  599014  1        
+conv2    auto_ACC_ZERO 247     1        
+conv2    auto_ACC_POS  643395  1        
+conv1    auto_ACC_LOW5 1002    1        
+conv1    auto_ACC_NEG  839741  1        
+conv1    auto_ACC_ZERO 804     1        
+conv1    auto_ACC_POS  1022019 1        
+conv1    auto_ACC_TOP5 1010    1        
+
+
+-------------------------------------------------------------------------------
+===============================================================================
+Group Instance : tb_afib_top.m_inst.obj.cg_acc
+===============================================================================
+SCORE  WEIGHT GOAL   AT LEAST AUTO BIN MAX PRINT MISSING 
+ 88.33 1      100    1        64           64            
+
+
+Group:
+
+SCORE  INSTANCES WEIGHT GOAL   AT LEAST PER INSTANCE AUTO BIN MAX PRINT MISSING COMMENT NAME                           
+ 88.33  88.33    1      100    1        1            64           64                    afib_env_pkg::afib_cov::cg_acc 
+
+
+
+-------------------------------------------------------------------------------
+
+Summary for Group Instance   tb_afib_top.m_inst.obj.cg_acc
+
+
+
+CATEGORY  EXPECTED UNCOVERED COVERED PERCENT 
+Variables 9        0         9       100.00  
+Crosses   20       7         13      65.00   
+
+
+Variables for Group Instance  tb_afib_top.m_inst.obj.cg_acc
+
+
+VARIABLE EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST AUTO BIN MAX COMMENT 
+cp_layer 4        0         4       100.00  100  1      1        0                    
+cp_bin   5        0         5       100.00  100  1      1        0                    
+
+
+Crosses for Group Instance  tb_afib_top.m_inst.obj.cg_acc
+
+
+CROSS       EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST PRINT MISSING COMMENT 
+x_layer_bin 20       7         13      65.00   100  1      1        0                     
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_layer
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 4        0         4       100.00  
+
+
+User Defined Bins for cp_layer
+
+
+Bins
+
+NAME  COUNT   AT LEAST 
+fc    306     1        
+conv3 824384  1        
+conv2 1242656 1        
+conv1 1864576 1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_bin
+
+
+CATEGORY                     EXPECTED UNCOVERED COVERED PERCENT 
+Automatically Generated Bins 5        0         5       100.00  
+
+
+Automatically Generated Bins for cp_bin
+
+
+Bins
+
+NAME          COUNT   AT LEAST 
+auto_ACC_LOW5 1002    1        
+auto_ACC_NEG  1932154 1        
+auto_ACC_ZERO 1291    1        
+auto_ACC_POS  1996465 1        
+auto_ACC_TOP5 1010    1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Cross x_layer_bin
+
+
+Samples crossed: cp_layer cp_bin
+CATEGORY                           EXPECTED UNCOVERED COVERED PERCENT MISSING 
+Automatically Generated Cross Bins 20       7         13      65.00   7       
+
+
+Automatically Generated Cross Bins for x_layer_bin
+
+
+Uncovered bins
+
+cp_layer        cp_bin          COUNT AT LEAST NUMBER 
+[fc]            [auto_ACC_LOW5] 0     1        1      
+[fc]            [auto_ACC_ZERO] 0     1        1      
+[fc]            [auto_ACC_TOP5] 0     1        1      
+[conv3 , conv2] [auto_ACC_LOW5] --    --       2      
+[conv3 , conv2] [auto_ACC_TOP5] --    --       2      
+
+
+Covered bins
+
+cp_layer cp_bin        COUNT   AT LEAST 
+fc       auto_ACC_NEG  158     1        
+fc       auto_ACC_POS  148     1        
+conv3    auto_ACC_NEG  493241  1        
+conv3    auto_ACC_ZERO 240     1        
+conv3    auto_ACC_POS  330903  1        
+conv2    auto_ACC_NEG  599014  1        
+conv2    auto_ACC_ZERO 247     1        
+conv2    auto_ACC_POS  643395  1        
+conv1    auto_ACC_LOW5 1002    1        
+conv1    auto_ACC_NEG  839741  1        
+conv1    auto_ACC_ZERO 804     1        
+conv1    auto_ACC_POS  1022019 1        
+conv1    auto_ACC_TOP5 1010    1        
+
+
+Group : afib_env_pkg::afib_cov::cg_classifier
+
+===============================================================================
+Group : afib_env_pkg::afib_cov::cg_classifier
+===============================================================================
+SCORE  INSTANCES WEIGHT GOAL   AT LEAST PER INSTANCE AUTO BIN MAX PRINT MISSING 
+ 93.33  93.33    1      100    1        1            64           64            
+
+
+Source File(s) : 
+
+/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/tb/env/afib_cov.sv
+
+1 Instances:
+
+SCORE  WEIGHT GOAL   AT LEAST AUTO BIN MAX PRINT MISSING NAME                                 
+ 93.33 1      100    1        64           64            tb_afib_top.m_inst.obj.cg_classifier 
+
+
+
+
+-------------------------------------------------------------------------------
+
+Summary for Group   afib_env_pkg::afib_cov::cg_classifier
+
+
+
+CATEGORY  EXPECTED UNCOVERED COVERED PERCENT 
+Variables 11       1         10      93.33   
+
+
+Variables for Group  afib_env_pkg::afib_cov::cg_classifier
+
+
+VARIABLE   EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST AUTO BIN MAX COMMENT 
+cp_logit   5        1         4       80.00   100  1      1        0                    
+cp_pred    2        0         2       100.00  100  1      1        2                    
+cp_outcome 4        0         4       100.00  100  1      1        0                    
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_logit
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 5        1         4       80.00   
+
+
+User Defined Bins for cp_logit
+
+
+Uncovered bins
+
+NAME COUNT AT LEAST NUMBER 
+zero 0     1        1      
+
+
+Covered bins
+
+NAME     COUNT AT LEAST 
+very_pos 109   1        
+pos      36    1        
+neg      48    1        
+very_neg 110   1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_pred
+
+
+CATEGORY                     EXPECTED UNCOVERED COVERED PERCENT 
+Automatically Generated Bins 2        0         2       100.00  
+
+
+Automatically Generated Bins for cp_pred
+
+
+Bins
+
+NAME    COUNT AT LEAST 
+auto[0] 158   1        
+auto[1] 145   1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_outcome
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 4        0         4       100.00  
+
+
+User Defined Bins for cp_outcome
+
+
+Bins
+
+NAME COUNT AT LEAST 
+fn   12    1        
+fp   24    1        
+tn   87    1        
+tp   75    1        
+
+
+-------------------------------------------------------------------------------
+===============================================================================
+Group Instance : tb_afib_top.m_inst.obj.cg_classifier
+===============================================================================
+SCORE  WEIGHT GOAL   AT LEAST AUTO BIN MAX PRINT MISSING 
+ 93.33 1      100    1        64           64            
+
+
+Group:
+
+SCORE  INSTANCES WEIGHT GOAL   AT LEAST PER INSTANCE AUTO BIN MAX PRINT MISSING COMMENT NAME                                  
+ 93.33  93.33    1      100    1        1            64           64                    afib_env_pkg::afib_cov::cg_classifier 
+
+
+
+-------------------------------------------------------------------------------
+
+Summary for Group Instance   tb_afib_top.m_inst.obj.cg_classifier
+
+
+
+CATEGORY  EXPECTED UNCOVERED COVERED PERCENT 
+Variables 11       1         10      93.33   
+
+
+Variables for Group Instance  tb_afib_top.m_inst.obj.cg_classifier
+
+
+VARIABLE   EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST AUTO BIN MAX COMMENT 
+cp_logit   5        1         4       80.00   100  1      1        0                    
+cp_pred    2        0         2       100.00  100  1      1        2                    
+cp_outcome 4        0         4       100.00  100  1      1        0                    
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_logit
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 5        1         4       80.00   
+
+
+User Defined Bins for cp_logit
+
+
+Uncovered bins
+
+NAME COUNT AT LEAST NUMBER 
+zero 0     1        1      
+
+
+Covered bins
+
+NAME     COUNT AT LEAST 
+very_pos 109   1        
+pos      36    1        
+neg      48    1        
+very_neg 110   1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_pred
+
+
+CATEGORY                     EXPECTED UNCOVERED COVERED PERCENT 
+Automatically Generated Bins 2        0         2       100.00  
+
+
+Automatically Generated Bins for cp_pred
+
+
+Bins
+
+NAME    COUNT AT LEAST 
+auto[0] 158   1        
+auto[1] 145   1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_outcome
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 4        0         4       100.00  
+
+
+User Defined Bins for cp_outcome
+
+
+Bins
+
+NAME COUNT AT LEAST 
+fn   12    1        
+fp   24    1        
+tn   87    1        
+tp   75    1        
+
+
+Group : afib_env_pkg::afib_cov::cg_fsm
+
+===============================================================================
+Group : afib_env_pkg::afib_cov::cg_fsm
+===============================================================================
+SCORE  INSTANCES WEIGHT GOAL   AT LEAST PER INSTANCE AUTO BIN MAX PRINT MISSING 
+100.00 100.00    1      100    1        1            64           64            
+
+
+Source File(s) : 
+
+/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/tb/env/afib_cov.sv
+
+1 Instances:
+
+SCORE  WEIGHT GOAL   AT LEAST AUTO BIN MAX PRINT MISSING NAME                          
+100.00 1      100    1        64           64            tb_afib_top.m_inst.obj.cg_fsm 
+
+
+
+
+-------------------------------------------------------------------------------
+
+Summary for Group   afib_env_pkg::afib_cov::cg_fsm
+
+
+
+CATEGORY  EXPECTED UNCOVERED COVERED PERCENT 
+Variables 25       0         25      100.00  
+
+
+Variables for Group  afib_env_pkg::afib_cov::cg_fsm
+
+
+VARIABLE     EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST AUTO BIN MAX COMMENT 
+cp_state     6        0         6       100.00  100  1      1        0                    
+cp_arc       10       0         10      100.00  100  1      1        0                    
+cp_self_loop 3        0         3       100.00  100  1      1        0                    
+cp_rst_state 6        0         6       100.00  100  1      1        0                    
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_state
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 6        0         6       100.00  
+
+
+User Defined Bins for cp_state
+
+
+Bins
+
+NAME          COUNT   AT LEAST 
+st_IDLE       466179  1        
+st_SHIFT_IN   466196  1        
+st_MAC_CALC   3931928 1        
+st_INTER_PROC 3931922 1        
+st_TX_OUT     303     1        
+st_FLUSH      1837    1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_arc
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 10       0         10      100.00  
+
+
+User Defined Bins for cp_arc
+
+
+Bins
+
+NAME       COUNT   AT LEAST 
+tx_idle    303     1        
+flush_mac  1837    1        
+proc_tx    303     1        
+proc_flush 1837    1        
+proc_idle  465219  1        
+proc_mac   3464554 1        
+mac_proc   3931922 1        
+shift_idle 657     1        
+shift_mac  465537  1        
+idle_shift 466196  1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_self_loop
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 3        0         3       100.00  
+
+
+User Defined Bins for cp_self_loop
+
+
+Bins
+
+NAME     COUNT   AT LEAST 
+idle     141397  1        
+mac_calc 3931922 1        
+shift_in 466194  1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_rst_state
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 6        0         6       100.00  
+
+
+User Defined Bins for cp_rst_state
+
+
+Bins
+
+NAME          COUNT AT LEAST 
+st_IDLE       6     1        
+st_SHIFT_IN   3     1        
+st_MAC_CALC   3     1        
+st_INTER_PROC 3     1        
+st_TX_OUT     3     1        
+st_FLUSH      3     1        
+
+
+-------------------------------------------------------------------------------
+===============================================================================
+Group Instance : tb_afib_top.m_inst.obj.cg_fsm
+===============================================================================
+SCORE  WEIGHT GOAL   AT LEAST AUTO BIN MAX PRINT MISSING 
+100.00 1      100    1        64           64            
+
+
+Group:
+
+SCORE  INSTANCES WEIGHT GOAL   AT LEAST PER INSTANCE AUTO BIN MAX PRINT MISSING COMMENT NAME                           
+100.00 100.00    1      100    1        1            64           64                    afib_env_pkg::afib_cov::cg_fsm 
+
+
+
+-------------------------------------------------------------------------------
+
+Summary for Group Instance   tb_afib_top.m_inst.obj.cg_fsm
+
+
+
+CATEGORY  EXPECTED UNCOVERED COVERED PERCENT 
+Variables 25       0         25      100.00  
+
+
+Variables for Group Instance  tb_afib_top.m_inst.obj.cg_fsm
+
+
+VARIABLE     EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST AUTO BIN MAX COMMENT 
+cp_state     6        0         6       100.00  100  1      1        0                    
+cp_arc       10       0         10      100.00  100  1      1        0                    
+cp_self_loop 3        0         3       100.00  100  1      1        0                    
+cp_rst_state 6        0         6       100.00  100  1      1        0                    
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_state
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 6        0         6       100.00  
+
+
+User Defined Bins for cp_state
+
+
+Bins
+
+NAME          COUNT   AT LEAST 
+st_IDLE       466179  1        
+st_SHIFT_IN   466196  1        
+st_MAC_CALC   3931928 1        
+st_INTER_PROC 3931922 1        
+st_TX_OUT     303     1        
+st_FLUSH      1837    1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_arc
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 10       0         10      100.00  
+
+
+User Defined Bins for cp_arc
+
+
+Bins
+
+NAME       COUNT   AT LEAST 
+tx_idle    303     1        
+flush_mac  1837    1        
+proc_tx    303     1        
+proc_flush 1837    1        
+proc_idle  465219  1        
+proc_mac   3464554 1        
+mac_proc   3931922 1        
+shift_idle 657     1        
+shift_mac  465537  1        
+idle_shift 466196  1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_self_loop
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 3        0         3       100.00  
+
+
+User Defined Bins for cp_self_loop
+
+
+Bins
+
+NAME     COUNT   AT LEAST 
+idle     141397  1        
+mac_calc 3931922 1        
+shift_in 466194  1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_rst_state
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 6        0         6       100.00  
+
+
+User Defined Bins for cp_rst_state
+
+
+Bins
+
+NAME          COUNT AT LEAST 
+st_IDLE       6     1        
+st_SHIFT_IN   3     1        
+st_MAC_CALC   3     1        
+st_INTER_PROC 3     1        
+st_TX_OUT     3     1        
+st_FLUSH      3     1        
+
+
+Group : afib_env_pkg::afib_cov::cg_requant
+
+===============================================================================
+Group : afib_env_pkg::afib_cov::cg_requant
+===============================================================================
+SCORE  INSTANCES WEIGHT GOAL   AT LEAST PER INSTANCE AUTO BIN MAX PRINT MISSING 
+100.00 100.00    1      100    1        1            64           64            
+
+
+Source File(s) : 
+
+/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/tb/env/afib_cov.sv
+
+1 Instances:
+
+SCORE  WEIGHT GOAL   AT LEAST AUTO BIN MAX PRINT MISSING NAME                              
+100.00 1      100    1        64           64            tb_afib_top.m_inst.obj.cg_requant 
+
+
+
+
+-------------------------------------------------------------------------------
+
+Summary for Group   afib_env_pkg::afib_cov::cg_requant
+
+
+
+CATEGORY  EXPECTED UNCOVERED COVERED PERCENT 
+Variables 8        0         8       100.00  
+Crosses   15       0         15      100.00  
+
+
+Variables for Group  afib_env_pkg::afib_cov::cg_requant
+
+
+VARIABLE EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST AUTO BIN MAX COMMENT 
+cp_layer 3        0         3       100.00  100  1      1        0                    
+cp_pre   5        0         5       100.00  100  1      1        0                    
+
+
+Crosses for Group  afib_env_pkg::afib_cov::cg_requant
+
+
+CROSS       EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST PRINT MISSING COMMENT 
+x_layer_pre 15       0         15      100.00  100  1      1        0                     
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_layer
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 3        0         3       100.00  
+
+
+User Defined Bins for cp_layer
+
+
+Bins
+
+NAME   COUNT   AT LEAST 
+conv_0 1864576 1        
+conv_1 1242656 1        
+conv_2 824384  1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_pre
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 5        0         5       100.00  
+
+
+User Defined Bins for cp_pre
+
+
+Bins
+
+NAME       COUNT   AT LEAST 
+above_127  20377   1        
+pos        1722325 1        
+zero       255916  1        
+neg        1870120 1        
+below_m128 62878   1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Cross x_layer_pre
+
+
+Samples crossed: cp_layer cp_pre
+CATEGORY                           EXPECTED UNCOVERED COVERED PERCENT MISSING 
+Automatically Generated Cross Bins 15       0         15      100.00          
+
+
+Automatically Generated Cross Bins for x_layer_pre
+
+
+Bins
+
+cp_layer cp_pre     COUNT  AT LEAST 
+conv_0   above_127  13788  1        
+conv_0   pos        799347 1        
+conv_0   zero       210698 1        
+conv_0   neg        832180 1        
+conv_0   below_m128 8563   1        
+conv_1   above_127  6579   1        
+conv_1   pos        609163 1        
+conv_1   zero       27900  1        
+conv_1   neg        547309 1        
+conv_1   below_m128 51705  1        
+conv_2   above_127  10     1        
+conv_2   pos        313815 1        
+conv_2   zero       17318  1        
+conv_2   neg        490631 1        
+conv_2   below_m128 2610   1        
+
+
+-------------------------------------------------------------------------------
+===============================================================================
+Group Instance : tb_afib_top.m_inst.obj.cg_requant
+===============================================================================
+SCORE  WEIGHT GOAL   AT LEAST AUTO BIN MAX PRINT MISSING 
+100.00 1      100    1        64           64            
+
+
+Group:
+
+SCORE  INSTANCES WEIGHT GOAL   AT LEAST PER INSTANCE AUTO BIN MAX PRINT MISSING COMMENT NAME                               
+100.00 100.00    1      100    1        1            64           64                    afib_env_pkg::afib_cov::cg_requant 
+
+
+
+-------------------------------------------------------------------------------
+
+Summary for Group Instance   tb_afib_top.m_inst.obj.cg_requant
+
+
+
+CATEGORY  EXPECTED UNCOVERED COVERED PERCENT 
+Variables 8        0         8       100.00  
+Crosses   15       0         15      100.00  
+
+
+Variables for Group Instance  tb_afib_top.m_inst.obj.cg_requant
+
+
+VARIABLE EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST AUTO BIN MAX COMMENT 
+cp_layer 3        0         3       100.00  100  1      1        0                    
+cp_pre   5        0         5       100.00  100  1      1        0                    
+
+
+Crosses for Group Instance  tb_afib_top.m_inst.obj.cg_requant
+
+
+CROSS       EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST PRINT MISSING COMMENT 
+x_layer_pre 15       0         15      100.00  100  1      1        0                     
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_layer
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 3        0         3       100.00  
+
+
+User Defined Bins for cp_layer
+
+
+Bins
+
+NAME   COUNT   AT LEAST 
+conv_0 1864576 1        
+conv_1 1242656 1        
+conv_2 824384  1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_pre
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 5        0         5       100.00  
+
+
+User Defined Bins for cp_pre
+
+
+Bins
+
+NAME       COUNT   AT LEAST 
+above_127  20377   1        
+pos        1722325 1        
+zero       255916  1        
+neg        1870120 1        
+below_m128 62878   1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Cross x_layer_pre
+
+
+Samples crossed: cp_layer cp_pre
+CATEGORY                           EXPECTED UNCOVERED COVERED PERCENT MISSING 
+Automatically Generated Cross Bins 15       0         15      100.00          
+
+
+Automatically Generated Cross Bins for x_layer_pre
+
+
+Bins
+
+cp_layer cp_pre     COUNT  AT LEAST 
+conv_0   above_127  13788  1        
+conv_0   pos        799347 1        
+conv_0   zero       210698 1        
+conv_0   neg        832180 1        
+conv_0   below_m128 8563   1        
+conv_1   above_127  6579   1        
+conv_1   pos        609163 1        
+conv_1   zero       27900  1        
+conv_1   neg        547309 1        
+conv_1   below_m128 51705  1        
+conv_2   above_127  10     1        
+conv_2   pos        313815 1        
+conv_2   zero       17318  1        
+conv_2   neg        490631 1        
+conv_2   below_m128 2610   1        
+
+
+Group : afib_env_pkg::afib_cov::cg_power
+
+===============================================================================
+Group : afib_env_pkg::afib_cov::cg_power
+===============================================================================
+SCORE  INSTANCES WEIGHT GOAL   AT LEAST PER INSTANCE AUTO BIN MAX PRINT MISSING 
+100.00 100.00    1      100    1        1            64           64            
+
+
+Source File(s) : 
+
+/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/tb/env/afib_cov.sv
+
+1 Instances:
+
+SCORE  WEIGHT GOAL   AT LEAST AUTO BIN MAX PRINT MISSING NAME                            
+100.00 1      100    1        64           64            tb_afib_top.m_inst.obj.cg_power 
+
+
+
+
+-------------------------------------------------------------------------------
+
+Summary for Group   afib_env_pkg::afib_cov::cg_power
+
+
+
+CATEGORY  EXPECTED UNCOVERED COVERED PERCENT 
+Variables 3        0         3       100.00  
+
+
+Variables for Group  afib_env_pkg::afib_cov::cg_power
+
+
+VARIABLE EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST AUTO BIN MAX COMMENT 
+cp_ev    3        0         3       100.00  100  1      1        0                    
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_ev
+
+
+CATEGORY                     EXPECTED UNCOVERED COVERED PERCENT 
+Automatically Generated Bins 3        0         3       100.00  
+
+
+Automatically Generated Bins for cp_ev
+
+
+Bins
+
+NAME                    COUNT  AT LEAST 
+auto_PWR_GATE_ON        466179 1        
+auto_PWR_GATE_OFF       466196 1        
+auto_PWR_WAKE_LONG_IDLE 297    1        
+
+
+-------------------------------------------------------------------------------
+===============================================================================
+Group Instance : tb_afib_top.m_inst.obj.cg_power
+===============================================================================
+SCORE  WEIGHT GOAL   AT LEAST AUTO BIN MAX PRINT MISSING 
+100.00 1      100    1        64           64            
+
+
+Group:
+
+SCORE  INSTANCES WEIGHT GOAL   AT LEAST PER INSTANCE AUTO BIN MAX PRINT MISSING COMMENT NAME                             
+100.00 100.00    1      100    1        1            64           64                    afib_env_pkg::afib_cov::cg_power 
+
+
+
+-------------------------------------------------------------------------------
+
+Summary for Group Instance   tb_afib_top.m_inst.obj.cg_power
+
+
+
+CATEGORY  EXPECTED UNCOVERED COVERED PERCENT 
+Variables 3        0         3       100.00  
+
+
+Variables for Group Instance  tb_afib_top.m_inst.obj.cg_power
+
+
+VARIABLE EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST AUTO BIN MAX COMMENT 
+cp_ev    3        0         3       100.00  100  1      1        0                    
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_ev
+
+
+CATEGORY                     EXPECTED UNCOVERED COVERED PERCENT 
+Automatically Generated Bins 3        0         3       100.00  
+
+
+Automatically Generated Bins for cp_ev
+
+
+Bins
+
+NAME                    COUNT  AT LEAST 
+auto_PWR_GATE_ON        466179 1        
+auto_PWR_GATE_OFF       466196 1        
+auto_PWR_WAKE_LONG_IDLE 297    1        
+
+
+Group : afib_env_pkg::afib_cov::cg_pool
+
+===============================================================================
+Group : afib_env_pkg::afib_cov::cg_pool
+===============================================================================
+SCORE  INSTANCES WEIGHT GOAL   AT LEAST PER INSTANCE AUTO BIN MAX PRINT MISSING 
+100.00 100.00    1      100    1        1            64           64            
+
+
+Source File(s) : 
+
+/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/tb/env/afib_cov.sv
+
+1 Instances:
+
+SCORE  WEIGHT GOAL   AT LEAST AUTO BIN MAX PRINT MISSING NAME                           
+100.00 1      100    1        64           64            tb_afib_top.m_inst.obj.cg_pool 
+
+
+
+
+-------------------------------------------------------------------------------
+
+Summary for Group   afib_env_pkg::afib_cov::cg_pool
+
+
+
+CATEGORY  EXPECTED UNCOVERED COVERED PERCENT 
+Variables 10       0         10      100.00  
+Crosses   9        0         9       100.00  
+
+
+Variables for Group  afib_env_pkg::afib_cov::cg_pool
+
+
+VARIABLE    EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST AUTO BIN MAX COMMENT 
+cp_layer    3        0         3       100.00  100  1      1        0                    
+cp_winner   3        0         3       100.00  100  1      1        0                    
+cp_ties     3        0         3       100.00  100  1      1        0                    
+cp_all_zero 1        0         1       100.00  100  1      1        0                    
+
+
+Crosses for Group  afib_env_pkg::afib_cov::cg_pool
+
+
+CROSS          EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST PRINT MISSING COMMENT 
+x_layer_winner 9        0         9       100.00  100  1      1        0                     
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_layer
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 3        0         3       100.00  
+
+
+User Defined Bins for cp_layer
+
+
+Bins
+
+NAME   COUNT  AT LEAST 
+conv_0 621496 1        
+conv_1 412528 1        
+conv_2 273024 1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_winner
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 3        0         3       100.00  
+
+
+User Defined Bins for cp_winner
+
+
+Bins
+
+NAME COUNT  AT LEAST 
+w_0  815066 1        
+w_1  208737 1        
+w_2  283245 1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_ties
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 3        0         3       100.00  
+
+
+User Defined Bins for cp_ties
+
+
+Bins
+
+NAME      COUNT  AT LEAST 
+three_way 502113 1        
+two_way   49203  1        
+none      755732 1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_all_zero
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 1        0         1       100.00  
+
+
+User Defined Bins for cp_all_zero
+
+
+Bins
+
+NAME     COUNT  AT LEAST 
+all_zero 440080 1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Cross x_layer_winner
+
+
+Samples crossed: cp_layer cp_winner
+CATEGORY                           EXPECTED UNCOVERED COVERED PERCENT MISSING 
+Automatically Generated Cross Bins 9        0         9       100.00          
+
+
+Automatically Generated Cross Bins for x_layer_winner
+
+
+Bins
+
+cp_layer cp_winner COUNT  AT LEAST 
+conv_0   w_0       404506 1        
+conv_0   w_1       84195  1        
+conv_0   w_2       132795 1        
+conv_1   w_0       251629 1        
+conv_1   w_1       71681  1        
+conv_1   w_2       89218  1        
+conv_2   w_0       158931 1        
+conv_2   w_1       52861  1        
+conv_2   w_2       61232  1        
+
+
+-------------------------------------------------------------------------------
+===============================================================================
+Group Instance : tb_afib_top.m_inst.obj.cg_pool
+===============================================================================
+SCORE  WEIGHT GOAL   AT LEAST AUTO BIN MAX PRINT MISSING 
+100.00 1      100    1        64           64            
+
+
+Group:
+
+SCORE  INSTANCES WEIGHT GOAL   AT LEAST PER INSTANCE AUTO BIN MAX PRINT MISSING COMMENT NAME                            
+100.00 100.00    1      100    1        1            64           64                    afib_env_pkg::afib_cov::cg_pool 
+
+
+
+-------------------------------------------------------------------------------
+
+Summary for Group Instance   tb_afib_top.m_inst.obj.cg_pool
+
+
+
+CATEGORY  EXPECTED UNCOVERED COVERED PERCENT 
+Variables 10       0         10      100.00  
+Crosses   9        0         9       100.00  
+
+
+Variables for Group Instance  tb_afib_top.m_inst.obj.cg_pool
+
+
+VARIABLE    EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST AUTO BIN MAX COMMENT 
+cp_layer    3        0         3       100.00  100  1      1        0                    
+cp_winner   3        0         3       100.00  100  1      1        0                    
+cp_ties     3        0         3       100.00  100  1      1        0                    
+cp_all_zero 1        0         1       100.00  100  1      1        0                    
+
+
+Crosses for Group Instance  tb_afib_top.m_inst.obj.cg_pool
+
+
+CROSS          EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST PRINT MISSING COMMENT 
+x_layer_winner 9        0         9       100.00  100  1      1        0                     
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_layer
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 3        0         3       100.00  
+
+
+User Defined Bins for cp_layer
+
+
+Bins
+
+NAME   COUNT  AT LEAST 
+conv_0 621496 1        
+conv_1 412528 1        
+conv_2 273024 1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_winner
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 3        0         3       100.00  
+
+
+User Defined Bins for cp_winner
+
+
+Bins
+
+NAME COUNT  AT LEAST 
+w_0  815066 1        
+w_1  208737 1        
+w_2  283245 1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_ties
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 3        0         3       100.00  
+
+
+User Defined Bins for cp_ties
+
+
+Bins
+
+NAME      COUNT  AT LEAST 
+three_way 502113 1        
+two_way   49203  1        
+none      755732 1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_all_zero
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 1        0         1       100.00  
+
+
+User Defined Bins for cp_all_zero
+
+
+Bins
+
+NAME     COUNT  AT LEAST 
+all_zero 440080 1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Cross x_layer_winner
+
+
+Samples crossed: cp_layer cp_winner
+CATEGORY                           EXPECTED UNCOVERED COVERED PERCENT MISSING 
+Automatically Generated Cross Bins 9        0         9       100.00          
+
+
+Automatically Generated Cross Bins for x_layer_winner
+
+
+Bins
+
+cp_layer cp_winner COUNT  AT LEAST 
+conv_0   w_0       404506 1        
+conv_0   w_1       84195  1        
+conv_0   w_2       132795 1        
+conv_1   w_0       251629 1        
+conv_1   w_1       71681  1        
+conv_1   w_2       89218  1        
+conv_2   w_0       158931 1        
+conv_2   w_1       52861  1        
+conv_2   w_2       61232  1        
+
+
+Group : afib_env_pkg::afib_cov::cg_boundary
+
+===============================================================================
+Group : afib_env_pkg::afib_cov::cg_boundary
+===============================================================================
+SCORE  INSTANCES WEIGHT GOAL   AT LEAST PER INSTANCE AUTO BIN MAX PRINT MISSING 
+100.00 100.00    1      100    1        1            64           64            
+
+
+Source File(s) : 
+
+/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/tb/env/afib_cov.sv
+
+1 Instances:
+
+SCORE  WEIGHT GOAL   AT LEAST AUTO BIN MAX PRINT MISSING NAME                               
+100.00 1      100    1        64           64            tb_afib_top.m_inst.obj.cg_boundary 
+
+
+
+
+-------------------------------------------------------------------------------
+
+Summary for Group   afib_env_pkg::afib_cov::cg_boundary
+
+
+
+CATEGORY  EXPECTED UNCOVERED COVERED PERCENT 
+Variables 19       0         19      100.00  
+
+
+Variables for Group  afib_env_pkg::afib_cov::cg_boundary
+
+
+VARIABLE        EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST AUTO BIN MAX COMMENT 
+cp_pos          12       0         12      100.00  100  1      1        0                    
+cp_flush        3        0         3       100.00  100  1      1        0                    
+cp_discard      3        0         3       100.00  100  1      1        0                    
+cp_discard_wins 1        0         1       100.00  100  1      1        0                    
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_pos
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 12       0         12      100.00  
+
+
+User Defined Bins for cp_pos
+
+
+Bins
+
+NAME    COUNT AT LEAST 
+l3_n1   4896  1        
+l3_n2   4896  1        
+l3_pos1 5216  1        
+l3_pos0 5232  1        
+l2_n1   2448  1        
+l2_n2   2448  1        
+l2_pos1 2616  1        
+l2_pos0 2616  1        
+l1_n1   1224  1        
+l1_n2   1228  1        
+l1_pos1 1308  1        
+l1_pos0 1308  1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_flush
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 3        0         3       100.00  
+
+
+User Defined Bins for cp_flush
+
+
+Bins
+
+NAME  COUNT AT LEAST 
+conv3 612   1        
+conv2 612   1        
+conv1 613   1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_discard
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 3        0         3       100.00  
+
+
+User Defined Bins for cp_discard
+
+
+Bins
+
+NAME         COUNT AT LEAST 
+conv3_pos165 4896  1        
+conv2_pos499 2448  1        
+conv2_pos498 2448  1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_discard_wins
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 1        0         1       100.00  
+
+
+User Defined Bins for cp_discard_wins
+
+
+Bins
+
+NAME      COUNT AT LEAST 
+would_win 2355  1        
+
+
+-------------------------------------------------------------------------------
+===============================================================================
+Group Instance : tb_afib_top.m_inst.obj.cg_boundary
+===============================================================================
+SCORE  WEIGHT GOAL   AT LEAST AUTO BIN MAX PRINT MISSING 
+100.00 1      100    1        64           64            
+
+
+Group:
+
+SCORE  INSTANCES WEIGHT GOAL   AT LEAST PER INSTANCE AUTO BIN MAX PRINT MISSING COMMENT NAME                                
+100.00 100.00    1      100    1        1            64           64                    afib_env_pkg::afib_cov::cg_boundary 
+
+
+
+-------------------------------------------------------------------------------
+
+Summary for Group Instance   tb_afib_top.m_inst.obj.cg_boundary
+
+
+
+CATEGORY  EXPECTED UNCOVERED COVERED PERCENT 
+Variables 19       0         19      100.00  
+
+
+Variables for Group Instance  tb_afib_top.m_inst.obj.cg_boundary
+
+
+VARIABLE        EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST AUTO BIN MAX COMMENT 
+cp_pos          12       0         12      100.00  100  1      1        0                    
+cp_flush        3        0         3       100.00  100  1      1        0                    
+cp_discard      3        0         3       100.00  100  1      1        0                    
+cp_discard_wins 1        0         1       100.00  100  1      1        0                    
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_pos
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 12       0         12      100.00  
+
+
+User Defined Bins for cp_pos
+
+
+Bins
+
+NAME    COUNT AT LEAST 
+l3_n1   4896  1        
+l3_n2   4896  1        
+l3_pos1 5216  1        
+l3_pos0 5232  1        
+l2_n1   2448  1        
+l2_n2   2448  1        
+l2_pos1 2616  1        
+l2_pos0 2616  1        
+l1_n1   1224  1        
+l1_n2   1228  1        
+l1_pos1 1308  1        
+l1_pos0 1308  1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_flush
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 3        0         3       100.00  
+
+
+User Defined Bins for cp_flush
+
+
+Bins
+
+NAME  COUNT AT LEAST 
+conv3 612   1        
+conv2 612   1        
+conv1 613   1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_discard
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 3        0         3       100.00  
+
+
+User Defined Bins for cp_discard
+
+
+Bins
+
+NAME         COUNT AT LEAST 
+conv3_pos165 4896  1        
+conv2_pos499 2448  1        
+conv2_pos498 2448  1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_discard_wins
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 1        0         1       100.00  
+
+
+User Defined Bins for cp_discard_wins
+
+
+Bins
+
+NAME      COUNT AT LEAST 
+would_win 2355  1        
+
+
+Group : afib_env_pkg::afib_cov::cg_protocol
+
+===============================================================================
+Group : afib_env_pkg::afib_cov::cg_protocol
+===============================================================================
+SCORE  INSTANCES WEIGHT GOAL   AT LEAST PER INSTANCE AUTO BIN MAX PRINT MISSING 
+100.00 100.00    1      100    1        1            64           64            
+
+
+Source File(s) : 
+
+/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/tb/env/afib_cov.sv
+
+1 Instances:
+
+SCORE  WEIGHT GOAL   AT LEAST AUTO BIN MAX PRINT MISSING NAME                               
+100.00 1      100    1        64           64            tb_afib_top.m_inst.obj.cg_protocol 
+
+
+
+
+-------------------------------------------------------------------------------
+
+Summary for Group   afib_env_pkg::afib_cov::cg_protocol
+
+
+
+CATEGORY  EXPECTED UNCOVERED COVERED PERCENT 
+Variables 7        0         7       100.00  
+
+
+Variables for Group  afib_env_pkg::afib_cov::cg_protocol
+
+
+VARIABLE      EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST AUTO BIN MAX COMMENT 
+cp_valid_busy 4        0         4       100.00  100  1      1        0                    
+cp_event      3        0         3       100.00  100  1      1        0                    
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_valid_busy
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 4        0         4       100.00  
+
+
+User Defined Bins for cp_valid_busy
+
+
+Bins
+
+NAME       COUNT  AT LEAST 
+flush      36     1        
+tx_out     6      1        
+inter_proc 29760  1        
+mac_calc   392829 1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_event
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 3        0         3       100.00  
+
+
+User Defined Bins for cp_event
+
+
+Bins
+
+NAME        COUNT AT LEAST 
+rst_mid_win 15    1        
+back2back   258   1        
+en0_valid   3960  1        
+
+
+-------------------------------------------------------------------------------
+===============================================================================
+Group Instance : tb_afib_top.m_inst.obj.cg_protocol
+===============================================================================
+SCORE  WEIGHT GOAL   AT LEAST AUTO BIN MAX PRINT MISSING 
+100.00 1      100    1        64           64            
+
+
+Group:
+
+SCORE  INSTANCES WEIGHT GOAL   AT LEAST PER INSTANCE AUTO BIN MAX PRINT MISSING COMMENT NAME                                
+100.00 100.00    1      100    1        1            64           64                    afib_env_pkg::afib_cov::cg_protocol 
+
+
+
+-------------------------------------------------------------------------------
+
+Summary for Group Instance   tb_afib_top.m_inst.obj.cg_protocol
+
+
+
+CATEGORY  EXPECTED UNCOVERED COVERED PERCENT 
+Variables 7        0         7       100.00  
+
+
+Variables for Group Instance  tb_afib_top.m_inst.obj.cg_protocol
+
+
+VARIABLE      EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST AUTO BIN MAX COMMENT 
+cp_valid_busy 4        0         4       100.00  100  1      1        0                    
+cp_event      3        0         3       100.00  100  1      1        0                    
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_valid_busy
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 4        0         4       100.00  
+
+
+User Defined Bins for cp_valid_busy
+
+
+Bins
+
+NAME       COUNT  AT LEAST 
+flush      36     1        
+tx_out     6      1        
+inter_proc 29760  1        
+mac_calc   392829 1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_event
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 3        0         3       100.00  
+
+
+User Defined Bins for cp_event
+
+
+Bins
+
+NAME        COUNT AT LEAST 
+rst_mid_win 15    1        
+back2back   258   1        
+en0_valid   3960  1        
+
+
+Group : afib_env_pkg::afib_cov::cg_input
+
+===============================================================================
+Group : afib_env_pkg::afib_cov::cg_input
+===============================================================================
+SCORE  INSTANCES WEIGHT GOAL   AT LEAST PER INSTANCE AUTO BIN MAX PRINT MISSING 
+100.00 100.00    1      100    1        1            64           64            
+
+
+Source File(s) : 
+
+/home/physicsofsemiconductors/Projetos/VentiSoC/hw/af/frontend/tb/env/afib_cov.sv
+
+1 Instances:
+
+SCORE  WEIGHT GOAL   AT LEAST AUTO BIN MAX PRINT MISSING NAME                            
+100.00 1      100    1        64           64            tb_afib_top.m_inst.obj.cg_input 
+
+
+
+
+-------------------------------------------------------------------------------
+
+Summary for Group   afib_env_pkg::afib_cov::cg_input
+
+
+
+CATEGORY  EXPECTED UNCOVERED COVERED PERCENT 
+Variables 10       0         10      100.00  
+
+
+Variables for Group  afib_env_pkg::afib_cov::cg_input
+
+
+VARIABLE EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST AUTO BIN MAX COMMENT 
+cp_value 5        0         5       100.00  100  1      1        0                    
+cp_gap   5        0         5       100.00  100  1      1        0                    
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_value
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 5        0         5       100.00  
+
+
+User Defined Bins for cp_value
+
+
+Bins
+
+NAME COUNT  AT LEAST 
+max  10403  1        
+pos  162327 1        
+zero 54174  1        
+neg  228916 1        
+min  10374  1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_gap
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 5        0         5       100.00  
+
+
+User Defined Bins for cp_gap
+
+
+Bins
+
+NAME     COUNT  AT LEAST 
+long_g   275    1        
+medium_g 17645  1        
+short_g  71337  1        
+g1       52140  1        
+g0       324797 1        
+
+
+-------------------------------------------------------------------------------
+===============================================================================
+Group Instance : tb_afib_top.m_inst.obj.cg_input
+===============================================================================
+SCORE  WEIGHT GOAL   AT LEAST AUTO BIN MAX PRINT MISSING 
+100.00 1      100    1        64           64            
+
+
+Group:
+
+SCORE  INSTANCES WEIGHT GOAL   AT LEAST PER INSTANCE AUTO BIN MAX PRINT MISSING COMMENT NAME                             
+100.00 100.00    1      100    1        1            64           64                    afib_env_pkg::afib_cov::cg_input 
+
+
+
+-------------------------------------------------------------------------------
+
+Summary for Group Instance   tb_afib_top.m_inst.obj.cg_input
+
+
+
+CATEGORY  EXPECTED UNCOVERED COVERED PERCENT 
+Variables 10       0         10      100.00  
+
+
+Variables for Group Instance  tb_afib_top.m_inst.obj.cg_input
+
+
+VARIABLE EXPECTED UNCOVERED COVERED PERCENT GOAL WEIGHT AT LEAST AUTO BIN MAX COMMENT 
+cp_value 5        0         5       100.00  100  1      1        0                    
+cp_gap   5        0         5       100.00  100  1      1        0                    
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_value
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 5        0         5       100.00  
+
+
+User Defined Bins for cp_value
+
+
+Bins
+
+NAME COUNT  AT LEAST 
+max  10403  1        
+pos  162327 1        
+zero 54174  1        
+neg  228916 1        
+min  10374  1        
+
+
+-------------------------------------------------------------------------------
+
+Summary for Variable cp_gap
+
+
+CATEGORY          EXPECTED UNCOVERED COVERED PERCENT 
+User Defined Bins 5        0         5       100.00  
+
+
+User Defined Bins for cp_gap
+
+
+Bins
+
+NAME     COUNT  AT LEAST 
+long_g   275    1        
+medium_g 17645  1        
+short_g  71337  1        
+g1       52140  1        
+g0       324797 1        
+
+
