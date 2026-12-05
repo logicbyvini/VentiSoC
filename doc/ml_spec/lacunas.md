@@ -4,6 +4,7 @@
 - Números publicados no TCC (89,90 / 91,34 / 85,76; DSE RF 1 × 176): **nenhum arquivo** no repo (sem log, CSV ou relatório HLS).
 - Figuras `acuracia_treinamento_validacao_*.png` e `loss_treinamento_valBASEidacao.png` do TCC: não são idênticas a nenhum PNG do repo e não têm script/log de origem. Há três versões do script de treino de FV (Apêndice A do TCC; `hw/vf/frontend/ref_model/train_cnn_vf.py`; `ml/vf/target_hw/src/model.py`) e nenhuma tem log.
 - O TCC não contém o estudo de caso de FA.
+- **Pendência (registrada em 2026-12-05, TCC2 cap. 4): latência de fim de janela 2 567 (GLS) × 2 544 (TCC2 cap. 3, Tab. `fa:tab:ciclos`).** O `gls_sim.log` do v18 imprime `end-of-window latency=2567 cycles` nas 48 janelas; o TCC2 cita só 2 544 (definição da spec: após a última amostra processada). A conciliação numérica está na seção de documentos de hardware abaixo (2 567 = 2 575 − 8; 2 575 = 2 544 + 31), mas o ponto de medição não é definido no vPlan (item de latência proposto, não criado) e nenhuma sonda mediu 2 544 diretamente. Fora do texto do TCC2 até ser resolvido.
 
 ## FA (ml/af/target_hw)
 - ~~INT8 do v18~~ RESOLVIDO: `evidencias/export_v18.log`, copiado do scratchpad da sessão FPGA a244eb03 (sha256 eec8cdff…). **Atualização (2026-11-21, Cap. 6):** `sw/af_v18/reports/` agora tem cópia, `local_logs/phase1_export_weights_v18.log` (sha256 5a00b884…; igual salvo o prefixo de caminho). O `.gitignore` (`*.log`, l. 161) excluía `evidencias/export_v18.log` e os `export_v1*.log` de `analises/`; eles foram versionados com `git add -f` no commit do Cap. 6.
