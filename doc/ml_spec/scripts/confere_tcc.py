@@ -31,6 +31,10 @@ Regras (v0):
      Números iguais com significados diferentes (ex.: S do denso no teste = S da dobra 2) formam um grupo de colisão:
      basta o contexto de um deles. Valores sem informação (100,00, 0,00) não viram par.
      Métrica da FV escrita em fração (0,9898) falha em A: 4 casas em qualquer frase, 3 casas só em frase da FV.
+  Outro trabalho: uma frase (ou linha de tabela) com \\cite de um trabalho da lista OUTROS e sem "este/neste/deste
+     trabalho" traz dado publicado por esse trabalho. Nela, PYNQ/Zynq não falha em A e os pares de B não valem
+     (ex.: Sp 99,43 de Nagarajan et al. coincide com S da retenção 1.00 da FV). A lista cresce só com trabalhos
+     cujos dados colidem com uma regra.
   C. Aviso (não falha): separador de milhar não uniforme no documento.
 Fora: integração com confere_cobertura_docs.py e leitura do .log de compilação.
 """
@@ -189,7 +193,17 @@ PROIBIDO = [
      r"(AdamW|label\s+smoothing)[^.]*essenci|essenci[^.]*(AdamW|label\s+smoothing)", None),
 ]
 BITEXATO = (r"bit[- ]exa(t|ct)", r"placa|FPGA|Basys")
-PYNQ = (r"pynq", r"\bFV\b|ventricular|alvo")   # PYNQ-Z2 só pode aparecer como alvo da FV
+PYNQ = (r"pynq|zynq", r"\bFV\b|ventricular|alvo")   # PYNQ-Z2/Zynq só como alvo da FV ou plataforma de outro trabalho
+# trabalhos citados cujos dados (plataforma, métricas) colidem com regras deste arquivo; ver "Outro trabalho" no topo
+OUTROS = ("nagarajan2026vlsi", "mian2024soc", "liu2025fpga", "hua2025gemm")
+CITE_OUTRO = r"\\cite(?:\[[^\]]*\])?\{[^}]*\b(?:" + "|".join(OUTROS) + r")\b"
+PROPRIO = r"\b(?:n?este|deste|nosso)\s+trabalho\b"
+
+
+def de_outro(f):
+    """Frase com dado publicado por outro trabalho: cita um de OUTROS e não fala deste trabalho."""
+    return tem(CITE_OUTRO, f) and not tem(PROPRIO, f)
+
 
 PARES = [
     # (rótulo, padrão do número, contexto exigido na mesma frase)
@@ -377,8 +391,8 @@ def confere(tex):
                 achado("A", rot, arq, n, f)
         if tem(BITEXATO[0], f) and tem(BITEXATO[1], f):
             achado("A", "bit-exato ligado à FPGA/placa", arq, n, f)
-        if tem(PYNQ[0], f) and not tem(PYNQ[1], f):
-            achado("A", "PYNQ-Z2 como plataforma implementada (só alvo da FV)", arq, n, f)
+        if tem(PYNQ[0], f) and not tem(PYNQ[1], f) and not de_outro(f):
+            achado("A", "PYNQ-Z2/Zynq como plataforma implementada (só alvo da FV ou de trabalho citado)", arq, n, f)
         for h in HEX.findall(f):
             if h.upper() != "4EBF3FF6":
                 achado("A", "referência interna: hash", arq, n, f)
@@ -404,7 +418,7 @@ def confere(tex):
         # pares da FV: o contexto pode estar também na frase anterior da mesma linha (frase de continuação)
         ocs = [(a, n, f, ant) for a, n, f, ant in lista2 if re.search(pat, f)]
         ruins = [(a, n, f) for a, n, f, ant in ocs
-                 if not any(tem(c, f) or (r.startswith("FV ") and tem(c, ant)) for r, c in membros)]
+                 if not de_outro(f) and not any(tem(c, f) or (r.startswith("FV ") and tem(c, ant)) for r, c in membros)]
         for a, n, f in ruins:
             achado("B", f"{rot} sem contexto /{ctx}/", a, n, f)
         if not ruins:
@@ -441,6 +455,8 @@ A regressão UVM passou 57/57. Ao todo, 77 janelas distintas.
 No v17, descartado, o G-Mean era {_c('88', '43')}\,\%. Relatado no TCC1 e invalidado: {_c('89', '90')}\,\%.
 A cadeia é bit-exata entre o modelo em software e o RTL em simulação.
 A PYNQ-Z2 é o alvo da FV. O hash dos parâmetros é 4EBF3FF6.
+Mian e Zafar usaram o hls4ml em um SoC PYNQ-Z2 \cite{{mian2024soc}}.
+Liu \etal{{}} 2025 \cite{{liu2025fpga}} & FPGA Zynq 7Z020 (HLS) \\
 \begin{{itemize}} \item Filtros de 16, 32 e 48 canais. \end{{itemize}}
 \node (d1) [dense] {{Densa}};
 % comentário com handoff e 240\,922 sem contexto
@@ -471,6 +487,9 @@ CASOS_ERRO = [  # (frase, trecho do rótulo esperado)
     (r"O registro 06995 é taquicárdico.", "taquic"),
     (r"O registro 06995 tem taquicardia sinusal.", "taquic"),
     (r"O sistema foi implementado na PYNQ-Z2.", "PYNQ"),
+    (r"Neste trabalho, o acelerador roda na PYNQ-Z2.", "PYNQ"),
+    (r"Neste trabalho, a PYNQ-Z2 foi usada, como em \cite{mian2024soc}.", "PYNQ"),   # citação não isenta este trabalho
+    (r"O acelerador foi implementado em uma Zynq-7020 \cite{duarte2018fast}.", "PYNQ"),   # citação fora de OUTROS
     (r"O teste da FA é independente.", "independente"),
     (r"Ver \nolinkurl{x/y}.", "nolinkurl"),
     (r"Ver o script treino.py.", ".py/.md"),
@@ -520,6 +539,7 @@ As sementes 1 e 2 do denso tiveram $S$ de {_v('S da semente 1 no teste')}\,\% e 
 O IC da Se macro do podado vai até {_v('IC de Se macro do podado (sup.)')}\,\%.
 0,20 & 3/6/9 & 510 & 69\,027 & 97,06 & 97,08 \\
 Denso, semente 1 & 97,61 & 99,17 \\
+Nagarajan \etal{{}} 2026 \cite{{nagarajan2026vlsi}} & Batimentos & CNN 1D & Se 95,31, Sp {_v('S da retenção 1.00 (validação cruzada)')} \\
 """ if TEM_V2 else ""
 CASOS_OK += rf"""
 Com o rótulo corrigido, a divisão aleatória eleva a acurácia de {_v('acurácia por registro')}\,\% para {_v('acurácia aleatória, corrigido')}\,\%. A sensibilidade sobe de {_v('recall TV/FV por registro, corrigido')}\,\% para {_v('recall TV/FV aleatória, corrigido')}\,\%.
@@ -543,6 +563,8 @@ CASOS_ERRO += [
 if TEM_V2:
     CASOS_ERRO += [
         (rf"O podado teve $S$ de {_v('S do denso no teste')}\,\%.", "FV S do denso no teste"),   # colisão com a dobra 2
+        # a linha de Nagarajan sem a citação: o número volta a ser a S da retenção 1.00 sem contexto
+        (rf"Nagarajan \etal{{}} 2026 & Batimentos & CNN 1D & Se 95,31, Sp {_v('S da retenção 1.00 (validação cruzada)')} \\", "FV S da retenção 1.00"),
         (rf"O denso teve Sp de {_v('Sp do podado no teste')}\,\%.", "FV Sp do podado no teste"),  # colisão com a semente 2
         (rf"A semente 1 teve $S$ de {_v('S da semente 2 no teste')}\,\%.", "FV S da semente 2"),
         (rf"Foram {_v('falsos alarmes por hora, denso')} janelas.", "FV falsos alarmes"),
