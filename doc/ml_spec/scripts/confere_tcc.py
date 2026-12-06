@@ -156,8 +156,8 @@ def tem(pat, f):
 HIST = r"v17|descartad|hist[óo]ric"
 # linha da FV sem G-Mean nem cobertura: números do v17 (97,08) e 99,17 coincidem com métricas da FV (Se macro de
 # r = 0,20 e Sp da semente 1); nessa linha não são do v17
-FV_LINHA = r"^(?!.*(G-Mean|cobertura))(?=.*(\bFV\b|\bTV\b|podad|semente\s+[012]\b|VFDB|CUDB|\d+/\d+/\d+))"
-TCC1_INVAL = r"(?=.*(TCC1|TCC\s*1|primeira etapa))(?=.*invalidad)"  # "relatado no TCC1, invalidado"
+FV_LINHA = r"^(?!.*(G-Mean|cobertura|coverage))(?=.*(\bFV\b|\bTV\b|\bVF\b|\bVT\b|podad|prun|semente\s+[012]\b|seed\s+[012]\b|VFDB|CUDB|\d+/\d+/\d+))"
+TCC1_INVAL = r"(?=.*(TCC1|TCC\s*1|primeira etapa|first stage))(?=.*(invalidad|invalidat|withdrawn))"  # "relatado no TCC1, invalidado"
 HEX = re.compile(r"\b(?=[0-9a-fA-F]*[a-fA-F])(?=[0-9a-fA-F]*\d)[0-9a-fA-F]{7,40}\b")
 P = "[,.]"  # vírgula ou ponto decimal; literais partidos para o arquivo não casar consigo mesmo
 
@@ -192,8 +192,8 @@ PROIBIDO = [
     ("label smoothing / AdamW 'essenciais'",
      r"(AdamW|label\s+smoothing)[^.]*essenci|essenci[^.]*(AdamW|label\s+smoothing)", None),
 ]
-BITEXATO = (r"bit[- ]exa(t|ct)", r"placa|FPGA|Basys")
-PYNQ = (r"pynq|zynq", r"\bFV\b|ventricular|alvo")   # PYNQ-Z2/Zynq só como alvo da FV ou plataforma de outro trabalho
+BITEXATO = (r"bit[- ]exa(t|ct)", r"placa|board|FPGA|Basys")
+PYNQ = (r"pynq|zynq", r"\bFV\b|\bVF\b|ventricular|alvo|target")   # PYNQ-Z2/Zynq só como alvo da FV ou plataforma de outro trabalho
 # trabalhos citados cujos dados (plataforma, métricas) colidem com regras deste arquivo; ver "Outro trabalho" no topo
 OUTROS = ("nagarajan2026vlsi", "mian2024soc", "liu2025fpga", "hua2025gemm")
 CITE_OUTRO = r"\\cite(?:\[[^\]]*\])?\{[^}]*\b(?:" + "|".join(OUTROS) + r")\b"
@@ -207,16 +207,16 @@ def de_outro(f):
 
 PARES = [
     # (rótulo, padrão do número, contexto exigido na mesma frase)
-    (f"G-Mean FP32 {V['gm_fp32']}", decimal(V["gm_fp32"]), r"FP32|ponto flutuante|PyTorch"),
-    (f"G-Mean INT8 {V['gm_int8']}", decimal(V["gm_int8"]), r"INT8|inteir|placa|Basys|FPGA"),
+    (f"G-Mean FP32 {V['gm_fp32']}", decimal(V["gm_fp32"]), r"FP32|ponto flutuante|floating[- ]point|PyTorch"),
+    (f"G-Mean INT8 {V['gm_int8']}", decimal(V["gm_int8"]), r"INT8|inteir|integer|placa|board|Basys|FPGA"),
     (f"ciclos do núcleo {V['cic_nucleo']}", inteiro(V["cic_nucleo"]), r"n[úu]cleo|especifica|spec|RTL"),
     (f"ciclos medidos na placa {V['cic_placa']}", inteiro(V["cic_placa"]), r"placa|wrapper|FPGA|Basys"),
     (f"ciclos medidos no GLS {V['cic_gls']}", inteiro(V["cic_gls"]), r"GLS|n[íi]vel de portas|gate"),
-    (f"latência medida {V['lat_placa_ms']} ms", decimal(V["lat_placa_ms"]), r"placa|medid|FPGA|Basys"),
-    (f"cobertura bruta {V['cob_bruta']}", decimal(V["cob_bruta"]), r"(?=.*cobertura)(?=.*brut)"),
-    (f"{V['jan_teste']} janelas de teste", inteiro(V["jan_teste"]), r"janela"),
+    (f"latência medida {V['lat_placa_ms']} ms", decimal(V["lat_placa_ms"]), r"placa|board|medid|measured|FPGA|Basys"),
+    (f"cobertura bruta {V['cob_bruta']}", decimal(V["cob_bruta"]), r"(?=.*(cobertura|coverage))(?=.*(brut|\braw\b))"),
+    (f"{V['jan_teste']} janelas de teste", inteiro(V["jan_teste"]), r"janela|window"),
     (f"{V['mesma_dec']}/{V['jan_teste']} mesma decisão",
-     r"(?<![\d.,])" + inteiro(V["mesma_dec"], True) + r"\s*/\s*" + inteiro(V["jan_teste"], True) + r"(?!\d)", r"placa|mesma decis|FPGA|Basys"),
+     r"(?<![\d.,])" + inteiro(V["mesma_dec"], True) + r"\s*/\s*" + inteiro(V["jan_teste"], True) + r"(?!\d)", r"placa|board|mesma decis|same decision|FPGA|Basys"),
     (f"{V['jan_gls']}/{V['jan_gls']} janelas do GLS/RTL", rf"(?<!\d){V['jan_gls']}\s*/\s*{V['jan_gls']}(?!\d)",
      r"GLS|RTL|simula"),
     (f"{V['jan_fw']}/{V['jan_fw']} janelas do firmware", rf"(?<!\d){V['jan_fw']}\s*/\s*{V['jan_fw']}(?!\d)",
@@ -283,8 +283,8 @@ FV["par_art"] = g(PHK, r"5 camadas, núcleo 3x1: artigo\s+(\d+)", int, "fv_phuka
 FV["par_art_d1"] = g(PHK, r"densa 5120->128\s+(\d+)", int, "fv_phukan_contagem.txt")
 
 # réplica: "divisão" basta (frase que compara as duas divisões, "de 90,59 % para 99,25 %")
-REG, ALE = r"registro|divis[ãa]o", r"aleat|segmento|leakage|divis[ãa]o"
-DEN, POD = r"dens|semente\s*0", r"podad|0(?:[,.]|\{,\})40|6/12/19"
+REG, ALE = r"registro|record|divis[ãa]o|split", r"aleat|random|segment|leakage|divis[ãa]o|split"
+DEN, POD = r"dens|semente\s*0|seed\s*0", r"podad|prun|0(?:[,.]|\{,\})40|6/12/19"
 CAN = r"\d+/\d+/\d+"   # linha da tabela de retenções (canais)
 FV_PARES = [  # (rótulo, valor: str em % ou int, contexto)
     ("FV acurácia por registro", pct(FV["acc_reg"]), REG),
@@ -342,9 +342,9 @@ if TEM_V2:
         ("FV S do podado no teste", pct(M["podado_final"]["global"]["S"]), POD),
         ("FV Se macro do podado no teste", pct(M["podado_final"]["global"]["se_fv_macro"]), POD),
         ("FV Sp do podado no teste", pct(M["podado_final"]["global"]["sp_fv"]), POD),
-        ("FV S da semente 1 no teste", pct(M["denso_s1"]["global"]["S"]), r"sementes?\s+1\b"),
-        ("FV S da semente 2 no teste", pct(M["denso_s2"]["global"]["S"]), r"sementes?\s+(?:1\s+e\s+)?2\b"),
-        ("FV Sp da semente 2 no teste", pct(M["denso_s2"]["global"]["sp_fv"]), r"sementes?\s+(?:1\s+e\s+)?2\b"),
+        ("FV S da semente 1 no teste", pct(M["denso_s1"]["global"]["S"]), r"(?:sementes?|seeds?)\s+1\b"),
+        ("FV S da semente 2 no teste", pct(M["denso_s2"]["global"]["S"]), r"(?:sementes?|seeds?)\s+(?:1\s+(?:e|and)\s+)?2\b"),
+        ("FV Sp da semente 2 no teste", pct(M["denso_s2"]["global"]["sp_fv"]), r"(?:sementes?|seeds?)\s+(?:1\s+(?:e|and)\s+)?2\b"),
         ("FV IC de S do denso (inf.)", pct(B["denso_final"]["S"][0]), r"IC|intervalo|" + DEN),
         ("FV IC de S do podado (inf.)", pct(B["podado_final"]["S"][0]), r"IC|intervalo|" + POD),
         ("FV IC de S do podado (sup.)", pct(B["podado_final"]["S"][1]), r"IC|intervalo|" + POD),
@@ -366,7 +366,7 @@ PARES += [(rot, decimal(v) if isinstance(v, str) else inteiro(v), ctx)
 # (3 casas sozinhas colidem com pesos e constantes da FA, ex. o peso de classe 0,994)
 _fr = [float(v) / 100 for _, v, _ in FV_PARES if isinstance(v, str) and v not in FV_GENERICO and 0.5 <= float(v) / 100 < 1]
 FV_FRACAO = sorted({f"{x:.4f}" for x in _fr}) + sorted({f"{x:.3f}" for x in _fr})
-CTX_FV = r"\bFV\b|ventricular|podad|VFDB|CUDB|\bTV\b|r[ée]plica|baseline"
+CTX_FV = r"\bFV\b|\bVF\b|ventricular|podad|prun|VFDB|CUDB|\bTV\b|\bVT\b|r[ée]plica|baseline"
 
 
 def confere(tex):
@@ -541,6 +541,20 @@ O IC da Se macro do podado vai até {_v('IC de Se macro do podado (sup.)')}\,\%.
 Denso, semente 1 & 97,61 & 99,17 \\
 Nagarajan \etal{{}} 2026 \cite{{nagarajan2026vlsi}} & Batimentos & CNN 1D & Se 95,31, Sp {_v('S da retenção 1.00 (validação cruzada)')} \\
 """ if TEM_V2 else ""
+# abstract em inglês: ponto decimal, contexto pelas palavras em inglês
+CASOS_OK += rf"""
+The floating-point and INT8 decisions agree, with a G-Mean of {V['gm_fp32']}\,\% and {V['gm_int8']}\,\%.
+The regression passed 57 of 57 runs, with {V['cob_bruta']}\,\% raw functional coverage.
+On the board, the decisions matched the integer model on 6\,638 of 6\,638 test windows.
+""" + (rf"""
+Pruned to {_mil(FV['par_pod'])} parameters, it achieved a score of {_v('S do podado no teste').replace(',', '.')}\,\%, with macro sensitivity of {_v('Se macro do podado no teste').replace(',', '.')}\,\% and specificity of {_v('Sp do podado no teste').replace(',', '.')}\,\%.
+""" if TEM_V2 else "")
+CASOS_ERRO += [
+    (rf"The G-Mean on the board was {V['gm_fp32']}\,\%.", "G-Mean FP32"),
+    (rf"The coverage was {V['cob_bruta']}\,\%.", "cobertura bruta"),
+    (r"We evaluated 6\,638 examples.", "6638 janelas"),
+    (rf"The model has {_mil(FV['par_pod'])} parameters.", "FV parâmetros do podado"),
+]
 CASOS_OK += rf"""
 Com o rótulo corrigido, a divisão aleatória eleva a acurácia de {_v('acurácia por registro')}\,\% para {_v('acurácia aleatória, corrigido')}\,\%. A sensibilidade sobe de {_v('recall TV/FV por registro, corrigido')}\,\% para {_v('recall TV/FV aleatória, corrigido')}\,\%.
 """
