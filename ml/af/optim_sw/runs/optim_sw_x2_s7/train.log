@@ -1,0 +1,237 @@
+ 1 - Signal Extraction and Strict Inter-Patient Split (Zero Leakage)
+Iniciando extração DSP inter-paciente (Apenas AFDB)
+[PhysioNet] Todos os 23 registros do AFDB já estão íntegros no disco.
+Extraindo treino (15 pacientes):
+   Paciente 04908:  117 AFib |  800 Normal
+   Paciente 04936:  800 AFib |  240 Normal
+   Paciente 05091:    0 AFib |  800 Normal
+   Paciente 05261:   14 AFib |  800 Normal
+   Paciente 06426:  800 AFib |   36 Normal
+   Paciente 06453:   10 AFib |  800 Normal
+   Paciente 07162:  800 AFib |    0 Normal
+   Paciente 07859:  800 AFib |    0 Normal
+   Paciente 07879:  800 AFib |  582 Normal
+   Paciente 07910:  230 AFib |  800 Normal
+   Paciente 08215:  800 AFib |  282 Normal
+   Paciente 08378:  304 AFib |  800 Normal
+   Paciente 08405:  800 AFib |  408 Normal
+   Paciente 08434:   55 AFib |  800 Normal
+   Paciente 08455:  800 AFib |  452 Normal
+
+Extraindo validação (3 pacientes para guiar o Early Stopping):
+   Paciente 04015:    6 AFib |  800 Normal
+   Paciente 04043:  243 AFib |  800 Normal
+   Paciente 04126:   49 AFib |  800 Normal
+
+Extraindo teste (5 pacientes inéditos trancados no cofre):
+   Paciente 04048:    7 AFib | 1000 Normal
+   Paciente 04746:  779 AFib |  684 Normal
+   Paciente 05121:  908 AFib |  520 Normal
+   Paciente 06995:  689 AFib |  775 Normal
+   Paciente 08219:  276 AFib | 1000 Normal
+
+Train: 14730 windows | Validation: 2698 | Test: 6638
+=== Auditoria [Train] ===
+Total: 14730 janelas | AFib: 7130 (48.4%) | Normal: 7600 (51.6%)
+  - Janelas 100% zeradas:           0 (0.00%)
+  - Janelas com trecho plano:       1 (0.01%)
+  - Janelas com pico/ringing>15:    5 (0.03%)
+
+=== Auditoria [Val] ===
+Total: 2698 janelas | AFib: 298 (11.0%) | Normal: 2400 (89.0%)
+  - Janelas 100% zeradas:           0 (0.00%)
+  - Janelas com trecho plano:       1 (0.04%)
+  - Janelas com pico/ringing>15:    1 (0.04%)
+
+=== Auditoria [Test] ===
+Total: 6638 janelas | AFib: 2659 (40.1%) | Normal: 3979 (59.9%)
+  - Janelas 100% zeradas:           0 (0.00%)
+  - Janelas com trecho plano:       0 (0.00%)
+  - Janelas com pico/ringing>15:    1 (0.02%)
+
+KL Loss Weights -> AFib: 1.007 | Normal: 0.994
+[PhysioNet] Todos os 23 registros do AFDB já estão íntegros no disco.
+
+Extraindo derivação auxiliar ECG2 do treino (15 pacientes):
+   Paciente 04908:  117 AFib |  800 Normal
+   Paciente 04936:  800 AFib |  240 Normal
+   Paciente 05091:    0 AFib |  800 Normal
+   Paciente 05261:   14 AFib |  800 Normal
+   Paciente 06426:  800 AFib |   36 Normal
+   Paciente 06453:   10 AFib |  800 Normal
+   Paciente 07162:  800 AFib |    0 Normal
+   Paciente 07859:  800 AFib |    0 Normal
+   Paciente 07879:  800 AFib |  582 Normal
+   Paciente 07910:  230 AFib |  800 Normal
+   Paciente 08215:  800 AFib |  282 Normal
+   Paciente 08378:  304 AFib |  800 Normal
+   Paciente 08405:  800 AFib |  408 Normal
+   Paciente 08434:   55 AFib |  800 Normal
+   Paciente 08455:  800 AFib |  452 Normal
+=== Auditoria [Train ECG2 (aux)] ===
+Total: 14730 janelas | AFib: 7130 (48.4%) | Normal: 7600 (51.6%)
+  - Janelas 100% zeradas:           0 (0.00%)
+  - Janelas com trecho plano:       0 (0.00%)
+  - Janelas com pico/ringing>15:    3 (0.02%)
+
+
+ 2 - Model optim_sw_x2 channels=(8, 16, 32) and SAM + AdamW Optimizer
+Trainable parameters: 3441 | MACs/window: 804992
+   [EMA] Decaimento calibrado para 0.99759 (Meia-vida: 1.25 épocas)
+
+ 3 - Starting training loop for 65 epochs (Friendly-SAM rho=0.035)
+Epoch [01/65] | LR: 0.000070 | Loss tr/val: 0.6377/0.9334 | Acc tr/val: 48.4/11.0% | BalAcc tr/val: 50.0/50.0% | AUC tr/val: 79.14/95.57% | Score: 63.74 (tau +0.42)
+ Modelo de referência atualizado na época 01 (Score clínico Val: 63.74%). Salvando em /home/user/VentiSoC/ml/af/optim_sw/runs/optim_sw_x2_s7/afib_model.pth...
+   [time] epoch 1: 9.1 s
+Epoch [02/65] | LR: 0.000140 | Loss tr/val: 0.5166/0.6138 | Acc tr/val: 74.1/57.7% | BalAcc tr/val: 74.8/76.2% | AUC tr/val: 86.21/91.91% | Score: 71.07 (tau +0.20)
+ Modelo de referência atualizado na época 02 (Score clínico Val: 71.07%). Salvando em /home/user/VentiSoC/ml/af/optim_sw/runs/optim_sw_x2_s7/afib_model.pth...
+   [time] epoch 2: 9.6 s
+Epoch [03/65] | LR: 0.000210 | Loss tr/val: 0.4443/0.5878 | Acc tr/val: 83.9/65.6% | BalAcc tr/val: 83.8/80.7% | AUC tr/val: 92.80/84.02% | Score: 73.08 (tau +0.19)
+ Modelo de referência atualizado na época 03 (Score clínico Val: 73.08%). Salvando em /home/user/VentiSoC/ml/af/optim_sw/runs/optim_sw_x2_s7/afib_model.pth...
+   [time] epoch 3: 10.9 s
+Epoch [04/65] | LR: 0.000280 | Loss tr/val: 0.3702/0.6426 | Acc tr/val: 85.0/67.3% | BalAcc tr/val: 84.9/81.6% | AUC tr/val: 94.95/82.65% | Score: 76.15 (tau +0.23)
+ Modelo de referência atualizado na época 04 (Score clínico Val: 76.15%). Salvando em /home/user/VentiSoC/ml/af/optim_sw/runs/optim_sw_x2_s7/afib_model.pth...
+   [time] epoch 4: 8.8 s
+Epoch [05/65] | LR: 0.000350 | Loss tr/val: 0.2968/0.6572 | Acc tr/val: 87.7/67.1% | BalAcc tr/val: 87.5/81.5% | AUC tr/val: 97.14/86.81% | Score: 79.04 (tau +0.26)
+ Modelo de referência atualizado na época 05 (Score clínico Val: 79.04%). Salvando em /home/user/VentiSoC/ml/af/optim_sw/runs/optim_sw_x2_s7/afib_model.pth...
+   [time] epoch 5: 9.2 s
+Epoch [06/65] | LR: 0.000350 | Loss tr/val: 0.2392/0.6118 | Acc tr/val: 92.7/65.2% | BalAcc tr/val: 92.5/80.4% | AUC tr/val: 98.62/93.83% | Score: 82.37 (tau +0.33)
+ Modelo de referência atualizado na época 06 (Score clínico Val: 82.37%). Salvando em /home/user/VentiSoC/ml/af/optim_sw/runs/optim_sw_x2_s7/afib_model.pth...
+   [time] epoch 6: 9.2 s
+Epoch [07/65] | LR: 0.000350 | Loss tr/val: 0.2044/0.5612 | Acc tr/val: 95.3/63.9% | BalAcc tr/val: 95.3/79.7% | AUC tr/val: 99.21/96.76% | Score: 84.51 (tau +0.37)
+ Modelo de referência atualizado na época 07 (Score clínico Val: 84.51%). Salvando em /home/user/VentiSoC/ml/af/optim_sw/runs/optim_sw_x2_s7/afib_model.pth...
+   [time] epoch 7: 9.1 s
+Epoch [08/65] | LR: 0.000349 | Loss tr/val: 0.1783/0.4865 | Acc tr/val: 96.5/65.4% | BalAcc tr/val: 96.4/80.6% | AUC tr/val: 99.40/97.76% | Score: 86.36 (tau +0.36)
+ Modelo de referência atualizado na época 08 (Score clínico Val: 86.36%). Salvando em /home/user/VentiSoC/ml/af/optim_sw/runs/optim_sw_x2_s7/afib_model.pth...
+   [time] epoch 8: 9.2 s
+Epoch [09/65] | LR: 0.000348 | Loss tr/val: 0.1598/0.4214 | Acc tr/val: 97.1/71.1% | BalAcc tr/val: 97.0/83.2% | AUC tr/val: 99.47/98.18% | Score: 87.98 (tau +0.33)
+ Modelo de referência atualizado na época 09 (Score clínico Val: 87.98%). Salvando em /home/user/VentiSoC/ml/af/optim_sw/runs/optim_sw_x2_s7/afib_model.pth...
+   [time] epoch 9: 8.7 s
+Epoch [10/65] | LR: 0.000346 | Loss tr/val: 0.1455/0.3799 | Acc tr/val: 97.2/74.8% | BalAcc tr/val: 97.2/85.2% | AUC tr/val: 99.51/98.48% | Score: 89.38 (tau +0.33)
+ Modelo de referência atualizado na época 10 (Score clínico Val: 89.38%). Salvando em /home/user/VentiSoC/ml/af/optim_sw/runs/optim_sw_x2_s7/afib_model.pth...
+   [time] epoch 10: 8.0 s
+Epoch [11/65] | LR: 0.000344 | Loss tr/val: 0.1363/0.3343 | Acc tr/val: 97.5/78.2% | BalAcc tr/val: 97.4/87.0% | AUC tr/val: 99.56/98.58% | Score: 90.56 (tau +0.29)
+ Modelo de referência atualizado na época 11 (Score clínico Val: 90.56%). Salvando em /home/user/VentiSoC/ml/af/optim_sw/runs/optim_sw_x2_s7/afib_model.pth...
+   [time] epoch 11: 10.8 s
+Epoch [12/65] | LR: 0.000342 | Loss tr/val: 0.1286/0.3006 | Acc tr/val: 97.5/81.3% | BalAcc tr/val: 97.4/88.8% | AUC tr/val: 99.58/98.62% | Score: 91.47 (tau +0.27)
+ Modelo de referência atualizado na época 12 (Score clínico Val: 91.47%). Salvando em /home/user/VentiSoC/ml/af/optim_sw/runs/optim_sw_x2_s7/afib_model.pth...
+   [time] epoch 12: 10.3 s
+Epoch [13/65] | LR: 0.000339 | Loss tr/val: 0.1238/0.2703 | Acc tr/val: 97.6/84.6% | BalAcc tr/val: 97.5/90.6% | AUC tr/val: 99.60/98.64% | Score: 92.27 (tau +0.24)
+ Modelo de referência atualizado na época 13 (Score clínico Val: 92.27%). Salvando em /home/user/VentiSoC/ml/af/optim_sw/runs/optim_sw_x2_s7/afib_model.pth...
+   [time] epoch 13: 8.8 s
+Epoch [14/65] | LR: 0.000335 | Loss tr/val: 0.1189/0.2528 | Acc tr/val: 97.7/86.6% | BalAcc tr/val: 97.6/91.7% | AUC tr/val: 99.62/98.53% | Score: 92.56 (tau +0.21)
+ Modelo de referência atualizado na época 14 (Score clínico Val: 92.56%). Salvando em /home/user/VentiSoC/ml/af/optim_sw/runs/optim_sw_x2_s7/afib_model.pth...
+   [time] epoch 14: 8.1 s
+Epoch [15/65] | LR: 0.000331 | Loss tr/val: 0.1156/0.2440 | Acc tr/val: 97.6/87.7% | BalAcc tr/val: 97.6/92.4% | AUC tr/val: 99.61/98.53% | Score: 92.81 (tau +0.21)
+ Modelo de referência atualizado na época 15 (Score clínico Val: 92.81%). Salvando em /home/user/VentiSoC/ml/af/optim_sw/runs/optim_sw_x2_s7/afib_model.pth...
+   [time] epoch 15: 8.8 s
+Epoch [16/65] | LR: 0.000327 | Loss tr/val: 0.1136/0.2288 | Acc tr/val: 97.7/89.2% | BalAcc tr/val: 97.7/93.1% | AUC tr/val: 99.61/98.49% | Score: 93.06 (tau +0.19)
+ Modelo de referência atualizado na época 16 (Score clínico Val: 93.06%). Salvando em /home/user/VentiSoC/ml/af/optim_sw/runs/optim_sw_x2_s7/afib_model.pth...
+   [time] epoch 16: 9.4 s
+Epoch [17/65] | LR: 0.000322 | Loss tr/val: 0.1101/0.2231 | Acc tr/val: 97.8/89.7% | BalAcc tr/val: 97.7/93.3% | AUC tr/val: 99.62/98.46% | Score: 93.14 (tau +0.18)
+ Modelo de referência atualizado na época 17 (Score clínico Val: 93.14%). Salvando em /home/user/VentiSoC/ml/af/optim_sw/runs/optim_sw_x2_s7/afib_model.pth...
+   [time] epoch 17: 10.1 s
+Epoch [18/65] | LR: 0.000317 | Loss tr/val: 0.1079/0.2139 | Acc tr/val: 97.8/90.7% | BalAcc tr/val: 97.8/93.9% | AUC tr/val: 99.62/98.47% | Score: 93.44 (tau +0.17)
+ Modelo de referência atualizado na época 18 (Score clínico Val: 93.44%). Salvando em /home/user/VentiSoC/ml/af/optim_sw/runs/optim_sw_x2_s7/afib_model.pth...
+   [time] epoch 18: 12.2 s
+Epoch [19/65] | LR: 0.000312 | Loss tr/val: 0.1053/0.2155 | Acc tr/val: 97.9/90.1% | BalAcc tr/val: 97.8/93.6% | AUC tr/val: 99.63/98.41% | Score: 93.38 (tau +0.17)
+   [Early Stopping] Contador: 01/20 (Melhor Época: 18 -> Score: 93.44%)
+   [time] epoch 19: 9.9 s
+Epoch [20/65] | LR: 0.000306 | Loss tr/val: 0.1029/0.2112 | Acc tr/val: 97.9/90.7% | BalAcc tr/val: 97.8/93.9% | AUC tr/val: 99.64/98.38% | Score: 93.44 (tau +0.17)
+   [Early Stopping] Contador: 02/20 (Melhor Época: 18 -> Score: 93.44%)
+   [time] epoch 20: 9.2 s
+Epoch [21/65] | LR: 0.000299 | Loss tr/val: 0.1017/0.2019 | Acc tr/val: 97.8/91.5% | BalAcc tr/val: 97.8/94.4% | AUC tr/val: 99.65/98.36% | Score: 93.43 (tau +0.14)
+   [Early Stopping] Contador: 03/20 (Melhor Época: 18 -> Score: 93.44%)
+   [time] epoch 21: 8.6 s
+Epoch [22/65] | LR: 0.000293 | Loss tr/val: 0.0999/0.1980 | Acc tr/val: 97.9/91.9% | BalAcc tr/val: 97.9/94.6% | AUC tr/val: 99.66/98.34% | Score: 93.41 (tau +0.13)
+   [Early Stopping] Contador: 04/20 (Melhor Época: 18 -> Score: 93.44%)
+   [time] epoch 22: 8.7 s
+Epoch [23/65] | LR: 0.000286 | Loss tr/val: 0.0986/0.1988 | Acc tr/val: 97.9/91.3% | BalAcc tr/val: 97.9/94.2% | AUC tr/val: 99.67/98.41% | Score: 93.55 (tau +0.15)
+ Modelo de referência atualizado na época 23 (Score clínico Val: 93.55%). Salvando em /home/user/VentiSoC/ml/af/optim_sw/runs/optim_sw_x2_s7/afib_model.pth...
+   [time] epoch 23: 8.4 s
+Epoch [24/65] | LR: 0.000279 | Loss tr/val: 0.0978/0.1971 | Acc tr/val: 98.0/91.2% | BalAcc tr/val: 97.9/94.2% | AUC tr/val: 99.67/98.47% | Score: 93.65 (tau +0.15)
+ Modelo de referência atualizado na época 24 (Score clínico Val: 93.65%). Salvando em /home/user/VentiSoC/ml/af/optim_sw/runs/optim_sw_x2_s7/afib_model.pth...
+   [time] epoch 24: 7.7 s
+Epoch [25/65] | LR: 0.000271 | Loss tr/val: 0.0969/0.1976 | Acc tr/val: 98.0/91.1% | BalAcc tr/val: 98.0/94.1% | AUC tr/val: 99.67/98.44% | Score: 93.59 (tau +0.15)
+   [Early Stopping] Contador: 01/20 (Melhor Época: 24 -> Score: 93.65%)
+   [time] epoch 25: 7.6 s
+Epoch [26/65] | LR: 0.000264 | Loss tr/val: 0.0966/0.2021 | Acc tr/val: 97.9/90.5% | BalAcc tr/val: 97.9/93.8% | AUC tr/val: 99.66/98.45% | Score: 93.37 (tau +0.15)
+   [Early Stopping] Contador: 02/20 (Melhor Época: 24 -> Score: 93.65%)
+   [time] epoch 26: 7.8 s
+Epoch [27/65] | LR: 0.000256 | Loss tr/val: 0.0953/0.2040 | Acc tr/val: 98.1/90.2% | BalAcc tr/val: 98.0/93.6% | AUC tr/val: 99.68/98.44% | Score: 93.21 (tau +0.15)
+   [Early Stopping] Contador: 03/20 (Melhor Época: 24 -> Score: 93.65%)
+   [time] epoch 27: 7.4 s
+Epoch [28/65] | LR: 0.000248 | Loss tr/val: 0.0942/0.2026 | Acc tr/val: 98.0/90.4% | BalAcc tr/val: 98.0/93.7% | AUC tr/val: 99.68/98.44% | Score: 93.29 (tau +0.15)
+   [Early Stopping] Contador: 04/20 (Melhor Época: 24 -> Score: 93.65%)
+   [time] epoch 28: 11.9 s
+Epoch [29/65] | LR: 0.000239 | Loss tr/val: 0.0927/0.2078 | Acc tr/val: 98.1/89.7% | BalAcc tr/val: 98.0/93.3% | AUC tr/val: 99.69/98.38% | Score: 93.01 (tau +0.15)
+   [Early Stopping] Contador: 05/20 (Melhor Época: 24 -> Score: 93.65%)
+   [time] epoch 29: 7.7 s
+Epoch [30/65] | LR: 0.000231 | Loss tr/val: 0.0914/0.2033 | Acc tr/val: 98.1/90.1% | BalAcc tr/val: 98.1/93.5% | AUC tr/val: 99.71/98.37% | Score: 93.06 (tau +0.14)
+   [Early Stopping] Contador: 06/20 (Melhor Época: 24 -> Score: 93.65%)
+   [time] epoch 30: 7.9 s
+Epoch [31/65] | LR: 0.000222 | Loss tr/val: 0.0894/0.2015 | Acc tr/val: 98.2/90.3% | BalAcc tr/val: 98.2/93.7% | AUC tr/val: 99.73/98.38% | Score: 93.07 (tau +0.14)
+   [Early Stopping] Contador: 07/20 (Melhor Época: 24 -> Score: 93.65%)
+   [time] epoch 31: 10.4 s
+Epoch [32/65] | LR: 0.000213 | Loss tr/val: 0.0883/0.1984 | Acc tr/val: 98.2/90.7% | BalAcc tr/val: 98.2/93.9% | AUC tr/val: 99.73/98.36% | Score: 93.11 (tau +0.13)
+   [Early Stopping] Contador: 08/20 (Melhor Época: 24 -> Score: 93.65%)
+   [time] epoch 32: 12.6 s
+Epoch [33/65] | LR: 0.000204 | Loss tr/val: 0.0879/0.1937 | Acc tr/val: 98.2/91.4% | BalAcc tr/val: 98.2/94.1% | AUC tr/val: 99.73/98.34% | Score: 93.16 (tau +0.12)
+   [Early Stopping] Contador: 09/20 (Melhor Época: 24 -> Score: 93.65%)
+   [time] epoch 33: 9.9 s
+Epoch [34/65] | LR: 0.000196 | Loss tr/val: 0.0882/0.1975 | Acc tr/val: 98.2/90.8% | BalAcc tr/val: 98.2/94.0% | AUC tr/val: 99.72/98.40% | Score: 93.17 (tau +0.13)
+   [Early Stopping] Contador: 10/20 (Melhor Época: 24 -> Score: 93.65%)
+   [time] epoch 34: 9.3 s
+Epoch [35/65] | LR: 0.000187 | Loss tr/val: 0.0882/0.1946 | Acc tr/val: 98.2/91.1% | BalAcc tr/val: 98.1/94.1% | AUC tr/val: 99.72/98.40% | Score: 93.19 (tau +0.13)
+   [Early Stopping] Contador: 11/20 (Melhor Época: 24 -> Score: 93.65%)
+   [time] epoch 35: 8.7 s
+Epoch [36/65] | LR: 0.000177 | Loss tr/val: 0.0882/0.1942 | Acc tr/val: 98.1/90.9% | BalAcc tr/val: 98.1/94.0% | AUC tr/val: 99.72/98.36% | Score: 93.10 (tau +0.12)
+   [Early Stopping] Contador: 12/20 (Melhor Época: 24 -> Score: 93.65%)
+   [time] epoch 36: 8.8 s
+Epoch [37/65] | LR: 0.000168 | Loss tr/val: 0.0873/0.1967 | Acc tr/val: 98.1/90.5% | BalAcc tr/val: 98.1/93.9% | AUC tr/val: 99.72/98.40% | Score: 93.11 (tau +0.13)
+   [Early Stopping] Contador: 13/20 (Melhor Época: 24 -> Score: 93.65%)
+   [time] epoch 37: 9.7 s
+Epoch [38/65] | LR: 0.000159 | Loss tr/val: 0.0877/0.2039 | Acc tr/val: 98.1/89.4% | BalAcc tr/val: 98.1/93.3% | AUC tr/val: 99.72/98.38% | Score: 92.91 (tau +0.14)
+   [Early Stopping] Contador: 14/20 (Melhor Época: 24 -> Score: 93.65%)
+   [time] epoch 38: 7.2 s
+Epoch [39/65] | LR: 0.000151 | Loss tr/val: 0.0871/0.2142 | Acc tr/val: 98.1/88.0% | BalAcc tr/val: 98.1/92.5% | AUC tr/val: 99.71/98.37% | Score: 92.62 (tau +0.16)
+   [Early Stopping] Contador: 15/20 (Melhor Época: 24 -> Score: 93.65%)
+   [time] epoch 39: 8.9 s
+Epoch [40/65] | LR: 0.000142 | Loss tr/val: 0.0862/0.2139 | Acc tr/val: 98.1/88.0% | BalAcc tr/val: 98.1/92.5% | AUC tr/val: 99.72/98.35% | Score: 92.54 (tau +0.15)
+   [Early Stopping] Contador: 16/20 (Melhor Época: 24 -> Score: 93.65%)
+   [time] epoch 40: 8.6 s
+Epoch [41/65] | LR: 0.000133 | Loss tr/val: 0.0856/0.2168 | Acc tr/val: 98.1/87.7% | BalAcc tr/val: 98.1/92.4% | AUC tr/val: 99.72/98.31% | Score: 92.39 (tau +0.15)
+   [Early Stopping] Contador: 17/20 (Melhor Época: 24 -> Score: 93.65%)
+   [time] epoch 41: 9.4 s
+Epoch [42/65] | LR: 0.000124 | Loss tr/val: 0.0851/0.2143 | Acc tr/val: 98.1/88.2% | BalAcc tr/val: 98.1/92.6% | AUC tr/val: 99.71/98.33% | Score: 92.52 (tau +0.15)
+   [Early Stopping] Contador: 18/20 (Melhor Época: 24 -> Score: 93.65%)
+   [time] epoch 42: 10.1 s
+Epoch [43/65] | LR: 0.000116 | Loss tr/val: 0.0851/0.2156 | Acc tr/val: 98.1/88.1% | BalAcc tr/val: 98.1/92.6% | AUC tr/val: 99.72/98.34% | Score: 92.56 (tau +0.16)
+   [Early Stopping] Contador: 19/20 (Melhor Época: 24 -> Score: 93.65%)
+   [time] epoch 43: 9.0 s
+Epoch [44/65] | LR: 0.000107 | Loss tr/val: 0.0854/0.2125 | Acc tr/val: 98.2/88.3% | BalAcc tr/val: 98.2/92.7% | AUC tr/val: 99.73/98.36% | Score: 92.62 (tau +0.15)
+   [Early Stopping] Contador: 20/20 (Melhor Época: 24 -> Score: 93.65%)
+   [time] epoch 44: 8.9 s
+
+ [Early Stopping] Optimal flat inter-patient minimum reached.
+
+ 4 - Threshold calibration on validation, then one test evaluation
+{
+ "variant": "optim_sw_x2",
+ "seed": 7,
+ "params": 3441,
+ "best_epoch": 24,
+ "val_score_S": 93.64691000569218,
+ "tau": 0.1495,
+ "test": {
+  "sens": 0.9605114704776232,
+  "spec": 0.7886403618999749,
+  "gmean": 0.8703436756170231,
+  "auc": 0.9450935576500206,
+  "acc": 0.8574871949382344,
+  "tp": 2554,
+  "fp": 841,
+  "tn": 3138,
+  "fn": 105
+ }
+}
