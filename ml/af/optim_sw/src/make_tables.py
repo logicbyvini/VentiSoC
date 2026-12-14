@@ -32,7 +32,8 @@ def main():
         for s in SEEDS:
             r = res[v][s]
             if r is None:
-                out.append(f"| `{v}` | {ch} | {s} | | | | incompleta | | | | |")
+                st = "em execução ou interrompida" if os.path.isdir(os.path.join(RUNS, f"{v}_s{s}")) else "pendente"
+                out.append(f"| `{v}` | {ch} | {s} | | | | {st}, sem números | | | | |")
                 continue
             t = r["test"]
             vals = [r["val_score_S"], 100 * t["sens"], 100 * t["spec"], 100 * t["gmean"], 100 * t["auc"]]
@@ -60,7 +61,7 @@ def main():
             out.append(f"| `{v}` − controle | {f2(mv[3] - mc[3])} | {f2(sdc[3])} | {f2(sdv[3])} | "
                        + " / ".join(f2(x) for x in d) + " |")
     out.append("")
-    out.append("Validação por paciente no limiar τ de cada modelo (Sp do 04043, Sp de 04015+04126 juntos)")
+    out.append("Validação no paciente 04043, no limiar τ calibrado de cada modelo")
     out.append("")
     out.append("| Variante | Semente | τ | Sp 04043 | Se 04043 |")
     out.append("|---|---|---|---|---|")
@@ -70,7 +71,7 @@ def main():
             if r is None:
                 continue
             pp = r["val_per_patient_at_tau"]["04043"]
-            out.append(f"| `{v}` | {s} | {r['tau']:+.4f} | {f2(100 * pp['spec'])} | {f2(100 * pp['sens'])} |")
+            out.append(f"| `{v}` | {s} | {f2(r['tau'])} | {f2(100 * pp['spec'])} | {f2(100 * pp['sens'])} |")
     print("\n".join(out))
 
 
