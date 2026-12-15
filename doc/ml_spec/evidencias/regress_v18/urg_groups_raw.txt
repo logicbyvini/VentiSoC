@@ -1,0 +1,21 @@
+Testbench Group List
+
+Total Groups Coverage Summary 
+SCORE  INST SCORE WEIGHT 
+ 95.25  95.25     1      
+
+
+Total groups in report: 10
+-------------------------------------------------------------------------------
+SCORE  INSTANCES WEIGHT GOAL   AT LEAST PER INSTANCE AUTO BIN MAX PRINT MISSING COMMENT NAME                                  
+ 70.83  70.83    1      100    1        1            64           64                    afib_env_pkg::afib_cov::cg_gap        
+ 88.33  88.33    1      100    1        1            64           64                    afib_env_pkg::afib_cov::cg_acc        
+ 93.33  93.33    1      100    1        1            64           64                    afib_env_pkg::afib_cov::cg_classifier 
+100.00 100.00    1      100    1        1            64           64                    afib_env_pkg::afib_cov::cg_fsm        
+100.00 100.00    1      100    1        1            64           64                    afib_env_pkg::afib_cov::cg_requant    
+100.00 100.00    1      100    1        1            64           64                    afib_env_pkg::afib_cov::cg_power      
+100.00 100.00    1      100    1        1            64           64                    afib_env_pkg::afib_cov::cg_pool       
+100.00 100.00    1      100    1        1            64           64                    afib_env_pkg::afib_cov::cg_boundary   
+100.00 100.00    1      100    1        1            64           64                    afib_env_pkg::afib_cov::cg_protocol   
+100.00 100.00    1      100    1        1            64           64                    afib_env_pkg::afib_cov::cg_input      
+

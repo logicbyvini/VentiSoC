@@ -1,0 +1,39 @@
+# checkpoint FP32: ml/af/target_hw/weights/v18_DualLead_ApplesToApples/afib_golden_model.pth (sha256 3e9f58c3cc4633e8...)
+# parâmetros INT8: ml/af/target_hw/staging/v18/afib_params.svh (hash32 4EBF3FF6)
+Iniciando extração DSP inter-paciente (Apenas AFDB)
+[PhysioNet] Todos os 23 registros do AFDB já estão íntegros no disco.
+Extraindo treino (15 pacientes):
+   Paciente 04908:  117 AFib |  800 Normal
+   Paciente 04936:  800 AFib |  240 Normal
+   Paciente 05091:    0 AFib |  800 Normal
+   Paciente 05261:   14 AFib |  800 Normal
+   Paciente 06426:  800 AFib |   36 Normal
+   Paciente 06453:   10 AFib |  800 Normal
+   Paciente 07162:  800 AFib |    0 Normal
+   Paciente 07859:  800 AFib |    0 Normal
+   Paciente 07879:  800 AFib |  582 Normal
+   Paciente 07910:  230 AFib |  800 Normal
+   Paciente 08215:  800 AFib |  282 Normal
+   Paciente 08378:  304 AFib |  800 Normal
+   Paciente 08405:  800 AFib |  408 Normal
+   Paciente 08434:   55 AFib |  800 Normal
+   Paciente 08455:  800 AFib |  452 Normal
+
+Extraindo validação (3 pacientes para guiar o Early Stopping):
+   Paciente 04015:    6 AFib |  800 Normal
+   Paciente 04043:  243 AFib |  800 Normal
+   Paciente 04126:   49 AFib |  800 Normal
+
+Extraindo teste (5 pacientes inéditos trancados no cofre):
+   Paciente 04048:    7 AFib | 1000 Normal
+   Paciente 04746:  779 AFib |  684 Normal
+   Paciente 05121:  908 AFib |  520 Normal
+   Paciente 06995:  689 AFib |  775 Normal
+   Paciente 08219:  276 AFib | 1000 Normal
+# tau recalculado: +0.1495 (prob 0.5373); scale_x: 0.05280653; janelas de teste: 6638
+G-Mean FP32=89.07 INT8=89.00; concordância=99.53%
+decisões divergentes: 31 de 6638
+  FP32 FA -> INT8 normal: 15; FP32 normal -> INT8 FA: 16
+  INT8 acerta e FP32 erra: 13; FP32 acerta e INT8 erra: 18
+sanidade vs export_v18.log: OK
+

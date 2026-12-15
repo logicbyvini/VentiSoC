@@ -1,0 +1,37 @@
+Contagem de parâmetros da Tab. II de Phukan et al. 2025 (FV), gerado por doc/ml_spec/scripts/fv_phukan_contagem.py
+hipótese: padding same, pooling reduz L a ceil(L/2), densas = últimas DLs de 128/64/32/16/8, saída 3
+
+  3 camadas, núcleo 3x1: artigo  163491  hipótese  163491 (igual), flatten 5024  |  com pooling 3:   49827, flatten 1472
+  3 camadas, núcleo 4x1: artigo  164139  hipótese  164139 (igual), flatten 5024  |  com pooling 3:   50475, flatten 1472
+  4 camadas, núcleo 3x1: artigo  334627  hipótese  334627 (igual), flatten 5056  |  com pooling 3:   72483, flatten 960
+  4 camadas, núcleo 4x1: artigo  337323  hipótese  337323 (igual), flatten 5056  |  com pooling 3:   75179, flatten 960
+  5 camadas, núcleo 3x1: artigo  699427  hipótese  699427 (igual), flatten 5120  |  com pooling 3:  125987, flatten 640
+  5 camadas, núcleo 4x1: artigo  710315  hipótese  710315 (igual), flatten 5120  |  com pooling 3:  136875, flatten 640
+  6/6 contagens da Tab. II reproduzidas pela hipótese
+
+5 camadas, 3x1, hipótese do artigo: 699427 parâmetros, flatten 40 x 128 = 5120
+    conv 1->8 k3                32
+    conv 8->16 k3              400
+    conv 16->32 k3            1568
+    conv 32->64 k3            6208
+    conv 64->128 k3          24704
+    densa 5120->128         655488
+    densa 128->64             8256
+    densa 64->32              2080
+    densa 32->16               528
+    densa 16->8                136
+    densa 8->3                  27
+réplica local (pooling 3, densas 32/16/8): 54115 parâmetros, flatten 5 x 128 = 640
+    conv 1->8 k3                32
+    conv 8->16 k3              400
+    conv 16->32 k3            1568
+    conv 32->64 k3            6208
+    conv 64->128 k3          24704
+    densa 640->32            20512
+    densa 32->16               528
+    densa 16->8                136
+    densa 8->3                  27
+
+convoluções: 32912 nos dois (iguais)
+densas: artigo 666515, réplica 21203; só a 1a densa do artigo (5120->128) tem 655488
+razão artigo / réplica: 12.9
