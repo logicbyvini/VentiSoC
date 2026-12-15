@@ -70,7 +70,7 @@ class AFib_ASIC(nn.Module):
         fc (nn.Linear): Final linear classifier (`16 -> 1` raw logit).
     """
 
-    def __init__(self, dropout_rate=0.25):
+    def __init__(self, dropout_rate=0.25, channels=(4, 8, 16)):
         """
         Method: __init__
 
@@ -80,31 +80,37 @@ class AFib_ASIC(nn.Module):
         Parameters:
             dropout_rate (float, optional): Dropout probability applied to the
                 pooled feature vector during training. Defaults to `0.25`.
+            channels (tuple[int, int, int], optional): Output channels of the
+                three Conv1d blocks. Defaults to `(4, 8, 16)`, the v18 ASIC
+                topology (921 parameters). Other widths are used only by the
+                floating-point `optim_sw` experiment (`ml/af/optim_sw/`); kernel,
+                padding, pooling, BN, GAP and the 1-output head are unchanged.
         """
         super(AFib_ASIC, self).__init__()
+        c1, c2, c3 = (int(c) for c in channels)
 
         # Bloco 1: [B, 1, 1500] -> [B, 4, 500]
-        self.conv1 = nn.Conv1d(in_channels=1, out_channels=4, kernel_size=5, stride=1, padding=2)
-        self.bn1 = nn.BatchNorm1d(4)
+        self.conv1 = nn.Conv1d(in_channels=1, out_channels=c1, kernel_size=5, stride=1, padding=2)
+        self.bn1 = nn.BatchNorm1d(c1)
         self.relu1 = nn.ReLU()
         self.pool1 = nn.MaxPool1d(kernel_size=3, stride=3)
 
         # Bloco 2: [B, 4, 500] -> [B, 8, 166]
-        self.conv2 = nn.Conv1d(in_channels=4, out_channels=8, kernel_size=5, stride=1, padding=2)
-        self.bn2 = nn.BatchNorm1d(8)
+        self.conv2 = nn.Conv1d(in_channels=c1, out_channels=c2, kernel_size=5, stride=1, padding=2)
+        self.bn2 = nn.BatchNorm1d(c2)
         self.relu2 = nn.ReLU()
         self.pool2 = nn.MaxPool1d(kernel_size=3, stride=3)
 
         # Bloco 3: [B, 8, 166] -> [B, 16, 55]
-        self.conv3 = nn.Conv1d(in_channels=8, out_channels=16, kernel_size=5, stride=1, padding=2)
-        self.bn3 = nn.BatchNorm1d(16)
+        self.conv3 = nn.Conv1d(in_channels=c2, out_channels=c3, kernel_size=5, stride=1, padding=2)
+        self.bn3 = nn.BatchNorm1d(c3)
         self.relu3 = nn.ReLU()
         self.pool3 = nn.MaxPool1d(kernel_size=3, stride=3)
 
         # Classificador Final (Hardware-Optimized)
         self.global_avg_pool = nn.AdaptiveAvgPool1d(1)
         self.dropout = nn.Dropout(dropout_rate)
-        self.fc = nn.Linear(in_features=16, out_features=1)
+        self.fc = nn.Linear(in_features=c3, out_features=1)
 
     def forward(self, x):
         """

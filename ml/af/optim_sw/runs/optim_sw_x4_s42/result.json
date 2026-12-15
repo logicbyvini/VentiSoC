@@ -1,0 +1,56 @@
+{
+ "variant": "optim_sw_x4",
+ "channels": [
+  16,
+  32,
+  64
+ ],
+ "seed": 42,
+ "params": 13281,
+ "macs_per_window": 3099904,
+ "epochs_run": 54,
+ "best_epoch": 34,
+ "val_score_S": 96.06839930062765,
+ "tau": 0.04549999999999997,
+ "threshold_prob": 0.5113730379817067,
+ "test": {
+  "sens": 0.9635201203459948,
+  "spec": 0.79969841668761,
+  "gmean": 0.8777958274492693,
+  "auc": 0.96726552648868,
+  "acc": 0.8653208797830672,
+  "tp": 2562,
+  "fp": 797,
+  "tn": 3182,
+  "fn": 97
+ },
+ "val_per_patient_at_tau": {
+  "04015": {
+   "n_afib": 6,
+   "n_normal": 800,
+   "sens": 1.0,
+   "spec": 0.9625
+  },
+  "04043": {
+   "n_afib": 243,
+   "n_normal": 800,
+   "sens": 0.9753086419753086,
+   "spec": 0.99125
+  },
+  "04126": {
+   "n_afib": 49,
+   "n_normal": 800,
+   "sens": 1.0,
+   "spec": 0.935
+  }
+ },
+ "windows": {
+  "train": 14730,
+  "val": 2698,
+  "test": 6638
+ },
+ "wall_seconds": 710.4495823383331,
+ "torch": "2.12.1+cu130",
+ "threads": 4,
+ "checkpoint_sha256": "ce9a87d7a6524d7c069e987fe80e624715e31260fe06cf43523363143da6ed4b"
+}
