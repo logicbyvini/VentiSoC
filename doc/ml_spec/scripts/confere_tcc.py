@@ -27,6 +27,7 @@ Regras (v0):
        ml/vf/baseline_rotulos/results/avaliacao_{corrigido,original}.txt   réplica local: acurácia, recall, inflação
        dados/fv_parametros_macs.txt, dados/fv_phukan_contagem.txt          parâmetros e MACs; parâmetros do artigo
        ml/vf/target_hw_v2/results/cv_resumo.json, fase4/teste_resumo.json  validação cruzada, poda e teste da v2
+     FA, variantes de largura: dados/fa_largura.txt (scripts/fa_largura.py), média e dp por variante; valores < 2,00 fora.
      target_hw_v2 não é versionado: se faltar, os pares da v2 (e os seus casos no autoteste) são pulados com AVISO.
      Números iguais com significados diferentes (ex.: S do denso no teste = S da dobra 2) formam um grupo de colisão:
      basta o contexto de um deles. Valores sem informação (100,00, 0,00) não viram par.
@@ -368,6 +369,30 @@ _fr = [float(v) / 100 for _, v, _ in FV_PARES if isinstance(v, str) and v not in
 FV_FRACAO = sorted({f"{x:.4f}" for x in _fr}) + sorted({f"{x:.3f}" for x in _fr})
 CTX_FV = r"\bFV\b|\bVF\b|ventricular|podad|prun|VFDB|CUDB|\bTV\b|\bVT\b|r[ée]plica|baseline"
 
+# ---- FA: variantes de largura (dados/fa_largura.txt, gerado por scripts/fa_largura.py) ---------------------
+# média e dp por variante e diferenças em relação ao controle, em % com 2 casas (arredondamento único da fonte).
+# Contexto na mesma frase ou linha de tabela: canais da variante, "largura", "controle", "dobro", "quádruplo".
+LARG = rd(ML / "dados/fa_largura.txt")
+CTX_LARG = r"4/8/16|8/16/32|16/32/64|largura|controle|dobro|qu[áa]druplo|largas|wid"
+
+
+def _p2(x):
+    from decimal import Decimal, ROUND_HALF_UP
+    return str(abs(Decimal(x)).quantize(Decimal("0.01"), ROUND_HALF_UP))
+
+
+FA_LARG = []
+for m in re.finditer(r"^agregado (\S+) canais (\S+) (\S+) media (\S+) dp (\S+)$", LARG, re.M):
+    FA_LARG += [(f"FA largura {m.group(2)} {m.group(3)} média", _p2(m.group(4)), CTX_LARG),
+                (f"FA largura {m.group(2)} {m.group(3)} dp", _p2(m.group(5)), CTX_LARG)]
+for m in re.finditer(r"^diferenca (\S+) menos controle (\S+) media (\S+) ", LARG, re.M):
+    FA_LARG.append((f"FA largura diferença {m.group(1)} {m.group(2)}", _p2(m.group(3)), CTX_LARG))
+if len(FA_LARG) != 34:
+    raise SystemExit(f"fa_largura.txt: esperados 34 valores, achei {len(FA_LARG)}")
+# valores abaixo de 2,00 (dp e diferenças pequenas) não viram par: colidem com folgas, incertezas e perdas da FV
+FA_LARG = [(rot, v, ctx) for rot, v, ctx in FA_LARG if float(v) >= 2.0]
+PARES += [(rot, decimal(v), ctx) for rot, v, ctx in FA_LARG]
+
 
 def confere(tex):
     """Devolve (linhas do relatório, achados); achado = (seção, rótulo, arquivo, linha, frase)."""
@@ -541,6 +566,7 @@ O IC da Se macro do podado vai até {_v('IC de Se macro do podado (sup.)')}\,\%.
 Denso, semente 1 & 97,61 & 99,17 \\
 Nagarajan \etal{{}} 2026 \cite{{nagarajan2026vlsi}} & Batimentos & CNN 1D & Se 95,31, Sp {_v('S da retenção 1.00 (validação cruzada)')} \\
 """ if TEM_V2 else ""
+CASOS_OK += "".join(f"Na variante de largura, {v.replace('.', ',')}.\n" for _, v, _ in FA_LARG)
 # abstract em inglês: ponto decimal, contexto pelas palavras em inglês
 CASOS_OK += rf"""
 The floating-point and INT8 decisions agree, with a G-Mean of {V['gm_fp32']}\,\% and {V['gm_int8']}\,\%.
