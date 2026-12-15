@@ -1,6 +1,6 @@
 # optim_sw da FA. Quanto a restrição de hardware do v18 custa em desempenho (FP32)
 
-**Estado em 2026-12-14, 23:55 UTC. RELATÓRIO PARCIAL.** O controle e a `optim_sw_x2` estão completos, com 3 sementes cada. A `optim_sw_x4` tem só a semente 42 concluída. A semente 7 estava em execução e a 1 ainda não tinha começado quando este texto foi gerado. As linhas sem número estão marcadas como tal e a média da x4 não foi calculada.
+**Estado em 2026-12-15, 00:06 UTC. RELATÓRIO COMPLETO.** As 9 execuções terminaram (3 variantes × 3 sementes). Nenhuma falhou ou ficou incompleta.
 
 Branch `exp/optim-sw-fa`, sem merge. O texto do TCC e o checkpoint do v18 não foram alterados.
 
@@ -8,7 +8,7 @@ Branch `exp/optim-sw-fa`, sem merge. O texto do TCC e o checkpoint do v18 não f
 
 - **O teste da FA já foi consultado no desenvolvimento do v18** (`doc/ml_spec/capitulos/05_fa_iteracoes.tex:9` e `:26`). Por isso as métricas de teste abaixo servem só para comparar as variantes entre si no mesmo conjunto. Elas não estimam o desempenho em pacientes novos.
 - **A validação tem só 3 pacientes** (04015, 04043, 04126), e o **04043 concentra 81,54 % das janelas de FA da validação** (243 de 298, `ml/af/target_hw/train_v18.log`). A época escolhida e o limiar τ dependem quase só desse paciente.
-- Execuções incompletas aparecem sem números. Até agora nenhuma falhou.
+- Nenhuma execução falhou ou ficou incompleta. Se alguma tivesse falhado, apareceria sem números.
 
 ## O que foi feito
 
@@ -45,14 +45,14 @@ Métricas de teste no limiar τ calibrado na validação, em %. S é o escore de
 | `optim_sw_x2` | 8/16/32 | 1 | 3441 | 804992 | 58 de 65 | 96,08 | 97,03 | 77,38 | 86,65 | 94,35 |
 | **`optim_sw_x2` média ± dp** | 8/16/32 | 3 | | | | 92,91 ± 3,60 | 96,59 ± 0,50 | 80,68 ± 4,49 | 88,26 ± 2,46 | 95,43 ± 1,73 |
 | `optim_sw_x4` | 16/32/64 | 42 | 13281 | 3099904 | 34 de 54 | 96,07 | 96,35 | 79,97 | 87,78 | 96,73 |
-| `optim_sw_x4` | 16/32/64 | 7 | | | | em execução ou interrompida, sem números | | | | |
-| `optim_sw_x4` | 16/32/64 | 1 | | | | pendente, sem números | | | | |
-| **`optim_sw_x4` média ± dp** | 16/32/64 | | | | | não calculada (execução incompleta) | | | | |
+| `optim_sw_x4` | 16/32/64 | 7 | 13281 | 3099904 | 60 de 65 | 94,31 | 95,94 | 80,12 | 87,67 | 95,01 |
+| `optim_sw_x4` | 16/32/64 | 1 | 13281 | 3099904 | 38 de 58 | 95,95 | 96,46 | 78,36 | 86,94 | 95,30 |
+| **`optim_sw_x4` média ± dp** | 16/32/64 | 3 | | | | 95,44 ± 0,98 | 96,25 ± 0,28 | 79,48 ± 0,98 | 87,47 ± 0,46 | 95,68 ± 0,92 |
 
 | Comparação | Δ G-Mean teste (média) | dp controle | dp variante | Δ por semente (42 / 7 / 1) |
 |---|---|---|---|---|
 | `optim_sw_x2` − controle | 0,41 | 1,33 | 2,46 | 2,07 / 0,63 / -1,48 |
-| `optim_sw_x4` − controle | não calculada | | | |
+| `optim_sw_x4` − controle | -0,38 | 1,33 | 0,46 | -1,24 / 1,27 / -1,19 |
 
 Validação no paciente 04043, no limiar τ calibrado de cada modelo
 
@@ -65,12 +65,16 @@ Validação no paciente 04043, no limiar τ calibrado de cada modelo
 | `optim_sw_x2` | 7 | 0,15 | 87,75 | 97,53 |
 | `optim_sw_x2` | 1 | 0,07 | 98,50 | 97,94 |
 | `optim_sw_x4` | 42 | 0,05 | 99,12 | 97,53 |
+| `optim_sw_x4` | 7 | 0,07 | 89,12 | 97,12 |
+| `optim_sw_x4` | 1 | -0,06 | 98,88 | 97,12 |
 
 ## Leitura
 
 **Controle contra `optim_sw_x2` (resultado completo, 3 sementes).** A rede com o dobro de canais tem 3,7 vezes mais parâmetros e MACs. Em média, ela ficou só 0,41 ponto acima do controle em G-Mean de teste. Essa diferença é menor que o desvio padrão entre sementes do próprio controle (1,33) e da x2 (2,46). Semente a semente, a diferença mudou de sinal, com +2,07 na 42, +0,63 na 7 e −1,48 na 1. Em linguagem simples, a diferença entre as duas larguras é menor que a variação que aparece só de trocar a semente. Com 3 sementes, estes dados não mostram que a restrição de largura do v18 custe desempenho. Também não provam que o custo seja zero, porque 3 sementes não bastam para detectar diferenças de 1 ou 2 pontos.
 
-**Controle contra `optim_sw_x4` (incompleto).** Só a semente 42 terminou. Ela deu G-Mean de teste de 87,78, contra 89,02 do controle com a mesma semente (−1,24). Uma semente só não permite comparar, e a média da x4 não foi calculada.
+**Controle contra `optim_sw_x4` (resultado completo, 3 sementes).** A rede sem restrição de hardware tem 14,4 vezes mais parâmetros e 14,3 vezes mais MACs que o v18. Em média, ela ficou 0,38 ponto **abaixo** do controle em G-Mean de teste (87,47 contra 87,85). Essa diferença também é menor que o desvio padrão entre sementes do controle (1,33). Semente a semente, ela mudou de sinal (−1,24, +1,27 e −1,19). A x4 variou menos entre sementes (dp 0,46) e teve AUC de teste um pouco maior (95,68 contra 94,41), mas o G-Mean no limiar calibrado não melhorou.
+
+**Conclusão em linguagem simples.** Dobrar ou quadruplicar o número de canais da rede não melhorou o G-Mean de teste de forma distinguível do ruído de semente. As diferenças médias (+0,41 na x2 e −0,38 na x4) são menores que a variação causada só pela troca de semente. Nestes dados, a restrição de hardware do v18 não tem custo de desempenho mensurável em FP32. A ressalva é que 3 sementes por variante só detectam diferenças grandes, de vários pontos. Uma diferença real de 1 ponto ou menos poderia passar despercebida.
 
 **O que mais pesa é a validação, não a largura.** Em todas as larguras, o S de validação variou entre 88,5 e 96,1 só com a troca de semente, e ele não acompanha o G-Mean de teste. O controle com semente 7 teve o maior S do controle (96,14) e o menor G-Mean de teste (86,40). A especificidade no 04043 no limiar calibrado foi de 47,50 a 99,12 entre as execuções. Isso é coerente com uma validação dominada por um único paciente.
 
